@@ -32,6 +32,13 @@ function baseName(path: string): string {
     return idx >= 0 ? clean.slice(idx + 1) : clean
 }
 
+function joinLocalPath(mountPoint: string, relPath: string): string {
+    const sep = mountPoint.includes('\\') ? '\\' : '/'
+    const base = mountPoint.replace(/[\\/]+$/, '')
+    const rel = relPath.replace(/^[\\/]+/, '').replace(/\//g, sep)
+    return rel ? `${base}${sep}${rel}` : base
+}
+
 function formatSpeed(speed?: number | null): string {
     if (!speed || speed <= 0) return ''
     return `${formatBytes(speed)}/s`
@@ -137,6 +144,7 @@ export default function TaskManager({
 
     const filteredCfActive = useMemo(() => {
         return cf.active.filter((item) => {
+            if (item.path.startsWith('[Đang ')) return false
             if (!matchesQuery(`${item.path} ${item.mountPoint} ${item.source} ${item.problem ?? ''}`)) {
                 return false
             }
@@ -167,6 +175,7 @@ export default function TaskManager({
     const filteredCfRecent = useMemo(() => {
         if (filter === 'upload' || filter === 'download') return []
         return cf.recent.filter((item) => {
+            if (item.path.startsWith('[Đang ')) return false
             if (!matchesQuery(`${item.path} ${item.mountPoint} ${item.source} ${item.problem ?? ''}`)) {
                 return false
             }
@@ -336,6 +345,128 @@ export default function TaskManager({
                             ))}
                         </div>
                     )}
+                </section>
+            )}
+
+            {/* Dedicated Pre-index status card (kept separate from downloads) */}
+            {filter !== 'logs' && cf.preindex && cf.preindex.length > 0 && (
+                <section className="flex flex-col gap-2">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
+                        Index ổ đĩa ({cf.preindex.length})
+                    </h2>
+                    <div className={cn(SURFACE, 'flex flex-col divide-y divide-divider')}>
+                        {cf.preindex.map((pi) => {
+                            const isRunning = pi.state === 'running'
+                            const isPaused = pi.state === 'paused'
+                            const isDone = pi.state === 'done'
+                            const totalWork = pi.foldersIndexed + pi.foldersPending
+                            const pct =
+                                isDone
+                                    ? 100
+                                    : totalWork > 0
+                                      ? Math.min(99, Math.round((pi.foldersIndexed / totalWork) * 100))
+                                      : 0
+                            return (
+                                <div key={pi.mountId} className="flex flex-col gap-2 px-4 py-3">
+                                    <div className="flex flex-wrap items-center justify-between gap-3">
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <StatusDot
+                                                kind={
+                                                    isDone
+                                                        ? 'success'
+                                                        : isPaused
+                                                          ? 'warning'
+                                                          : isRunning
+                                                            ? 'active'
+                                                            : 'idle'
+                                                }
+                                            />
+                                            <div className="min-w-0">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-small font-medium truncate">
+                                                        {pi.mountPoint}
+                                                    </span>
+                                                    <Chip
+                                                        size="sm"
+                                                        variant="flat"
+                                                        color={
+                                                            isDone
+                                                                ? 'success'
+                                                                : isPaused
+                                                                  ? 'warning'
+                                                                  : isRunning
+                                                                    ? 'primary'
+                                                                    : 'default'
+                                                        }
+                                                    >
+                                                        {isDone
+                                                            ? 'Đã index xong'
+                                                            : isPaused
+                                                              ? 'Tạm dừng index'
+                                                              : isRunning
+                                                                ? 'Đang index'
+                                                                : 'Chờ index'}
+                                                    </Chip>
+                                                    {(pi.errorsCount ?? 0) > 0 && (
+                                                        <Chip size="sm" variant="flat" color="danger">
+                                                            {pi.errorsCount} thư mục lỗi
+                                                        </Chip>
+                                                    )}
+                                                </div>
+                                                <div className="text-xs text-default-500 font-mono truncate mt-0.5">
+                                                    {pi.source}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="text-right text-xs tabular-nums shrink-0">
+                                            <div className="font-semibold text-foreground">
+                                                Đã index: {pi.filesIndexed.toLocaleString()} tệp ·{' '}
+                                                {pi.foldersIndexed.toLocaleString()} thư mục
+                                            </div>
+                                            <div className="text-default-500">
+                                                {isDone
+                                                    ? `Tổng cộng ${pi.itemsIndexed.toLocaleString()} mục`
+                                                    : `Còn ${pi.foldersPending.toLocaleString()} thư mục đang chờ`}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {(isRunning || isPaused) && (
+                                        <ToneProgress
+                                            value={pct}
+                                            tone={isPaused ? 'violet' : 'blue'}
+                                            label={`Index ${pi.mountPoint}`}
+                                        />
+                                    )}
+                                    {pi.failedFolders && pi.failedFolders.length > 0 && (
+                                        <details className="rounded-lg border border-danger/25 bg-danger/5 px-3 py-2 text-xs">
+                                            <summary className="cursor-pointer font-medium text-danger select-none">
+                                                Xem {pi.failedFolders.length} thư mục bị lỗi khi index
+                                                {(pi.errorsCount ?? 0) > pi.failedFolders.length
+                                                    ? ` (tổng ${pi.errorsCount} lỗi)`
+                                                    : ''}
+                                            </summary>
+                                            <ul className="mt-2 flex flex-col gap-1.5 max-h-48 overflow-y-auto font-mono text-[11px]">
+                                                {pi.failedFolders.map((err, idx) => (
+                                                    <li
+                                                        key={`${err.path}-${idx}`}
+                                                        className="flex flex-col border-t border-danger/15 pt-1 first:border-t-0 first:pt-0"
+                                                    >
+                                                        <span className="text-foreground break-all">
+                                                            {err.path}
+                                                        </span>
+                                                        <span className="text-danger/90 break-all">
+                                                            {err.reason}
+                                                        </span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </details>
+                                    )}
+                                </div>
+                            )
+                        })}
+                    </div>
                 </section>
             )}
 
@@ -586,7 +717,15 @@ function CloudFilesTaskRow({ item, now }: { item: Mounts.CloudFilesTransfer; now
                         variant="flat"
                         isIconOnly
                         aria-label="Mở thư mục"
-                        onPress={() => revealPath(item.mountPoint)}
+                        onPress={() => {
+                            const target = joinLocalPath(item.mountPoint, item.path)
+                            revealPath(target).catch(() => {
+                                const parent = target.replace(/[\\/][^\\/]+$/, '')
+                                return revealPath(parent || item.mountPoint).catch(() =>
+                                    revealPath(item.mountPoint)
+                                )
+                            })
+                        }}
                     >
                         <FolderIcon className="size-3.5" />
                     </Button>

@@ -31,7 +31,7 @@ export function useMounts() {
     return { mounts, query }
 }
 
-const EMPTY_CF_TRANSFERS: Mounts.CloudFilesTransfers = { active: [], recent: [] }
+const EMPTY_CF_TRANSFERS: Mounts.CloudFilesTransfers = { active: [], recent: [], preindex: [] }
 
 export function useCloudFilesTransfers(enabled: boolean) {
     const query = useQuery({
@@ -57,6 +57,15 @@ export function useCloudFilesLogs(enabled: boolean, limit = 100) {
         logs: query.data ?? ([] as Mounts.CloudFilesLogEntry[]),
         query,
     }
+}
+
+export function useDriveLetters(enabled: boolean) {
+    const query = useQuery({
+        queryKey: coreKey('mounts', 'DriveLetters'),
+        queryFn: () => api.DriveLetters(),
+        enabled,
+    })
+    return query.data ?? ([] as Mounts.DriveLetterInfo[])
 }
 
 /** The stopped mounts whose cache still holds uploads, newest first, and the list's query. */

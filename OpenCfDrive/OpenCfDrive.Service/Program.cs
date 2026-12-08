@@ -5,6 +5,11 @@ using OpenCfDrive.Core.Configuration;
 using OpenCfDrive.Core.Control;
 using OpenCfDrive.Service;
 
+if (args.Contains("--preindex-enum", StringComparer.OrdinalIgnoreCase))
+{
+    return PreindexEnumerator.Run();
+}
+
 ConsoleOutput.Connect();
 
 var syncRoot = DriveSettingsFile.Current().SyncRoot.Value;

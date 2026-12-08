@@ -435,6 +435,22 @@ func (s *Service) cleanMountPoint(ctx context.Context, c *child) {
 	c.Log.InfoContext(ctx, "cleared the mount point")
 }
 
+// DriveLetters lists Windows drive letters D:..Z: and whether each is currently in use.
+func (s *Service) DriveLetters() []DriveLetterInfo {
+	used := s.o.drives()
+	ours := map[string]bool{}
+	for _, o := range s.reg.All() {
+		ours[strings.ToUpper(o.Own.mountPoint)] = true
+	}
+	out := make([]DriveLetterInfo, 0, 'Z'-'D'+1)
+	for l := 'D'; l <= 'Z'; l++ {
+		drive := string(l) + ":"
+		isUsed := (used&(1<<(l-'A')) != 0) || ours[drive]
+		out = append(out, DriveLetterInfo{Letter: drive, Used: isUsed})
+	}
+	return out
+}
+
 // List returns the registry, oldest first, without the upload queues.
 func (s *Service) List() []Mount {
 	all := s.reg.All()
@@ -484,16 +500,18 @@ func (s *Service) CloudFilesTransfers(ctx context.Context) CloudFilesTransfers {
 		}
 	}
 	out := CloudFilesTransfers{
-		Active: []CloudFilesTransfer{},
-		Recent: []CloudFilesTransfer{},
+		Active:   []CloudFilesTransfer{},
+		Recent:   []CloudFilesTransfer{},
+		Preindex: []CloudFilesPreindex{},
 	}
 	if len(targets) == 0 {
 		return out
 	}
 	type result struct {
-		m    Mount
-		list CloudFilesTransfers
-		err  error
+		m        Mount
+		list     CloudFilesTransfers
+		preindex *CloudFilesPreindex
+		err      error
 	}
 	results := make([]result, len(targets))
 	var wg sync.WaitGroup
@@ -504,11 +522,19 @@ func (s *Service) CloudFilesTransfers(ctx context.Context) CloudFilesTransfers {
 			qctx, cancel := context.WithTimeout(ctx, 2*time.Second)
 			defer cancel()
 			tl, err := cloudFilesTransfers(qctx, mount.MountPoint)
-			results[idx] = result{m: mount, list: tl, err: err}
+			pi := cloudFilesPreindex(qctx, mount.MountPoint)
+			results[idx] = result{m: mount, list: tl, preindex: pi, err: err}
 		}(i, m)
 	}
 	wg.Wait()
 	for _, res := range results {
+		if res.preindex != nil {
+			pi := *res.preindex
+			pi.MountID = res.m.ID
+			pi.Source = res.m.Source
+			pi.MountPoint = res.m.MountPoint
+			out.Preindex = append(out.Preindex, pi)
+		}
 		if res.err != nil {
 			continue
 		}

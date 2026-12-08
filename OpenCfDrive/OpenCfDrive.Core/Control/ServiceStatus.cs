@@ -32,7 +32,8 @@ public sealed record ServiceStatus(
     int FoldersDueSoon = 0,
     // The files and folders that could not be synced (those Activity.Failing
     // counts), newest first, and why: no more than NotSyncedItem.Most.
-    IReadOnlyList<NotSyncedItem>? NotSynced = null)
+    IReadOnlyList<NotSyncedItem>? NotSynced = null,
+    PreindexProgress? Preindex = null)
 {
     /// <summary>
     /// This status with what <paramref name="pulse"/> says, if the pulse is
@@ -172,3 +173,16 @@ public enum ServiceState
 
 /// <summary>One line of what the service did recently.</summary>
 public sealed record ActivityEntry(DateTimeOffset Time, string Level, string Message);
+
+/// <summary>One folder that could not be enumerated during pre-index.</summary>
+public sealed record PreindexError(string Path, string Reason);
+
+/// <summary>Resumable Pre-index progress across the drive.</summary>
+public sealed record PreindexProgress(
+    string State,
+    long ItemsIndexed,
+    long FilesIndexed,
+    long FoldersIndexed,
+    int FoldersPending,
+    int ErrorsCount = 0,
+    IReadOnlyList<PreindexError>? FailedFolders = null);

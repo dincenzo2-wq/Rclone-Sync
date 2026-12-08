@@ -65,6 +65,15 @@ export function Discard(folder: string): $CancellablePromise<void> {
 }
 
 /**
+ * DriveLetters lists Windows drive letters D:..Z: and whether each is in use.
+ */
+export function DriveLetters(): $CancellablePromise<$models.DriveLetterInfo[]> {
+    return $Call.ByID(341280428).then(($result: any) => {
+        return $$createType5($result);
+    });
+}
+
+/**
  * InstallWinFsp installs WinFsp with the installer next to the app, when Support says it can.
  * Windows asks the user for administrator rights, and the error is canceled when they say no.
  */
@@ -77,7 +86,7 @@ export function InstallWinFsp(): $CancellablePromise<void> {
  */
 export function List(uploads: boolean): $CancellablePromise<$models.MountRow[]> {
     return $Call.ByID(2279453565, uploads).then(($result: any) => {
-        return $$createType5($result);
+        return $$createType7($result);
     });
 }
 
@@ -86,19 +95,19 @@ export function List(uploads: boolean): $CancellablePromise<$models.MountRow[]> 
  */
 export function ListAutomounts(): $CancellablePromise<$models.AutomountRow[]> {
     return $Call.ByID(749479620).then(($result: any) => {
-        return $$createType7($result);
+        return $$createType9($result);
     });
 }
 
 export function MountAgain(folder: string): $CancellablePromise<$models.MountRow> {
     return $Call.ByID(2663530270, folder).then(($result: any) => {
-        return $$createType4($result);
+        return $$createType6($result);
     });
 }
 
 export function MountAutomount(id: string): $CancellablePromise<$models.MountRow> {
     return $Call.ByID(2807280622, id).then(($result: any) => {
-        return $$createType4($result);
+        return $$createType6($result);
     });
 }
 
@@ -116,13 +125,13 @@ export function Resume(id: string): $CancellablePromise<void> {
  */
 export function SaveAutomount(m: $models.Automount): $CancellablePromise<$models.Automount> {
     return $Call.ByID(4173927404, m).then(($result: any) => {
-        return $$createType8($result);
+        return $$createType10($result);
     });
 }
 
 export function Start(args: operations$0.MountArgs): $CancellablePromise<$models.MountRow> {
     return $Call.ByID(508766691, args).then(($result: any) => {
-        return $$createType4($result);
+        return $$createType6($result);
     });
 }
 
@@ -133,7 +142,7 @@ export function Start(args: operations$0.MountArgs): $CancellablePromise<$models
  */
 export function StartReady(args: operations$0.MountArgs): $CancellablePromise<$models.MountRow> {
     return $Call.ByID(1132654538, args).then(($result: any) => {
-        return $$createType4($result);
+        return $$createType6($result);
     });
 }
 
@@ -147,7 +156,7 @@ export function StopAll(): $CancellablePromise<void> {
 
 export function Stopped(): $CancellablePromise<$models.StoppedRow[]> {
     return $Call.ByID(2930823250).then(($result: any) => {
-        return $$createType10($result);
+        return $$createType12($result);
     });
 }
 
@@ -157,7 +166,7 @@ export function Stopped(): $CancellablePromise<$models.StoppedRow[]> {
  */
 export function Support(): $CancellablePromise<$models.Support> {
     return $Call.ByID(1784333028).then(($result: any) => {
-        return $$createType11($result);
+        return $$createType13($result);
     });
 }
 
@@ -166,11 +175,13 @@ const $$createType0 = $models.CloudFilesLogEntry.createFrom;
 const $$createType1 = $Create.Array($$createType0);
 const $$createType2 = $models.CloudFilesTransfers.createFrom;
 const $$createType3 = operations$0.Script.createFrom;
-const $$createType4 = $models.MountRow.createFrom;
+const $$createType4 = $models.DriveLetterInfo.createFrom;
 const $$createType5 = $Create.Array($$createType4);
-const $$createType6 = $models.AutomountRow.createFrom;
+const $$createType6 = $models.MountRow.createFrom;
 const $$createType7 = $Create.Array($$createType6);
-const $$createType8 = $models.Automount.createFrom;
-const $$createType9 = $models.StoppedRow.createFrom;
-const $$createType10 = $Create.Array($$createType9);
-const $$createType11 = $models.Support.createFrom;
+const $$createType8 = $models.AutomountRow.createFrom;
+const $$createType9 = $Create.Array($$createType8);
+const $$createType10 = $models.Automount.createFrom;
+const $$createType11 = $models.StoppedRow.createFrom;
+const $$createType12 = $Create.Array($$createType11);
+const $$createType13 = $models.Support.createFrom;

@@ -10,8 +10,11 @@ export {
     Automount,
     AutomountRow,
     CloudFilesLogEntry,
+    CloudFilesPreindex,
+    CloudFilesPreindexError,
     CloudFilesTransfer,
     CloudFilesTransfers,
+    DriveLetterInfo,
     MountRow,
     StoppedRow,
     Support

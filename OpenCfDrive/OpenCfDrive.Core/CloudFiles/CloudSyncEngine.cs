@@ -1,5 +1,8 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Globalization;
+using System.Text;
+using System.Text.Json;
 using OpenCfDrive.Core.Control;
 using OpenCfDrive.Core.Interop;
 using OpenCfDrive.Core.Models;
@@ -599,6 +602,10 @@ public sealed class CloudSyncEngine : IAsyncDisposable, ILocalSide
                         _pollSchedule.MakeAllDue();
                         _ = _scheduler?.SyncNowAsync();
                         QueueKnownPinnedFolders();
+                        if (PreindexOnMount)
+                        {
+                            StartResumablePreindex();
+                        }
                     }
                 };
                 _scheduler = new SyncScheduler(RunAsync, SyncScheduler.ConfiguredInterval());
@@ -945,10 +952,17 @@ public sealed class CloudSyncEngine : IAsyncDisposable, ILocalSide
             }
 
             // A server folder that is on disk as a plain folder (unregistering
-            // leaves them so) would never be asked for its contents. Made a
-            // placeholder again, it is listed when it is opened.
-            if (item.IsDirectory && Directory.Exists(localPath) && !_placeholders.QueryState(localPath).IsPlaceholder)
+            // leaves them so) or has corrupt cloud metadata would never be
+            // asked for its contents. Strip any corrupt reparse point and make
+            // it a placeholder again so it is listed when opened.
+            if (item.IsDirectory && Directory.Exists(localPath) &&
+                (!_placeholders.QueryState(localPath).IsPlaceholder || _placeholders.HasCorruptCloudMetadata(localPath)))
             {
+                if (_placeholders.HasCorruptCloudMetadata(localPath))
+                {
+                    _placeholders.StripCorruptReparsePoint(localPath);
+                }
+
                 var converted = _placeholders.ConvertToPlaceholder(
                     localPath,
                     CloudPlaceholderService.BuildFileIdentity(remotePath),
@@ -1152,7 +1166,7 @@ public sealed class CloudSyncEngine : IAsyncDisposable, ILocalSide
 
             if (PreindexOnMount && !IsSimulated && _rc is not null)
             {
-                _ = Task.Run(() => MaterialisePinTreeAsync(_syncRootPath, TimeSpan.FromMinutes(10)));
+                StartResumablePreindex();
             }
         });
     }
@@ -1188,6 +1202,10 @@ public sealed class CloudSyncEngine : IAsyncDisposable, ILocalSide
         _scheduler?.Resume();
         _log?.Invoke("Sync resumed.");
         _ = Task.Run(QueueKnownPinnedFolders);
+        if (PreindexOnMount && !IsSimulated && _rc is not null)
+        {
+            StartResumablePreindex();
+        }
     }
 
     /// <summary>How many folders the background sync keeps current (as of its last run).</summary>
@@ -3091,6 +3109,265 @@ public sealed class CloudSyncEngine : IAsyncDisposable, ILocalSide
         Task.WaitAll(walkers);
     }
 
+    private int _preindexRunning;
+    private long _preindexFiles;
+    private long _preindexFolders;
+    private int _preindexPending;
+    private int _preindexErrorsCount;
+    private readonly ConcurrentQueue<PreindexError> _preindexFailedFolders = new();
+    private const int MaxPreindexFailedFolders = 50;
+    private readonly object _preindexStoreGate = new();
+
+    private void RecordPreindexError(string relDir, string reason)
+    {
+        var displayPath = string.IsNullOrEmpty(relDir) ? _syncRootPath : relDir;
+        Interlocked.Increment(ref _preindexErrorsCount);
+        _preindexFailedFolders.Enqueue(new PreindexError(displayPath, reason));
+        while (_preindexFailedFolders.Count > MaxPreindexFailedFolders)
+        {
+            _preindexFailedFolders.TryDequeue(out _);
+        }
+        ReportProblem($"Pre-index failed on '{displayPath}': {reason}");
+    }
+
+    private IReadOnlyList<PreindexError>? SnapshotPreindexErrors()
+    {
+        var list = _preindexFailedFolders.ToArray();
+        return list.Length > 0 ? list : null;
+    }
+
+    public PreindexProgress? PreindexStatus
+    {
+        get
+        {
+            if (IsSimulated)
+            {
+                return null;
+            }
+            if (Volatile.Read(ref _preindexRunning) != 0)
+            {
+                var f = Interlocked.Read(ref _preindexFiles);
+                var d = Interlocked.Read(ref _preindexFolders);
+                return new PreindexProgress(
+                    IsPaused ? "paused" : "running",
+                    f + d,
+                    f,
+                    d,
+                    Math.Max(0, Volatile.Read(ref _preindexPending)),
+                    Volatile.Read(ref _preindexErrorsCount),
+                    SnapshotPreindexErrors());
+            }
+            var dbStatus = _store.GetPreindexStatus();
+            if (string.IsNullOrEmpty(dbStatus) && !PreindexOnMount)
+            {
+                return null;
+            }
+            var total = _store.GetPreindexCount();
+            var files = _store.GetPreindexFilesCount();
+            var folders = _store.GetPreindexFoldersCount();
+            if (files == 0 && folders == 0 && total > 0)
+            {
+                files = total;
+            }
+            var state = dbStatus switch
+            {
+                "done" => "done",
+                "running" => IsPaused ? "paused" : "paused",
+                _ => "idle",
+            };
+            var pending = state == "done" ? 0 : _store.GetPreindexPendingCount();
+            return new PreindexProgress(
+                state,
+                Math.Max(total, files + folders),
+                files,
+                folders,
+                pending,
+                Volatile.Read(ref _preindexErrorsCount),
+                SnapshotPreindexErrors());
+        }
+    }
+
+    private void StartResumablePreindex()
+    {
+        if (IsSimulated || IsPaused || _rc is null)
+        {
+            return;
+        }
+        if (string.Equals(_store.GetPreindexStatus(), "done", StringComparison.Ordinal) &&
+            _store.GetPreindexCount() > 0)
+        {
+            return;
+        }
+        if (Interlocked.CompareExchange(ref _preindexRunning, 1, 0) != 0)
+        {
+            return;
+        }
+
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                var seedDirs = _store.LoadOrStartPreindex(string.Empty);
+                if (seedDirs.Count == 0)
+                {
+                    return;
+                }
+
+                long totalFiles = _store.GetPreindexFilesCount();
+                long totalFolders = _store.GetPreindexFoldersCount();
+                long totalItems = Math.Max(_store.GetPreindexCount(), totalFiles + totalFolders);
+                if (totalFiles == 0 && totalFolders == 0 && totalItems > 0)
+                {
+                    totalFiles = totalItems;
+                }
+                Interlocked.Exchange(ref _preindexFiles, totalFiles);
+                Interlocked.Exchange(ref _preindexFolders, totalFolders);
+
+                using var pendingDirs = new BlockingCollection<string>();
+                var pendingCount = seedDirs.Count;
+                Volatile.Write(ref _preindexPending, pendingCount);
+                foreach (var rel in seedDirs)
+                {
+                    pendingDirs.Add(rel);
+                }
+
+                var interrupted = 0;
+                var opts = new EnumerationOptions
+                {
+                    IgnoreInaccessible = true,
+                    RecurseSubdirectories = false,
+                };
+                var dirConcurrency = Math.Clamp(PinParallelism / 2, 4, 8);
+                var walkers = Enumerable.Range(0, dirConcurrency)
+                    .Select(_ => Task.Run(() =>
+                    {
+                        using var helper = PreindexEnumHelper.TryStart();
+                        foreach (var relDir in pendingDirs.GetConsumingEnumerable())
+                        {
+                            try
+                            {
+                                if (IsPaused || _server is { IsOnline: false })
+                                {
+                                    Volatile.Write(ref interrupted, 1);
+                                    continue;
+                                }
+
+                                // Enumerate from a separate helper process (--preindex-enum)
+                                // that does NOT call CfConnectSyncRoot, because Windows cldflt
+                                // suppresses FETCH_PLACEHOLDERS for the sync provider's own PID.
+                                var localDir = LocalPathOf(relDir);
+                                if (!Directory.Exists(localDir))
+                                {
+                                    var countedMissing = Interlocked.Read(ref totalItems);
+                                    var filesMissing = Interlocked.Read(ref totalFiles);
+                                    var foldersMissing = Interlocked.Read(ref totalFolders);
+                                    lock (_preindexStoreGate)
+                                    {
+                                        _store.CheckpointPreindex(relDir, [], countedMissing, filesMissing, foldersMissing);
+                                    }
+                                    continue;
+                                }
+
+                                int fileCount;
+                                List<string> subDirs;
+                                if (helper is not null)
+                                {
+                                    (fileCount, subDirs) = helper.Enumerate(localDir);
+                                }
+                                else
+                                {
+                                    fileCount = EnumerateThrowingWithRetry(() => Directory.EnumerateFiles(localDir, "*", opts).ToList()).Count;
+                                    subDirs = EnumerateThrowingWithRetry(() => Directory.EnumerateDirectories(localDir, "*", opts).ToList());
+                                }
+
+                                if (fileCount > 0)
+                                {
+                                    Interlocked.Add(ref totalFiles, fileCount);
+                                    Interlocked.Add(ref totalItems, fileCount);
+                                    Interlocked.Exchange(ref _preindexFiles, Interlocked.Read(ref totalFiles));
+                                }
+                                var subRelDirs = new List<string>(subDirs.Count);
+                                foreach (var subDir in subDirs)
+                                {
+                                    var subRel = RelativeOf(subDir);
+                                    if (string.IsNullOrEmpty(subRel) || subRel == ".")
+                                    {
+                                        continue;
+                                    }
+                                    subRelDirs.Add(subRel);
+                                    Interlocked.Increment(ref totalFolders);
+                                    Interlocked.Increment(ref totalItems);
+                                }
+                                Interlocked.Exchange(ref _preindexFolders, Interlocked.Read(ref totalFolders));
+
+                                var countedNow = Interlocked.Read(ref totalItems);
+                                var filesNow = Interlocked.Read(ref totalFiles);
+                                var foldersNow = Interlocked.Read(ref totalFolders);
+                                lock (_preindexStoreGate)
+                                {
+                                    _store.CheckpointPreindex(relDir, subRelDirs, countedNow, filesNow, foldersNow);
+                                }
+
+                                foreach (var subRel in subRelDirs)
+                                {
+                                    Volatile.Write(ref _preindexPending, Interlocked.Increment(ref pendingCount));
+                                    pendingDirs.Add(subRel);
+                                }
+                            }
+                            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                            {
+                                RecordPreindexError(relDir, ex.Message);
+                                var countedNow = Interlocked.Read(ref totalItems);
+                                var filesNow = Interlocked.Read(ref totalFiles);
+                                var foldersNow = Interlocked.Read(ref totalFolders);
+                                lock (_preindexStoreGate)
+                                {
+                                    _store.CheckpointPreindex(relDir, [], countedNow, filesNow, foldersNow);
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                Volatile.Write(ref interrupted, 1);
+                                _log?.Invoke($"Pre-index paused at '{relDir}': {ex.Message}");
+                            }
+                            finally
+                            {
+                                var rem = Interlocked.Decrement(ref pendingCount);
+                                Volatile.Write(ref _preindexPending, rem);
+                                if (rem == 0)
+                                {
+                                    pendingDirs.CompleteAdding();
+                                }
+                            }
+                        }
+                    }))
+                    .ToArray();
+
+                Task.WaitAll(walkers);
+                var finalCount = Interlocked.Read(ref totalItems);
+                var finalFiles = Interlocked.Read(ref totalFiles);
+                var finalFolders = Interlocked.Read(ref totalFolders);
+                if (Volatile.Read(ref interrupted) == 0 && !IsPaused && finalCount > 0)
+                {
+                    _store.CompletePreindex(finalCount, finalFiles, finalFolders);
+                    _log?.Invoke($"Pre-index completed for entire drive: {finalFiles} file(s), {finalFolders} folder(s).");
+                }
+                else
+                {
+                    _log?.Invoke($"Pre-index paused at {finalFiles} file(s), {finalFolders} folder(s); remaining folders saved to resume later.");
+                }
+            }
+            catch (Exception ex)
+            {
+                _log?.Invoke($"Pre-index failed: {ex.Message}");
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _preindexRunning, 0);
+            }
+        });
+    }
+
     /// <summary>
     /// Pre-indexes a folder subtree safely through Windows Cloud Files
     /// (triggering FETCH_PLACEHOLDERS on each directory so cldflt marks
@@ -3104,7 +3381,6 @@ public sealed class CloudSyncEngine : IAsyncDisposable, ILocalSide
             relativeDir = string.Empty;
         }
         var label = string.IsNullOrEmpty(relativeDir) ? "Toàn bộ ổ đĩa" : relativeDir;
-        var scanTransferId = _transfers.Begin(TransferKind.Download, $"[Đang quét thư mục] {label}", 0);
 
         return Task.Run(() =>
         {
@@ -3162,16 +3438,110 @@ public sealed class CloudSyncEngine : IAsyncDisposable, ILocalSide
 
                 Task.WaitAll(walkers);
                 var counted = Interlocked.Read(ref totalItems);
-                _transfers.Progress(scanTransferId, counted, size: counted);
-                _transfers.Done(scanTransferId);
                 _log?.Invoke($"Pre-index completed for '{label}': {counted} item(s).");
             }
             catch (Exception ex)
             {
-                _transfers.Failed(scanTransferId, ex.Message);
                 _log?.Invoke($"Pre-index failed for '{label}': {ex.Message}");
             }
         });
+    }
+
+    private sealed class PreindexEnumHelper : IDisposable
+    {
+        private sealed record HelperResult(int Files, List<string>? Dirs, string? Error);
+
+        private readonly Process _process;
+
+        private PreindexEnumHelper(Process process) => _process = process;
+
+        public static PreindexEnumHelper? TryStart()
+        {
+            var exe = Environment.ProcessPath;
+            if (string.IsNullOrEmpty(exe) ||
+                !Path.GetFileNameWithoutExtension(exe).Equals("OpenCfDrive.Service", StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            try
+            {
+                var psi = new ProcessStartInfo
+                {
+                    FileName = exe,
+                    Arguments = "--preindex-enum",
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardInput = true,
+                    RedirectStandardOutput = true,
+                    StandardInputEncoding = Encoding.UTF8,
+                    StandardOutputEncoding = Encoding.UTF8,
+                };
+                var proc = Process.Start(psi);
+                return proc is null ? null : new PreindexEnumHelper(proc);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        public (int Files, List<string> Dirs) Enumerate(string localDir)
+        {
+            _process.StandardInput.WriteLine(localDir);
+            _process.StandardInput.Flush();
+            var line = _process.StandardOutput.ReadLine();
+            if (line is null)
+            {
+                throw new IOException("Pre-index helper exited unexpectedly.");
+            }
+            var res = JsonSerializer.Deserialize<HelperResult>(line);
+            if (res is null)
+            {
+                throw new IOException("Pre-index helper returned invalid JSON.");
+            }
+            if (!string.IsNullOrEmpty(res.Error))
+            {
+                throw new IOException(res.Error);
+            }
+            return (res.Files, res.Dirs ?? []);
+        }
+
+        public void Dispose()
+        {
+            try
+            {
+                _process.StandardInput.Close();
+                if (!_process.WaitForExit(1500))
+                {
+                    _process.Kill(entireProcessTree: true);
+                }
+            }
+            catch
+            {
+                // Best effort cleanup
+            }
+            finally
+            {
+                _process.Dispose();
+            }
+        }
+    }
+
+    private static List<string> EnumerateThrowingWithRetry(Func<List<string>> enumerate)
+    {
+        for (var attempt = 1; attempt <= 3; attempt++)
+        {
+            try
+            {
+                return enumerate();
+            }
+            catch (IOException) when (attempt < 3)
+            {
+                Thread.Sleep(400 * attempt);
+            }
+        }
+        return enumerate();
     }
 
     private static List<string> EnumerateWithRetry(Func<List<string>> enumerate)
@@ -3202,6 +3572,44 @@ public sealed class CloudSyncEngine : IAsyncDisposable, ILocalSide
     /// </summary>
     private readonly ConcurrentDictionary<string, object> _pinLocks = new(StringComparer.OrdinalIgnoreCase);
 
+    private bool TryRepairCorruptFileForHydration(string localPath, string relative)
+    {
+        var row = _store.GetByLocalPath(localPath) ?? _store.GetByRemotePath(relative);
+        if (row is null || row.IsDirectory)
+        {
+            return false;
+        }
+
+        if (!_placeholders.StripCorruptReparsePoint(localPath))
+        {
+            return false;
+        }
+
+        if (CloudPlaceholderService.HasLocalData(localPath))
+        {
+            return _placeholders.ConvertToPlaceholder(
+                localPath,
+                CloudPlaceholderService.BuildFileIdentity(row.RemotePath),
+                markInSync: true,
+                enableOnDemandPopulation: false);
+        }
+
+        try
+        {
+            _providerWrites[localPath] = DateTimeOffset.UtcNow;
+            File.Delete(localPath);
+            DateTimeOffset? modifiedUtc = DateTimeOffset.TryParse(row.ModifiedUtc, out var parsed) ? parsed : null;
+            var result = _placeholders.CreatePlaceholders(
+                _syncRootPath,
+                [new RcloneItemMetadata(row.RemotePath, relative, row.Size, modifiedUtc, IsDirectory: false)]);
+            return result.Created == 1 && result.Failed == 0;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
     private void ApplyPinState(string localPath, bool keepLocal)
     {
         lock (_pinLocks.GetOrAdd(localPath, _ => new object()))
@@ -3231,6 +3639,11 @@ public sealed class CloudSyncEngine : IAsyncDisposable, ILocalSide
             }
             _providerWrites[localPath] = DateTimeOffset.UtcNow;
             var hr = _placeholders.Hydrate(localPath);
+            if (hr == unchecked((int)0x8007016B) && TryRepairCorruptFileForHydration(localPath, relative))
+            {
+                _providerWrites[localPath] = DateTimeOffset.UtcNow;
+                hr = _placeholders.Hydrate(localPath);
+            }
             _log?.Invoke(CfApi.Succeeded(hr)
                 ? $"Always keep on this device: downloaded '{relative}'."
                 : $"Always keep on this device: could not download '{relative}': {HResult.Describe(hr)}.");

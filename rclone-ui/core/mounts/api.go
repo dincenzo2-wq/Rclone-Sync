@@ -57,6 +57,11 @@ func (a *API) Support(ctx context.Context) (Support, error) {
 	return late.Call(ctx, a.s, func(s *Service) (Support, error) { return s.Support().localized(), nil })
 }
 
+// DriveLetters lists Windows drive letters D:..Z: and whether each is in use.
+func (a *API) DriveLetters(ctx context.Context) ([]DriveLetterInfo, error) {
+	return late.Call(ctx, a.s, func(s *Service) ([]DriveLetterInfo, error) { return s.DriveLetters(), nil })
+}
+
 // InstallWinFsp installs WinFsp with the installer next to the app, when Support says it can.
 // Windows asks the user for administrator rights, and the error is canceled when they say no.
 func (a *API) InstallWinFsp(ctx context.Context) error {

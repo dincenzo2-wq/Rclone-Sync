@@ -96,6 +96,18 @@ type cfStatus struct {
 		Sending int `json:"Sending"`
 		Waiting int `json:"Waiting"`
 	} `json:"Activity"`
+	Preindex *struct {
+		State          string `json:"State"`
+		ItemsIndexed   int64  `json:"ItemsIndexed"`
+		FilesIndexed   int64  `json:"FilesIndexed"`
+		FoldersIndexed int64  `json:"FoldersIndexed"`
+		FoldersPending int    `json:"FoldersPending"`
+		ErrorsCount    int    `json:"ErrorsCount"`
+		FailedFolders  []struct {
+			Path   string `json:"Path"`
+			Reason string `json:"Reason"`
+		} `json:"FailedFolders"`
+	} `json:"Preindex"`
 }
 
 func sendCloudFilesCommand(ctx context.Context, syncRoot, cmd string) ([]byte, error) {
@@ -164,6 +176,32 @@ func cloudFilesPending(ctx context.Context, syncRoot string) int {
 		return 0
 	}
 	return st.Activity.Sending + st.Activity.Waiting
+}
+
+func cloudFilesPreindex(ctx context.Context, syncRoot string) *CloudFilesPreindex {
+	st, err := queryCloudFilesStatus(ctx, syncRoot)
+	if err != nil || st.Preindex == nil {
+		return nil
+	}
+	var failed []CloudFilesPreindexError
+	if len(st.Preindex.FailedFolders) > 0 {
+		failed = make([]CloudFilesPreindexError, 0, len(st.Preindex.FailedFolders))
+		for _, item := range st.Preindex.FailedFolders {
+			failed = append(failed, CloudFilesPreindexError{
+				Path:   item.Path,
+				Reason: item.Reason,
+			})
+		}
+	}
+	return &CloudFilesPreindex{
+		State:          st.Preindex.State,
+		ItemsIndexed:   st.Preindex.ItemsIndexed,
+		FilesIndexed:   st.Preindex.FilesIndexed,
+		FoldersIndexed: st.Preindex.FoldersIndexed,
+		FoldersPending: st.Preindex.FoldersPending,
+		ErrorsCount:    st.Preindex.ErrorsCount,
+		FailedFolders:  failed,
+	}
 }
 
 func cloudFilesTransfers(ctx context.Context, syncRoot string) (CloudFilesTransfers, error) {

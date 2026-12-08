@@ -274,7 +274,7 @@ func TestUpdatePortable(t *testing.T) {
 	handed := false
 	c.appRunning = func() bool { return true }
 	c.handOff = func(context.Context, string, Channel) error { handed = true; return nil }
-	page := "https://github.com/rclone/rclone-ui/releases/tag/v4.0.2"
+	page := "https://github.com/dincenzo2-wq/Rclone-Sync/releases/tag/v4.0.2"
 
 	if code := c.run(t, "--check"); code != 0 {
 		t.Fatalf("--check = %d", code)

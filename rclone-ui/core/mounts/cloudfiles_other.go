@@ -35,6 +35,8 @@ func cloudFilesTransfers(context.Context, string) (CloudFilesTransfers, error) {
 	return CloudFilesTransfers{}, nil
 }
 
+func cloudFilesPreindex(context.Context, string) *CloudFilesPreindex { return nil }
+
 func cloudFilesLogs(int) []CloudFilesLogEntry {
 	return []CloudFilesLogEntry{}
 }

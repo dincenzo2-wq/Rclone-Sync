@@ -85,7 +85,31 @@ type CloudFilesTransfer struct {
 	RetryAt    string   `json:"retryAt,omitempty"`
 }
 
+type CloudFilesPreindexError struct {
+	Path   string `json:"path"`
+	Reason string `json:"reason"`
+}
+
+type CloudFilesPreindex struct {
+	MountID        string                    `json:"mountId"`
+	Source         string                    `json:"source"`
+	MountPoint     string                    `json:"mountPoint"`
+	State          string                    `json:"state"`
+	ItemsIndexed   int64                     `json:"itemsIndexed"`
+	FilesIndexed   int64                     `json:"filesIndexed"`
+	FoldersIndexed int64                     `json:"foldersIndexed"`
+	FoldersPending int                       `json:"foldersPending"`
+	ErrorsCount    int                       `json:"errorsCount,omitempty"`
+	FailedFolders  []CloudFilesPreindexError `json:"failedFolders,omitempty"`
+}
+
+type DriveLetterInfo struct {
+	Letter string `json:"letter"`
+	Used   bool   `json:"used"`
+}
+
 type CloudFilesTransfers struct {
-	Active []CloudFilesTransfer `json:"active"`
-	Recent []CloudFilesTransfer `json:"recent"`
+	Active   []CloudFilesTransfer `json:"active"`
+	Recent   []CloudFilesTransfer `json:"recent"`
+	Preindex []CloudFilesPreindex `json:"preindex"`
 }

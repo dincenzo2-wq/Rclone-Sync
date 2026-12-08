@@ -147,6 +147,14 @@ public sealed class SqliteMetadataStore
             );
         ";
         transfersTable.ExecuteNonQuery();
+
+        using var preindexTable = connection.CreateCommand();
+        preindexTable.CommandText = @"
+            CREATE TABLE IF NOT EXISTS PreindexQueue (
+                RelativePath TEXT PRIMARY KEY
+            );
+        ";
+        preindexTable.ExecuteNonQuery();
     }
 
     private static void EnsureColumn(SqliteConnection connection, string name, string definition)
@@ -694,6 +702,192 @@ public sealed class SqliteMetadataStore
         command.CommandText = "DELETE FROM PendingChanges WHERE Id = @id;";
         command.Parameters.AddWithValue("@id", id);
         command.ExecuteNonQuery();
+    }
+
+    public string GetPreindexStatus()
+    {
+        using var connection = Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT Value FROM Config WHERE Key = 'preindex_v2_status';";
+        return command.ExecuteScalar() as string ?? string.Empty;
+    }
+
+    public long GetPreindexCount()
+    {
+        return GetPreindexConfigLong("preindex_v2_count");
+    }
+
+    public long GetPreindexFilesCount()
+    {
+        return GetPreindexConfigLong("preindex_v2_files");
+    }
+
+    public long GetPreindexFoldersCount()
+    {
+        return GetPreindexConfigLong("preindex_v2_folders");
+    }
+
+    public int GetPreindexPendingCount()
+    {
+        using var connection = Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM PreindexQueue;";
+        return Convert.ToInt32(command.ExecuteScalar() ?? 0, CultureInfo.InvariantCulture);
+    }
+
+    private long GetPreindexConfigLong(string key)
+    {
+        using var connection = Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT Value FROM Config WHERE Key = @k;";
+        command.Parameters.AddWithValue("@k", key);
+        return long.TryParse(command.ExecuteScalar() as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out var count)
+            ? count
+            : 0;
+    }
+
+    public IReadOnlyList<string> LoadOrStartPreindex(string rootRelativePath)
+    {
+        using var connection = Open();
+        using var tx = connection.BeginTransaction();
+
+        string status;
+        using (var get = connection.CreateCommand())
+        {
+            get.Transaction = tx;
+            get.CommandText = "SELECT Value FROM Config WHERE Key = 'preindex_v2_status';";
+            status = get.ExecuteScalar() as string ?? string.Empty;
+        }
+
+        if (string.Equals(status, "done", StringComparison.Ordinal))
+        {
+            long existingCount = 0;
+            using (var getCount = connection.CreateCommand())
+            {
+                getCount.Transaction = tx;
+                getCount.CommandText = "SELECT Value FROM Config WHERE Key = 'preindex_v2_count';";
+                long.TryParse(getCount.ExecuteScalar() as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out existingCount);
+            }
+            if (existingCount > 0)
+            {
+                tx.Commit();
+                return [];
+            }
+            status = string.Empty;
+        }
+
+        var items = new List<string>();
+        if (string.Equals(status, "running", StringComparison.Ordinal))
+        {
+            using var read = connection.CreateCommand();
+            read.Transaction = tx;
+            read.CommandText = "SELECT RelativePath FROM PreindexQueue;";
+            using var reader = read.ExecuteReader();
+            while (reader.Read())
+            {
+                items.Add(reader.GetString(0));
+            }
+        }
+
+        if (items.Count == 0)
+        {
+            using (var clear = connection.CreateCommand())
+            {
+                clear.Transaction = tx;
+                clear.CommandText = "DELETE FROM PreindexQueue;";
+                clear.ExecuteNonQuery();
+            }
+            using (var seed = connection.CreateCommand())
+            {
+                seed.Transaction = tx;
+                seed.CommandText = "INSERT OR IGNORE INTO PreindexQueue (RelativePath) VALUES (@p);";
+                seed.Parameters.AddWithValue("@p", rootRelativePath);
+                seed.ExecuteNonQuery();
+            }
+            using (var setStatus = connection.CreateCommand())
+            {
+                setStatus.Transaction = tx;
+                setStatus.CommandText = @"
+                    INSERT OR REPLACE INTO Config (Key, Value) VALUES ('preindex_v2_status', 'running');
+                    INSERT OR REPLACE INTO Config (Key, Value) VALUES ('preindex_v2_count', '0');
+                    INSERT OR REPLACE INTO Config (Key, Value) VALUES ('preindex_v2_files', '0');
+                    INSERT OR REPLACE INTO Config (Key, Value) VALUES ('preindex_v2_folders', '0');
+                ";
+                setStatus.ExecuteNonQuery();
+            }
+            items.Add(rootRelativePath);
+        }
+
+        tx.Commit();
+        return items;
+    }
+
+    public void CheckpointPreindex(
+        string completedRelativePath,
+        IReadOnlyList<string> discoveredSubDirs,
+        long totalItemsCount,
+        long filesCount,
+        long foldersCount)
+    {
+        using var connection = Open();
+        using var tx = connection.BeginTransaction();
+
+        using (var del = connection.CreateCommand())
+        {
+            del.Transaction = tx;
+            del.CommandText = "DELETE FROM PreindexQueue WHERE RelativePath = @p;";
+            del.Parameters.AddWithValue("@p", completedRelativePath);
+            del.ExecuteNonQuery();
+        }
+
+        if (discoveredSubDirs.Count > 0)
+        {
+            using var ins = connection.CreateCommand();
+            ins.Transaction = tx;
+            ins.CommandText = "INSERT OR IGNORE INTO PreindexQueue (RelativePath) VALUES (@p);";
+            var p = ins.Parameters.Add("@p", SqliteType.Text);
+            foreach (var sub in discoveredSubDirs)
+            {
+                p.Value = sub;
+                ins.ExecuteNonQuery();
+            }
+        }
+
+        using (var cnt = connection.CreateCommand())
+        {
+            cnt.Transaction = tx;
+            cnt.CommandText = @"
+                INSERT OR REPLACE INTO Config (Key, Value) VALUES ('preindex_v2_count', @c);
+                INSERT OR REPLACE INTO Config (Key, Value) VALUES ('preindex_v2_files', @f);
+                INSERT OR REPLACE INTO Config (Key, Value) VALUES ('preindex_v2_folders', @d);
+            ";
+            cnt.Parameters.AddWithValue("@c", totalItemsCount.ToString(CultureInfo.InvariantCulture));
+            cnt.Parameters.AddWithValue("@f", filesCount.ToString(CultureInfo.InvariantCulture));
+            cnt.Parameters.AddWithValue("@d", foldersCount.ToString(CultureInfo.InvariantCulture));
+            cnt.ExecuteNonQuery();
+        }
+
+        tx.Commit();
+    }
+
+    public void CompletePreindex(long totalItemsCount, long filesCount, long foldersCount)
+    {
+        using var connection = Open();
+        using var tx = connection.BeginTransaction();
+        using var cmd = connection.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = @"
+            DELETE FROM PreindexQueue;
+            INSERT OR REPLACE INTO Config (Key, Value) VALUES ('preindex_v2_status', 'done');
+            INSERT OR REPLACE INTO Config (Key, Value) VALUES ('preindex_v2_count', @c);
+            INSERT OR REPLACE INTO Config (Key, Value) VALUES ('preindex_v2_files', @f);
+            INSERT OR REPLACE INTO Config (Key, Value) VALUES ('preindex_v2_folders', @d);
+        ";
+        cmd.Parameters.AddWithValue("@c", totalItemsCount.ToString(CultureInfo.InvariantCulture));
+        cmd.Parameters.AddWithValue("@f", filesCount.ToString(CultureInfo.InvariantCulture));
+        cmd.Parameters.AddWithValue("@d", foldersCount.ToString(CultureInfo.InvariantCulture));
+        cmd.ExecuteNonQuery();
+        tx.Commit();
     }
 }
 

@@ -29,12 +29,12 @@ const (
 // release in BetaListURL. That list is GitHub's API, which answers 60 requests an hour for each
 // network address. ReleaseFeedURL's {version} has no leading "v".
 const (
-	FeedURL        = "https://github.com/rclone/rclone-ui/releases/latest/download/" + FeedName
-	ReleaseFeedURL = "https://github.com/rclone/rclone-ui/releases/download/v{version}/" + FeedName
-	BetaListURL    = "https://api.github.com/repos/rclone/rclone-ui/releases?per_page=10"
+	FeedURL        = "https://github.com/dincenzo2-wq/Rclone-Sync/releases/latest/download/" + FeedName
+	ReleaseFeedURL = "https://github.com/dincenzo2-wq/Rclone-Sync/releases/download/v{version}/" + FeedName
+	BetaListURL    = "https://api.github.com/repos/dincenzo2-wq/Rclone-Sync/releases?per_page=10"
 )
 
-const ReleasesList = "https://github.com/rclone/rclone-ui/releases"
+const ReleasesList = "https://github.com/dincenzo2-wq/Rclone-Sync/releases"
 
 const PortableNote = "This is a portable copy of Rclone UI, which doesn't update itself. Download the new release's portable zip, and replace rcui.exe, winfsp.msi and the bin folder with the ones in it. Your data folder and rclone.conf stay as they are."
 

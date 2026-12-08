@@ -35,6 +35,7 @@ type Groups struct {
 	CloudFilesPinParallelism   int                      `json:"cloudFilesPinParallelism,omitempty"`
 	CloudFilesParallelUploads  int                      `json:"cloudFilesParallelUploads,omitempty"`
 	CloudFilesPollSeconds      int                      `json:"cloudFilesPollSeconds,omitempty"`
+	CacheDir                   string                   `json:"cacheDir,omitempty"`
 	Remotes                    map[string]catalog.Group `json:"remotes,omitempty"`
 }
 

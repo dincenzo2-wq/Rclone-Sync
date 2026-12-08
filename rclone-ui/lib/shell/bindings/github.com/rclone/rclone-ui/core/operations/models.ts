@@ -344,6 +344,7 @@ export class Groups {
     "cloudFilesPinParallelism"?: number;
     "cloudFilesParallelUploads"?: number;
     "cloudFilesPollSeconds"?: number;
+    "cacheDir"?: string;
     "remotes"?: { [_ in string]?: catalog$0.Group };
 
     /** Creates a new Groups instance. */
@@ -367,7 +368,7 @@ export class Groups {
         const $$createField8_0 = $$createType28;
         const $$createField9_0 = $$createType28;
         const $$createField10_0 = $$createType31;
-        const $$createField16_0 = $$createType32;
+        const $$createField17_0 = $$createType32;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("copy" in $$parsedSource) {
             $$parsedSource["copy"] = $$createField0_0($$parsedSource["copy"]);
@@ -403,7 +404,7 @@ export class Groups {
             $$parsedSource["outer"] = $$createField10_0($$parsedSource["outer"]);
         }
         if ("remotes" in $$parsedSource) {
-            $$parsedSource["remotes"] = $$createField16_0($$parsedSource["remotes"]);
+            $$parsedSource["remotes"] = $$createField17_0($$parsedSource["remotes"]);
         }
         return new Groups($$parsedSource as Partial<Groups>);
     }

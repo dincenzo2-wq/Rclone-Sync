@@ -166,6 +166,86 @@ export class CloudFilesLogEntry {
     }
 }
 
+export class CloudFilesPreindex {
+    "mountId": string;
+    "source": string;
+    "mountPoint": string;
+    "state": string;
+    "itemsIndexed": number;
+    "filesIndexed": number;
+    "foldersIndexed": number;
+    "foldersPending": number;
+    "errorsCount"?: number;
+    "failedFolders"?: CloudFilesPreindexError[];
+
+    /** Creates a new CloudFilesPreindex instance. */
+    constructor($$source: Partial<CloudFilesPreindex> = {}) {
+        if (!("mountId" in $$source)) {
+            this["mountId"] = "";
+        }
+        if (!("source" in $$source)) {
+            this["source"] = "";
+        }
+        if (!("mountPoint" in $$source)) {
+            this["mountPoint"] = "";
+        }
+        if (!("state" in $$source)) {
+            this["state"] = "";
+        }
+        if (!("itemsIndexed" in $$source)) {
+            this["itemsIndexed"] = 0;
+        }
+        if (!("filesIndexed" in $$source)) {
+            this["filesIndexed"] = 0;
+        }
+        if (!("foldersIndexed" in $$source)) {
+            this["foldersIndexed"] = 0;
+        }
+        if (!("foldersPending" in $$source)) {
+            this["foldersPending"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new CloudFilesPreindex instance from a string or object.
+     */
+    static createFrom($$source: any = {}): CloudFilesPreindex {
+        const $$createField9_0 = $$createType2;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("failedFolders" in $$parsedSource) {
+            $$parsedSource["failedFolders"] = $$createField9_0($$parsedSource["failedFolders"]);
+        }
+        return new CloudFilesPreindex($$parsedSource as Partial<CloudFilesPreindex>);
+    }
+}
+
+export class CloudFilesPreindexError {
+    "path": string;
+    "reason": string;
+
+    /** Creates a new CloudFilesPreindexError instance. */
+    constructor($$source: Partial<CloudFilesPreindexError> = {}) {
+        if (!("path" in $$source)) {
+            this["path"] = "";
+        }
+        if (!("reason" in $$source)) {
+            this["reason"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new CloudFilesPreindexError instance from a string or object.
+     */
+    static createFrom($$source: any = {}): CloudFilesPreindexError {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new CloudFilesPreindexError($$parsedSource as Partial<CloudFilesPreindexError>);
+    }
+}
+
 export class CloudFilesTransfer {
     "mountId": string;
     "source": string;
@@ -226,6 +306,7 @@ export class CloudFilesTransfer {
 export class CloudFilesTransfers {
     "active": CloudFilesTransfer[];
     "recent": CloudFilesTransfer[];
+    "preindex": CloudFilesPreindex[];
 
     /** Creates a new CloudFilesTransfers instance. */
     constructor($$source: Partial<CloudFilesTransfers> = {}) {
@@ -235,6 +316,9 @@ export class CloudFilesTransfers {
         if (!("recent" in $$source)) {
             this["recent"] = [];
         }
+        if (!("preindex" in $$source)) {
+            this["preindex"] = [];
+        }
 
         Object.assign(this, $$source);
     }
@@ -243,8 +327,9 @@ export class CloudFilesTransfers {
      * Creates a new CloudFilesTransfers instance from a string or object.
      */
     static createFrom($$source: any = {}): CloudFilesTransfers {
-        const $$createField0_0 = $$createType2;
-        const $$createField1_0 = $$createType2;
+        const $$createField0_0 = $$createType4;
+        const $$createField1_0 = $$createType4;
+        const $$createField2_0 = $$createType6;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("active" in $$parsedSource) {
             $$parsedSource["active"] = $$createField0_0($$parsedSource["active"]);
@@ -252,7 +337,35 @@ export class CloudFilesTransfers {
         if ("recent" in $$parsedSource) {
             $$parsedSource["recent"] = $$createField1_0($$parsedSource["recent"]);
         }
+        if ("preindex" in $$parsedSource) {
+            $$parsedSource["preindex"] = $$createField2_0($$parsedSource["preindex"]);
+        }
         return new CloudFilesTransfers($$parsedSource as Partial<CloudFilesTransfers>);
+    }
+}
+
+export class DriveLetterInfo {
+    "letter": string;
+    "used": boolean;
+
+    /** Creates a new DriveLetterInfo instance. */
+    constructor($$source: Partial<DriveLetterInfo> = {}) {
+        if (!("letter" in $$source)) {
+            this["letter"] = "";
+        }
+        if (!("used" in $$source)) {
+            this["used"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new DriveLetterInfo instance from a string or object.
+     */
+    static createFrom($$source: any = {}): DriveLetterInfo {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new DriveLetterInfo($$parsedSource as Partial<DriveLetterInfo>);
     }
 }
 
@@ -356,7 +469,7 @@ export class StoppedRow {
      * Creates a new StoppedRow instance from a string or object.
      */
     static createFrom($$source: any = {}): StoppedRow {
-        const $$createField3_0 = $$createType3;
+        const $$createField3_0 = $$createType7;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("args" in $$parsedSource) {
             $$parsedSource["args"] = $$createField3_0($$parsedSource["args"]);
@@ -413,6 +526,10 @@ export class Support {
 
 // Private type creation functions
 const $$createType0 = operations$0.Groups.createFrom;
-const $$createType1 = CloudFilesTransfer.createFrom;
+const $$createType1 = CloudFilesPreindexError.createFrom;
 const $$createType2 = $Create.Array($$createType1);
-const $$createType3 = operations$0.MountArgs.createFrom;
+const $$createType3 = CloudFilesTransfer.createFrom;
+const $$createType4 = $Create.Array($$createType3);
+const $$createType5 = CloudFilesPreindex.createFrom;
+const $$createType6 = $Create.Array($$createType5);
+const $$createType7 = operations$0.MountArgs.createFrom;

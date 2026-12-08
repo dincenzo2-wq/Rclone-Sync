@@ -47,7 +47,7 @@ func TestPortableDoesNotUpdateItself(t *testing.T) {
 	if _, err := e.Install(context.Background(), &Artifact{Path: "/nonexistent", Kind: KindNSIS}); !errors.Is(err, ErrCantSelfUpdate) {
 		t.Errorf("Install = %v, want ErrCantSelfUpdate", err)
 	}
-	if got, want := ReleasePage("v4.0.2"), "https://github.com/rclone/rclone-ui/releases/tag/v4.0.2"; got != want {
+	if got, want := ReleasePage("v4.0.2"), "https://github.com/dincenzo2-wq/Rclone-Sync/releases/tag/v4.0.2"; got != want {
 		t.Errorf("ReleasePage = %q, want %q", got, want)
 	}
 }

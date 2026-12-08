@@ -21,7 +21,7 @@ import {
 import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import type { Mounts, Operations } from '../../../lib/core/types'
 import { formatErrorMessage, refusedFields } from '../../../lib/errors'
-import { saveAutomount } from '../../../lib/mounts'
+import { saveAutomount, useDriveLetters } from '../../../lib/mounts'
 import { pathProblem } from '../../../lib/paths'
 import { useRemoteNames } from '../../../lib/remotes'
 import { homeDir, platform } from '../../../lib/shell'
@@ -156,6 +156,8 @@ export default function AutomountDrawer({
     const [cfPollSeconds, setCfPollSeconds] = useState<number>(
         automount?.options?.cloudFilesPollSeconds ?? 30
     )
+    const [cacheDir, setCacheDir] = useState<string>(automount?.options?.cacheDir ?? '')
+    const driveLetters = useDriveLetters(isOpen && windows && !cloudFiles)
     const optionState = useOptionGroups({
         operation: 'mount',
         groups: GROUPS,
@@ -185,7 +187,8 @@ export default function AutomountDrawer({
     const edited =
         optionState.edited ||
         JSON.stringify(form) !== JSON.stringify(initial) ||
-        cloudFiles !== Boolean(automount?.options?.cloudFiles)
+        cloudFiles !== Boolean(automount?.options?.cloudFiles) ||
+        cacheDir !== (automount?.options?.cacheDir ?? '')
     const unsaved = useUnsavedChanges(isOpen && edited)
     useReportEdited(isOpen && edited)
     const requestClose = useCallback(async () => {
@@ -247,6 +250,7 @@ export default function AutomountDrawer({
         options.cloudFilesPinParallelism = cloudFiles && windows ? cfPinParallelism : undefined
         options.cloudFilesParallelUploads = cloudFiles && windows ? cfParallelUploads : undefined
         options.cloudFilesPollSeconds = cloudFiles && windows ? cfPollSeconds : undefined
+        options.cacheDir = !cloudFiles && cacheDir.trim() ? cacheDir.trim() : undefined
         save.mutate({
             id: automount?.id ?? '',
             remote: form.remote,
@@ -392,30 +396,76 @@ export default function AutomountDrawer({
                                 </RouteRow>
                                 <RouteLink tone={MOUNT.tone} />
                                 <RouteRow stop="to" tone={MOUNT.tone}>
-                                    <PathField
-                                        label={t`Mount point`}
-                                        path={form.mountPoint ?? suggestion ?? ''}
-                                        setPath={(path) =>
-                                            change({ mountPoint: path }, 'mountPoint')
-                                        }
-                                        placeholder={
-                                            windows
-                                                ? cloudFiles
-                                                    ? 'Ví dụ F:\\CloudDrive'
-                                                    : t`Next free drive letter`
-                                                : t`The folder to mount the remote at`
-                                        }
-                                        allowedKeys={['LOCAL_FS', 'LOCAL_FS_EXTRA']}
-                                        showFiles={false}
-                                        problemOf={(path) =>
-                                            cloudFiles
-                                                ? cloudFilesPathProblem(path, windows, pathProblem)
-                                                : isDrive(path, windows)
-                                                  ? undefined
-                                                  : pathProblem(path)
-                                        }
-                                        bare={true}
-                                    />
+                                    {windows && !cloudFiles ? (
+                                        <div className="flex flex-col gap-1 px-3 py-2">
+                                            <Select
+                                                label="Ký tự ổ đĩa ảo (WinFsp)"
+                                                size="sm"
+                                                selectedKeys={[
+                                                    form.mountPoint && isDrive(form.mountPoint, true)
+                                                        ? form.mountPoint.toUpperCase()
+                                                        : 'AUTO',
+                                                ]}
+                                                disabledKeys={driveLetters
+                                                    .filter(
+                                                        (d) =>
+                                                            d.used &&
+                                                            d.letter.toUpperCase() !==
+                                                                (automount?.mountPoint ?? '').toUpperCase()
+                                                    )
+                                                    .map((d) => d.letter)}
+                                                onSelectionChange={(keys) => {
+                                                    const picked = Array.from(keys)[0]
+                                                    if (typeof picked !== 'string') return
+                                                    change(
+                                                        {
+                                                            mountPoint:
+                                                                picked === 'AUTO' ? '' : picked,
+                                                        },
+                                                        'mountPoint'
+                                                    )
+                                                }}
+                                            >
+                                                {[
+                                                    <SelectItem key="AUTO">
+                                                        Tự động (ổ trống tiếp theo)
+                                                    </SelectItem>,
+                                                    ...driveLetters.map((d) => (
+                                                        <SelectItem key={d.letter}>
+                                                            {d.used
+                                                                ? `${d.letter} (Đang dùng)`
+                                                                : `${d.letter} (Trống)`}
+                                                        </SelectItem>
+                                                    )),
+                                                ]}
+                                            </Select>
+                                        </div>
+                                    ) : (
+                                        <PathField
+                                            label={t`Mount point`}
+                                            path={form.mountPoint ?? suggestion ?? ''}
+                                            setPath={(path) =>
+                                                change({ mountPoint: path }, 'mountPoint')
+                                            }
+                                            placeholder={
+                                                windows
+                                                    ? cloudFiles
+                                                        ? 'Ví dụ F:\\CloudDrive'
+                                                        : t`Next free drive letter`
+                                                    : t`The folder to mount the remote at`
+                                            }
+                                            allowedKeys={['LOCAL_FS', 'LOCAL_FS_EXTRA']}
+                                            showFiles={false}
+                                            problemOf={(path) =>
+                                                cloudFiles
+                                                    ? cloudFilesPathProblem(path, windows, pathProblem)
+                                                    : isDrive(path, windows)
+                                                      ? undefined
+                                                      : pathProblem(path)
+                                            }
+                                            bare={true}
+                                        />
+                                    )}
                                     {refused.mountPoint && (
                                         <p className="px-3 pb-2 text-tiny text-danger">
                                             {refused.mountPoint}
@@ -836,6 +886,111 @@ export default function AutomountDrawer({
                                     <SelectItem key="100G">100 GB (Dựng phim lớn)</SelectItem>
                                     <SelectItem key="off">Không giới hạn</SelectItem>
                                 </Select>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-4 pt-3 border-t border-default-200/60 dark:border-white/[0.06]">
+                                <div className="flex flex-col gap-0.5">
+                                    <span className="font-medium text-small">
+                                        Thời gian giữ Cache (tự giải phóng)
+                                    </span>
+                                    <span className="text-xs text-default-500">
+                                        File không mở lại sau thời gian này sẽ tự xóa khỏi ổ cứng.
+                                    </span>
+                                </div>
+                                <Select
+                                    aria-label="Thời gian giữ Cache"
+                                    size="sm"
+                                    className="w-56 shrink-0"
+                                    selectedKeys={[
+                                        String(groups.vfs.options.vfs_cache_max_age ?? '1h'),
+                                    ]}
+                                    onSelectionChange={(keys) => {
+                                        const val = Array.from(keys)[0]
+                                        if (typeof val !== 'string') return
+                                        const next = {
+                                            ...groups.vfs.options,
+                                            vfs_cache_max_age: val,
+                                        }
+                                        groups.vfs.setJsonString(JSON.stringify(next, null, 2))
+                                        clearGroup('vfs')
+                                    }}
+                                >
+                                    <SelectItem key="1h">1 giờ (Mặc định)</SelectItem>
+                                    <SelectItem key="6h">6 giờ</SelectItem>
+                                    <SelectItem key="24h">24 giờ (1 ngày)</SelectItem>
+                                    <SelectItem key="72h">3 ngày</SelectItem>
+                                    <SelectItem key="168h">7 ngày</SelectItem>
+                                    <SelectItem key="720h">30 ngày</SelectItem>
+                                    <SelectItem key="8760h">1 năm (Giữ lâu dài)</SelectItem>
+                                </Select>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-4 pt-3 border-t border-default-200/60 dark:border-white/[0.06]">
+                                <div className="flex flex-col gap-0.5">
+                                    <span className="font-medium text-small">
+                                        Giữ trống tối thiểu trên ổ chứa Cache
+                                    </span>
+                                    <span className="text-xs text-default-500">
+                                        Khi ổ cứng còn trống dưới mức này sẽ tự dọn cache cũ ngay.
+                                    </span>
+                                </div>
+                                <Select
+                                    aria-label="Giữ trống tối thiểu"
+                                    size="sm"
+                                    className="w-56 shrink-0"
+                                    selectedKeys={[
+                                        String(
+                                            groups.vfs.options.vfs_cache_min_free_space ?? 'off'
+                                        ),
+                                    ]}
+                                    onSelectionChange={(keys) => {
+                                        const val = Array.from(keys)[0]
+                                        if (typeof val !== 'string') return
+                                        const next = {
+                                            ...groups.vfs.options,
+                                            vfs_cache_min_free_space: val,
+                                        }
+                                        groups.vfs.setJsonString(JSON.stringify(next, null, 2))
+                                        clearGroup('vfs')
+                                    }}
+                                >
+                                    <SelectItem key="off">Tắt (Mặc định)</SelectItem>
+                                    <SelectItem key="5G">5 GB</SelectItem>
+                                    <SelectItem key="10G">10 GB (Khuyên dùng)</SelectItem>
+                                    <SelectItem key="20G">20 GB</SelectItem>
+                                    <SelectItem key="50G">50 GB</SelectItem>
+                                </Select>
+                            </div>
+
+                            <div className="flex flex-col gap-1.5 pt-3 border-t border-default-200/60 dark:border-white/[0.06]">
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="flex flex-col gap-0.5">
+                                        <span className="font-medium text-small">
+                                            Vị trí lưu bộ nhớ đệm (Cache)
+                                        </span>
+                                        <span className="text-xs text-default-500">
+                                            Để trống sẽ lưu mặc định trên ổ C:. Nên chọn ổ SSD/HDD rộng hơn.
+                                        </span>
+                                    </div>
+                                    {cacheDir && (
+                                        <Button
+                                            size="sm"
+                                            variant="light"
+                                            onPress={() => setCacheDir('')}
+                                        >
+                                            Mặc định
+                                        </Button>
+                                    )}
+                                </div>
+                                <PathField
+                                    label=""
+                                    path={cacheDir}
+                                    setPath={setCacheDir}
+                                    placeholder="Mặc định (AppData trên ổ C:) — vd: D:\RcloneCache"
+                                    allowedKeys={['LOCAL_FS', 'LOCAL_FS_EXTRA']}
+                                    showFiles={false}
+                                    bare={false}
+                                />
                             </div>
 
                             <div className="flex items-center justify-between gap-4 pt-3 border-t border-default-200/60 dark:border-white/[0.06]">

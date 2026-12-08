@@ -112,6 +112,9 @@ func MountCommand(a MountArgs, env MountEnv) (Mount, error) {
 		command = "mount"
 	}
 	cacheDir := filepath.Join(env.CacheRoot, "vfs", hex.EncodeToString(sum[:8]))
+	if custom := strings.TrimSpace(a.Options.CacheDir); custom != "" {
+		cacheDir = filepath.Clean(custom)
+	}
 	args = append(args, "--cache-dir="+cacheDir)
 	own := []blockGroup{
 		{GroupMount, mountOptions, []string{GroupMount}},

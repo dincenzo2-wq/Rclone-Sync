@@ -46,6 +46,8 @@ public sealed class CloudPlaceholderService
     private const uint FILE_ATTRIBUTE_DIRECTORY = 0x00000010;
     private const uint FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS = 0x00400000;
     private const int HRESULT_ALREADY_EXISTS = unchecked((int)0x800700B7);
+    private const int ERROR_CLOUD_FILE_METADATA_CORRUPT = 363;
+    private const int HRESULT_CLOUD_FILE_METADATA_CORRUPT = unchecked((int)0x8007016B);
 
     /// <summary>Identity blob attached to every placeholder; this is what cfapi hands back in callbacks.</summary>
     public static byte[] BuildFileIdentity(string remotePath) => Encoding.UTF8.GetBytes(remotePath);
@@ -493,7 +495,8 @@ public sealed class CloudPlaceholderService
 
     private (int Created, int Failed, List<string> Errors) CreateBatch(
         string directoryPath,
-        IReadOnlyList<PlaceholderEntry> batch)
+        IReadOnlyList<PlaceholderEntry> batch,
+        bool allowRepair = true)
     {
         var infos = new CF_PLACEHOLDER_CREATE_INFO[batch.Count];
         var allocations = new List<IntPtr>(batch.Count);
@@ -542,10 +545,25 @@ public sealed class CloudPlaceholderService
                 {
                     if (present)
                     {
-                        // Already present means a previous run created the
-                        // placeholder; the namespace is already in the desired
-                        // state, so treat it as created.
-                        created++;
+                        if (itemResult == HRESULT_ALREADY_EXISTS && allowRepair && HasCorruptCloudMetadata(localPath))
+                        {
+                            if (RepairCorruptPlaceholder(directoryPath, batch[i], localPath))
+                            {
+                                created++;
+                            }
+                            else
+                            {
+                                failed++;
+                                errors.Add($"{infos[i].RelativeFileName}: corrupt cloud metadata could not be repaired.");
+                            }
+                        }
+                        else
+                        {
+                            // Already present means a previous run created the
+                            // placeholder; the namespace is already in the desired
+                            // state, so treat it as created.
+                            created++;
+                        }
                     }
                     else
                     {
@@ -789,6 +807,146 @@ public sealed class CloudPlaceholderService
         }
     }
 
+    /// <summary>
+    /// Checks whether an existing file or folder has corrupted Cloud Files
+    /// reparse metadata (Win32 error 363 / HRESULT 0x8007016B).
+    /// </summary>
+    public bool HasCorruptCloudMetadata(string localPath)
+    {
+        if (!CloudFilesCapability.Current.IsSupported ||
+            (!File.Exists(localPath) && !Directory.Exists(localPath)))
+        {
+            return false;
+        }
+
+        var handle = CreateFileW(
+            localPath,
+            FILE_READ_ATTRIBUTES,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+            IntPtr.Zero,
+            OPEN_EXISTING,
+            FILE_FLAG_BACKUP_SEMANTICS,
+            IntPtr.Zero);
+
+        if (handle == INVALID_HANDLE_VALUE)
+        {
+            return Marshal.GetLastWin32Error() == ERROR_CLOUD_FILE_METADATA_CORRUPT;
+        }
+
+        var buffer = Marshal.AllocHGlobal(16384);
+        try
+        {
+            var ok = DeviceIoControl(
+                handle,
+                FSCTL_GET_REPARSE_POINT,
+                IntPtr.Zero,
+                0,
+                buffer,
+                16384,
+                out _,
+                IntPtr.Zero);
+
+            return !ok && Marshal.GetLastWin32Error() == ERROR_CLOUD_FILE_METADATA_CORRUPT;
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
+            CloseHandle(handle);
+        }
+    }
+
+    /// <summary>
+    /// Removes a Cloud Files reparse point from a file or directory using
+    /// FILE_FLAG_OPEN_REPARSE_POINT so cldflt does not reject the open.
+    /// </summary>
+    public bool StripCorruptReparsePoint(string localPath)
+    {
+        if (!CloudFilesCapability.Current.IsSupported)
+        {
+            return false;
+        }
+
+        GetAttributes(localPath, out var attributes, out var reparseTag);
+        if ((attributes & FILE_ATTRIBUTE_REPARSE_POINT) == 0 || reparseTag == 0)
+        {
+            return false;
+        }
+
+        var handle = CreateFileW(
+            localPath,
+            FILE_WRITE_ATTRIBUTES,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+            IntPtr.Zero,
+            OPEN_EXISTING,
+            FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+            IntPtr.Zero);
+
+        if (handle == INVALID_HANDLE_VALUE)
+        {
+            return false;
+        }
+
+        var inBuffer = Marshal.AllocHGlobal(8);
+        try
+        {
+            Marshal.WriteInt32(inBuffer, 0, unchecked((int)reparseTag));
+            Marshal.WriteInt32(inBuffer, 4, 0);
+            return DeviceIoControl(
+                handle,
+                FSCTL_DELETE_REPARSE_POINT,
+                inBuffer,
+                8,
+                IntPtr.Zero,
+                0,
+                out _,
+                IntPtr.Zero);
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(inBuffer);
+            CloseHandle(handle);
+        }
+    }
+
+    private bool RepairCorruptPlaceholder(string directoryPath, PlaceholderEntry entry, string localPath)
+    {
+        if (!StripCorruptReparsePoint(localPath))
+        {
+            return false;
+        }
+
+        if (entry.IsDirectory)
+        {
+            return ConvertToPlaceholder(
+                localPath,
+                BuildFileIdentity(entry.FileIdentity),
+                markInSync: true,
+                enableOnDemandPopulation: true);
+        }
+
+        // Only delete dehydrated / 0-byte-on-disk broken placeholders; never
+        // delete a file that already holds local user data.
+        try
+        {
+            if (HasLocalData(localPath))
+            {
+                return ConvertToPlaceholder(
+                    localPath,
+                    BuildFileIdentity(entry.FileIdentity),
+                    markInSync: true,
+                    enableOnDemandPopulation: false);
+            }
+
+            File.Delete(localPath);
+            var (recreated, failed, _) = CreateBatch(directoryPath, [entry], allowRepair: false);
+            return recreated == 1 && failed == 0;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
     private static long ToFileTime(DateTimeOffset? value) =>
         (value ?? DateTimeOffset.UnixEpoch).UtcDateTime.ToFileTimeUtc();
 
@@ -843,8 +1001,11 @@ public sealed class CloudPlaceholderService
 
     private const uint FILE_ATTRIBUTE_REPARSE_POINT = 0x00000400;
     private const uint FILE_READ_ATTRIBUTES = 0x00000080;
+    private const uint FILE_WRITE_ATTRIBUTES = 0x00000100;
     private const uint WRITE_DAC = 0x00040000;
     private const uint DELETE = 0x00010000;
+    private const uint FSCTL_GET_REPARSE_POINT = 0x000900A8;
+    private const uint FSCTL_DELETE_REPARSE_POINT = 0x000900AC;
     private const uint FILE_SHARE_READ = 0x00000001;
     private const uint FILE_SHARE_WRITE = 0x00000002;
     private const uint FILE_SHARE_DELETE = 0x00000004;
@@ -952,6 +1113,17 @@ public sealed class CloudPlaceholderService
         int fileInformationClass,
         ref FILE_ATTRIBUTE_TAG_INFO fileInformation,
         uint bufferSize);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool DeviceIoControl(
+        IntPtr hDevice,
+        uint dwIoControlCode,
+        IntPtr lpInBuffer,
+        uint nInBufferSize,
+        IntPtr lpOutBuffer,
+        uint nOutBufferSize,
+        out uint lpBytesReturned,
+        IntPtr lpOverlapped);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool CloseHandle(IntPtr handle);
