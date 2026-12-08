@@ -1,0 +1,963 @@
+import {
+    Button,
+    Drawer,
+    DrawerBody,
+    DrawerContent,
+    DrawerFooter,
+    DrawerHeader,
+    Input,
+    Select,
+    SelectItem,
+    Switch,
+    Tooltip,
+} from '@heroui/react'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
+import { useMutation } from '@tanstack/react-query'
+import {
+    ExclamationTriangle as ExclamationTriangleIcon,
+    Folder as FolderIcon,
+} from '@zappicon/react'
+import { useCallback, useEffect, useId, useMemo, useState } from 'react'
+import type { Mounts, Operations } from '../../../lib/core/types'
+import { formatErrorMessage, refusedFields } from '../../../lib/errors'
+import { saveAutomount } from '../../../lib/mounts'
+import { pathProblem } from '../../../lib/paths'
+import { useRemoteNames } from '../../../lib/remotes'
+import { homeDir, platform } from '../../../lib/shell'
+import { drawerContentClass, SheetHeader } from '../../components/list/drawer'
+import { toneButton } from '../../components/look/buttons'
+import { Panel } from '../../components/look/Panel'
+import { SectionTitle } from '../../components/look/SectionTitle'
+import { TIP } from '../../components/look/tip'
+import { CATEGORY_META, OptionsSection } from '../../components/operation/OptionsAccordion'
+import { type GroupKey, OPTION_GROUPS } from '../../components/operation/optionGroups'
+import { useOptionGroups } from '../../components/operation/useOptionGroups'
+import { useOptionItems } from '../../components/operation/useOptionItems'
+import { bareField, PathField, RouteLink, RoutePanel, RouteRow } from '../../components/PathFinder'
+import PathSelector from '../../components/PathSelector'
+import { setActiveDrawerClose, useUnsavedChanges } from '../../components/unsaved'
+import { useReportEdited } from '../../route'
+import { WINDOWS } from '../../routes'
+import {
+    cloudFilesPathProblem,
+    isDrive,
+    isDriveOrRoot,
+    mountPointOf,
+    suggestedCloudFilesPoint,
+    suggestedMountPoint,
+} from '../Mount/mountPoint'
+import { splitSource } from './source'
+
+const GROUPS = ['mount', 'vfs', 'config', 'filter'] as const satisfies readonly GroupKey[]
+
+type Group = (typeof GROUPS)[number]
+
+const LOOK = WINDOWS.automounts
+const MOUNT = WINDOWS.mount
+
+type Field = 'remote' | 'remotePath' | 'mountPoint' | `options.${Group}`
+
+const FIELDS: ReadonlySet<string> = new Set<Field>([
+    'remote',
+    'remotePath',
+    'mountPoint',
+    ...GROUPS.map((group) => `options.${group}` as const),
+])
+
+type Refused = Partial<Record<Field, string>> & { form?: string }
+
+interface Form {
+    remote: string
+    remotePath: string
+    mountPoint: string | undefined
+    enabled: boolean
+}
+
+function formOf(
+    automount: Mounts.AutomountRow | undefined,
+    start: { remote: string; remotePath: string } | undefined
+): Form {
+    return {
+        remote: automount?.remote ?? start?.remote ?? '',
+        remotePath: automount?.remotePath ?? start?.remotePath ?? '',
+        mountPoint: automount?.mountPoint,
+        enabled: automount?.enabled ?? true,
+    }
+}
+
+const PRESETS = [
+    {
+        id: 'smart-sync',
+        title: 'Giống Dropbox Smart Sync',
+        desc: 'Chưa mở tốn 0 MB; mở file nào tự tải cache file đó. Mượt cho dựng phim & tài liệu.',
+        vfs: {
+            vfs_cache_mode: 'full',
+            vfs_cache_max_size: '50G',
+            vfs_read_chunk_size: '64M',
+            buffer_size: '32M',
+            dir_cache_time: '5m',
+        },
+        config: { transfers: 16, checkers: 16 },
+        mount: { read_only: false },
+    },
+    {
+        id: 'office',
+        title: 'Nhẹ máy (Chỉ cache khi sửa)',
+        desc: 'Đọc trực tiếp không lưu đệm, chỉ lưu tạm khi bạn chỉnh sửa file. Giới hạn 10GB.',
+        vfs: {
+            vfs_cache_mode: 'writes',
+            vfs_cache_max_size: '10G',
+            dir_cache_time: '5m',
+        },
+        config: { transfers: 8, checkers: 8 },
+        mount: { read_only: false },
+    },
+    {
+        id: 'stream',
+        title: 'Chỉ xem Online (0 MB Cache)',
+        desc: 'Stream trực tiếp không tốn ổ cứng, bật Chỉ đọc chống lỡ tay xóa nhầm trên Cloud.',
+        vfs: {
+            vfs_cache_mode: 'off',
+            dir_cache_time: '5m',
+        },
+        config: { transfers: 8, checkers: 8 },
+        mount: { read_only: true },
+    },
+] as const
+
+export default function AutomountDrawer({
+    isOpen,
+    onClose,
+    automount,
+    start,
+}: {
+    isOpen: boolean
+    onClose: () => void
+    automount?: Mounts.AutomountRow
+    start?: { remote: string; remotePath: string }
+}) {
+    const editing = !!automount
+    const windows = platform() === 'windows'
+    const names = useRemoteNames()
+
+    const [initial] = useState(() => formOf(automount, start))
+    const [form, setForm] = useState(initial)
+    const [cloudFiles, setCloudFiles] = useState<boolean>(Boolean(automount?.options?.cloudFiles))
+    const [cfPreindex, setCfPreindex] = useState<boolean>(
+        Boolean(automount?.options?.cloudFilesPreindex)
+    )
+    const [cfPinParallelism, setCfPinParallelism] = useState<number>(
+        automount?.options?.cloudFilesPinParallelism ?? 16
+    )
+    const [cfParallelUploads, setCfParallelUploads] = useState<number>(
+        automount?.options?.cloudFilesParallelUploads ?? 3
+    )
+    const [cfPollSeconds, setCfPollSeconds] = useState<number>(
+        automount?.options?.cloudFilesPollSeconds ?? 30
+    )
+    const optionState = useOptionGroups({
+        operation: 'mount',
+        groups: GROUPS,
+        initial: automount?.options,
+    })
+    const { groups } = optionState
+    const [refused, setRefused] = useState<Refused>({})
+    const [picking, setPicking] = useState(false)
+    const [showAdvanced, setShowAdvanced] = useState(false)
+    const startLabel = useId()
+
+    const suggestion = form.remote
+        ? cloudFiles && windows
+            ? suggestedCloudFilesPoint(form.remote, homeDir())
+            : suggestedMountPoint(form.remote, homeDir(), windows)
+        : undefined
+    const mountPoint =
+        cloudFiles && windows
+            ? (form.mountPoint || suggestion || '')
+            : (mountPointOf(form.mountPoint, suggestion, windows) ?? '')
+
+    const remotes = useMemo(
+        () => (form.remote && !names.includes(form.remote) ? [form.remote, ...names] : names),
+        [names, form.remote]
+    )
+
+    const edited =
+        optionState.edited ||
+        JSON.stringify(form) !== JSON.stringify(initial) ||
+        cloudFiles !== Boolean(automount?.options?.cloudFiles)
+    const unsaved = useUnsavedChanges(isOpen && edited)
+    useReportEdited(isOpen && edited)
+    const requestClose = useCallback(async () => {
+        if (await unsaved.confirm()) onClose()
+    }, [unsaved, onClose])
+
+    useEffect(() => {
+        if (!isOpen) return
+        setActiveDrawerClose(() => {
+            unsaved.forget()
+            onClose()
+        })
+        return () => setActiveDrawerClose(null)
+    }, [isOpen, onClose, unsaved])
+
+    const save = useMutation({
+        mutationFn: saveAutomount,
+        onSuccess: () => {
+            unsaved.forget()
+            onClose()
+        },
+        onError: (error) => {
+            const fields = refusedFields(error)
+            const names = Object.keys(fields)
+            if (names.length > 0 && names.every((name) => FIELDS.has(name))) {
+                setRefused(fields as Partial<Record<Field, string>>)
+                return
+            }
+            console.error('[AutomountDrawer] not saved', error)
+            setRefused({ form: formatErrorMessage(error, t`The automount could not be saved.`) })
+        },
+    })
+
+    const submit = () => {
+        const broken: Refused = {}
+        for (const group of GROUPS) {
+            if (groups[group].valid) continue
+            const { title } = CATEGORY_META[OPTION_GROUPS[group].category]
+            broken[`options.${group}`] = t({
+                message: `The ${title} options are not valid JSON.`,
+                comment: '{title} is the name of a group of options, such as VFS or Filters.',
+            })
+        }
+        if (Object.keys(broken).length > 0) {
+            setRefused(broken)
+            return
+        }
+        if (cloudFiles && isDriveOrRoot(mountPoint, windows)) {
+            setRefused({
+                mountPoint:
+                    'Chế độ Cloud Files cần đường dẫn thư mục thật (ví dụ F:\\CloudDrive), không chọn ổ đĩa trống.',
+            })
+            return
+        }
+        const options: Operations.Groups = { ...automount?.options }
+        for (const group of GROUPS) options[group] = groups[group].sent
+        options.cloudFiles = cloudFiles && windows ? true : undefined
+        options.cloudFilesPreindex = cloudFiles && windows && cfPreindex ? true : undefined
+        options.cloudFilesPinParallelism = cloudFiles && windows ? cfPinParallelism : undefined
+        options.cloudFilesParallelUploads = cloudFiles && windows ? cfParallelUploads : undefined
+        options.cloudFilesPollSeconds = cloudFiles && windows ? cfPollSeconds : undefined
+        save.mutate({
+            id: automount?.id ?? '',
+            remote: form.remote,
+            remotePath: form.remotePath.trim(),
+            mountPoint,
+            options,
+            enabled: form.enabled,
+            createdAt: automount?.createdAt ?? 0,
+        })
+    }
+
+    const clear = useCallback((...fields: Field[]) => {
+        setRefused((prev) => {
+            const out = { ...prev, form: undefined }
+            for (const field of fields) out[field] = undefined
+            return out
+        })
+    }, [])
+    const change = (next: Partial<Form>, ...fields: Field[]) => {
+        setForm((prev) => ({ ...prev, ...next }))
+        clear(...fields)
+    }
+    const clearGroup = useCallback((group: Group) => clear(`options.${group}`), [clear])
+
+    const errors = useMemo(
+        () => Object.fromEntries(GROUPS.map((group) => [group, refused[`options.${group}`]])),
+        [refused]
+    )
+    const optionItems = useOptionItems(optionState, { errors, onEdit: clearGroup })
+
+    return (
+        <Drawer
+            isOpen={isOpen}
+            placement="bottom"
+            size="full"
+            onClose={requestClose}
+            hideCloseButton={false}
+        >
+            <DrawerContent className={drawerContentClass(platform() === 'macos')}>
+                <DrawerHeader className="px-6 pt-5 pb-4">
+                    <div className="w-full max-w-3xl mx-auto">
+                        <SheetHeader
+                            look={LOOK}
+                            title={editing ? t`Edit automount` : t`New automount`}
+                            description={t`Mounts a folder of a remote each time Rclone UI starts.`}
+                        />
+                    </div>
+                </DrawerHeader>
+                <DrawerBody className="px-6 pt-2 pb-6">
+                    <form
+                        className="flex flex-col w-full max-w-3xl gap-6 mx-auto"
+                        onSubmit={(e) => {
+                            e.preventDefault()
+                            submit()
+                        }}
+                    >
+                        <section className="flex flex-col gap-2.5">
+                            <SectionTitle
+                                title={t`What and where`}
+                                description={t`A path on a remote, and where it appears locally on your computer.`}
+                                className="px-1"
+                            />
+                            <RoutePanel
+                                tone={MOUNT.tone}
+                                note={{
+                                    kind: 'info',
+                                    text: windows
+                                        ? cloudFiles
+                                            ? 'Chọn một thư mục thật trên ổ NTFS (vd F:\\CloudDrive). File đã tải vẫn giữ nguyên kể cả khi tắt hoặc văng app.'
+                                            : t`A drive letter like M:, or empty for the next free one.`
+                                        : t`An empty folder. It is made if it is missing.`,
+                                }}
+                            >
+                                <RouteRow stop="from" tone={MOUNT.tone}>
+                                    <div className="flex items-start gap-1">
+                                        <Select
+                                            label={t`Remote`}
+                                            placeholder={t`Choose a remote`}
+                                            selectedKeys={form.remote ? [form.remote] : []}
+                                            disallowEmptySelection={true}
+                                            onSelectionChange={(keys) => {
+                                                const picked = [...keys][0]
+                                                if (picked !== undefined) {
+                                                    change(
+                                                        { remote: String(picked) },
+                                                        'remote',
+                                                        'remotePath'
+                                                    )
+                                                }
+                                            }}
+                                            isInvalid={!!refused.remote}
+                                            errorMessage={refused.remote}
+                                            description={
+                                                remotes.length === 0
+                                                    ? t`Add a remote in the Remotes window first.`
+                                                    : undefined
+                                            }
+                                            className="w-56 shrink-0"
+                                            classNames={{
+                                                trigger: bareField(!!refused.remote).inputWrapper,
+                                                label: 'font-medium text-default-500',
+                                                helperWrapper: 'px-3 pb-1.5',
+                                            }}
+                                        >
+                                            {remotes.map((name) => (
+                                                <SelectItem key={name}>{name}</SelectItem>
+                                            ))}
+                                        </Select>
+                                        <Input
+                                            label={t`Folder`}
+                                            placeholder={t`The whole remote`}
+                                            value={form.remotePath}
+                                            onValueChange={(remotePath) =>
+                                                change({ remotePath }, 'remotePath')
+                                            }
+                                            isInvalid={!!refused.remotePath}
+                                            errorMessage={refused.remotePath}
+                                            classNames={bareField(!!refused.remotePath)}
+                                            className="flex-1 min-w-0"
+                                            autoComplete="off"
+                                            autoCapitalize="off"
+                                            autoCorrect="off"
+                                            spellCheck="false"
+                                        />
+                                        <Tooltip
+                                            content={t`Pick a folder`}
+                                            {...TIP}
+                                            delay={500}
+                                            closeDelay={0}
+                                        >
+                                            <Button
+                                                isIconOnly={true}
+                                                variant="flat"
+                                                aria-label={t`Pick a folder`}
+                                                onPress={() => setPicking(true)}
+                                                className="mt-2 size-12 min-w-12 rounded-[10px] shrink-0 text-default-600 data-[hover=true]:text-foreground"
+                                                data-focus-visible="false"
+                                            >
+                                                <FolderIcon className="size-[22px]" />
+                                            </Button>
+                                        </Tooltip>
+                                    </div>
+                                </RouteRow>
+                                <RouteLink tone={MOUNT.tone} />
+                                <RouteRow stop="to" tone={MOUNT.tone}>
+                                    <PathField
+                                        label={t`Mount point`}
+                                        path={form.mountPoint ?? suggestion ?? ''}
+                                        setPath={(path) =>
+                                            change({ mountPoint: path }, 'mountPoint')
+                                        }
+                                        placeholder={
+                                            windows
+                                                ? cloudFiles
+                                                    ? 'Ví dụ F:\\CloudDrive'
+                                                    : t`Next free drive letter`
+                                                : t`The folder to mount the remote at`
+                                        }
+                                        allowedKeys={['LOCAL_FS', 'LOCAL_FS_EXTRA']}
+                                        showFiles={false}
+                                        problemOf={(path) =>
+                                            cloudFiles
+                                                ? cloudFilesPathProblem(path, windows, pathProblem)
+                                                : isDrive(path, windows)
+                                                  ? undefined
+                                                  : pathProblem(path)
+                                        }
+                                        bare={true}
+                                    />
+                                    {refused.mountPoint && (
+                                        <p className="px-3 pb-2 text-tiny text-danger">
+                                            {refused.mountPoint}
+                                        </p>
+                                    )}
+                                </RouteRow>
+                            </RoutePanel>
+                        </section>
+
+                        <Panel className="flex items-center gap-6 px-5 py-4">
+                            <div className="flex flex-col flex-1 gap-0.5">
+                                <span id={startLabel} className="font-medium text-small">
+                                    <Trans>Mount each time Rclone UI starts</Trans>
+                                </span>
+                                {!form.enabled && (
+                                    <span className="text-xs leading-relaxed text-default-500">
+                                        <Trans>It is saved, but off until you turn it on.</Trans>
+                                    </span>
+                                )}
+                            </div>
+                            <Switch
+                                size="sm"
+                                isSelected={form.enabled}
+                                onValueChange={(enabled) =>
+                                    change({ enabled }, 'remotePath', 'mountPoint')
+                                }
+                                aria-labelledby={startLabel}
+                                data-focus-visible="false"
+                                classNames={{ wrapper: 'me-0' }}
+                            />
+                        </Panel>
+
+                        {windows && (
+                            <Panel className="flex flex-col gap-3 px-5 py-4">
+                                <div className="flex flex-col gap-0.5">
+                                    <span className="font-medium text-small">
+                                        Kiểu gắn kết trên Windows
+                                    </span>
+                                    <span className="text-xs text-default-500">
+                                        Chọn dùng thư mục Windows Cloud Files (giống Dropbox) hoặc ổ đĩa ảo WinFsp.
+                                    </span>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setCloudFiles(true)
+                                            if (
+                                                form.mountPoint &&
+                                                isDriveOrRoot(form.mountPoint, windows)
+                                            ) {
+                                                change({ mountPoint: undefined }, 'mountPoint')
+                                            } else {
+                                                clear('mountPoint')
+                                            }
+                                        }}
+                                        className={`flex flex-col gap-1 p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                                            cloudFiles
+                                                ? 'border-primary bg-primary/10'
+                                                : 'border-default-200/70 dark:border-white/[0.08] hover:bg-default-100/60 dark:hover:bg-white/[0.04]'
+                                        }`}
+                                    >
+                                        <span className="text-xs font-semibold text-foreground">
+                                            Cloud Files (Giống Dropbox — OpenCfDrive)
+                                        </span>
+                                        <span className="text-[11px] leading-snug text-default-500">
+                                            Thư mục thật trên ổ NTFS (vd F:\CloudDrive). Tắt/văng app thư mục &amp; file đã tải vẫn còn nguyên; chuột phải để giữ offline hoặc giải phóng dung lượng.
+                                        </span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setCloudFiles(false)
+                                            clear('mountPoint')
+                                        }}
+                                        className={`flex flex-col gap-1 p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                                            !cloudFiles
+                                                ? 'border-primary bg-primary/10'
+                                                : 'border-default-200/70 dark:border-white/[0.08] hover:bg-default-100/60 dark:hover:bg-white/[0.04]'
+                                        }`}
+                                    >
+                                        <span className="text-xs font-semibold text-foreground">
+                                            Ổ đĩa ảo (WinFsp)
+                                        </span>
+                                        <span className="text-[11px] leading-snug text-default-500">
+                                            Gắn thành ký tự ổ đĩa (M:, Z:). Hỗ trợ VFS Cache &amp; Stream, nhưng sẽ ngắt ổ khi đóng Rclone UI.
+                                        </span>
+                                    </button>
+                                </div>
+                            </Panel>
+                        )}
+
+                        {cloudFiles && windows ? (
+                            <>
+                                <Panel className="flex flex-col gap-1.5 px-5 py-4 text-xs text-default-600">
+                                    <span className="font-semibold text-small text-foreground">
+                                        Cách dùng Cloud Files cho dựng video
+                                    </span>
+                                    <span>
+                                        • Mặc định các file hiện ngay trong Explorer dưới dạng placeholder (0 MB). Mở file hoặc chuột phải → <strong>Always keep on this device</strong> để tải footage offline về ổ cứng.
+                                    </span>
+                                    <span>
+                                        • Dựng xong muốn làm nhẹ ổ đĩa: chuột phải → <strong>Free up space</strong> (chỉ xóa bản trên máy, giữ nguyên trên Cloud). Tránh bấm Delete nếu không muốn xóa trên Cloud.
+                                    </span>
+                                </Panel>
+
+                                <Panel className="flex flex-col gap-4 px-5 py-4">
+                                    <div className="flex flex-col gap-0.5">
+                                        <span className="font-medium text-small">
+                                            Cài đặt hiệu năng Cloud Files (OpenCfDrive)
+                                        </span>
+                                        <span className="text-xs text-default-500">
+                                            Điều chỉnh số luồng tải về, tải lên, băng thông và chu kỳ đồng bộ cho ổ Cloud Files.
+                                        </span>
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-4 pt-3 border-t border-default-200/60 dark:border-white/[0.06]">
+                                        <div className="flex flex-col gap-0.5">
+                                            <span className="font-medium text-small">
+                                                Quét sẵn toàn bộ danh sách tệp khi mount (0 MB)
+                                            </span>
+                                            <span className="text-xs text-default-500">
+                                                Tự động chạy 1 lượt rclone quét đệ quy lúc mới gắn ổ để tạo sẵn placeholder 0 MB; mở thư mục &amp; bấm Always keep sẽ tải ngay lập tức.
+                                            </span>
+                                        </div>
+                                        <Switch
+                                            aria-label="Quét sẵn toàn bộ danh sách tệp khi mount"
+                                            size="sm"
+                                            isSelected={cfPreindex}
+                                            onValueChange={setCfPreindex}
+                                        />
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-4 pt-3 border-t border-default-200/60 dark:border-white/[0.06]">
+                                        <div className="flex flex-col gap-0.5">
+                                            <span className="font-medium text-small">
+                                                Số luồng tải giữ offline (Always keep on this device)
+                                            </span>
+                                            <span className="text-xs text-default-500">
+                                                Tăng số luồng giúp tải thư mục nhiều file về máy nhanh hơn (mặc định gốc là 6).
+                                            </span>
+                                        </div>
+                                        <Select
+                                            aria-label="Số luồng tải giữ offline"
+                                            size="sm"
+                                            className="w-48 shrink-0"
+                                            selectedKeys={[String(cfPinParallelism)]}
+                                            onSelectionChange={(keys) => {
+                                                const v = Number(Array.from(keys)[0])
+                                                if (v > 0) setCfPinParallelism(v)
+                                            }}
+                                        >
+                                            <SelectItem key="6">6 luồng (Mặc định)</SelectItem>
+                                            <SelectItem key="12">12 luồng</SelectItem>
+                                            <SelectItem key="16">16 luồng (Khuyên dùng)</SelectItem>
+                                            <SelectItem key="24">24 luồng</SelectItem>
+                                            <SelectItem key="32">32 luồng (Tối đa)</SelectItem>
+                                        </Select>
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-4 pt-3 border-t border-default-200/60 dark:border-white/[0.06]">
+                                        <div className="flex flex-col gap-0.5">
+                                            <span className="font-medium text-small">
+                                                Số luồng tải lên song song (Upload)
+                                            </span>
+                                            <span className="text-xs text-default-500">
+                                                Số tệp đẩy lên Cloud cùng lúc khi bạn chép file mới vào thư mục.
+                                            </span>
+                                        </div>
+                                        <Select
+                                            aria-label="Số luồng tải lên song song"
+                                            size="sm"
+                                            className="w-48 shrink-0"
+                                            selectedKeys={[String(cfParallelUploads)]}
+                                            onSelectionChange={(keys) => {
+                                                const v = Number(Array.from(keys)[0])
+                                                if (v > 0) setCfParallelUploads(v)
+                                            }}
+                                        >
+                                            <SelectItem key="3">3 luồng (Mặc định)</SelectItem>
+                                            <SelectItem key="6">6 luồng</SelectItem>
+                                            <SelectItem key="8">8 luồng</SelectItem>
+                                            <SelectItem key="12">12 luồng</SelectItem>
+                                        </Select>
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-4 pt-3 border-t border-default-200/60 dark:border-white/[0.06]">
+                                        <div className="flex flex-col gap-0.5">
+                                            <span className="font-medium text-small">
+                                                Số luồng rclone (transfers &amp; checkers)
+                                            </span>
+                                            <span className="text-xs text-default-500">
+                                                Số kết nối truyền tải và kiểm tra tệp của nhân rclone chạy nền.
+                                            </span>
+                                        </div>
+                                        <Select
+                                            aria-label="Số luồng rclone"
+                                            size="sm"
+                                            className="w-48 shrink-0"
+                                            selectedKeys={[
+                                                String(groups.config.options.transfers ?? 16),
+                                            ]}
+                                            onSelectionChange={(keys) => {
+                                                const v = Number(Array.from(keys)[0])
+                                                if (!(v > 0)) return
+                                                const next = {
+                                                    ...groups.config.options,
+                                                    transfers: v,
+                                                    checkers: v,
+                                                }
+                                                groups.config.setJsonString(
+                                                    JSON.stringify(next, null, 2)
+                                                )
+                                                clearGroup('config')
+                                            }}
+                                        >
+                                            <SelectItem key="8">8 luồng</SelectItem>
+                                            <SelectItem key="16">16 luồng (Mặc định)</SelectItem>
+                                            <SelectItem key="24">24 luồng</SelectItem>
+                                            <SelectItem key="32">32 luồng</SelectItem>
+                                        </Select>
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-4 pt-3 border-t border-default-200/60 dark:border-white/[0.06]">
+                                        <div className="flex flex-col gap-0.5">
+                                            <span className="font-medium text-small">
+                                                Giới hạn băng thông (--bwlimit)
+                                            </span>
+                                            <span className="text-xs text-default-500">
+                                                Ví dụ: 50M, 20M. Để trống nếu muốn chạy hết tốc độ mạng.
+                                            </span>
+                                        </div>
+                                        <Input
+                                            aria-label="Giới hạn băng thông"
+                                            size="sm"
+                                            placeholder="Không giới hạn"
+                                            className="w-48 shrink-0"
+                                            value={String(groups.config.options.bwlimit ?? '')}
+                                            onValueChange={(val) => {
+                                                const trimmed = val.trim()
+                                                const next = { ...groups.config.options }
+                                                if (trimmed) {
+                                                    next.bwlimit = trimmed
+                                                } else {
+                                                    delete next.bwlimit
+                                                }
+                                                groups.config.setJsonString(
+                                                    JSON.stringify(next, null, 2)
+                                                )
+                                                clearGroup('config')
+                                            }}
+                                        />
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-4 pt-3 border-t border-default-200/60 dark:border-white/[0.06]">
+                                        <div className="flex flex-col gap-0.5">
+                                            <span className="font-medium text-small">
+                                                Chu kỳ đồng bộ nền
+                                            </span>
+                                            <span className="text-xs text-default-500">
+                                                Thời gian kiểm tra thay đổi từ Cloud tự động.
+                                            </span>
+                                        </div>
+                                        <Select
+                                            aria-label="Chu kỳ đồng bộ nền"
+                                            size="sm"
+                                            className="w-48 shrink-0"
+                                            selectedKeys={[String(cfPollSeconds)]}
+                                            onSelectionChange={(keys) => {
+                                                const v = Number(Array.from(keys)[0])
+                                                if (v > 0) setCfPollSeconds(v)
+                                            }}
+                                        >
+                                            <SelectItem key="15">15 giây (Nhanh)</SelectItem>
+                                            <SelectItem key="30">30 giây (Mặc định)</SelectItem>
+                                            <SelectItem key="60">60 giây</SelectItem>
+                                            <SelectItem key="120">120 giây (Nhẹ máy)</SelectItem>
+                                        </Select>
+                                    </div>
+                                </Panel>
+                            </>
+                        ) : (
+                            <>
+                                <Panel className="flex flex-col gap-3 px-5 py-4">
+                            <div className="flex flex-col gap-0.5">
+                                <span className="font-medium text-small">
+                                    Thiết lập nhanh theo nhu cầu (Preset)
+                                </span>
+                                <span className="text-xs text-default-500">
+                                    Bấm chọn 1 mẫu bên dưới để tự động điền toàn bộ thông số tối ưu — không cần chỉnh JSON.
+                                </span>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                {PRESETS.map((preset) => {
+                                    const active =
+                                        String(groups.vfs.options.vfs_cache_mode ?? '') ===
+                                            preset.vfs.vfs_cache_mode &&
+                                        Boolean(groups.mount.options.read_only) ===
+                                            preset.mount.read_only
+                                    return (
+                                        <button
+                                            key={preset.id}
+                                            type="button"
+                                            onClick={() => {
+                                                groups.vfs.setJsonString(
+                                                    JSON.stringify(
+                                                        { ...groups.vfs.options, ...preset.vfs },
+                                                        null,
+                                                        2
+                                                    )
+                                                )
+                                                groups.config.setJsonString(
+                                                    JSON.stringify(
+                                                        {
+                                                            ...groups.config.options,
+                                                            ...preset.config,
+                                                        },
+                                                        null,
+                                                        2
+                                                    )
+                                                )
+                                                groups.mount.setJsonString(
+                                                    JSON.stringify(
+                                                        {
+                                                            ...groups.mount.options,
+                                                            ...preset.mount,
+                                                        },
+                                                        null,
+                                                        2
+                                                    )
+                                                )
+                                                clearGroup('vfs')
+                                                clearGroup('config')
+                                                clearGroup('mount')
+                                            }}
+                                            className={`flex flex-col gap-1 p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                                                active
+                                                    ? 'border-secondary bg-secondary/10'
+                                                    : 'border-default-200/70 dark:border-white/[0.08] hover:bg-default-100/60 dark:hover:bg-white/[0.04]'
+                                            }`}
+                                        >
+                                            <span className="text-xs font-semibold text-foreground">
+                                                {preset.title}
+                                            </span>
+                                            <span className="text-[11px] leading-snug text-default-500">
+                                                {preset.desc}
+                                            </span>
+                                        </button>
+                                    )
+                                })}
+                            </div>
+                        </Panel>
+
+                        <Panel className="flex flex-col gap-4 px-5 py-4">
+                            <div className="flex items-center justify-between gap-4">
+                                <div className="flex flex-col gap-0.5">
+                                    <span className="font-medium text-small">
+                                        Chế độ bộ nhớ đệm (Cache)
+                                    </span>
+                                    <span className="text-xs text-default-500">
+                                        Chọn “Đầy đủ” nếu bạn cần mở video, ảnh hoặc sửa file mượt như ổ thật.
+                                    </span>
+                                </div>
+                                <Select
+                                    aria-label="Chế độ bộ nhớ đệm"
+                                    size="sm"
+                                    className="w-56 shrink-0"
+                                    selectedKeys={[
+                                        String(groups.vfs.options.vfs_cache_mode ?? 'writes'),
+                                    ]}
+                                    onSelectionChange={(keys) => {
+                                        const mode = Array.from(keys)[0]
+                                        if (typeof mode !== 'string') return
+                                        const next = {
+                                            ...groups.vfs.options,
+                                            vfs_cache_mode: mode,
+                                        }
+                                        groups.vfs.setJsonString(JSON.stringify(next, null, 2))
+                                        clearGroup('vfs')
+                                    }}
+                                >
+                                    <SelectItem key="full">Đầy đủ (Khuyên dùng)</SelectItem>
+                                    <SelectItem key="writes">Chỉ đệm khi lưu file</SelectItem>
+                                    <SelectItem key="off">Stream (Không cache)</SelectItem>
+                                </Select>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-4 pt-3 border-t border-default-200/60 dark:border-white/[0.06]">
+                                <div className="flex flex-col gap-0.5">
+                                    <span className="font-medium text-small">
+                                        Giới hạn dung lượng Cache tối đa
+                                    </span>
+                                    <span className="text-xs text-default-500">
+                                        Đầy mức này sẽ tự dọn file cũ để tránh tràn ổ cứng.
+                                    </span>
+                                </div>
+                                <Select
+                                    aria-label="Giới hạn dung lượng Cache"
+                                    size="sm"
+                                    className="w-56 shrink-0"
+                                    selectedKeys={[
+                                        String(groups.vfs.options.vfs_cache_max_size ?? '50G'),
+                                    ]}
+                                    onSelectionChange={(keys) => {
+                                        const val = Array.from(keys)[0]
+                                        if (typeof val !== 'string') return
+                                        const next = {
+                                            ...groups.vfs.options,
+                                            vfs_cache_max_size: val,
+                                        }
+                                        groups.vfs.setJsonString(JSON.stringify(next, null, 2))
+                                        clearGroup('vfs')
+                                    }}
+                                >
+                                    <SelectItem key="10G">10 GB (Nhẹ máy)</SelectItem>
+                                    <SelectItem key="25G">25 GB (Vừa phải)</SelectItem>
+                                    <SelectItem key="50G">50 GB (Khuyên dùng)</SelectItem>
+                                    <SelectItem key="100G">100 GB (Dựng phim lớn)</SelectItem>
+                                    <SelectItem key="off">Không giới hạn</SelectItem>
+                                </Select>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-4 pt-3 border-t border-default-200/60 dark:border-white/[0.06]">
+                                <div className="flex flex-col gap-0.5">
+                                    <span className="font-medium text-small">
+                                        Số luồng tải song song
+                                    </span>
+                                    <span className="text-xs text-default-500">
+                                        Dùng Client ID riêng nên chọn 16 luồng sẽ tải nhanh hơn hẳn.
+                                    </span>
+                                </div>
+                                <Select
+                                    aria-label="Số luồng tải song song"
+                                    size="sm"
+                                    className="w-56 shrink-0"
+                                    selectedKeys={[
+                                        String(groups.config.options.transfers ?? '16'),
+                                    ]}
+                                    onSelectionChange={(keys) => {
+                                        const val = Array.from(keys)[0]
+                                        if (typeof val !== 'string') return
+                                        const next = {
+                                            ...groups.config.options,
+                                            transfers: Number(val),
+                                            checkers: Number(val),
+                                        }
+                                        groups.config.setJsonString(JSON.stringify(next, null, 2))
+                                        clearGroup('config')
+                                    }}
+                                >
+                                    <SelectItem key="4">4 luồng (Mạng yếu)</SelectItem>
+                                    <SelectItem key="8">8 luồng (Tiêu chuẩn)</SelectItem>
+                                    <SelectItem key="16">16 luồng (Khuyên dùng)</SelectItem>
+                                    <SelectItem key="32">32 luồng (Tối đa)</SelectItem>
+                                </Select>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-4 pt-3 border-t border-default-200/60 dark:border-white/[0.06]">
+                                <div className="flex flex-col gap-0.5">
+                                    <span className="font-medium text-small">
+                                        Chế độ Chỉ đọc (An toàn)
+                                    </span>
+                                    <span className="text-xs text-default-500">
+                                        Bật nếu chỉ muốn xem/copy về, tránh lỡ tay xóa hoặc sửa file trên Cloud.
+                                    </span>
+                                </div>
+                                <Switch
+                                    size="sm"
+                                    isSelected={Boolean(groups.mount.options.read_only)}
+                                    onValueChange={(read_only) => {
+                                        const next = { ...groups.mount.options, read_only }
+                                        groups.mount.setJsonString(JSON.stringify(next, null, 2))
+                                        clearGroup('mount')
+                                    }}
+                                    data-focus-visible="false"
+                                    classNames={{ wrapper: 'me-0' }}
+                                />
+                            </div>
+                        </Panel>
+
+                        <div className="flex flex-col gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setShowAdvanced((v) => !v)}
+                                className="self-start text-xs font-medium text-default-500 hover:text-foreground transition-colors cursor-pointer"
+                            >
+                                {showAdvanced || Object.values(errors).some(Boolean)
+                                    ? '▾ Ẩn chế độ kỹ thuật (JSON & Bộ lọc)'
+                                    : '▸ Chế độ kỹ thuật (chỉnh JSON thủ công)'}
+                            </button>
+                            {(showAdvanced || Object.values(errors).some(Boolean)) && (
+                                <OptionsSection
+                                    items={optionItems}
+                                    defaultExpandedKeys={GROUPS.filter((group) => errors[group])}
+                                />
+                            )}
+                        </div>
+                        </>
+                        )}
+                        <button type="submit" hidden={true} />
+                    </form>
+                    {picking && (
+                        <PathSelector
+                            isOpen={picking}
+                            onClose={() => setPicking(false)}
+                            onSelect={(items) => {
+                                setPicking(false)
+                                const picked = items[0] && splitSource(items[0].path)
+                                if (picked) change(picked, 'remote', 'remotePath')
+                            }}
+                            initialPaths={form.remote ? [`${form.remote}:${form.remotePath}`] : []}
+                            allowedKeys={['REMOTES']}
+                            mode="folders"
+                            allowMultiple={false}
+                        />
+                    )}
+                </DrawerBody>
+                <DrawerFooter className="flex-col items-stretch gap-3 px-6">
+                    {refused.form && (
+                        <div className="flex w-full max-w-3xl gap-2.5 p-3 mx-auto rounded-xl bg-danger/10 text-small">
+                            <ExclamationTriangleIcon className="size-4 mt-px shrink-0 text-danger-600 dark:text-danger-400" />
+                            <p className="break-words text-danger-700 dark:text-danger-400">
+                                {refused.form}
+                            </p>
+                        </div>
+                    )}
+                    <div className="flex justify-end w-full max-w-3xl gap-2 mx-auto">
+                        <Button variant="light" onPress={requestClose} data-focus-visible="false">
+                            <Trans>Cancel</Trans>
+                        </Button>
+                        <Button
+                            color="primary"
+                            className={toneButton(LOOK.tone)}
+                            isLoading={save.isPending}
+                            onPress={submit}
+                            data-focus-visible="false"
+                        >
+                            {editing ? t`Save changes` : t`Add automount`}
+                        </Button>
+                    </div>
+                </DrawerFooter>
+            </DrawerContent>
+        </Drawer>
+    )
+}

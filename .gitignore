@@ -1,0 +1,12 @@
+﻿node_modules/
+dist/
+app/assets/dist/
+bin/
+obj/
+publish/
+.dotnet/
+.vs/
+*.exe
+*.dll
+*.pdb
+*.log

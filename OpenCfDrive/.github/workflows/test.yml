@@ -1,0 +1,250 @@
+name: Test
+
+# Every kind of test: the unit and contract tests, and the end-to-end suite in
+# both modes (a real Cloud Files drive, and mock mode) on every server it has:
+# rclone's own WebDAV, S3 and SFTP (rclone serve), Apache's WebDAV, and OpenSSH.
+# And as against a user's own server (-Backend remote, cloud mode only), in each
+# of its ways. The servers are local processes: Apache comes with the runner,
+# and OpenSSH runs on Ubuntu in WSL 1, since it cannot run Linux containers.
+# And the installers: both built (x64 and arm64), and the x64 one installed,
+# run and removed. Tests run on x64 only; arm64 is only built.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# Every push to main is tested to the end, in a group of its own (one group
+# for all of them would cancel a waiting run when the next push comes). On a
+# pull request, a new push cancels the run for the one before.
+concurrency:
+  group: test-${{ github.ref }}-${{ github.event_name == 'pull_request' && 'latest' || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  unit:
+    name: Unit and contract tests
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      # A dump of the test host if it crashes, as the service's below.
+      - name: Keep crash dumps
+        shell: powershell
+        run: .\scripts\tests\CI-CrashDumps.ps1 -Setup -Folder (Join-Path $env:RUNNER_TEMP "crash-dumps") -Program testhost.exe
+
+      # With code coverage (coverage.runsettings), summed up on the run's
+      # summary page. The report itself is kept with the results.
+      - name: Test
+        shell: powershell
+        run: dotnet test OpenCfDrive.slnx --settings coverage.runsettings --logger trx --results-directory TestResults
+
+      - name: Sum up the coverage
+        if: always() && hashFiles('TestResults/**/coverage.cobertura.xml') != ''
+        shell: powershell
+        run: |
+          $summary = .\scripts\tests\Coverage-Summary.ps1 -Path TestResults -Title "Code coverage: unit and contract tests" `
+            -Note 'The Code coverage job adds the end-to-end suite.'
+          $summary
+          [System.IO.File]::AppendAllText($env:GITHUB_STEP_SUMMARY, ($summary -join "`n") + "`n")
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-results
+          path: TestResults
+
+      - name: Look for crashes
+        id: crashes
+        if: always()
+        shell: powershell
+        run: .\scripts\tests\CI-CrashDumps.ps1 -Collect -Folder (Join-Path $env:RUNNER_TEMP "crash-dumps") -Build OpenCfDrive.Tests\bin\Debug
+
+      - name: Keep the crash dumps
+        if: always() && steps.crashes.outputs.found == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: crash-dumps-unit
+          path: ${{ runner.temp }}/crash-dumps
+
+  e2e:
+    name: E2E (${{ matrix.mode }}, ${{ matrix.backend }})
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [cloud, mock]
+        backend: [webdav, s3, webdav-apache, sftp-openssh, sftp-rclone]
+        include:
+          - { mode: cloud, backend: remote }
+          - { mode: cloud, backend: remote-path }
+          - { mode: cloud, backend: remote-chunks }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      - name: Show the Cloud Files driver
+        if: matrix.mode == 'cloud'
+        shell: powershell
+        run: fltmc filters
+
+      # Kept between runs, so a run downloads Ubuntu only when the setup changes.
+      - name: Cache OpenSSH on Ubuntu
+        if: matrix.backend == 'sftp-openssh'
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/wsl/openssh.tar
+          key: wsl-openssh-${{ hashFiles('scripts/tests/E2E-OpenSSH.sh', 'scripts/tests/E2E-Setup-Wsl.ps1') }}
+
+      - name: Set up OpenSSH on Ubuntu
+        if: matrix.backend == 'sftp-openssh'
+        shell: powershell
+        run: .\scripts\tests\E2E-Setup-Wsl.ps1 -Distribution opencfdrive-openssh -Folder (Join-Path $env:RUNNER_TEMP "wsl")
+
+      # The drive goes on C:, as a user's does. On D:, Windows now and then
+      # refused to attach the Cloud Files filter to the volume when the first
+      # drive was registered there (0x801F000F, "do not attach the filter to
+      # the volume at this time"), and the run had no drive. The unit tests'
+      # drives, in %TEMP% on C:, never were. Not %TEMP% itself: on these
+      # machines it is a short 8.3 path, and callbacks give the long one.
+      # A dump of the service (or the mock) if it crashes: it now and then
+      # dies without a word (scripts/tests/CI-CrashDumps.ps1).
+      - name: Keep crash dumps
+        shell: powershell
+        run: |
+          .\scripts\tests\CI-CrashDumps.ps1 -Setup -Folder (Join-Path $env:RUNNER_TEMP "crash-dumps") `
+            -Program OpenCfDrive.Service.exe, OpenCfDrive.MockService.exe
+
+      - name: Choose the folder
+        shell: powershell
+        run: |
+          [System.IO.File]::AppendAllText($env:GITHUB_ENV, "E2E_ROOT=$(Join-Path $env:LOCALAPPDATA 'opencfdrive-e2e')`n")
+
+      # With code coverage of the service (dotnet-coverage, see
+      # docs/testing.md). The report is kept with the logs.
+      - name: Run
+        shell: powershell
+        env:
+          MODE: ${{ matrix.mode }}
+          BACKEND: ${{ matrix.backend }}
+          OPENCFDRIVE_E2E_HTTPD: ${{ matrix.backend == 'webdav-apache' && 'C:\tools\Apache24\bin\httpd.exe' || '' }}
+          OPENCFDRIVE_E2E_WSL: ${{ matrix.backend == 'sftp-openssh' && 'opencfdrive-openssh' || '' }}
+          OPENCFDRIVE_E2E_RCLONE_SFTP: ${{ matrix.backend == 'sftp-rclone' && '1' || '' }}
+        run: .\scripts\tests\E2E-Run-CI.ps1 -Mode $env:MODE -Backend $env:BACKEND -TempRoot $env:E2E_ROOT -Coverage
+
+      - name: Look for crashes
+        id: crashes
+        if: always()
+        shell: powershell
+        run: |
+          .\scripts\tests\CI-CrashDumps.ps1 -Collect -Folder (Join-Path $env:RUNNER_TEMP "crash-dumps") `
+            -Build OpenCfDrive.Service\bin\Debug, OpenCfDrive.MockService\bin\Debug
+
+      # Named apart from the logs: the coverage job takes e2e-* artifacts.
+      - name: Keep the crash dumps
+        if: always() && steps.crashes.outputs.found == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: crash-dumps-${{ matrix.mode }}-${{ matrix.backend }}
+          path: ${{ runner.temp }}/crash-dumps
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-${{ matrix.mode }}-${{ matrix.backend }}-logs
+          path: |
+            ${{ env.E2E_ROOT }}/*.log
+            ${{ env.E2E_ROOT }}/*.err
+            ${{ env.E2E_ROOT }}/coverage.cobertura.xml
+
+  # The unit and end-to-end coverage together on the run's summary page, to
+  # find the code no test runs. Also after a failed job, with the reports the
+  # jobs kept. It only reports: no minimum fails the build.
+  coverage:
+    name: Code coverage
+    needs: [unit, e2e]
+    if: ${{ !cancelled() }}
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      # The test jobs' checkout path, so the reports' file paths match.
+      - uses: actions/checkout@v7
+
+      # The test jobs' artifacts, each in a folder of its name (not the
+      # installers).
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: unit-test-results
+          path: artifacts
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: e2e-*
+          path: artifacts
+
+      - name: Sum up the coverage
+        shell: powershell
+        run: |
+          $summary = .\scripts\tests\Coverage-Summary.ps1 -Title "Code coverage: all tests" `
+            -Path "Unit=artifacts\unit-test-results", "E2E=artifacts\e2e-*"
+          $summary
+          [System.IO.File]::AppendAllText($env:GITHUB_STEP_SUMMARY, ($summary -join "`n") + "`n")
+
+  # The installers, built as a release builds them. Named apart from the
+  # release's own artifact, since a release runs these jobs first.
+  installers:
+    name: Build the installers
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        shell: powershell
+        run: .\installer\Build-Installer.ps1 -Version 0.0.1 -Architecture x64, arm64 -OutputDir installers
+
+      - name: Keep the installers
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-installers
+          path: installers/*
+
+  # The x64 one installed, its programs started, and removed again.
+  install:
+    name: Install and remove
+    needs: installers
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: test-installers
+          path: installers
+
+      - name: Install, run and remove
+        shell: powershell
+        run: |
+          .\scripts\tests\Test-Installer.ps1 -Setup installers\OpenCfDrive-0.0.1-x64-setup.exe -Architecture x64 `
+            -LogFolder (Join-Path $env:RUNNER_TEMP "installer-logs")
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: installer-logs
+          path: ${{ runner.temp }}/installer-logs

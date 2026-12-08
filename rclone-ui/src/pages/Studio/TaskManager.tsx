@@ -1,0 +1,699 @@
+import { Button, Chip, cn, Tab, Tabs } from '@heroui/react'
+import {
+    ArrowsRotate as ArrowsRotateIcon,
+    Clock as ClockIcon,
+    CloudArrowUp as CloudArrowUpIcon,
+    DownloadBracket as DownloadBracketIcon,
+    ExclamationTriangle as ExclamationTriangleIcon,
+    Folder as FolderIcon,
+    XmarkCircle as XmarkCircleIcon,
+} from '@zappicon/react'
+import { useMemo, useState } from 'react'
+import type { Mounts, Transfers } from '../../../lib/core/types'
+import { formatBytes, formatDate, timeAgo, useNow } from '../../../lib/format'
+import { useCloudFilesLogs, useCloudFilesTransfers } from '../../../lib/mounts'
+import { revealPath } from '../../../lib/shell'
+import {
+    stopTransfer,
+    useActiveTransfers,
+    useEndedTransfers,
+    useLiveNumbers,
+} from '../../../lib/transfers'
+import { Panel, SURFACE } from '../../components/look/Panel'
+import { StatusDot } from '../../components/look/Status'
+import { ToneProgress } from '../../components/look/ToneProgress'
+import { toastSuccess } from '../../components/toast'
+
+type TaskFilter = 'all' | 'upload' | 'download' | 'issues' | 'recent' | 'logs'
+
+function baseName(path: string): string {
+    const clean = path.replace(/\\/g, '/')
+    const idx = clean.lastIndexOf('/')
+    return idx >= 0 ? clean.slice(idx + 1) : clean
+}
+
+function formatSpeed(speed?: number | null): string {
+    if (!speed || speed <= 0) return ''
+    return `${formatBytes(speed)}/s`
+}
+
+function formatDuration(totalSeconds: number): string {
+    const s = Math.max(0, Math.floor(totalSeconds))
+    if (s < 60) return `${s}s`
+    const m = Math.floor(s / 60)
+    const remS = s % 60
+    if (m < 60) return `${m}p ${remS}s`
+    const h = Math.floor(m / 60)
+    const remM = m % 60
+    return `${h}g ${remM}p`
+}
+
+function toMs(value?: string | number | null): number | null {
+    if (value == null || value === '') return null
+    if (typeof value === 'number') return value > 0 ? value : null
+    const parsed = Date.parse(value)
+    return Number.isNaN(parsed) ? null : parsed
+}
+
+function formatClockTime(value?: string | number | null): string {
+    const ms = toMs(value)
+    if (ms == null) return ''
+    const d = new Date(ms)
+    const now = new Date()
+    const hh = String(d.getHours()).padStart(2, '0')
+    const mm = String(d.getMinutes()).padStart(2, '0')
+    const ss = String(d.getSeconds()).padStart(2, '0')
+    const sameDay =
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate()
+    if (sameDay) return `${hh}:${mm}:${ss}`
+    const dd = String(d.getDate()).padStart(2, '0')
+    const mo = String(d.getMonth() + 1).padStart(2, '0')
+    return `${hh}:${mm}:${ss} ${dd}/${mo}`
+}
+
+function formatElapsed(value?: string | number | null, nowMs?: number): string {
+    const ms = toMs(value)
+    if (ms == null) return ''
+    const diffSec = ((nowMs ?? Date.now()) - ms) / 1000
+    if (diffSec < 0) return ''
+    return formatDuration(diffSec)
+}
+
+function formatEta(bytes?: number | null, size?: number, speed?: number | null): string {
+    if (bytes == null || !size || size <= 0 || !speed || speed <= 0) return ''
+    const remaining = size - bytes
+    if (remaining <= 0) return ''
+    return formatDuration(remaining / speed)
+}
+
+function progressPct(bytes?: number | null, size?: number): number | null {
+    if (bytes == null || !size || size <= 0) return null
+    return Math.max(0, Math.min(100, Math.round((bytes / size) * 100)))
+}
+
+function operationLabel(op: string): string {
+    switch (op) {
+        case 'bisync':
+            return 'Đồng bộ 2 chiều'
+        case 'sync':
+            return 'Đồng bộ'
+        case 'copy':
+            return 'Sao chép'
+        case 'move':
+            return 'Di chuyển'
+        case 'download':
+            return 'Tải xuống'
+        default:
+            return op
+    }
+}
+
+export default function TaskManager({
+    search,
+    hasCloudFiles,
+    onOpenHistory,
+    compact = false,
+}: {
+    search: string
+    hasCloudFiles: boolean
+    onOpenHistory: (id: string) => void
+    compact?: boolean
+}) {
+    const [filter, setFilter] = useState<TaskFilter>('all')
+    const [stoppingId, setStoppingId] = useState<string | null>(null)
+    const now = useNow()
+
+    const { transfers: cf } = useCloudFilesTransfers(hasCloudFiles)
+    const { logs: rcloneLogs } = useCloudFilesLogs(hasCloudFiles || filter === 'logs', 100)
+    const { transfers: activeRclone } = useActiveTransfers()
+    const live = useLiveNumbers()
+    const ended = useEndedTransfers({ state: '', search: search.trim() })
+
+    const q = search.trim().toLowerCase()
+
+    const matchesQuery = (text: string) => !q || text.toLowerCase().includes(q)
+
+    const filteredCfActive = useMemo(() => {
+        return cf.active.filter((item) => {
+            if (!matchesQuery(`${item.path} ${item.mountPoint} ${item.source} ${item.problem ?? ''}`)) {
+                return false
+            }
+            if (filter === 'upload') return item.kind === 'Upload' && item.state !== 'Waiting'
+            if (filter === 'download') return item.kind === 'Download'
+            if (filter === 'issues') return item.state === 'Waiting' || item.state === 'Failed'
+            if (filter === 'recent') return false
+            return true
+        })
+    }, [cf.active, filter, q])
+
+    const filteredRcloneActive = useMemo(() => {
+        if (filter === 'recent' || filter === 'issues') return []
+        return activeRclone.filter((t) => {
+            if (filter === 'download' && t.operation !== 'download') return false
+            if (filter === 'upload' && t.operation === 'download') return false
+            const files = live[t.id]?.transferring ?? []
+            const hay = [
+                t.operation,
+                ...t.sources,
+                t.destination,
+                ...files.map((f) => f.name),
+            ].join(' ')
+            return matchesQuery(hay)
+        })
+    }, [activeRclone, filter, live, q])
+
+    const filteredCfRecent = useMemo(() => {
+        if (filter === 'upload' || filter === 'download') return []
+        return cf.recent.filter((item) => {
+            if (!matchesQuery(`${item.path} ${item.mountPoint} ${item.source} ${item.problem ?? ''}`)) {
+                return false
+            }
+            if (filter === 'issues') return item.state === 'Failed' || item.state === 'Waiting'
+            return true
+        })
+    }, [cf.recent, filter, q])
+
+    const filteredRcloneEnded = useMemo(() => {
+        if (filter === 'upload' || filter === 'download' || filter === 'logs') return []
+        return ended.items.slice(0, 15).filter((t) => {
+            if (filter === 'issues') return t.state === 'failed'
+            return true
+        })
+    }, [ended.items, filter])
+
+    const filteredLogs = useMemo(() => {
+        return rcloneLogs.filter((entry) =>
+            matchesQuery(`${entry.time} ${entry.level} ${entry.message}`)
+        )
+    }, [rcloneLogs, q])
+
+    const logErrorCount = useMemo(
+        () => rcloneLogs.filter((e) => e.level === 'ERROR').length,
+        [rcloneLogs]
+    )
+
+    // Summary counters
+    const uploadCount =
+        cf.active.filter((i) => i.kind === 'Upload' && i.state === 'Active').length +
+        activeRclone.filter((t) => t.operation !== 'download').length
+    const downloadCount =
+        cf.active.filter((i) => i.kind === 'Download' && i.state === 'Active').length +
+        activeRclone.filter((t) => t.operation === 'download').length
+    const issueCount =
+        cf.active.filter((i) => i.state === 'Waiting' || i.state === 'Failed').length +
+        cf.recent.filter((i) => i.state === 'Failed').length
+
+    const uploadSpeed = cf.active
+        .filter((i) => i.kind === 'Upload' && i.speed)
+        .reduce((sum, i) => sum + (i.speed ?? 0), 0)
+    const downloadSpeed = cf.active
+        .filter((i) => i.kind === 'Download' && i.speed)
+        .reduce((sum, i) => sum + (i.speed ?? 0), 0)
+
+    const hasActive = filteredCfActive.length > 0 || filteredRcloneActive.length > 0
+    const hasRecent = filteredCfRecent.length > 0 || filteredRcloneEnded.length > 0
+
+    const handleStopRclone = async (id: string) => {
+        setStoppingId(id)
+        try {
+            await stopTransfer(id)
+            toastSuccess('Đã dừng tác vụ')
+        } finally {
+            setStoppingId(null)
+        }
+    }
+
+    return (
+        <div className={cn('flex flex-col', compact ? 'gap-3' : 'gap-5')}>
+            {/* Compact live counters + filter tabs */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                    <Panel className="flex items-center gap-2.5 px-3.5 py-2">
+                        <CloudArrowUpIcon className="size-4 text-success shrink-0" />
+                        <div className="text-xs">
+                            <span className="text-default-500">Tải lên: </span>
+                            <span className="font-semibold tabular-nums">{uploadCount}</span>
+                            {uploadSpeed > 0 ? (
+                                <span className="text-success tabular-nums ml-1.5">
+                                    · {formatSpeed(uploadSpeed)}
+                                </span>
+                            ) : null}
+                        </div>
+                    </Panel>
+                    <Panel className="flex items-center gap-2.5 px-3.5 py-2">
+                        <DownloadBracketIcon className="size-4 text-primary shrink-0" />
+                        <div className="text-xs">
+                            <span className="text-default-500">Tải xuống: </span>
+                            <span className="font-semibold tabular-nums">{downloadCount}</span>
+                            {downloadSpeed > 0 ? (
+                                <span className="text-primary tabular-nums ml-1.5">
+                                    · {formatSpeed(downloadSpeed)}
+                                </span>
+                            ) : null}
+                        </div>
+                    </Panel>
+                    <Panel className="flex items-center gap-2.5 px-3.5 py-2">
+                        <StatusDot kind={issueCount > 0 ? 'warning' : 'idle'} />
+                        <div className="text-xs">
+                            <span className="text-default-500">Chờ / Lỗi: </span>
+                            <span className="font-semibold tabular-nums">{issueCount}</span>
+                        </div>
+                    </Panel>
+                </div>
+
+                <Tabs
+                    size="sm"
+                    selectedKey={filter}
+                    onSelectionChange={(k) => setFilter(k as TaskFilter)}
+                    aria-label="Lọc tác vụ"
+                >
+                    <Tab key="all" title="Tất cả" />
+                    <Tab key="upload" title="Đang tải lên" />
+                    <Tab key="download" title="Đang tải xuống" />
+                    <Tab key="issues" title="Chờ / Lỗi" />
+                    <Tab key="recent" title="Gần đây" />
+                    <Tab
+                        key="logs"
+                        title={logErrorCount > 0 ? `Log rclone (${logErrorCount})` : 'Log rclone'}
+                    />
+                </Tabs>
+            </div>
+
+            {/* Rclone error / notice log view */}
+            {filter === 'logs' && (
+                <section className="flex flex-col gap-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                        <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
+                            Log lỗi &amp; cảnh báo từ rclone ({filteredLogs.length})
+                        </h2>
+                        {filteredLogs[0]?.file && (
+                            <Button
+                                size="sm"
+                                variant="flat"
+                                className="h-7 px-2.5 text-xs"
+                                startContent={<FolderIcon className="size-3.5" />}
+                                onPress={() => revealPath(filteredLogs[0].file)}
+                            >
+                                Mở file log
+                            </Button>
+                        )}
+                    </div>
+                    {filteredLogs.length === 0 ? (
+                        <Panel className="flex items-center gap-3 px-4 py-6 text-small text-default-500">
+                            <ArrowsRotateIcon className="size-4 shrink-0 text-default-400" />
+                            <span>Chưa ghi nhận lỗi hoặc cảnh báo nào từ rclone.</span>
+                        </Panel>
+                    ) : (
+                        <div className={cn(SURFACE, 'flex flex-col divide-y divide-divider')}>
+                            {filteredLogs.map((entry, idx) => (
+                                <div
+                                    key={`${entry.time}-${idx}`}
+                                    className="flex items-start gap-2.5 px-4 py-2 text-xs"
+                                >
+                                    <Chip
+                                        size="sm"
+                                        variant="flat"
+                                        color={
+                                            entry.level === 'ERROR'
+                                                ? 'danger'
+                                                : entry.level === 'WARNING'
+                                                  ? 'warning'
+                                                  : 'default'
+                                        }
+                                        className="shrink-0 h-5 text-[10px]"
+                                    >
+                                        {entry.level}
+                                    </Chip>
+                                    <span className="text-default-400 tabular-nums shrink-0 font-mono">
+                                        {entry.time}
+                                    </span>
+                                    <span className="font-mono text-foreground break-all">
+                                        {entry.message}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </section>
+            )}
+
+            {/* Active transfers */}
+            {filter !== 'recent' && filter !== 'logs' && (
+                <section className="flex flex-col gap-2.5">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
+                        Đang chạy ({filteredCfActive.length + filteredRcloneActive.length})
+                    </h2>
+
+                    {!hasActive ? (
+                        <Panel className="flex items-center gap-3 px-4 py-6 text-small text-default-500">
+                            <ArrowsRotateIcon className="size-4 shrink-0 text-default-400" />
+                            <span>
+                                {hasCloudFiles
+                                    ? 'Hiện không có tệp nào đang tải lên hoặc tải xuống.'
+                                    : 'Chưa có tác vụ đồng bộ nào đang chạy.'}
+                            </span>
+                        </Panel>
+                    ) : (
+                        <div className={cn(SURFACE, 'flex flex-col divide-y divide-divider')}>
+                            {filteredCfActive.map((item) => (
+                                <CloudFilesTaskRow
+                                    key={`${item.mountId}-${item.id}`}
+                                    item={item}
+                                    now={now}
+                                />
+                            ))}
+                            {filteredRcloneActive.map((t) => (
+                                <RcloneActiveRow
+                                    key={t.id}
+                                    transfer={t}
+                                    progress={live[t.id]}
+                                    stopping={stoppingId === t.id}
+                                    now={now}
+                                    onStop={() => handleStopRclone(t.id)}
+                                    onOpen={() => onOpenHistory(t.id)}
+                                />
+                            ))}
+                        </div>
+                    )}
+                </section>
+            )}
+
+            {/* Recent completed / failed transfers */}
+            {filter !== 'logs' && hasRecent && (
+                <section className="flex flex-col gap-2.5">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
+                        Gần đây ({filteredCfRecent.length + filteredRcloneEnded.length})
+                    </h2>
+                    <div className={cn(SURFACE, 'flex flex-col divide-y divide-divider')}>
+                        {filteredCfRecent.map((item) => (
+                            <CloudFilesTaskRow
+                                key={`recent-${item.mountId}-${item.id}`}
+                                item={item}
+                                now={now}
+                            />
+                        ))}
+                        {filteredRcloneEnded.map((t) => {
+                            const startClock = formatClockTime(t.startedAt)
+                            const endClock = formatClockTime(t.endedAt)
+                            const startMs = toMs(t.startedAt)
+                            const endMs = toMs(t.endedAt)
+                            const dur =
+                                startMs != null && endMs != null && endMs >= startMs
+                                    ? formatDuration((endMs - startMs) / 1000)
+                                    : ''
+                            return (
+                            <div
+                                key={t.id}
+                                className="flex items-center justify-between gap-3 px-4 py-2.5"
+                            >
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <StatusDot
+                                        kind={
+                                            t.state === 'failed'
+                                                ? 'danger'
+                                                : t.state === 'stopped'
+                                                  ? 'warning'
+                                                  : 'success'
+                                        }
+                                    />
+                                    <div className="min-w-0">
+                                        <div className="flex items-center gap-2 text-small font-medium truncate">
+                                            <Chip size="sm" variant="flat">
+                                                {operationLabel(t.operation)}
+                                            </Chip>
+                                            <span className="truncate font-mono text-xs">
+                                                {t.sources.join(', ')} → {t.destination}
+                                            </span>
+                                        </div>
+                                        <div className="text-xs text-default-500 mt-0.5 tabular-nums">
+                                            {startClock && endClock
+                                                ? `${startClock} → ${endClock}${dur ? ` (${dur})` : ''}`
+                                                : t.endedAt
+                                                  ? formatDate(t.endedAt)
+                                                  : ''}
+                                            {t.stats?.bytes ? ` · ${formatBytes(t.stats.bytes)}` : ''}
+                                            {t.error ? ` · ${t.error}` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                                <Button
+                                    size="sm"
+                                    variant="flat"
+                                    onPress={() => onOpenHistory(t.id)}
+                                >
+                                    Chi tiết
+                                </Button>
+                            </div>
+                            )
+                        })}
+                    </div>
+                </section>
+            )}
+        </div>
+    )
+}
+
+function CloudFilesTaskRow({ item, now }: { item: Mounts.CloudFilesTransfer; now: number }) {
+    const isScan = item.path.startsWith('[Đang quét thư mục] ')
+    const displayPath = isScan ? item.path.slice('[Đang quét thư mục] '.length) : item.path
+    const isUpload = item.kind === 'Upload'
+    const isWaiting = item.state === 'Waiting'
+    const isFailed = item.state === 'Failed'
+    const isActive = item.state === 'Active'
+    const pct = isScan ? null : progressPct(item.bytes, item.size)
+    const speed = isScan ? '' : formatSpeed(item.speed)
+    const clock = formatClockTime(item.time)
+    const elapsed = isActive ? formatElapsed(item.time, now) : ''
+    const eta = isActive && !isScan ? formatEta(item.bytes, item.size, item.speed) : ''
+    const ago = !isActive && item.time ? timeAgo(item.time, now) : ''
+
+    return (
+        <div className="flex flex-col gap-1.5 px-4 py-2.5">
+            <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                    {isScan && isActive ? (
+                        <ArrowsRotateIcon className="size-4 text-secondary shrink-0" />
+                    ) : isFailed ? (
+                        <ExclamationTriangleIcon className="size-4 text-danger shrink-0" />
+                    ) : isScan ? (
+                        <ArrowsRotateIcon className="size-4 text-success shrink-0" />
+                    ) : isWaiting ? (
+                        <ClockIcon className="size-4 text-warning shrink-0" />
+                    ) : isUpload ? (
+                        <CloudArrowUpIcon className="size-4 text-success shrink-0" />
+                    ) : (
+                        <DownloadBracketIcon className="size-4 text-primary shrink-0" />
+                    )}
+                    <div className="min-w-0">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <span className="text-small font-medium truncate">
+                                {isScan ? baseName(displayPath) || displayPath : baseName(displayPath)}
+                            </span>
+                            <Chip
+                                size="sm"
+                                variant="flat"
+                                color={
+                                    isFailed
+                                        ? 'danger'
+                                        : isScan
+                                          ? isActive
+                                              ? 'secondary'
+                                              : 'success'
+                                          : isWaiting
+                                            ? 'warning'
+                                            : isUpload
+                                              ? 'success'
+                                              : 'primary'
+                                }
+                            >
+                                {isFailed
+                                    ? isScan
+                                        ? 'Lỗi quét (Index)'
+                                        : 'Lỗi'
+                                    : isScan
+                                      ? isActive
+                                          ? 'Đang quét (Index)'
+                                          : 'Đã quét (Index)'
+                                      : isWaiting
+                                        ? 'Đang chờ'
+                                        : isUpload
+                                          ? 'Tải lên'
+                                          : 'Tải xuống'}
+                            </Chip>
+                            {clock ? (
+                                <span className="inline-flex items-center gap-1 text-[11px] text-default-400 tabular-nums shrink-0">
+                                    <ClockIcon className="size-3" />
+                                    {isActive
+                                        ? `${clock}${elapsed ? ` · ${elapsed}` : ''}${eta ? ` · còn ~${eta}` : ''}`
+                                        : `${clock}${ago ? ` (${ago})` : ''}`}
+                                </span>
+                            ) : null}
+                        </div>
+                        <div className="text-xs text-default-500 font-mono truncate mt-0.5">
+                            {item.mountPoint} · {displayPath}
+                        </div>
+                        {item.problem ? (
+                            <div className="text-xs text-danger mt-0.5 line-clamp-2">
+                                {item.problem}
+                            </div>
+                        ) : null}
+                    </div>
+                </div>
+
+                <div className="flex items-center gap-2.5 shrink-0">
+                    <div className="text-right text-xs tabular-nums">
+                        {isScan ? (
+                            <>
+                                <div className="font-medium">
+                                    {isActive
+                                        ? 'Đang quét...'
+                                        : isFailed
+                                          ? 'Thất bại'
+                                          : `${item.size.toLocaleString()} mục`}
+                                </div>
+                                <div className="text-default-500">
+                                    {!isActive && !isFailed && item.bytes != null && item.bytes > 0
+                                        ? `+${item.bytes.toLocaleString()} placeholder mới`
+                                        : isActive
+                                          ? 'Đang lấy danh sách từ Cloud'
+                                          : ''}
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <div className="font-medium">
+                                    {pct !== null
+                                        ? `${pct}%`
+                                        : isActive
+                                          ? 'Đang xử lý'
+                                          : formatBytes(item.size)}
+                                </div>
+                                <div className="text-default-500">
+                                    {item.bytes != null && item.size > 0
+                                        ? `${formatBytes(item.bytes)} / ${formatBytes(item.size)}`
+                                        : item.size > 0
+                                          ? formatBytes(item.size)
+                                          : ''}
+                                    {speed ? ` · ${speed}` : ''}
+                                </div>
+                            </>
+                        )}
+                    </div>
+                    <Button
+                        size="sm"
+                        variant="flat"
+                        isIconOnly
+                        aria-label="Mở thư mục"
+                        onPress={() => revealPath(item.mountPoint)}
+                    >
+                        <FolderIcon className="size-3.5" />
+                    </Button>
+                </div>
+            </div>
+            {isActive && pct !== null && (
+                <ToneProgress
+                    value={pct}
+                    tone={isUpload ? 'green' : 'blue'}
+                    label={baseName(item.path)}
+                />
+            )}
+        </div>
+    )
+}
+
+function RcloneActiveRow({
+    transfer,
+    progress,
+    stopping,
+    now,
+    onStop,
+    onOpen,
+}: {
+    transfer: Transfers.Transfer
+    progress?: Transfers.Transfer['live']
+    stopping: boolean
+    now: number
+    onStop: () => void
+    onOpen: () => void
+}) {
+    const pct = progress?.pct ?? 0
+    const speed = formatSpeed(progress?.speed)
+    const files = progress?.transferring ?? []
+    const startClock = formatClockTime(transfer.startedAt)
+    const elapsed = formatElapsed(transfer.startedAt, now)
+    const eta = progress?.eta && progress.eta > 0 ? formatDuration(progress.eta) : ''
+
+    return (
+        <div className="flex flex-col gap-2 px-4 py-2.5">
+            <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                    <StatusDot kind="active" />
+                    <div className="min-w-0">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <Chip size="sm" variant="flat" color="primary">
+                                {operationLabel(transfer.operation)}
+                            </Chip>
+                            <span className="text-small font-medium font-mono truncate">
+                                {transfer.sources.join(', ')} → {transfer.destination}
+                            </span>
+                        </div>
+                        <div className="text-xs text-default-500 tabular-nums mt-0.5">
+                            {progress
+                                ? `${pct}% · ${formatBytes(progress.bytes)} / ${formatBytes(progress.totalBytes)}`
+                                : 'Đang chuẩn bị...'}
+                            {speed ? ` · ${speed}` : ''}
+                            {startClock ? ` · Bắt đầu ${startClock}` : ''}
+                            {elapsed ? ` (${elapsed})` : ''}
+                            {eta ? ` · còn ~${eta}` : ''}
+                        </div>
+                    </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                    <Button size="sm" variant="flat" onPress={onOpen}>
+                        Chi tiết
+                    </Button>
+                    <Button
+                        size="sm"
+                        variant="flat"
+                        color="danger"
+                        isLoading={stopping}
+                        startContent={<XmarkCircleIcon className="size-3.5" />}
+                        onPress={onStop}
+                    >
+                        Dừng
+                    </Button>
+                </div>
+            </div>
+            {progress && (
+                <ToneProgress
+                    value={pct}
+                    tone="blue"
+                    label={`${transfer.sources.join(', ')} → ${transfer.destination}`}
+                />
+            )}
+            {files.length > 0 && (
+                <div className="flex flex-col gap-1 pl-5 border-l border-divider">
+                    {files.slice(0, 6).map((f) => (
+                        <div
+                            key={f.name}
+                            className="flex items-center justify-between gap-3 text-xs text-default-600"
+                        >
+                            <span className="truncate font-mono">{f.name}</span>
+                            <span className="shrink-0 tabular-nums text-default-500">
+                                {f.pct}% · {formatBytes(f.bytes)} / {formatBytes(f.size)}
+                                {f.speed > 0 ? ` · ${formatSpeed(f.speed)}` : ''}
+                            </span>
+                        </div>
+                    ))}
+                    {files.length > 6 && (
+                        <div className="text-xs text-default-400">
+                            +{files.length - 6} tệp khác đang truyền...
+                        </div>
+                    )}
+                </div>
+            )}
+        </div>
+    )
+}
