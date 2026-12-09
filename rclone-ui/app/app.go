@@ -513,8 +513,12 @@ func (l *links) handle(raw string, handle func(string) bool) {
 }
 
 func (u *ui) secondInstance(data application.SecondInstanceData) {
-	if pin, path, ok := offlineActionFromArgs(data.Args); ok {
-		go u.handleOfflineAction(pin, path)
+	if action, path, ok := offlineActionFromArgs(data.Args); ok {
+		if action == "delete" {
+			go u.handleFastDelete(path)
+		} else {
+			go u.handleOfflineAction(action == "pin", path)
+		}
 		return
 	}
 	if link := deeplink.FromArgs(data.Args); link != "" {
@@ -527,21 +531,56 @@ func (u *ui) secondInstance(data application.SecondInstanceData) {
 	u.launcher.Show()
 }
 
-func offlineActionFromArgs(args []string) (pin bool, path string, ok bool) {
+func offlineActionFromArgs(args []string) (action, path string, ok bool) {
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		switch {
 		case a == "--offline-pin" && i+1 < len(args):
-			return true, args[i+1], true
+			return "pin", args[i+1], true
 		case strings.HasPrefix(a, "--offline-pin="):
-			return true, strings.TrimPrefix(a, "--offline-pin="), true
+			return "pin", strings.TrimPrefix(a, "--offline-pin="), true
 		case a == "--offline-unpin" && i+1 < len(args):
-			return false, args[i+1], true
+			return "unpin", args[i+1], true
 		case strings.HasPrefix(a, "--offline-unpin="):
-			return false, strings.TrimPrefix(a, "--offline-unpin="), true
+			return "unpin", strings.TrimPrefix(a, "--offline-unpin="), true
+		case a == "--fast-delete" && i+1 < len(args):
+			return "delete", args[i+1], true
+		case strings.HasPrefix(a, "--fast-delete="):
+			return "delete", strings.TrimPrefix(a, "--fast-delete="), true
 		}
 	}
-	return false, "", false
+	return "", "", false
+}
+
+func (u *ui) handleFastDelete(targetPath string) {
+	if u.apis == nil || u.apis.Mounts == nil {
+		return
+	}
+	name := filepath.Base(strings.TrimRight(targetPath, `\/`))
+	if name == "" || name == "." {
+		name = targetPath
+	}
+	ok := interaction.Ask(
+		interaction.Warning,
+		"Xóa nhanh trên Cloud",
+		fmt.Sprintf("Bạn có chắc muốn xóa nhanh \"%s\"?\n\n(Với Google Drive, mục này sẽ được chuyển vào Thùng rác trên web Drive.)", name),
+		"Xóa nhanh",
+		"Hủy",
+	)
+	if !ok {
+		return
+	}
+	u.notifier.send("Rclone UI — Đang xóa nhanh", fmt.Sprintf("Đang xóa %s trên Cloud...", name))
+	res, err := u.apis.Mounts.FastDelete(context.Background(), targetPath)
+	if err != nil {
+		u.notifier.send("Rclone UI — Xóa thất bại", err.Error())
+		return
+	}
+	msg := fmt.Sprintf("Đã xóa xong \"%s\" trên Cloud.", res.Name)
+	if res.Bytes > 0 {
+		msg += fmt.Sprintf(" (Dọn %s Cache)", formatOfflineBytes(res.Bytes))
+	}
+	u.notifier.send("Rclone UI — Đã xóa xong", msg)
 }
 
 func (u *ui) handleOfflineAction(pin bool, targetPath string) {

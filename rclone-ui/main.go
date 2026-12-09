@@ -48,7 +48,7 @@ func dispatch(argv0 string, args []string) (role, []string) {
 		return roleMapper, args[1:]
 	case first == "mcp":
 		return roleAgents, args[1:]
-	case first == "--offline-pin", first == "--offline-unpin":
+	case first == "--offline-pin", first == "--offline-unpin", first == "--fast-delete":
 		return roleUI, args
 	case deeplink.IsLink(first),
 		// macOS adds a process serial number to apps started from old Finder paths.

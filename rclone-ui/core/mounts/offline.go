@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/rclone/rclone-ui/core/children"
+	"github.com/rclone/rclone/fs/rc"
 )
 
 // OfflinePin represents a file or folder pinned for permanent offline availability
@@ -335,6 +336,67 @@ func (s *Service) UnpinOffline(ctx context.Context, localPath string) (OfflineRe
 	}
 
 	files, freedBytes := purgeVfsCachePath(c.Own.folder, c.Source, rel)
+	return OfflineResult{
+		Path:   cleaned,
+		Name:   displayBaseName(cleaned),
+		Files:  files,
+		Bytes:  freedBytes,
+		Pinned: false,
+	}, nil
+}
+
+// FastDelete deletes a file or folder on an active WinFsp mount directly via
+// rclone's RC (operations/purge or operations/deletefile) instead of Explorer's
+// slow file-by-file FUSE removal, clears any local VFS cache/pin, and forgets
+// the directory in VFS so Explorer refreshes immediately.
+func (s *Service) FastDelete(ctx context.Context, localPath string) (OfflineResult, error) {
+	cleaned := cleanLocalPath(localPath)
+	if cleaned == "" {
+		return OfflineResult{}, errors.New("Đường dẫn không hợp lệ.")
+	}
+	c, rel := s.findWinFspMountForPath(cleaned)
+	if c == nil {
+		return OfflineResult{}, errors.New("Đường dẫn này không nằm trong ổ đĩa WinFsp đang gắn kết.")
+	}
+	if rel == "" {
+		return OfflineResult{}, errors.New("Không thể xóa thư mục gốc của ổ đĩa.")
+	}
+	u := c.Unit()
+	if u == nil || u.Process() == nil {
+		return OfflineResult{}, errors.New("Tiến trình ổ đĩa WinFsp chưa sẵn sàng.")
+	}
+	info, err := os.Stat(cleaned)
+	if err != nil {
+		return OfflineResult{}, fmt.Errorf("Không thể đọc đường dẫn: %w", err)
+	}
+
+	op := "operations/deletefile"
+	if info.IsDir() {
+		op = "operations/purge"
+	}
+	if _, err := u.RC().Call(ctx, op, rc.Params{
+		"fs":     c.Source,
+		"remote": rel,
+	}); err != nil {
+		return OfflineResult{}, err
+	}
+
+	if s.offline != nil {
+		s.offline.remove(cleaned)
+	}
+	files, freedBytes := purgeVfsCachePath(c.Own.folder, c.Source, rel)
+
+	// Refresh VFS directory cache so Windows Explorer hides the deleted item immediately.
+	parentRel := ""
+	if idx := strings.LastIndex(rel, "/"); idx > 0 {
+		parentRel = rel[:idx]
+	}
+	if parentRel != "" {
+		_, _ = u.RC().Call(ctx, "vfs/forget", rc.Params{"dir": parentRel})
+	} else {
+		_, _ = u.RC().Call(ctx, "vfs/forget", nil)
+	}
+
 	return OfflineResult{
 		Path:   cleaned,
 		Name:   displayBaseName(cleaned),

@@ -69,6 +69,13 @@ func registerContextMenu(exe string) error {
 			{`shell\01_PinOffline`, "Giữ Offline (Tải vào Cache)", "--offline-pin"},
 			{`shell\02_UnpinOffline`, "Giải phóng dung lượng (Chỉ Online)", "--offline-unpin"},
 		}
+		if t.argVar == `%1` {
+			items = append(items, struct {
+				subkey string
+				label  string
+				flag   string
+			}{`shell\03_FastDelete`, "Xóa nhanh trên Cloud (Nhiều luồng)", "--fast-delete"})
+		}
 		for _, it := range items {
 			itemKey, _, err := registry.CreateKey(registry.CURRENT_USER, t.keyPath+`\`+it.subkey, registry.ALL_ACCESS)
 			if err != nil {
