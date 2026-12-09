@@ -375,6 +375,9 @@ Section Uninstall
   StrCpy $0 "$INSTDIR\${MAINBINARY}"
   Call un.WaitUnlocked
 
+  ; Stop any detached WinFsp mount workers so no virtual drives remain after uninstall.
+  nsExec::ExecToLog '"$SYSDIR\taskkill.exe" /F /IM rcui-mount.exe'
+
   ; Stop any running OpenCfDrive sidecar and unregister all Cloud Files sync
   ; roots so Explorer entries and online-only placeholders are cleaned up
   ; before the binary is removed. Downloaded files stay intact.

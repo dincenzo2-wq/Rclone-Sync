@@ -41,11 +41,17 @@ func ClearLeftovers(ctx context.Context, o LeftoverOptions) Leftovers {
 	}
 	var lo Leftovers
 	alive := map[string]bool{}
+	detachedAlive := map[string]Record{}
 	for _, r := range recs {
 		if r.PID <= 0 || r.StartTime == 0 {
 			continue
 		}
 		if st, err := processStartTime(r.PID); err != nil || st != r.StartTime {
+			continue
+		}
+		if r.Detached && !r.Stopping {
+			log.InfoContext(ctx, "keeping live detached child to reattach", "child", r.Name, "pid", r.PID, "id", r.ID)
+			detachedAlive[r.ID] = r
 			continue
 		}
 		if err := kill(r.PID); err != nil {
@@ -76,11 +82,22 @@ func ClearLeftovers(ctx context.Context, o LeftoverOptions) Leftovers {
 	}
 
 	sockets := cmp.Or(o.SocketDir, o.RunDir)
-	if err := SweepSockets(sockets); err != nil {
+	keepSockets := map[string]bool{}
+	for id := range detachedAlive {
+		keepSockets[filepath.Base(rcSock(sockets, id))] = true
+	}
+	if err := sweepSocketsExcept(sockets, keepSockets); err != nil {
 		log.WarnContext(ctx, "could not sweep the children's sockets", "dir", sockets, "error", err)
 	}
 
 	for _, r := range recs {
+		if dr, ok := detachedAlive[r.ID]; ok && validID(r.ID) {
+			dr.Restore = true
+			dr.Stopping = false
+			lo.Restore = append(lo.Restore, dr)
+			delete(detachedAlive, r.ID)
+			continue
+		}
 		running := r.PID > 0 && !r.Stopping
 		if r.restorable() && validID(r.ID) && !alive[r.ID] && (running || r.Restore) {
 			r.PID, r.StartTime, r.Restore, r.Stopping = 0, 0, true, false
@@ -91,6 +108,10 @@ func ClearLeftovers(ctx context.Context, o LeftoverOptions) Leftovers {
 }
 
 func SweepSockets(dir string) error {
+	return sweepSocketsExcept(dir, nil)
+}
+
+func sweepSocketsExcept(dir string, keep map[string]bool) error {
 	var errs []error
 	for _, pattern := range []string{"c-*.sock", "key-*"} {
 		matches, err := filepath.Glob(filepath.Join(dir, pattern))
@@ -98,6 +119,9 @@ func SweepSockets(dir string) error {
 			return err
 		}
 		for _, m := range matches {
+			if keep[filepath.Base(m)] {
+				continue
+			}
 			if err := os.Remove(m); err != nil && !errors.Is(err, os.ErrNotExist) {
 				errs = append(errs, err)
 			}

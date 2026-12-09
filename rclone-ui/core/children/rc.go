@@ -23,10 +23,20 @@ type RC struct {
 }
 
 func newRC(sock string) *RC {
+	return newRCWithCreds(sock, ids.Hex(8), ids.Hex(16))
+}
+
+func newRCWithCreds(sock, user, pass string) *RC {
+	if user == "" {
+		user = ids.Hex(8)
+	}
+	if pass == "" {
+		pass = ids.Hex(16)
+	}
 	return &RC{
 		sock: sock,
-		user: ids.Hex(8),
-		pass: ids.Hex(16),
+		user: user,
+		pass: pass,
 		hc: &http.Client{Transport: &http.Transport{
 			DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
 				var d net.Dialer

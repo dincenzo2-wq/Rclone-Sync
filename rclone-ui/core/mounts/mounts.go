@@ -166,8 +166,13 @@ func (s *Service) Start(ctx context.Context, a operations.MountArgs) (Mount, err
 }
 
 type startOpts struct {
-	id        string
-	automount bool
+	id               string
+	automount        bool
+	attachPID        int
+	attachStartTime  int64
+	attachRCUser     string
+	attachRCPass     string
+	attachMountPoint string
 }
 
 func (s *Service) start(ctx context.Context, a operations.MountArgs, so startOpts) (Mount, error) {
@@ -194,8 +199,12 @@ func (s *Service) start(ctx context.Context, a operations.MountArgs, so startOpt
 	if err != nil {
 		return Mount{}, err
 	}
+	mountPoint := m.MountPoint
+	if so.attachPID > 0 && so.attachMountPoint != "" {
+		mountPoint = so.attachMountPoint
+	}
 	c := &child{Source: a.Source, Started: s.o.Now(), Own: mount{
-		args: a, mountPoint: m.MountPoint, folder: m.CacheDir, automount: so.automount, cloudFiles: m.CloudFiles,
+		args: a, mountPoint: mountPoint, folder: m.CacheDir, automount: so.automount, cloudFiles: m.CloudFiles,
 		paused: &atomic.Bool{},
 		streak: notifications.NewStreak(s.o.Notifier, notifications.NotificationEventMountFailed, nil),
 	}}
@@ -210,7 +219,8 @@ func (s *Service) start(ctx context.Context, a operations.MountArgs, so startOpt
 	m = onDrive(m, c.Own.mountPoint)
 	c.Name, c.Log = m.MountPoint, logs.Logger(logs.CompMounts, m.MountPoint)
 	windows := s.o.goos == "windows"
-	if !windows && !m.CloudFiles {
+	reattaching := so.attachPID > 0
+	if !windows && !m.CloudFiles && !reattaching {
 		// Never look inside a mount point that is already mounted, because a dead NFS mount hangs
 		// whoever does.
 		if ok, err := s.o.mounted(m.MountPoint); err == nil && ok {
@@ -223,9 +233,11 @@ func (s *Service) start(ctx context.Context, a operations.MountArgs, so startOpt
 			s.reg.Drop(c)
 			return failed(err)
 		}
-	} else if err := prepareMountPoint(m.MountPoint, windows); err != nil {
-		s.reg.Drop(c)
-		return failed(err)
+	} else if !reattaching {
+		if err := prepareMountPoint(m.MountPoint, windows); err != nil {
+			s.reg.Drop(c)
+			return failed(err)
+		}
 	}
 	raw, err := json.Marshal(meta{Args: a, Automount: so.automount})
 	if err != nil {
@@ -290,7 +302,16 @@ func (s *Service) start(ctx context.Context, a operations.MountArgs, so startOpt
 		}
 	} else {
 		spec = children.Spec{
-			Rclone: m.Args, ConfigPassword: password, MountPoint: m.MountPoint, NFSPort: port, Meta: raw,
+			Rclone:          m.Args,
+			ConfigPassword:  password,
+			MountPoint:      m.MountPoint,
+			NFSPort:         port,
+			Meta:            raw,
+			Detached:        windows,
+			AttachPID:       so.attachPID,
+			AttachStartTime: so.attachStartTime,
+			AttachRCUser:    so.attachRCUser,
+			AttachRCPass:    so.attachRCPass,
 		}
 	}
 	err = s.reg.Spawn(c, children.Launch{

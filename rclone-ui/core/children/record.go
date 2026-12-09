@@ -35,6 +35,9 @@ type Record struct {
 	Meta       json.RawMessage `json:"meta,omitempty"`
 	Restore    bool            `json:"restore,omitempty"`
 	Stopping   bool            `json:"stopping,omitempty"`
+	Detached   bool            `json:"detached,omitempty"`
+	RCUser     string          `json:"rcUser,omitempty"`
+	RCPass     string          `json:"rcPass,omitempty"`
 }
 
 func (r Record) restorable() bool { return r.Kind == KindMount || r.Kind == KindServe }

@@ -24,6 +24,8 @@ const KeyFileEnv = "_RCLONE_CONFIG_KEY_FILE"
 
 const MountEnv = "RCUI_CHILD_MOUNT"
 
+const DetachedEnv = "RCUI_CHILD_DETACHED"
+
 func WriteKeyFile(dir string, contents []byte) (string, error) {
 	f, err := os.CreateTemp(dir, "key-*")
 	if err != nil {
@@ -54,22 +56,26 @@ func Adopt(ownMount func(mountPoint string) func()) bool {
 		return false
 	}
 	_ = os.Unsetenv(Env)
+	detached := os.Getenv(DetachedEnv) == "1"
+	_ = os.Unsetenv(DetachedEnv)
 	var unmount func()
 	if mountPoint := os.Getenv(MountEnv); mountPoint != "" && ownMount != nil {
 		unmount = ownMount(mountPoint)
 	}
 	_ = os.Unsetenv(MountEnv)
 	IgnoreSIGPIPE()
-	stdin := os.Stdin
-	go func() {
-		_, _ = io.Copy(io.Discard, stdin)
-		// atexit.Run unmounts a mount (mountlib registers the unmount) and stops a serve.
-		atexit.Run()
-		if unmount != nil {
-			unmount()
-		}
-		os.Exit(exitcode.UncategorizedError)
-	}()
+	if !detached {
+		stdin := os.Stdin
+		go func() {
+			_, _ = io.Copy(io.Discard, stdin)
+			// atexit.Run unmounts a mount (mountlib registers the unmount) and stops a serve.
+			atexit.Run()
+			if unmount != nil {
+				unmount()
+			}
+			os.Exit(exitcode.UncategorizedError)
+		}()
+	}
 	if null, err := os.Open(os.DevNull); err == nil {
 		os.Stdin = null
 	}

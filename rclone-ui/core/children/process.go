@@ -58,6 +58,54 @@ func (p *Process) exitError() error {
 
 func (u *Unit) spawn() (*Process, error) {
 	s := u.s
+	if u.spec.AttachPID > 0 {
+		pid, startTime := u.spec.AttachPID, u.spec.AttachStartTime
+		// Clear attach fields so if the external process later dies and the unit
+		// restarts, it spawns a fresh mount process instead of re-attaching.
+		u.spec.AttachPID = 0
+		u.spec.AttachStartTime = 0
+		if st, err := processStartTime(pid); err == nil && st == startTime {
+			p := &Process{pid: pid, started: time.Now(), startTime: startTime, exited: make(chan struct{})}
+			u.mu.Lock()
+			u.proc = p
+			u.mu.Unlock()
+			rec := u.record()
+			rec.PID, rec.StartTime = pid, startTime
+			s.started(rec)
+			s.log.Info("reattached to detached child", "child", u.spec.Name, "id", u.id, "pid", pid, "kind", u.spec.Kind)
+			go func() {
+				ticker := time.NewTicker(time.Second)
+				defer ticker.Stop()
+				for {
+					select {
+					case <-u.done:
+						close(p.exited)
+						return
+					case <-ticker.C:
+						if u.detaching.Load() {
+							close(p.exited)
+							return
+						}
+						if st, err := processStartTime(pid); err != nil || st != startTime {
+							if err := removeSocket(rcSock(s.o.SocketDir, u.id)); err != nil {
+								s.log.Warn("could not remove an exited child's rc socket", "child", u.spec.Name, "error", err)
+							}
+							s.exited(u.id)
+							close(p.exited)
+							select {
+							case u.exits <- p:
+							case <-u.done:
+							}
+							return
+						}
+					}
+				}
+			}()
+			return p, nil
+		}
+		s.log.Warn("detached child exited before reattach; starting fresh", "child", u.spec.Name, "pid", pid)
+	}
+
 	var argv []string
 	var env []string
 	var key string
@@ -76,7 +124,11 @@ func (u *Unit) spawn() (*Process, error) {
 		if err := removeSocket(rcSock(s.o.SocketDir, u.id)); err != nil {
 			return nil, err
 		}
-		argv = append([]string{s.o.Exe}, rcloneArgs(u.spec.Rclone, s.o.SocketDir, u.id, u.spec.ConfigPath, s.o.CacheDir, s.o.Limits())...)
+		exe := s.o.Exe
+		if u.spec.Detached {
+			exe = detachedMountExe(s.o.RunDir, exe)
+		}
+		argv = append([]string{exe}, rcloneArgs(u.spec.Rclone, s.o.SocketDir, u.id, u.spec.ConfigPath, s.o.CacheDir, s.o.Limits())...)
 		env = rcloneEnv(hostenv.Env(),
 			"RCLONE_RC_USER="+u.rc.user,
 			"RCLONE_RC_PASS="+u.rc.pass,
@@ -88,6 +140,9 @@ func (u *Unit) spawn() (*Process, error) {
 		env = append(env, u.spec.SecretEnv...)
 		if u.spec.Kind == KindMount && u.spec.MountPoint != "" {
 			env = append(env, childenv.MountEnv+"="+u.spec.MountPoint)
+		}
+		if u.spec.Detached {
+			env = append(env, childenv.DetachedEnv+"=1")
 		}
 		if u.spec.ConfigPassword != "" {
 			var err error
@@ -115,11 +170,16 @@ func (u *Unit) spawn() (*Process, error) {
 	// child exits, even if a grandchild keeps the pipes open.
 	cmd.Stdout, cmd.Stderr = outW, errW
 	cmd.SysProcAttr = sysProcAttr()
-	stdin, err := childenv.Mark(cmd)
-	if err != nil {
-		_, _, _, _ = outR.Close(), outW.Close(), errR.Close(), errW.Close()
-		removeKey()
-		return nil, err
+	var stdin io.WriteCloser
+	if u.spec.Detached {
+		cmd.Env = append(cmd.Env, childenv.Env+"=0")
+	} else {
+		stdin, err = childenv.Mark(cmd)
+		if err != nil {
+			_, _, _, _ = outR.Close(), outW.Close(), errR.Close(), errW.Close()
+			removeKey()
+			return nil, err
+		}
 	}
 	err = cmd.Start()
 	_, _ = outW.Close(), errW.Close()
@@ -129,8 +189,10 @@ func (u *Unit) spawn() (*Process, error) {
 		return nil, fmt.Errorf("start %s: %w", u.spec.Name, err)
 	}
 	pid := cmd.Process.Pid
-	if err := s.os.afterStart(pid); err != nil {
-		s.log.Warn("child started outside the children's job", "child", u.spec.Name, "pid", pid, "error", err)
+	if !u.spec.Detached {
+		if err := s.os.afterStart(pid); err != nil {
+			s.log.Warn("child started outside the children's job", "child", u.spec.Name, "pid", pid, "error", err)
+		}
 	}
 	startTime, err := processStartTime(pid)
 	if err != nil {
@@ -158,18 +220,24 @@ func (u *Unit) spawn() (*Process, error) {
 	}()
 	go func() {
 		p.err = cmd.Wait()
-		killGroup(pid)
+		if !u.detaching.Load() {
+			killGroup(pid)
+		}
 		if !syncx.Wait(context.Background(), &readers, drainWait) {
 			s.log.Warn("a child's output stayed open after it exited; no longer reading it", "child", u.spec.Name, "pid", pid)
 		}
 		_, _ = outR.Close(), errR.Close()
-		_ = stdin.Close()
-		removeKey()
-		// rclone never closes its rc server, so the socket file outlives the child.
-		if err := removeSocket(rcSock(s.o.SocketDir, u.id)); err != nil {
-			s.log.Warn("could not remove an exited child's rc socket", "child", u.spec.Name, "error", err)
+		if stdin != nil {
+			_ = stdin.Close()
 		}
-		s.exited(u.id)
+		removeKey()
+		if !u.detaching.Load() {
+			// rclone never closes its rc server, so the socket file outlives the child.
+			if err := removeSocket(rcSock(s.o.SocketDir, u.id)); err != nil {
+				s.log.Warn("could not remove an exited child's rc socket", "child", u.spec.Name, "error", err)
+			}
+			s.exited(u.id)
+		}
 		close(p.exited)
 		select {
 		case u.exits <- p:

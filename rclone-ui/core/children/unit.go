@@ -60,6 +60,11 @@ type Spec struct {
 	Addr                    string
 	NFSPort                 int
 	Meta                    json.RawMessage
+	Detached                bool
+	AttachPID               int
+	AttachStartTime         int64
+	AttachRCUser            string
+	AttachRCPass            string
 
 	Backoff Backoff
 	OnUp    func(u *Unit)
@@ -90,11 +95,12 @@ type Unit struct {
 	rc      *RC
 	backoff Backoff
 
-	ctx     context.Context
-	cancel  context.CancelFunc
-	done    chan struct{}
-	exits   chan *Process
-	leaving atomic.Bool
+	ctx       context.Context
+	cancel    context.CancelFunc
+	done      chan struct{}
+	exits     chan *Process
+	leaving   atomic.Bool
+	detaching atomic.Bool
 
 	mu    sync.Mutex
 	state State
@@ -117,7 +123,7 @@ func newUnit(s *Supervisor, spec Spec, id string) *Unit {
 		s:       s,
 		spec:    spec,
 		id:      id,
-		rc:      newRC(rcSock(s.o.SocketDir, id)),
+		rc:      newRCWithCreds(rcSock(s.o.SocketDir, id), spec.AttachRCUser, spec.AttachRCPass),
 		backoff: b,
 		ctx:     ctx,
 		cancel:  cancel,
@@ -157,6 +163,13 @@ func (u *Unit) Leave() { u.leaving.Store(true) }
 
 func (u *Unit) left() bool { return u.leaving.Load() || u.ctx.Err() != nil }
 
+// Detach stops supervising this unit without killing its detached OS process
+// (used during app quit/update so WinFsp mounts stay alive for active apps).
+func (u *Unit) Detach(ctx context.Context) error {
+	u.detaching.Store(true)
+	return u.Stop(ctx)
+}
+
 func (u *Unit) Stop(ctx context.Context) error {
 	u.cancel()
 	select {
@@ -174,7 +187,7 @@ func (u *Unit) setState(st State) {
 }
 
 func (u *Unit) record() Record {
-	return Record{
+	r := Record{
 		ID:         u.id,
 		Kind:       u.spec.Kind,
 		Name:       u.spec.Name,
@@ -184,6 +197,12 @@ func (u *Unit) record() Record {
 		NFSPort:    u.spec.NFSPort,
 		Meta:       u.spec.Meta,
 	}
+	if u.spec.Detached {
+		r.Detached = true
+		r.RCUser = u.rc.user
+		r.RCPass = u.rc.pass
+	}
+	return r
 }
 
 func (u *Unit) run() {
@@ -326,14 +345,33 @@ func (u *Unit) stopRunning() {
 
 func (u *Unit) stopProcess(p *Process) {
 	p.planned.Store(true)
+	if u.detaching.Load() {
+		return
+	}
 	select {
 	case <-p.exited:
 		return
 	default:
 	}
+	if p.cmd == nil {
+		// Reattached detached process: user explicitly clicked Stop/Unmount.
+		p.killed.Store(true)
+		if err := killLeftover(p.pid); err != nil {
+			u.s.log.Warn("could not stop a reattached child", "child", u.spec.Name, "pid", p.pid, "error", err)
+		}
+		t := time.NewTimer(u.s.grace)
+		defer t.Stop()
+		select {
+		case <-p.exited:
+		case <-t.C:
+		}
+		return
+	}
 	if u.spec.Program != "" {
 		// Closing stdin tells a sidecar (--watch-stdin) to exit cleanly on its own.
-		_ = p.stdin.Close()
+		if p.stdin != nil {
+			_ = p.stdin.Close()
+		}
 	} else {
 		if runtime.GOOS == "windows" {
 			p.killed.Store(true)

@@ -50,7 +50,15 @@ func (s *Service) Boot(ctx context.Context) {
 			s.keepIfWaiting(ctx, r, m, automountFolders)
 			return unsupported(sup)
 		}
-		_, err := s.start(ctx, m.Args, startOpts{id: r.ID, automount: m.Automount})
+		opts := startOpts{id: r.ID, automount: m.Automount}
+		if r.Detached && r.PID > 0 && r.StartTime > 0 {
+			opts.attachPID = r.PID
+			opts.attachStartTime = r.StartTime
+			opts.attachRCUser = r.RCUser
+			opts.attachRCPass = r.RCPass
+			opts.attachMountPoint = r.MountPoint
+		}
+		_, err := s.start(ctx, m.Args, opts)
 		if err != nil && !children.Closing(ctx, err) {
 			s.log.ErrorContext(ctx, "could not start a mount of the previous run again", "source", m.Args.Source, "mount_point", r.MountPoint, "error", err)
 			if !notified(err) {

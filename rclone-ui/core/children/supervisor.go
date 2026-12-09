@@ -83,7 +83,10 @@ func (s *Supervisor) Begin(pending []Record) error {
 	s.mu.Lock()
 	for _, r := range pending {
 		if validID(r.ID) {
-			r.PID, r.StartTime, r.Restore = 0, 0, true
+			if !(r.Detached && r.PID > 0 && r.StartTime > 0) {
+				r.PID, r.StartTime = 0, 0
+			}
+			r.Restore = true
 			s.pending[r.ID] = r
 		}
 	}
@@ -158,24 +161,40 @@ func (s *Supervisor) StopAll(ctx context.Context, restore func(Record) bool) err
 	}
 	candidates := sortedRecords(s.pending)
 	s.mu.Unlock()
+	detachedIDs := map[string]bool{}
 	for _, u := range units {
 		if u.State() == StateStopped || u.left() {
 			continue
 		}
 		if r := u.record(); r.restorable() {
+			if u.spec.Detached && u.State() == StateUp {
+				if p := u.Process(); p != nil && p.pid > 0 && p.startTime > 0 {
+					r.PID = p.pid
+					r.StartTime = p.startTime
+					r.Restore = true
+					r.Stopping = false
+					detachedIDs[r.ID] = true
+					candidates = append(candidates, r)
+					continue
+				}
+			}
 			r.Restore = true
 			candidates = append(candidates, r)
 		}
 	}
 	keep := map[string]Record{}
 	for _, r := range candidates {
-		if restore != nil && restore(r) {
+		if detachedIDs[r.ID] || (restore != nil && restore(r)) {
 			keep[r.ID] = r
 		}
 	}
 	s.mu.Lock()
 	s.pending = keep
 	for id, r := range s.live {
+		if detachedIDs[id] {
+			delete(s.live, id)
+			continue
+		}
 		r.Stopping = true
 		s.live[id] = r
 	}
@@ -187,7 +206,12 @@ func (s *Supervisor) StopAll(ctx context.Context, restore func(Record) bool) err
 	var wg sync.WaitGroup
 	errs := make([]error, len(units))
 	for i, u := range units {
+		detach := detachedIDs[u.id]
 		wg.Go(func() {
+			if detach {
+				errs[i] = u.Detach(ctx)
+				return
+			}
 			errs[i] = u.Stop(ctx)
 		})
 	}
