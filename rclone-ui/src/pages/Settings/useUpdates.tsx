@@ -67,6 +67,31 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
         []
     )
 
+    // Silently check when Settings opens so if a new release is available,
+    // the button immediately shows "Update to x.y.z" (no extra Check click needed).
+    useEffect(() => {
+        if (!availableQuery.data?.ok && !availableQuery.data?.manual) return
+        let cancelled = false
+        updater
+            .check()
+            .then((release) => {
+                if (cancelled) return
+                startTransition(() => {
+                    setFound(
+                        release
+                            ? { kind: 'release', version: release.version, page: release.page }
+                            : { kind: 'current' }
+                    )
+                })
+            })
+            .catch(() => {
+                // Silent on background check; user can still click manually.
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [availableQuery.data?.ok, availableQuery.data?.manual])
+
     const checkMutation = useMutation({
         mutationFn: async () => {
             if (found.kind === 'release') {

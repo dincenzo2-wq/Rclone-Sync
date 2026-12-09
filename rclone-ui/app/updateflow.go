@@ -59,9 +59,10 @@ type updateFlow struct {
 
 	running   sync.Mutex
 	startOnce sync.Once
-	mu        sync.Mutex
-	last      *offer
-	reported  string
+	mu       sync.Mutex
+	last     *offer
+	reported string
+	notified string
 
 	installing  sync.Mutex
 	quitWaiting atomic.Bool
@@ -162,8 +163,60 @@ func (f *updateFlow) report(rel *UpdateRelease) {
 	f.mu.Unlock()
 }
 
+const autoCheckInterval = 15 * time.Minute
+
 func (f *updateFlow) startUp() {
-	f.startOnce.Do(func() { go f.atStart(context.Background()) })
+	f.startOnce.Do(func() {
+		go f.atStart(context.Background())
+		go f.watchUpdates(context.Background())
+	})
+}
+
+func (f *updateFlow) watchUpdates(ctx context.Context) {
+	if !f.enabled {
+		return
+	}
+	ticker := time.NewTicker(autoCheckInterval)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			o, err := f.check(ctx, UpdateRequest{})
+			if err != nil {
+				continue
+			}
+			rel := o.release()
+			if rel == nil {
+				continue
+			}
+			if !rel.Required && rel.Version == f.u.settings().Updates.SkippedVersion {
+				continue
+			}
+			f.notifyUpdate(rel)
+		}
+	}
+}
+
+func (f *updateFlow) notifyUpdate(rel *UpdateRelease) {
+	f.mu.Lock()
+	if f.notified == rel.Version {
+		f.mu.Unlock()
+		return
+	}
+	f.notified = rel.Version
+	f.mu.Unlock()
+
+	if f.u.notifier == nil {
+		return
+	}
+	f.u.notifier.show(toast{
+		title:     "Có bản cập nhật mới: Rclone UI v" + rel.Version,
+		body:      "Bấm vào đây để mở Cài đặt và cập nhật ngay.",
+		route:     "/settings",
+		toastOnly: true,
+	})
 }
 
 func (f *updateFlow) atStart(ctx context.Context) {
