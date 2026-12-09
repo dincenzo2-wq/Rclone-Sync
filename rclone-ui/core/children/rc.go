@@ -110,3 +110,46 @@ func (r *RC) VFSQueue(ctx context.Context) ([]writeback.QueueInfo, error) {
 	}
 	return out.Queue, nil
 }
+
+type CoreTransferItem struct {
+	Name       string  `json:"name"`
+	Size       int64   `json:"size"`
+	Bytes      int64   `json:"bytes"`
+	Percentage int     `json:"percentage"`
+	Speed      float64 `json:"speed"`
+	SpeedAvg   float64 `json:"speedAvg"`
+	Group      string  `json:"group"`
+	SrcFs      string  `json:"srcFs"`
+	DstFs      string  `json:"dstFs"`
+}
+
+type CoreTransferredItem struct {
+	Name        string `json:"name"`
+	Size        int64  `json:"size"`
+	Bytes       int64  `json:"bytes"`
+	CompletedAt string `json:"completed_at"`
+	Error       string `json:"error"`
+	SrcFs       string `json:"srcFs"`
+	DstFs       string `json:"dstFs"`
+	What        string `json:"what"`
+}
+
+func (r *RC) CoreStats(ctx context.Context) ([]CoreTransferItem, error) {
+	var out struct {
+		Transferring []CoreTransferItem `json:"transferring"`
+	}
+	if err := r.callInto(ctx, "core/stats", nil, &out); err != nil {
+		return nil, err
+	}
+	return out.Transferring, nil
+}
+
+func (r *RC) CoreTransferred(ctx context.Context) ([]CoreTransferredItem, error) {
+	var out struct {
+		Transferred []CoreTransferredItem `json:"transferred"`
+	}
+	if err := r.callInto(ctx, "core/transferred", nil, &out); err != nil {
+		return nil, err
+	}
+	return out.Transferred, nil
+}

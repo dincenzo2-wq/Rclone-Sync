@@ -132,7 +132,11 @@ export default function Studio() {
         () => runningMounts.filter((m) => m.cloudFiles && m.state === 'running'),
         [runningMounts]
     )
-    const { transfers: cfTransfers } = useCloudFilesTransfers(runningCloudMounts.length > 0)
+    const hasRunningMounts = useMemo(
+        () => runningMounts.some((m) => m.state === 'running'),
+        [runningMounts]
+    )
+    const { transfers: cfTransfers } = useCloudFilesTransfers(hasRunningMounts)
     const { transfers: activeTransfers } = useActiveTransfers()
     const activeTasksCount = cfTransfers.active.length + activeTransfers.length
     const activeCloudMounts = useMemo(
@@ -1170,7 +1174,7 @@ export default function Studio() {
                             <TaskManager
                                 compact
                                 search={search}
-                                hasCloudFiles={runningCloudMounts.length > 0}
+                                hasCloudFiles={hasRunningMounts}
                                 onOpenHistory={(id) => openWindow(`/history?id=${id}`)}
                             />
                         </div>

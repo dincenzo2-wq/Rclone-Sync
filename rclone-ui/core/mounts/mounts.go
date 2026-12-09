@@ -492,13 +492,19 @@ func (s *Service) SetPaused(ctx context.Context, id string, paused bool) error {
 	return nil
 }
 
-// CloudFilesTransfers returns active and recent file transfers across all running Cloud Files mounts.
+// CloudFilesTransfers returns active and recent file transfers across all running mounts
+// (both Cloud Files / OpenCfDrive and WinFsp / rclone VFS mounts).
 func (s *Service) CloudFilesTransfers(ctx context.Context) CloudFilesTransfers {
-	list := s.List()
-	var targets []Mount
-	for _, m := range list {
-		if m.CloudFiles && m.State == children.StatusRunning {
-			targets = append(targets, m)
+	allChildren := s.reg.All()
+	type target struct {
+		c *child
+		m Mount
+	}
+	var targets []target
+	for _, c := range allChildren {
+		m := s.view(c)
+		if m.State == children.StatusRunning {
+			targets = append(targets, target{c: c, m: m})
 		}
 	}
 	out := CloudFilesTransfers{
@@ -517,16 +523,21 @@ func (s *Service) CloudFilesTransfers(ctx context.Context) CloudFilesTransfers {
 	}
 	results := make([]result, len(targets))
 	var wg sync.WaitGroup
-	for i, m := range targets {
+	for i, t := range targets {
 		wg.Add(1)
-		go func(idx int, mount Mount) {
+		go func(idx int, tgt target) {
 			defer wg.Done()
 			qctx, cancel := context.WithTimeout(ctx, 2*time.Second)
 			defer cancel()
-			tl, err := cloudFilesTransfers(qctx, mount.MountPoint)
-			pi := cloudFilesPreindex(qctx, mount.MountPoint)
-			results[idx] = result{m: mount, list: tl, preindex: pi, err: err}
-		}(i, m)
+			if tgt.m.CloudFiles {
+				tl, err := cloudFilesTransfers(qctx, tgt.m.MountPoint)
+				pi := cloudFilesPreindex(qctx, tgt.m.MountPoint)
+				results[idx] = result{m: tgt.m, list: tl, preindex: pi, err: err}
+				return
+			}
+			tl := s.winfspTransfers(qctx, tgt.c, tgt.m)
+			results[idx] = result{m: tgt.m, list: tl}
+		}(i, t)
 	}
 	wg.Wait()
 	for _, res := range results {
@@ -563,6 +574,125 @@ func (s *Service) CloudFilesTransfers(ctx context.Context) CloudFilesTransfers {
 		out.Recent = out.Recent[:50]
 	}
 	return out
+}
+
+func (s *Service) winfspTransfers(ctx context.Context, c *child, m Mount) CloudFilesTransfers {
+	out := CloudFilesTransfers{
+		Active: []CloudFilesTransfer{},
+		Recent: []CloudFilesTransfer{},
+	}
+	u := c.Unit()
+	if u.Process() == nil {
+		return out
+	}
+	rc := u.RC()
+	nowStr := s.o.Now().UTC().Format(time.RFC3339)
+
+	seenActive := make(map[string]bool)
+	var nextID int64 = 1
+
+	// 1. Live in-flight uploads & downloads from rclone core/stats
+	if stats, err := rc.CoreStats(ctx); err == nil {
+		for _, st := range stats {
+			if st.Name == "" {
+				continue
+			}
+			kind := inferTransferKind(st.SrcFs, st.DstFs, m.Source)
+			bytesVal := st.Bytes
+			speedVal := st.Speed
+			if speedVal <= 0 {
+				speedVal = st.SpeedAvg
+			}
+			out.Active = append(out.Active, CloudFilesTransfer{
+				ID:    nextID,
+				Kind:  kind,
+				Path:  st.Name,
+				Size:  st.Size,
+				State: "Running",
+				Time:  nowStr,
+				Bytes: &bytesVal,
+				Speed: &speedVal,
+			})
+			seenActive[strings.ToLower(st.Name)] = true
+			nextID++
+		}
+	}
+
+	// 2. Files queued for write-back upload in VFS cache (e.g. saved DaVinci project files)
+	if queue, err := rc.VFSQueue(ctx); err == nil {
+		for _, q := range queue {
+			if q.Name == "" || seenActive[strings.ToLower(q.Name)] {
+				continue
+			}
+			state := "Waiting"
+			if q.Uploading {
+				state = "Running"
+			}
+			out.Active = append(out.Active, CloudFilesTransfer{
+				ID:    nextID,
+				Kind:  "Upload",
+				Path:  q.Name,
+				Size:  q.Size,
+				State: state,
+				Time:  nowStr,
+			})
+			seenActive[strings.ToLower(q.Name)] = true
+			nextID++
+		}
+	}
+
+	// 3. Recently completed uploads & downloads from rclone core/transferred
+	if done, err := rc.CoreTransferred(ctx); err == nil {
+		// rclone returns oldest first; iterate newest first and cap to 30 per mount
+		for i := len(done) - 1; i >= 0 && len(out.Recent) < 30; i-- {
+			d := done[i]
+			if d.Name == "" || d.What == "checking" {
+				continue
+			}
+			kind := inferTransferKind(d.SrcFs, d.DstFs, m.Source)
+			state := "Completed"
+			if d.Error != "" {
+				state = "Failed"
+			}
+			ts := d.CompletedAt
+			if ts == "" {
+				ts = nowStr
+			}
+			bytesVal := d.Bytes
+			out.Recent = append(out.Recent, CloudFilesTransfer{
+				ID:      nextID,
+				Kind:    kind,
+				Path:    d.Name,
+				Size:    d.Size,
+				State:   state,
+				Time:    ts,
+				Bytes:   &bytesVal,
+				Problem: d.Error,
+			})
+			nextID++
+		}
+	}
+
+	return out
+}
+
+func inferTransferKind(srcFs, dstFs, mountSource string) string {
+	remotePrefix, _, _ := strings.Cut(mountSource, ":")
+	remotePrefix = strings.ToLower(strings.TrimSpace(remotePrefix))
+	dstLower := strings.ToLower(dstFs)
+	srcLower := strings.ToLower(srcFs)
+	if remotePrefix != "" {
+		if strings.HasPrefix(dstLower, remotePrefix+":") || strings.Contains(dstLower, remotePrefix+":") {
+			return "Upload"
+		}
+		if strings.HasPrefix(srcLower, remotePrefix+":") || strings.Contains(srcLower, remotePrefix+":") {
+			return "Download"
+		}
+	}
+	if strings.Contains(srcLower, "local") || strings.Contains(srcLower, "vfs") {
+		return "Upload"
+	}
+	return "Download"
 }
 
 // Stop stops a mount. It reads the upload queue and sends the child SIGTERM, so rclone
