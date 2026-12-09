@@ -79,9 +79,10 @@ type Options struct {
 }
 
 type Service struct {
-	o   Options
-	log *slog.Logger
-	reg *children.Registry[mount]
+	o       Options
+	log     *slog.Logger
+	reg     *children.Registry[mount]
+	offline *offlineManager
 }
 
 type mount struct {
@@ -147,13 +148,14 @@ func New(o Options) *Service {
 		o.probeDelays = []time.Duration{time.Second, 2 * time.Second, 4 * time.Second, 8 * time.Second,
 			15 * time.Second, 15 * time.Second, 15 * time.Second}
 	}
-	s := &Service{o: o, log: logs.Logger(logs.CompMounts, "")}
+	s := &Service{o: o, log: logs.Logger(logs.CompMounts, ""), offline: newOfflineManager(o.CacheRoot)}
 	s.reg = children.NewRegistry(children.RegistryOptions[mount]{
 		Kind: children.KindMount, Component: logs.CompMounts, Children: o.Children, Configs: o.Configs,
 		NotFound: ErrNotFound, Now: o.Now,
 		ReadyTimeout: o.readyTimeout, StopWait: o.stopWait, Backoff: o.backoff,
 		Publish: s.publish, Up: s.up, Down: s.down, OnStop: s.onStop,
 	})
+	s.startOfflineKeeper()
 	return s
 }
 
@@ -573,7 +575,12 @@ func (s *Service) Stop(ctx context.Context, id string) error { return s.reg.Stop
 
 // StopAll stops every mount. It returns how many it stopped, and joins the errors of the mounts
 // that couldn't be stopped.
-func (s *Service) StopAll(ctx context.Context) (int, error) { return s.reg.StopAll(ctx) }
+func (s *Service) StopAll(ctx context.Context) (int, error) {
+	if s.offline != nil {
+		s.offline.stop()
+	}
+	return s.reg.StopAll(ctx)
+}
 
 // RemotesChanged flags the mounts that uses picks by their source.
 func (s *Service) RemotesChanged(uses func(source string) bool) {

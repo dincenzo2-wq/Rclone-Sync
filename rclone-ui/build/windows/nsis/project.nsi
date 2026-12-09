@@ -435,6 +435,10 @@ Section Uninstall
     DeleteRegKey HKCU "Software\Classes\rclone"
   ${EndIf}
 
+  DeleteRegKey HKCU "Software\Classes\*\shell\RcloneUI"
+  DeleteRegKey HKCU "Software\Classes\Directory\shell\RcloneUI"
+  DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\RcloneUI"
+
   ; "Add rclone to PATH" put $INSTDIR\bin on the user's PATH. ReadRegStr reads a PATH longer than
   ; NSIS_MAX_STRLEN as empty. CI makes the installer with NSIS's strlen_8192 build (build.yml), so
   ; that limit is 8192 characters, not the standard build's 1024. A longer PATH is left as it is,

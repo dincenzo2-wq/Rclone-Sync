@@ -194,6 +194,27 @@ func (a *API) CloudFilesLogs(ctx context.Context, limit int) ([]CloudFilesLogEnt
 	return cloudFilesLogs(limit), nil
 }
 
+// PinOffline pins a file or folder inside an active WinFsp mount and preloads it into VFS cache.
+func (a *API) PinOffline(ctx context.Context, localPath string) (OfflineResult, error) {
+	return late.Call(ctx, a.s, func(s *Service) (OfflineResult, error) {
+		return s.PinOffline(ctx, localPath)
+	})
+}
+
+// UnpinOffline unpins a file or folder and immediately frees its local VFS cache.
+func (a *API) UnpinOffline(ctx context.Context, localPath string) (OfflineResult, error) {
+	return late.Call(ctx, a.s, func(s *Service) (OfflineResult, error) {
+		return s.UnpinOffline(ctx, localPath)
+	})
+}
+
+// OfflinePins returns all currently pinned offline files and folders.
+func (a *API) OfflinePins(ctx context.Context) ([]OfflinePin, error) {
+	return late.Call(ctx, a.s, func(s *Service) ([]OfflinePin, error) {
+		return s.OfflinePins(), nil
+	})
+}
+
 func (a *API) StopAll(ctx context.Context) error {
 	return a.s.Do(ctx, func(s *Service) error {
 		_, err := s.StopAll(ctx)

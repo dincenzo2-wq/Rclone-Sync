@@ -82,11 +82,13 @@ func uniqueID(dataDir, sharedDir string) string {
 }
 
 type options struct {
-	dataDir string
-	hidden  bool
-	link    string
-	open    string
-	after   int
+	dataDir      string
+	hidden       bool
+	link         string
+	open         string
+	after        int
+	offlinePin   string
+	offlineUnpin string
 }
 
 func parseOptions(args []string) (options, error) {
@@ -97,6 +99,8 @@ func parseOptions(args []string) (options, error) {
 	fs.BoolVar(&o.hidden, "hidden", false, "start without the startup window")
 	fs.StringVar(&o.open, "open", "", "open a window at this route")
 	fs.IntVar(&o.after, "after", 0, "wait for this process to exit first")
+	fs.StringVar(&o.offlinePin, "offline-pin", "", "pin a WinFsp path for offline cache")
+	fs.StringVar(&o.offlineUnpin, "offline-unpin", "", "unpin a WinFsp path and free its cache")
 	// macOS passes -psn_<serial> to an app started by a quarantined first launch. It isn't one of
 	// our flags, and parsing it would make the app exit.
 	args = slices.DeleteFunc(slices.Clone(args), func(a string) bool { return strings.HasPrefix(a, "-psn_") })
@@ -509,6 +513,10 @@ func (l *links) handle(raw string, handle func(string) bool) {
 }
 
 func (u *ui) secondInstance(data application.SecondInstanceData) {
+	if pin, path, ok := offlineActionFromArgs(data.Args); ok {
+		go u.handleOfflineAction(pin, path)
+		return
+	}
 	if link := deeplink.FromArgs(data.Args); link != "" {
 		u.openLink(link)
 		return
@@ -517,6 +525,74 @@ func (u *ui) secondInstance(data application.SecondInstanceData) {
 		return
 	}
 	u.launcher.Show()
+}
+
+func offlineActionFromArgs(args []string) (pin bool, path string, ok bool) {
+	for i := 0; i < len(args); i++ {
+		a := args[i]
+		switch {
+		case a == "--offline-pin" && i+1 < len(args):
+			return true, args[i+1], true
+		case strings.HasPrefix(a, "--offline-pin="):
+			return true, strings.TrimPrefix(a, "--offline-pin="), true
+		case a == "--offline-unpin" && i+1 < len(args):
+			return false, args[i+1], true
+		case strings.HasPrefix(a, "--offline-unpin="):
+			return false, strings.TrimPrefix(a, "--offline-unpin="), true
+		}
+	}
+	return false, "", false
+}
+
+func (u *ui) handleOfflineAction(pin bool, targetPath string) {
+	if u.apis == nil || u.apis.Mounts == nil {
+		return
+	}
+	name := filepath.Base(strings.TrimRight(targetPath, `\/`))
+	if name == "" || name == "." {
+		name = targetPath
+	}
+	if pin {
+		u.notifier.send("Rclone UI — Giữ Offline", fmt.Sprintf("Đang tải vào Cache: %s...", name))
+		res, err := u.apis.Mounts.PinOffline(context.Background(), targetPath)
+		if err != nil {
+			u.notifier.send("Rclone UI — Không thể giữ Offline", err.Error())
+			return
+		}
+		u.notifier.send(
+			"Rclone UI — Đã giữ Offline",
+			fmt.Sprintf("%s (%d file, %s). Sẽ được giữ lâu dài trên máy.", res.Name, res.Files, formatOfflineBytes(res.Bytes)),
+		)
+		return
+	}
+
+	res, err := u.apis.Mounts.UnpinOffline(context.Background(), targetPath)
+	if err != nil {
+		u.notifier.send("Rclone UI — Giải phóng Cache", err.Error())
+		return
+	}
+	u.notifier.send(
+		"Rclone UI — Đã chuyển Chỉ Online",
+		fmt.Sprintf("%s: đã giải phóng %s dung lượng Cache.", res.Name, formatOfflineBytes(res.Bytes)),
+	)
+}
+
+func formatOfflineBytes(b int64) string {
+	const (
+		kb = 1024
+		mb = 1024 * kb
+		gb = 1024 * mb
+	)
+	switch {
+	case b >= gb:
+		return fmt.Sprintf("%.2f GB", float64(b)/float64(gb))
+	case b >= mb:
+		return fmt.Sprintf("%.1f MB", float64(b)/float64(mb))
+	case b >= kb:
+		return fmt.Sprintf("%.1f KB", float64(b)/float64(kb))
+	default:
+		return fmt.Sprintf("%d B", b)
+	}
 }
 
 func (u *ui) hideWindows() {

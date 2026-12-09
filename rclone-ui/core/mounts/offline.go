@@ -1,0 +1,536 @@
+package mounts
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/rclone/rclone-ui/core/children"
+)
+
+// OfflinePin represents a file or folder pinned for permanent offline availability
+// inside a WinFsp mount's VFS cache.
+type OfflinePin struct {
+	Path       string    `json:"path"`
+	MountPoint string    `json:"mountPoint"`
+	Source     string    `json:"source"`
+	RelPath    string    `json:"relPath"`
+	PinnedAt   time.Time `json:"pinnedAt"`
+}
+
+// OfflineResult summarizes a PinOffline or UnpinOffline operation.
+type OfflineResult struct {
+	Path   string `json:"path"`
+	Name   string `json:"name"`
+	Files  int    `json:"files"`
+	Bytes  int64  `json:"bytes"`
+	Pinned bool   `json:"pinned"`
+}
+
+type offlineManager struct {
+	storePath string
+
+	mu   sync.Mutex
+	pins []OfflinePin
+
+	stopOnce sync.Once
+	stopCh   chan struct{}
+}
+
+func newOfflineManager(cacheRoot string) *offlineManager {
+	storePath := ""
+	if cacheRoot != "" {
+		// Store alongside app.db in the parent of CacheRoot (%LOCALAPPDATA%\org.rclone.ui).
+		storePath = filepath.Join(filepath.Dir(cacheRoot), "offline_pins.json")
+	}
+	m := &offlineManager{
+		storePath: storePath,
+		stopCh:    make(chan struct{}),
+	}
+	m.load()
+	return m
+}
+
+func (m *offlineManager) stop() {
+	m.stopOnce.Do(func() { close(m.stopCh) })
+}
+
+func (m *offlineManager) load() {
+	if m.storePath == "" {
+		return
+	}
+	raw, err := os.ReadFile(m.storePath)
+	if err != nil {
+		return
+	}
+	var pins []OfflinePin
+	if err := json.Unmarshal(raw, &pins); err == nil {
+		m.pins = pins
+	}
+}
+
+func (m *offlineManager) saveLocked() {
+	if m.storePath == "" {
+		return
+	}
+	_ = os.MkdirAll(filepath.Dir(m.storePath), 0o700)
+	data, err := json.MarshalIndent(m.pins, "", "  ")
+	if err != nil {
+		return
+	}
+	tmp := m.storePath + ".tmp"
+	if err := os.WriteFile(tmp, data, 0o600); err == nil {
+		_ = os.Rename(tmp, m.storePath)
+	}
+}
+
+func (m *offlineManager) list() []OfflinePin {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	out := make([]OfflinePin, len(m.pins))
+	copy(out, m.pins)
+	return out
+}
+
+func (m *offlineManager) add(pin OfflinePin) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	normNew := normalizeOfflinePath(pin.Path)
+	kept := make([]OfflinePin, 0, len(m.pins)+1)
+	for _, existing := range m.pins {
+		normEx := normalizeOfflinePath(existing.Path)
+		if normEx == normNew {
+			// Replace with refreshed metadata.
+			continue
+		}
+		// If the new pin is a parent folder of an existing pin, fold child into parent.
+		if isPathUnder(normEx, normNew) {
+			continue
+		}
+		kept = append(kept, existing)
+	}
+	kept = append(kept, pin)
+	m.pins = kept
+	m.saveLocked()
+}
+
+func (m *offlineManager) remove(localPath string) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	normTarget := normalizeOfflinePath(localPath)
+	kept := make([]OfflinePin, 0, len(m.pins))
+	removed := false
+	for _, existing := range m.pins {
+		normEx := normalizeOfflinePath(existing.Path)
+		if normEx == normTarget || isPathUnder(normEx, normTarget) {
+			removed = true
+			continue
+		}
+		kept = append(kept, existing)
+	}
+	if removed {
+		m.pins = kept
+		m.saveLocked()
+	}
+	return removed
+}
+
+const keepAliveInterval = 20 * time.Minute
+
+// startOfflineKeeper keeps pinned WinFsp files warm in rclone's VFS cache so
+// rclone does not evict them after vfs_cache_max_age, while non-pinned online
+// files continue to expire and free disk space automatically.
+func (s *Service) startOfflineKeeper() {
+	if s.offline == nil {
+		return
+	}
+	go func() {
+		ticker := time.NewTicker(keepAliveInterval)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-s.offline.stopCh:
+				return
+			case <-ticker.C:
+				s.refreshPinnedOffline()
+			}
+		}
+	}()
+}
+
+func (s *Service) refreshPinnedOffline() {
+	pins := s.offline.list()
+	if len(pins) == 0 {
+		return
+	}
+	for _, pin := range pins {
+		select {
+		case <-s.offline.stopCh:
+			return
+		default:
+		}
+		c, _ := s.findWinFspMountForPath(pin.Path)
+		if c == nil {
+			continue
+		}
+		touchPathForKeepAlive(pin.Path, s.offline.stopCh)
+	}
+}
+
+// OfflinePins returns all currently pinned offline files and folders.
+func (s *Service) OfflinePins() []OfflinePin {
+	if s.offline == nil {
+		return []OfflinePin{}
+	}
+	return s.offline.list()
+}
+
+// PinOffline pins localPath (file or directory inside an active WinFsp mount)
+// and preloads all its files into the mount's VFS cache so they stay available
+// offline permanently (exempt from vfs_cache_max_age eviction).
+func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResult, error) {
+	cleaned := cleanLocalPath(localPath)
+	if cleaned == "" {
+		return OfflineResult{}, errors.New("Đường dẫn không hợp lệ.")
+	}
+	c, rel := s.findWinFspMountForPath(cleaned)
+	if c == nil {
+		return OfflineResult{}, errors.New("Đường dẫn này không nằm trong ổ đĩa WinFsp đang gắn kết.")
+	}
+	info, err := os.Stat(cleaned)
+	if err != nil {
+		return OfflineResult{}, fmt.Errorf("Không thể đọc đường dẫn: %w", err)
+	}
+
+	pin := OfflinePin{
+		Path:       cleaned,
+		MountPoint: c.Own.mountPoint,
+		Source:     c.Source,
+		RelPath:    rel,
+		PinnedAt:   s.o.Now(),
+	}
+	if s.offline != nil {
+		s.offline.add(pin)
+	}
+
+	files, totalBytes, err := preloadPath(ctx, cleaned, info.IsDir())
+	if err != nil {
+		return OfflineResult{}, err
+	}
+	return OfflineResult{
+		Path:   cleaned,
+		Name:   displayBaseName(cleaned),
+		Files:  files,
+		Bytes:  totalBytes,
+		Pinned: true,
+	}, nil
+}
+
+// UnpinOffline removes localPath from the offline pin list and frees its local
+// VFS cache files immediately (turning it back into online-only).
+func (s *Service) UnpinOffline(ctx context.Context, localPath string) (OfflineResult, error) {
+	cleaned := cleanLocalPath(localPath)
+	if cleaned == "" {
+		return OfflineResult{}, errors.New("Đường dẫn không hợp lệ.")
+	}
+	c, rel := s.findWinFspMountForPath(cleaned)
+	if c == nil {
+		if s.offline != nil {
+			s.offline.remove(cleaned)
+		}
+		return OfflineResult{}, errors.New("Đường dẫn này không nằm trong ổ đĩa WinFsp đang gắn kết.")
+	}
+	if s.offline != nil {
+		s.offline.remove(cleaned)
+	}
+
+	files, freedBytes := purgeVfsCachePath(c.Own.folder, c.Source, rel)
+	return OfflineResult{
+		Path:   cleaned,
+		Name:   displayBaseName(cleaned),
+		Files:  files,
+		Bytes:  freedBytes,
+		Pinned: false,
+	}, nil
+}
+
+func (s *Service) findWinFspMountForPath(localPath string) (*child, string) {
+	normPath := normalizeOfflinePath(localPath)
+	var best *child
+	bestLen := -1
+	bestRel := ""
+	for _, c := range s.reg.All() {
+		r, own := s.reg.View(c)
+		if own.cloudFiles || r.Status != children.StatusRunning {
+			continue
+		}
+		mp := normalizeMountRoot(own.mountPoint)
+		if mp == "" {
+			continue
+		}
+		rel, ok := relativeToMount(normPath, mp)
+		if !ok {
+			continue
+		}
+		if len(mp) > bestLen {
+			best = c
+			bestLen = len(mp)
+			bestRel = rel
+		}
+	}
+	return best, bestRel
+}
+
+func preloadPath(ctx context.Context, target string, isDir bool) (int, int64, error) {
+	if !isDir {
+		n, err := streamFileToCache(ctx, target)
+		if err != nil {
+			return 0, 0, err
+		}
+		return 1, n, nil
+	}
+
+	var paths []string
+	err := filepath.WalkDir(target, func(p string, d fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return nil
+		}
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if !d.IsDir() {
+			paths = append(paths, p)
+		}
+		return nil
+	})
+	if err != nil {
+		return 0, 0, err
+	}
+	if len(paths) == 0 {
+		return 0, 0, nil
+	}
+
+	const workers = 4
+	jobs := make(chan string, len(paths))
+	for _, p := range paths {
+		jobs <- p
+	}
+	close(jobs)
+
+	var (
+		totalFiles atomic.Int64
+		totalBytes atomic.Int64
+		firstErr   error
+		errOnce    sync.Once
+		wg         sync.WaitGroup
+	)
+	for range min(workers, len(paths)) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			buf := make([]byte, 1024*1024)
+			for p := range jobs {
+				if ctx.Err() != nil {
+					return
+				}
+				n, err := streamFileWithBuf(ctx, p, buf)
+				if err != nil {
+					errOnce.Do(func() { firstErr = err })
+					continue
+				}
+				totalFiles.Add(1)
+				totalBytes.Add(n)
+			}
+		}()
+	}
+	wg.Wait()
+	if firstErr != nil && totalFiles.Load() == 0 {
+		return 0, 0, firstErr
+	}
+	return int(totalFiles.Load()), totalBytes.Load(), nil
+}
+
+func streamFileToCache(ctx context.Context, path string) (int64, error) {
+	buf := make([]byte, 1024*1024)
+	return streamFileWithBuf(ctx, path, buf)
+}
+
+func streamFileWithBuf(ctx context.Context, path string, buf []byte) (int64, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return 0, err
+	}
+	defer func() { _ = f.Close() }()
+	var total int64
+	for {
+		if ctx.Err() != nil {
+			return total, ctx.Err()
+		}
+		n, rerr := f.Read(buf)
+		if n > 0 {
+			total += int64(n)
+		}
+		if rerr == io.EOF {
+			return total, nil
+		}
+		if rerr != nil {
+			return total, rerr
+		}
+	}
+}
+
+func touchPathForKeepAlive(target string, stopCh <-chan struct{}) {
+	info, err := os.Stat(target)
+	if err != nil {
+		return
+	}
+	var one [1]byte
+	touch := func(p string) {
+		f, err := os.Open(p)
+		if err != nil {
+			return
+		}
+		_, _ = f.Read(one[:])
+		_ = f.Close()
+	}
+	if !info.IsDir() {
+		touch(target)
+		return
+	}
+	_ = filepath.WalkDir(target, func(p string, d fs.DirEntry, walkErr error) error {
+		select {
+		case <-stopCh:
+			return filepath.SkipAll
+		default:
+		}
+		if walkErr != nil || d.IsDir() {
+			return nil
+		}
+		touch(p)
+		return nil
+	})
+}
+
+// purgeVfsCachePath removes cached files and metadata under rclone's VFS cache
+// directory (<cacheDir>/vfs/<remote>/<subpath>/<rel> and vfsMeta/...) so disk
+// space is freed immediately without touching remote files on the cloud.
+func purgeVfsCachePath(cacheDir, source, relPath string) (int, int64) {
+	if cacheDir == "" {
+		return 0, 0
+	}
+	remoteName, remoteSub, hasColon := strings.Cut(source, ":")
+	if !hasColon || remoteName == "" {
+		return 0, 0
+	}
+	parts := []string{remoteName}
+	if sub := strings.Trim(strings.ReplaceAll(remoteSub, `\`, "/"), "/"); sub != "" {
+		parts = append(parts, strings.Split(sub, "/")...)
+	}
+	if rel := strings.Trim(strings.ReplaceAll(relPath, `\`, "/"), "/"); rel != "" {
+		parts = append(parts, strings.Split(rel, "/")...)
+	}
+
+	vfsTarget := filepath.Join(append([]string{cacheDir, "vfs"}, parts...)...)
+	metaTarget := filepath.Join(append([]string{cacheDir, "vfsMeta"}, parts...)...)
+
+	files, freed := removeTreeCountingBytes(vfsTarget)
+	_, _ = removeTreeCountingBytes(metaTarget)
+	return files, freed
+}
+
+func removeTreeCountingBytes(target string) (int, int64) {
+	info, err := os.Lstat(target)
+	if err != nil {
+		return 0, 0
+	}
+	if !info.IsDir() {
+		size := info.Size()
+		if err := os.Remove(target); err == nil {
+			return 1, size
+		}
+		return 0, 0
+	}
+
+	files := 0
+	var freed int64
+	_ = filepath.WalkDir(target, func(p string, d fs.DirEntry, walkErr error) error {
+		if walkErr != nil || d.IsDir() {
+			return nil
+		}
+		fi, err := d.Info()
+		size := int64(0)
+		if err == nil {
+			size = fi.Size()
+		}
+		if err := os.Remove(p); err == nil {
+			files++
+			freed += size
+		}
+		return nil
+	})
+	_ = os.RemoveAll(target)
+	return files, freed
+}
+
+func cleanLocalPath(p string) string {
+	p = strings.TrimSpace(strings.Trim(p, `"`))
+	if p == "" {
+		return ""
+	}
+	return filepath.Clean(p)
+}
+
+func normalizeOfflinePath(p string) string {
+	p = strings.ReplaceAll(strings.TrimSpace(p), `\`, "/")
+	p = strings.TrimRight(p, "/")
+	if runtime.GOOS == "windows" {
+		p = strings.ToLower(p)
+	}
+	return p
+}
+
+func normalizeMountRoot(mp string) string {
+	mp = strings.ReplaceAll(strings.TrimSpace(mp), `\`, "/")
+	mp = strings.TrimRight(mp, "/")
+	if runtime.GOOS == "windows" {
+		mp = strings.ToLower(mp)
+	}
+	return mp
+}
+
+func relativeToMount(normPath, normMountRoot string) (string, bool) {
+	if normPath == normMountRoot {
+		return "", true
+	}
+	prefix := normMountRoot + "/"
+	if strings.HasPrefix(normPath, prefix) {
+		return strings.TrimPrefix(normPath, prefix), true
+	}
+	return "", false
+}
+
+func isPathUnder(childPath, parentPath string) bool {
+	if parentPath == "" {
+		return false
+	}
+	return strings.HasPrefix(childPath, parentPath+"/")
+}
+
+func displayBaseName(p string) string {
+	cleaned := strings.TrimRight(p, `\/`)
+	base := filepath.Base(cleaned)
+	if base == "" || base == "." || base == string(filepath.Separator) {
+		return p
+	}
+	return base
+}
