@@ -187,20 +187,24 @@ export default function TaskManager({
     }, [activeRclone, filter, live, q])
 
     const filteredCfRecent = useMemo(() => {
-        if (filter === 'upload' || filter === 'download') return []
+        if (filter === 'logs' || filter === 'offline') return []
         return cf.recent.filter((item) => {
             if (item.path.startsWith('[Đang ')) return false
             if (!matchesQuery(`${item.path} ${item.mountPoint} ${item.source} ${item.problem ?? ''}`)) {
                 return false
             }
+            if (filter === 'upload') return item.kind === 'Upload'
+            if (filter === 'download') return item.kind === 'Download'
             if (filter === 'issues') return item.state === 'Failed' || item.state === 'Waiting'
             return true
         })
     }, [cf.recent, filter, q])
 
     const filteredRcloneEnded = useMemo(() => {
-        if (filter === 'upload' || filter === 'download' || filter === 'logs') return []
+        if (filter === 'logs' || filter === 'offline') return []
         return ended.items.slice(0, 15).filter((t) => {
+            if (filter === 'download') return t.operation === 'download'
+            if (filter === 'upload') return t.operation !== 'download'
             if (filter === 'issues') return t.state === 'failed'
             return true
         })
@@ -325,8 +329,8 @@ export default function TaskManager({
                     aria-label="Lọc tác vụ"
                 >
                     <Tab key="all" title="Tất cả" />
-                    <Tab key="upload" title="Đang tải lên" />
-                    <Tab key="download" title="Đang tải xuống" />
+                    <Tab key="upload" title="Tải lên" />
+                    <Tab key="download" title="Tải xuống" />
                     <Tab
                         key="offline"
                         title={
