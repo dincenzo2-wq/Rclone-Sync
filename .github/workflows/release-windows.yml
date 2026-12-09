@@ -39,6 +39,26 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Setup NSIS (strlen_8192)
+        shell: pwsh
+        env:
+          NSIS_VERSION: '3.12'
+          NSIS_SHA256: 56581f90db321581c5381193d796fffcf2d24b2f8fed2160a6c6a3baa67f2c4f
+          NSIS_STRLEN_8192_SHA256: 44ebb4bfd5b763e295855718dbcf374fc396d03870ea038a0844abcbe1ff0c3a
+        run: |
+          function Get-Pinned($name, $sha256) {
+            $zip = Join-Path $env:RUNNER_TEMP $name
+            curl.exe -fsSL -o $zip "https://downloads.sourceforge.net/project/nsis/NSIS%203/$env:NSIS_VERSION/$name"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $sum = (Get-FileHash -Algorithm SHA256 $zip).Hash
+            if ($sum -ne $sha256) { throw "$name has sha256 $sum, not $sha256" }
+            $zip
+          }
+          $nsis = Join-Path $env:RUNNER_TEMP "nsis-$env:NSIS_VERSION"
+          Expand-Archive (Get-Pinned "nsis-$env:NSIS_VERSION.zip" $env:NSIS_SHA256) -DestinationPath $env:RUNNER_TEMP
+          Expand-Archive (Get-Pinned "nsis-$env:NSIS_VERSION-strlen_8192.zip" $env:NSIS_STRLEN_8192_SHA256) -DestinationPath $nsis -Force
+          Add-Content $env:GITHUB_PATH $nsis
+
       - name: Install frontend dependencies
         working-directory: rclone-ui
         run: npm ci --no-audit --no-fund
