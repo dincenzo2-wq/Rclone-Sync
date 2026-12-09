@@ -1,0 +1,88 @@
+name: Release Windows Setup
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 4.0.0; defaults to rclone-ui/package.json)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: rclone-ui/package-lock.json
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: rclone-ui/go.mod
+          cache-dependency-path: rclone-ui/go.sum
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install frontend dependencies
+        working-directory: rclone-ui
+        run: npm ci --no-audit --no-fund
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = "${{ inputs.version }}"
+          if ([string]::IsNullOrWhiteSpace($v) -and "${{ github.ref_type }}" -eq "tag") {
+            $v = "${{ github.ref_name }}".TrimStart("v")
+          }
+          if ([string]::IsNullOrWhiteSpace($v)) {
+            $pkg = Get-Content "rclone-ui/package.json" -Raw | ConvertFrom-Json
+            $v = $pkg.version
+          }
+          $v = $v.TrimStart("v")
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "tag=v$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Build Windows NSIS Setup & Update Feed
+        shell: pwsh
+        run: |
+          .\rclone-ui\build\windows\build-release.ps1 `
+            -Version "${{ steps.ver.outputs.version }}" `
+            -BuildFrontend `
+            -Repo "${{ github.repository }}"
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ steps.ver.outputs.tag }}"
+          $setup = "rclone-ui\build\dist\Rclone-UI-${{ steps.ver.outputs.version }}-windows-x64-setup.exe"
+          $feed = "rclone-ui\build\dist\rclone-ui-update.json"
+          $notes = "Windows x64 NSIS Setup installer bundling Rclone UI, rclone, OpenCfDrive Cloud Files sidecar, WinFsp, WebView2 bootstrapper, clean Cloud Files unregistration + optional AppData cleanup on uninstall, and auto-update feed."
+
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $setup $feed --clobber
+          } else {
+            gh release create $tag $setup $feed `
+              --title "Rclone UI $tag" `
+              --notes $notes `
+              --target main
+          }
