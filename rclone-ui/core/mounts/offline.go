@@ -22,9 +22,13 @@ import (
 // inside a WinFsp mount's VFS cache.
 type OfflinePin struct {
 	Path       string    `json:"path"`
+	Name       string    `json:"name"`
 	MountPoint string    `json:"mountPoint"`
 	Source     string    `json:"source"`
 	RelPath    string    `json:"relPath"`
+	Files      int       `json:"files"`
+	Bytes      int64     `json:"bytes"`
+	State      string    `json:"state"` // "downloading" | "offline"
 	PinnedAt   time.Time `json:"pinnedAt"`
 }
 
@@ -75,6 +79,14 @@ func (m *offlineManager) load() {
 	}
 	var pins []OfflinePin
 	if err := json.Unmarshal(raw, &pins); err == nil {
+		for i := range pins {
+			if pins[i].Name == "" {
+				pins[i].Name = displayBaseName(pins[i].Path)
+			}
+			if pins[i].State == "" || pins[i].State == "downloading" {
+				pins[i].State = "offline"
+			}
+		}
 		m.pins = pins
 	}
 }
@@ -212,11 +224,14 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 		return OfflineResult{}, fmt.Errorf("Không thể đọc đường dẫn: %w", err)
 	}
 
+	name := displayBaseName(cleaned)
 	pin := OfflinePin{
 		Path:       cleaned,
+		Name:       name,
 		MountPoint: c.Own.mountPoint,
 		Source:     c.Source,
 		RelPath:    rel,
+		State:      "downloading",
 		PinnedAt:   s.o.Now(),
 	}
 	if s.offline != nil {
@@ -225,11 +240,20 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 
 	files, totalBytes, err := preloadPath(ctx, cleaned, info.IsDir())
 	if err != nil {
+		if s.offline != nil {
+			s.offline.remove(cleaned)
+		}
 		return OfflineResult{}, err
+	}
+	pin.Files = files
+	pin.Bytes = totalBytes
+	pin.State = "offline"
+	if s.offline != nil {
+		s.offline.add(pin)
 	}
 	return OfflineResult{
 		Path:   cleaned,
-		Name:   displayBaseName(cleaned),
+		Name:   name,
 		Files:  files,
 		Bytes:  totalBytes,
 		Pinned: true,

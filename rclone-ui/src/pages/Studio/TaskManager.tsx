@@ -11,7 +11,13 @@ import {
 import { useMemo, useState } from 'react'
 import type { Mounts, Transfers } from '../../../lib/core/types'
 import { formatBytes, formatDate, timeAgo, useNow } from '../../../lib/format'
-import { useCloudFilesLogs, useCloudFilesTransfers } from '../../../lib/mounts'
+import {
+    type OfflinePin,
+    unpinOffline,
+    useCloudFilesLogs,
+    useCloudFilesTransfers,
+    useOfflinePins,
+} from '../../../lib/mounts'
 import { revealPath } from '../../../lib/shell'
 import {
     stopTransfer,
@@ -22,9 +28,9 @@ import {
 import { Panel, SURFACE } from '../../components/look/Panel'
 import { StatusDot } from '../../components/look/Status'
 import { ToneProgress } from '../../components/look/ToneProgress'
-import { toastSuccess } from '../../components/toast'
+import { toastSuccess, toastWarning } from '../../components/toast'
 
-type TaskFilter = 'all' | 'upload' | 'download' | 'issues' | 'recent' | 'logs'
+type TaskFilter = 'all' | 'upload' | 'download' | 'offline' | 'issues' | 'recent' | 'logs'
 
 function baseName(path: string): string {
     const clean = path.replace(/\\/g, '/')
@@ -130,10 +136,12 @@ export default function TaskManager({
 }) {
     const [filter, setFilter] = useState<TaskFilter>('all')
     const [stoppingId, setStoppingId] = useState<string | null>(null)
+    const [unpinningPath, setUnpinningPath] = useState<string | null>(null)
     const now = useNow()
 
     const { transfers: cf } = useCloudFilesTransfers(hasCloudFiles)
     const { logs: rcloneLogs } = useCloudFilesLogs(hasCloudFiles || filter === 'logs', 100)
+    const { pins: offlinePins, query: offlineQuery } = useOfflinePins(true)
     const { transfers: activeRclone } = useActiveTransfers()
     const live = useLiveNumbers()
     const ended = useEndedTransfers({ state: '', search: search.trim() })
@@ -141,6 +149,12 @@ export default function TaskManager({
     const q = search.trim().toLowerCase()
 
     const matchesQuery = (text: string) => !q || text.toLowerCase().includes(q)
+
+    const filteredOfflinePins = useMemo(() => {
+        return offlinePins.filter((pin) =>
+            matchesQuery(`${pin.name} ${pin.path} ${pin.source} ${pin.mountPoint}`)
+        )
+    }, [offlinePins, q])
 
     const filteredCfActive = useMemo(() => {
         return cf.active.filter((item) => {
@@ -234,6 +248,23 @@ export default function TaskManager({
         }
     }
 
+    const handleUnpinOffline = async (pin: OfflinePin) => {
+        setUnpinningPath(pin.path)
+        try {
+            const res = await unpinOffline(pin.path)
+            await offlineQuery.refetch()
+            toastSuccess(
+                `Đã chuyển Chỉ Online: ${res.name} (giải phóng ${formatBytes(res.bytes)})`
+            )
+        } catch (err) {
+            toastWarning(err instanceof Error ? err.message : 'Không thể giải phóng Cache')
+        } finally {
+            setUnpinningPath(null)
+        }
+    }
+
+    const offlineDownloadingCount = offlinePins.filter((p) => p.state === 'downloading').length
+
     return (
         <div className={cn('flex flex-col', compact ? 'gap-3' : 'gap-5')}>
             {/* Compact live counters + filter tabs */}
@@ -264,6 +295,21 @@ export default function TaskManager({
                         </div>
                     </Panel>
                     <Panel className="flex items-center gap-2.5 px-3.5 py-2">
+                        <StatusDot
+                            kind={
+                                offlineDownloadingCount > 0
+                                    ? 'active'
+                                    : offlinePins.length > 0
+                                      ? 'success'
+                                      : 'idle'
+                            }
+                        />
+                        <div className="text-xs">
+                            <span className="text-default-500">Giữ Offline: </span>
+                            <span className="font-semibold tabular-nums">{offlinePins.length}</span>
+                        </div>
+                    </Panel>
+                    <Panel className="flex items-center gap-2.5 px-3.5 py-2">
                         <StatusDot kind={issueCount > 0 ? 'warning' : 'idle'} />
                         <div className="text-xs">
                             <span className="text-default-500">Chờ / Lỗi: </span>
@@ -281,6 +327,14 @@ export default function TaskManager({
                     <Tab key="all" title="Tất cả" />
                     <Tab key="upload" title="Đang tải lên" />
                     <Tab key="download" title="Đang tải xuống" />
+                    <Tab
+                        key="offline"
+                        title={
+                            offlinePins.length > 0
+                                ? `Giữ Offline (${offlinePins.length})`
+                                : 'Giữ Offline'
+                        }
+                    />
                     <Tab key="issues" title="Chờ / Lỗi" />
                     <Tab key="recent" title="Gần đây" />
                     <Tab
@@ -289,6 +343,107 @@ export default function TaskManager({
                     />
                 </Tabs>
             </div>
+
+            {/* Pinned Offline files & folders (WinFsp Smart Offline) */}
+            {filter === 'offline' && (
+                <section className="flex flex-col gap-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                        <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
+                            File &amp; thư mục đang giữ Offline ({filteredOfflinePins.length})
+                        </h2>
+                        <Button
+                            size="sm"
+                            variant="flat"
+                            className="h-7 px-2.5 text-xs"
+                            startContent={<ArrowsRotateIcon className="size-3.5" />}
+                            onPress={() => offlineQuery.refetch()}
+                        >
+                            Làm mới
+                        </Button>
+                    </div>
+                    {filteredOfflinePins.length === 0 ? (
+                        <Panel className="flex items-center gap-3 px-4 py-6 text-small text-default-500">
+                            <FolderIcon className="size-4 shrink-0 text-default-400" />
+                            <span>
+                                Chưa có file/thư mục nào được ghim Offline. Chuột phải vào file hoặc
+                                thư mục trên ổ WinFsp → Rclone UI → Giữ Offline (Tải vào Cache).
+                            </span>
+                        </Panel>
+                    ) : (
+                        <div className={cn(SURFACE, 'flex flex-col divide-y divide-divider')}>
+                            {filteredOfflinePins.map((pin) => {
+                                const isDownloading = pin.state === 'downloading'
+                                return (
+                                    <div
+                                        key={pin.path}
+                                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs"
+                                    >
+                                        <div className="flex flex-col gap-1 min-w-0 flex-1">
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <Chip
+                                                    size="sm"
+                                                    variant="flat"
+                                                    color={isDownloading ? 'primary' : 'success'}
+                                                    className="shrink-0 h-5 text-[10px]"
+                                                >
+                                                    {isDownloading
+                                                        ? 'Đang tải vào Cache...'
+                                                        : 'Đã giữ Offline'}
+                                                </Chip>
+                                                <span className="font-semibold text-foreground truncate">
+                                                    {pin.name || baseName(pin.path)}
+                                                </span>
+                                                {pin.files > 0 && (
+                                                    <span className="text-default-500 tabular-nums shrink-0">
+                                                        · {pin.files} file ({formatBytes(pin.bytes)}
+                                                        )
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <div className="flex flex-wrap items-center gap-2 text-[11px] text-default-500">
+                                                <span className="font-mono truncate">
+                                                    {pin.path}
+                                                </span>
+                                                {pin.source && (
+                                                    <span className="shrink-0">
+                                                        · {pin.source}
+                                                    </span>
+                                                )}
+                                                {pin.pinnedAt && (
+                                                    <span className="shrink-0">
+                                                        · Ghim {timeAgo(pin.pinnedAt, now)}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-1.5 shrink-0">
+                                            <Button
+                                                size="sm"
+                                                variant="flat"
+                                                className="h-7 px-2.5 text-xs"
+                                                startContent={<FolderIcon className="size-3.5" />}
+                                                onPress={() => revealPath(pin.path)}
+                                            >
+                                                Mở vị trí
+                                            </Button>
+                                            <Button
+                                                size="sm"
+                                                variant="flat"
+                                                color="warning"
+                                                className="h-7 px-2.5 text-xs"
+                                                isLoading={unpinningPath === pin.path}
+                                                onPress={() => handleUnpinOffline(pin)}
+                                            >
+                                                Giải phóng (Chỉ Online)
+                                            </Button>
+                                        </div>
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    )}
+                </section>
+            )}
 
             {/* Rclone error / notice log view */}
             {filter === 'logs' && (
@@ -349,7 +504,7 @@ export default function TaskManager({
             )}
 
             {/* Dedicated Pre-index status card (kept separate from downloads) */}
-            {filter !== 'logs' && cf.preindex && cf.preindex.length > 0 && (
+            {filter !== 'logs' && filter !== 'offline' && cf.preindex && cf.preindex.length > 0 && (
                 <section className="flex flex-col gap-2">
                     <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
                         Index ổ đĩa ({cf.preindex.length})
@@ -471,7 +626,7 @@ export default function TaskManager({
             )}
 
             {/* Active transfers */}
-            {filter !== 'recent' && filter !== 'logs' && (
+            {filter !== 'recent' && filter !== 'logs' && filter !== 'offline' && (
                 <section className="flex flex-col gap-2.5">
                     <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
                         Đang chạy ({filteredCfActive.length + filteredRcloneActive.length})
@@ -512,7 +667,7 @@ export default function TaskManager({
             )}
 
             {/* Recent completed / failed transfers */}
-            {filter !== 'logs' && hasRecent && (
+            {filter !== 'logs' && filter !== 'offline' && hasRecent && (
                 <section className="flex flex-col gap-2.5">
                     <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
                         Gần đây ({filteredCfRecent.length + filteredRcloneEnded.length})

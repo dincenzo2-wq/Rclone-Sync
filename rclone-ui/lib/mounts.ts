@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro'
 import { useQuery } from '@tanstack/react-query'
+import { Call as WailsCall } from '@wailsio/runtime'
 import { useMemo } from 'react'
 import { mounts as api } from './core/api'
 import { coreKey } from './core/query'
@@ -57,6 +58,51 @@ export function useCloudFilesLogs(enabled: boolean, limit = 100) {
         logs: query.data ?? ([] as Mounts.CloudFilesLogEntry[]),
         query,
     }
+}
+
+export interface OfflinePin {
+    path: string
+    name: string
+    mountPoint: string
+    source: string
+    relPath: string
+    files: number
+    bytes: number
+    state: 'downloading' | 'offline' | string
+    pinnedAt: string
+}
+
+export interface OfflineResult {
+    path: string
+    name: string
+    files: number
+    bytes: number
+    pinned: boolean
+}
+
+export function useOfflinePins(enabled = true) {
+    const query = useQuery({
+        queryKey: coreKey('mounts', 'OfflinePins'),
+        queryFn: async (): Promise<OfflinePin[]> => {
+            const res = await WailsCall.ByName(
+                'github.com/rclone/rclone-ui/core/mounts.API.OfflinePins'
+            )
+            return Array.isArray(res) ? (res as OfflinePin[]) : []
+        },
+        enabled,
+        refetchInterval: enabled ? 2000 : false,
+    })
+    return {
+        pins: query.data ?? ([] as OfflinePin[]),
+        query,
+    }
+}
+
+export async function unpinOffline(localPath: string): Promise<OfflineResult> {
+    return (await WailsCall.ByName(
+        'github.com/rclone/rclone-ui/core/mounts.API.UnpinOffline',
+        localPath
+    )) as OfflineResult
 }
 
 export function useDriveLetters(enabled: boolean) {
