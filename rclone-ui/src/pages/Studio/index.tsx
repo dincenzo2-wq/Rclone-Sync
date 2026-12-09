@@ -2,6 +2,7 @@ import { Button, Chip, cn, Input, Switch, Tooltip } from '@heroui/react'
 import {
     ArrowsRotate as ArrowsRotateIcon,
     Cloud as CloudIcon,
+    DownloadBracket as DownloadBracketIcon,
     ExclamationTriangle as ExclamationTriangleIcon,
     Folder as FolderIcon,
     FolderConnection as FolderConnectionIcon,
@@ -34,7 +35,7 @@ import {
 import { OWN_OAUTH_TYPES } from '../../../lib/rclone/overrides'
 import { followSession, sessionFailure } from '../../../lib/reconnect'
 import { cancelSession, startSession, useRemotes } from '../../../lib/remotes'
-import { ask, openWindow, revealPath } from '../../../lib/shell'
+import { ask, openUrl, openWindow, revealPath, updater } from '../../../lib/shell'
 import { useActiveTransfers } from '../../../lib/transfers'
 import { BackendTile, backendLabel } from '../../components/BackendIcon'
 import { toneButton } from '../../components/look/buttons'
@@ -137,6 +138,63 @@ export default function Studio() {
         [runningMounts]
     )
     const { transfers: cfTransfers } = useCloudFilesTransfers(hasRunningMounts)
+
+    // In-app update indicator: checks silently on load and every 5 minutes so the
+    // user sees a 1-click "Cập nhật vX.Y.Z" button right on the Studio sidebar.
+    const [availableUpdate, setAvailableUpdate] = useState<{
+        version: string
+        page: string
+        manual: boolean
+    } | null>(null)
+    const [updatePhase, setUpdatePhase] = useState<string | null>(null)
+
+    useEffect(() => {
+        const off = updater.onState((st) => {
+            setUpdatePhase(
+                st.phase === 'downloading'
+                    ? 'Đang tải…'
+                    : st.phase === 'installing'
+                      ? 'Đang cài đặt…'
+                      : null
+            )
+        })
+        let cancelled = false
+        const runCheck = async () => {
+            try {
+                const avail = await updater.available()
+                if (!avail?.ok && !avail?.manual) return
+                const rel = await updater.check()
+                if (cancelled) return
+                setAvailableUpdate(
+                    rel ? { version: rel.version, page: rel.page, manual: !!avail.manual } : null
+                )
+            } catch {
+                // Silent on background check
+            }
+        }
+        runCheck()
+        const timer = window.setInterval(runCheck, 5 * 60 * 1000)
+        return () => {
+            cancelled = true
+            window.clearInterval(timer)
+            off()
+        }
+    }, [])
+
+    const handleInstallUpdate = async () => {
+        if (!availableUpdate) return
+        if (availableUpdate.manual) {
+            await openUrl(availableUpdate.page)
+            return
+        }
+        try {
+            setUpdatePhase('Đang tải…')
+            await updater.install()
+        } catch (err) {
+            setUpdatePhase(null)
+            reportError(err, { title: 'Cập nhật thất bại' })
+        }
+    }
     const { transfers: activeTransfers } = useActiveTransfers()
     const activeTasksCount = cfTransfers.active.length + activeTransfers.length
     const activeCloudMounts = useMemo(
@@ -340,6 +398,22 @@ export default function Studio() {
                 </div>
 
                 <div className="flex flex-col gap-1 pt-3 border-t border-default-200/60 dark:border-white/[0.07]">
+                    {availableUpdate && (
+                        <button
+                            type="button"
+                            disabled={!!updatePhase}
+                            onClick={handleInstallUpdate}
+                            className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-success bg-success/15 hover:bg-success/25 border border-success/30 transition-colors cursor-pointer disabled:opacity-60"
+                        >
+                            <span className="flex items-center gap-2 min-w-0">
+                                <DownloadBracketIcon className="size-4 shrink-0" />
+                                <span className="truncate">
+                                    {updatePhase ?? `Cập nhật v${availableUpdate.version}`}
+                                </span>
+                            </span>
+                            <StatusDot kind={updatePhase ? 'active' : 'success'} />
+                        </button>
+                    )}
                     <button
                         type="button"
                         onClick={() => openWindow('/commander')}
