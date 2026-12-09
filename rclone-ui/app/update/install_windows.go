@@ -50,14 +50,14 @@ func setEnv(key, value string) (restore func(), err error) {
 }
 
 const (
-	nsisPassiveMode = "/P"
-	nsisUpdateMode  = "/UPDATE"
-	nsisWaitPID     = "/WAITPID="
-	nsisRunApp      = "/R"
+	nsisSilentMode = "/S"
+	nsisUpdateMode = "/UPDATE"
+	nsisWaitPID    = "/WAITPID="
+	nsisRunApp     = "/R"
 )
 
 func nsisArgs(pid int, relaunch bool) string {
-	args := []string{nsisPassiveMode, nsisUpdateMode, fmt.Sprintf("%s%d", nsisWaitPID, pid)}
+	args := []string{nsisSilentMode, nsisUpdateMode, fmt.Sprintf("%s%d", nsisWaitPID, pid)}
 	if relaunch {
 		args = append(args, nsisRunApp)
 	}

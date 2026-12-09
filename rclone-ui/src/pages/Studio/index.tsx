@@ -148,16 +148,24 @@ export default function Studio() {
         manual: boolean
     } | null>(null)
     const [updatePhase, setUpdatePhase] = useState<string | null>(null)
+    const [updatePct, setUpdatePct] = useState<number | null>(null)
 
     useEffect(() => {
         const off = updater.onState((st) => {
-            setUpdatePhase(
-                st.phase === 'downloading'
-                    ? 'Đang tải…'
-                    : st.phase === 'installing'
-                      ? 'Đang cài đặt…'
-                      : null
-            )
+            if (st.phase === 'downloading') {
+                const pct =
+                    st.total && st.total > 0
+                        ? Math.min(100, Math.round(((st.done ?? 0) / st.total) * 100))
+                        : null
+                setUpdatePct(pct)
+                setUpdatePhase(pct !== null ? `Đang tải ${pct}%…` : 'Đang tải…')
+            } else if (st.phase === 'installing') {
+                setUpdatePct(100)
+                setUpdatePhase('Đang cài đặt ngầm…')
+            } else {
+                setUpdatePct(null)
+                setUpdatePhase(null)
+            }
         })
         let cancelled = false
         const runCheck = async () => {
@@ -410,15 +418,25 @@ export default function Studio() {
                             type="button"
                             disabled={!!updatePhase}
                             onClick={handleInstallUpdate}
-                            className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-success bg-success/15 hover:bg-success/25 border border-success/30 transition-colors cursor-pointer disabled:opacity-60"
+                            className="flex flex-col gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-success bg-success/15 hover:bg-success/25 border border-success/30 transition-colors cursor-pointer disabled:opacity-80"
                         >
-                            <span className="flex items-center gap-2 min-w-0">
-                                <DownloadBracketIcon className="size-4 shrink-0" />
-                                <span className="truncate">
-                                    {updatePhase ?? `Cập nhật v${availableUpdate.version}`}
+                            <div className="flex items-center justify-between gap-2 w-full">
+                                <span className="flex items-center gap-2 min-w-0">
+                                    <DownloadBracketIcon className="size-4 shrink-0" />
+                                    <span className="truncate">
+                                        {updatePhase ?? `Cập nhật v${availableUpdate.version}`}
+                                    </span>
                                 </span>
-                            </span>
-                            <StatusDot kind={updatePhase ? 'active' : 'success'} />
+                                <StatusDot kind={updatePhase ? 'active' : 'success'} />
+                            </div>
+                            {updatePhase && (
+                                <div className="w-full h-1.5 rounded-full bg-success/20 overflow-hidden">
+                                    <div
+                                        className="h-full bg-success transition-all duration-200"
+                                        style={{ width: `${updatePct ?? 100}%` }}
+                                    />
+                                </div>
+                            )}
                         </button>
                     )}
                     <button

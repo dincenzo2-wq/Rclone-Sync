@@ -31,16 +31,20 @@ func (s *Service) Busy(ctx context.Context, restore bool) []BusyMount {
 	automount, _ := s.automountFolders(ctx)
 	live := s.reg.Live()
 	queues := readQueues(ctx, live)
-	out := make([]BusyMount, len(live))
+	out := make([]BusyMount, 0, len(live))
 	for i, c := range live {
 		_, own := s.reg.View(c)
-		out[i] = BusyMount{
+		// Detached Windows WinFsp mounts stay alive across quit/update via rcui-mount.exe.
+		if s.o.goos == "windows" && !own.cloudFiles {
+			continue
+		}
+		out = append(out, BusyMount{
 			ID:             c.ID,
 			Source:         c.Source,
 			MountPoint:     own.mountPoint,
 			UploadsPending: queues[i],
 			Back:           restore || own.automount || automount[filepath.Clean(own.folder)],
-		}
+		})
 	}
 	return out
 }

@@ -9,8 +9,10 @@ import {
 } from '@zappicon/react'
 import { type ReactNode, startTransition, useEffect, useState } from 'react'
 import { formatErrorMessage } from '../../../lib/errors'
+import { formatBytes } from '../../../lib/format'
 import { saveSettings, useSettings } from '../../../lib/settings'
 import { message, openUrl, updater } from '../../../lib/shell'
+import { ToneProgress } from '../../components/look/ToneProgress'
 import { SwitchRow } from './SettingsGroup'
 
 const UPDATE_FLOW_TEXT: Record<string, string> = {
@@ -57,12 +59,22 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
     })
     const { settings } = useSettings()
     const [found, setFound] = useState<Found>({ kind: 'none' })
-    const [flowText, setFlowText] = useState<string | null>(null)
+    const [flowState, setFlowState] = useState<{
+        phase: string
+        done?: number
+        total?: number
+    } | null>(null)
 
     useEffect(
         () =>
             updater.onState((state) => {
-                startTransition(() => setFlowText(UPDATE_FLOW_TEXT[state.phase] ?? null))
+                startTransition(() =>
+                    setFlowState(
+                        state.phase === 'downloading' || state.phase === 'installing'
+                            ? { phase: state.phase, done: state.done, total: state.total }
+                            : null
+                    )
+                )
             }),
         []
     )
@@ -134,7 +146,17 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
         return { button: null, footer: why }
     }
 
-    const label = flowText ?? checkLabel(found, !!availability.manual)
+    const flowText = flowState ? (UPDATE_FLOW_TEXT[flowState.phase] ?? null) : null
+    const pct =
+        flowState?.phase === 'downloading' && flowState.total && flowState.total > 0
+            ? Math.min(100, Math.round(((flowState.done ?? 0) / flowState.total) * 100))
+            : flowState?.phase === 'installing'
+              ? 100
+              : null
+    const label =
+        flowState?.phase === 'downloading' && pct !== null
+            ? `${pct}%`
+            : (flowText ?? checkLabel(found, !!availability.manual))
     const icon =
         found.kind === 'release' ? (
             <DownloadBracketIcon className="size-4" />
@@ -149,8 +171,8 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
             <Button
                 color={found.kind === 'release' ? 'success' : 'primary'}
                 variant={found.kind === 'current' ? 'flat' : 'solid'}
-                isLoading={checkMutation.isPending}
-                startContent={checkMutation.isPending ? undefined : icon}
+                isLoading={checkMutation.isPending || !!flowState}
+                startContent={checkMutation.isPending || flowState ? undefined : icon}
                 onPress={() => setTimeout(() => checkMutation.mutate(), 100)}
                 data-focus-visible="false"
                 className="font-medium shrink-0"
@@ -160,6 +182,31 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
         ),
         footer: (
             <>
+                {flowState && (
+                    <div className="flex flex-col gap-1.5 px-6 py-3 border-b border-divider">
+                        <div className="flex items-center justify-between text-xs">
+                            <span className="font-medium text-foreground">
+                                {flowState.phase === 'installing'
+                                    ? 'Đang cài đặt bản cập nhật ngầm…'
+                                    : 'Đang tải bản cập nhật…'}
+                            </span>
+                            <span className="text-default-500 tabular-nums">
+                                {flowState.phase === 'downloading' &&
+                                flowState.total &&
+                                flowState.total > 0
+                                    ? `${formatBytes(flowState.done ?? 0)} / ${formatBytes(flowState.total)} (${pct}%)`
+                                    : flowState.phase === 'installing'
+                                      ? 'App sẽ tự mở lại'
+                                      : ''}
+                            </span>
+                        </div>
+                        <ToneProgress
+                            tone="green"
+                            value={flowState.phase === 'installing' ? undefined : (pct ?? undefined)}
+                            label="Tiến độ cập nhật"
+                        />
+                    </div>
+                )}
                 <SwitchRow
                     title={t`Beta releases`}
                     description={t`Get new releases before they're marked stable.`}

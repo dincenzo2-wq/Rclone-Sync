@@ -6,10 +6,10 @@ import (
 )
 
 func TestNSISArgs(t *testing.T) {
-	if got := nsisArgs(42, true); got != "/P /UPDATE /WAITPID=42 /R" {
+	if got := nsisArgs(42, true); got != "/S /UPDATE /WAITPID=42 /R" {
 		t.Errorf("nsisArgs(relaunch) = %q", got)
 	}
-	if got := nsisArgs(42, false); got != "/P /UPDATE /WAITPID=42" {
+	if got := nsisArgs(42, false); got != "/S /UPDATE /WAITPID=42" {
 		t.Errorf("nsisArgs = %q", got)
 	}
 }
