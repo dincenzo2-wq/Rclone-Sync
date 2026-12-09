@@ -47,7 +47,7 @@ func (s Support) localized() Support {
 // The sandbox has no fusermount3, and no way to mount a folder that the host can see.
 var flatpakSupport = cannotMount(
 	i18n.M("The Flatpak can't mount: install Rclone UI's deb, rpm or AppImage to mount remotes."),
-	"https://github.com/rclone/rclone-ui/releases")
+	"https://github.com/dincenzo2-wq/Rclone-Sync/releases")
 
 const WinFspInstaller = "winfsp.msi"
 

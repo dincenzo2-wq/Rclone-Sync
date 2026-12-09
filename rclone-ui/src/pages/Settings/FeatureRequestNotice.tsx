@@ -8,7 +8,7 @@ import { openUrl } from '../../../lib/shell'
 import { toneButton } from '../../components/look/buttons'
 import { IconTile } from '../../components/look/IconTile'
 
-const NEW_ISSUE = 'https://github.com/rclone/rclone-ui/issues/new'
+const NEW_ISSUE = 'https://github.com/dincenzo2-wq/Rclone-Sync/issues/new'
 
 const CODE = 'px-1 py-0.5 rounded-md bg-default-100 font-mono text-[0.9em] text-foreground'
 const STRONG = 'font-semibold text-foreground'

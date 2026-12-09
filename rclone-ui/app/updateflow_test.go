@@ -41,7 +41,7 @@ func TestReleaseFor(t *testing.T) {
 			if rel.Version != c.found || rel.Current != c.current || rel.Rclone != "v1.76.2" || rel.Notes != "notes" {
 				t.Errorf("release = %+v", rel)
 			}
-			if want := "https://github.com/rclone/rclone-ui/releases/tag/v" + c.found; rel.Page != want {
+			if want := "https://github.com/dincenzo2-wq/Rclone-Sync/releases/tag/v" + c.found; rel.Page != want {
 				t.Errorf("page %q, want %q", rel.Page, want)
 			}
 		})

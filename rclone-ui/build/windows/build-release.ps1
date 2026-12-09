@@ -122,7 +122,9 @@ try {
             }
         }
         rclone = $rcloneVersion
-        policy = @{}
+        policy = [ordered]@{
+            recommended = $Version
+        }
     }
     if (-not [string]::IsNullOrWhiteSpace($Notes)) {
         $feedObj.release.notes = $Notes

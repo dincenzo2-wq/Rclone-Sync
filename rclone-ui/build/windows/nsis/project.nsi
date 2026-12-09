@@ -9,7 +9,7 @@ SetCompressor /SOLID lzma
 !define PRODUCTNAME "Rclone UI"
 !define MANUFACTURER "Rclone"
 !define BUNDLEID "org.rclone.ui"
-!define HOMEPAGE "https://github.com/rclone/rclone-ui"
+!define HOMEPAGE "https://github.com/dincenzo2-wq/Rclone-Sync"
 !define MAINBINARY "rcui.exe"
 !define STARTMENUDIR "$SMPROGRAMS\${MANUFACTURER}"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${BUNDLEID}"
@@ -70,6 +70,7 @@ VIAddVersionKey "LegalCopyright" "© ${MANUFACTURER}"
 !define MULTIUSER_INSTALLMODE_INSTDIR "${MANUFACTURER}\${PRODUCTNAME}"
 !define MULTIUSER_INSTALLMODE_COMMANDLINE
 !define MULTIUSER_USE_PROGRAMFILES64
+!define MULTIUSER_INSTALLMODE_DEFAULT_CURRENTUSER
 !define MULTIUSER_INSTALLMODE_DEFAULT_REGISTRY_KEY "${UNINSTKEY}"
 !define MULTIUSER_INSTALLMODE_DEFAULT_REGISTRY_VALUENAME "CurrentUser"
 !define MULTIUSER_INSTALLMODE_FUNCTION RestorePreviousInstallLocation
@@ -224,6 +225,13 @@ SectionEnd
 
 Section Install
   SetOutPath $INSTDIR
+
+  ; During an in-place update, stop any lingering OpenCfDrive sidecar before
+  ; waiting for unlock and overwriting files (without unregistering drives).
+  ${If} $UpdateMode = 1
+  ${AndIf} ${FileExists} "$INSTDIR\bin\opencfdrive\OpenCfDrive.Service.exe"
+    ExecWait '"$INSTDIR\bin\opencfdrive\OpenCfDrive.Service.exe" --stop' $1
+  ${EndIf}
 
   StrCpy $0 "$INSTDIR\${MAINBINARY}"
   Call WaitUnlocked

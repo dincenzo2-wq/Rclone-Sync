@@ -61,7 +61,7 @@ ${logsQuery.data?.join('\n') ?? ''}
 \`\`\`
 `
                     openUrl(
-                        `https://github.com/rclone/rclone-ui/issues/new?body=${encodeURIComponent(body)}`
+                        `https://github.com/dincenzo2-wq/Rclone-Sync/issues/new?body=${encodeURIComponent(body)}`
                     )
                 }}
             />

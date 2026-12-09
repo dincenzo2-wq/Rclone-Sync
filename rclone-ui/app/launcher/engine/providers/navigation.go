@@ -10,7 +10,7 @@ import (
 
 type Navigation struct{}
 
-const GitHubURL = "https://github.com/rclone/rclone-ui"
+const GitHubURL = "https://github.com/dincenzo2-wq/Rclone-Sync"
 
 type screen struct {
 	row          engine.Result
