@@ -95,11 +95,10 @@ const PRESETS = [
             vfs_cache_mode: 'full',
             vfs_cache_max_size: '50G',
             vfs_read_chunk_size: '64M',
-            buffer_size: '32M',
             dir_cache_time: '5m',
+            read_only: false,
         },
-        config: { transfers: 16, checkers: 16 },
-        mount: { read_only: false },
+        config: { transfers: 16, checkers: 16, buffer_size: '32M' },
     },
     {
         id: 'office',
@@ -109,9 +108,9 @@ const PRESETS = [
             vfs_cache_mode: 'writes',
             vfs_cache_max_size: '10G',
             dir_cache_time: '5m',
+            read_only: false,
         },
         config: { transfers: 8, checkers: 8 },
-        mount: { read_only: false },
     },
     {
         id: 'stream',
@@ -120,9 +119,9 @@ const PRESETS = [
         vfs: {
             vfs_cache_mode: 'off',
             dir_cache_time: '5m',
+            read_only: true,
         },
         config: { transfers: 8, checkers: 8 },
-        mount: { read_only: true },
     },
 ] as const
 
@@ -763,19 +762,20 @@ export default function AutomountDrawer({
                                     const active =
                                         String(groups.vfs.options.vfs_cache_mode ?? '') ===
                                             preset.vfs.vfs_cache_mode &&
-                                        Boolean(groups.mount.options.read_only) ===
-                                            preset.mount.read_only
+                                        Boolean(groups.vfs.options.read_only) ===
+                                            preset.vfs.read_only
                                     return (
                                         <button
                                             key={preset.id}
                                             type="button"
                                             onClick={() => {
+                                                const nextVfs: Record<string, unknown> = {
+                                                    ...groups.vfs.options,
+                                                    ...preset.vfs,
+                                                }
+                                                delete nextVfs.buffer_size
                                                 groups.vfs.setJsonString(
-                                                    JSON.stringify(
-                                                        { ...groups.vfs.options, ...preset.vfs },
-                                                        null,
-                                                        2
-                                                    )
+                                                    JSON.stringify(nextVfs, null, 2)
                                                 )
                                                 groups.config.setJsonString(
                                                     JSON.stringify(
@@ -787,16 +787,13 @@ export default function AutomountDrawer({
                                                         2
                                                     )
                                                 )
-                                                groups.mount.setJsonString(
-                                                    JSON.stringify(
-                                                        {
-                                                            ...groups.mount.options,
-                                                            ...preset.mount,
-                                                        },
-                                                        null,
-                                                        2
+                                                if ('read_only' in groups.mount.options) {
+                                                    const nextMount = { ...groups.mount.options }
+                                                    delete nextMount.read_only
+                                                    groups.mount.setJsonString(
+                                                        JSON.stringify(nextMount, null, 2)
                                                     )
-                                                )
+                                                }
                                                 clearGroup('vfs')
                                                 clearGroup('config')
                                                 clearGroup('mount')
@@ -1039,11 +1036,19 @@ export default function AutomountDrawer({
                                 </div>
                                 <Switch
                                     size="sm"
-                                    isSelected={Boolean(groups.mount.options.read_only)}
+                                    isSelected={Boolean(groups.vfs.options.read_only)}
                                     onValueChange={(read_only) => {
-                                        const next = { ...groups.mount.options, read_only }
-                                        groups.mount.setJsonString(JSON.stringify(next, null, 2))
-                                        clearGroup('mount')
+                                        const nextVfs = { ...groups.vfs.options, read_only }
+                                        groups.vfs.setJsonString(JSON.stringify(nextVfs, null, 2))
+                                        if ('read_only' in groups.mount.options) {
+                                            const nextMount = { ...groups.mount.options }
+                                            delete nextMount.read_only
+                                            groups.mount.setJsonString(
+                                                JSON.stringify(nextMount, null, 2)
+                                            )
+                                            clearGroup('mount')
+                                        }
+                                        clearGroup('vfs')
                                     }}
                                     data-focus-visible="false"
                                     classNames={{ wrapper: 'me-0' }}
