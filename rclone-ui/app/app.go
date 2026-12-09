@@ -89,6 +89,7 @@ type options struct {
 	after        int
 	offlinePin   string
 	offlineUnpin string
+	fastDelete   string
 }
 
 func parseOptions(args []string) (options, error) {
@@ -101,6 +102,7 @@ func parseOptions(args []string) (options, error) {
 	fs.IntVar(&o.after, "after", 0, "wait for this process to exit first")
 	fs.StringVar(&o.offlinePin, "offline-pin", "", "pin a WinFsp path for offline cache")
 	fs.StringVar(&o.offlineUnpin, "offline-unpin", "", "unpin a WinFsp path and free its cache")
+	fs.StringVar(&o.fastDelete, "fast-delete", "", "fast delete a WinFsp path on Cloud")
 	// macOS passes -psn_<serial> to an app started by a quarantined first launch. It isn't one of
 	// our flags, and parsing it would make the app exit.
 	args = slices.DeleteFunc(slices.Clone(args), func(a string) bool { return strings.HasPrefix(a, "-psn_") })
@@ -515,7 +517,7 @@ func (l *links) handle(raw string, handle func(string) bool) {
 func (u *ui) secondInstance(data application.SecondInstanceData) {
 	if action, path, ok := offlineActionFromArgs(data.Args); ok {
 		if action == "delete" {
-			go u.handleFastDelete(path)
+			u.enqueueFastDelete(path)
 		} else {
 			go u.handleOfflineAction(action == "pin", path)
 		}
@@ -552,33 +554,115 @@ func offlineActionFromArgs(args []string) (action, path string, ok bool) {
 	return "", "", false
 }
 
-func (u *ui) handleFastDelete(targetPath string) {
-	if u.apis == nil || u.apis.Mounts == nil {
+var fastDeleteBatch struct {
+	mu    sync.Mutex
+	paths []string
+	timer *time.Timer
+}
+
+func (u *ui) enqueueFastDelete(targetPath string) {
+	fastDeleteBatch.mu.Lock()
+	defer fastDeleteBatch.mu.Unlock()
+	if !slices.Contains(fastDeleteBatch.paths, targetPath) {
+		fastDeleteBatch.paths = append(fastDeleteBatch.paths, targetPath)
+	}
+	if fastDeleteBatch.timer != nil {
+		fastDeleteBatch.timer.Stop()
+	}
+	fastDeleteBatch.timer = time.AfterFunc(350*time.Millisecond, func() {
+		fastDeleteBatch.mu.Lock()
+		paths := slices.Clone(fastDeleteBatch.paths)
+		fastDeleteBatch.paths = nil
+		fastDeleteBatch.timer = nil
+		fastDeleteBatch.mu.Unlock()
+		if len(paths) > 0 {
+			u.handleFastDeleteBatch(paths)
+		}
+	})
+}
+
+func (u *ui) handleFastDeleteBatch(paths []string) {
+	if u.apis == nil || u.apis.Mounts == nil || len(paths) == 0 {
 		return
 	}
-	name := filepath.Base(strings.TrimRight(targetPath, `\/`))
-	if name == "" || name == "." {
-		name = targetPath
+	names := make([]string, 0, len(paths))
+	for _, p := range paths {
+		n := filepath.Base(strings.TrimRight(p, `\/`))
+		if n == "" || n == "." {
+			n = p
+		}
+		names = append(names, n)
+	}
+	var prompt string
+	if len(names) == 1 {
+		prompt = fmt.Sprintf("Bạn có chắc muốn xóa nhanh \"%s\"?\n\n(Với Google Drive, mục này sẽ được chuyển vào Thùng rác trên web Drive.)", names[0])
+	} else {
+		preview := names
+		extra := ""
+		if len(preview) > 6 {
+			extra = fmt.Sprintf("\n• ... và %d mục khác", len(preview)-6)
+			preview = preview[:6]
+		}
+		prompt = fmt.Sprintf("Bạn có chắc muốn xóa nhanh %d mục đã chọn?\n\n• %s%s\n\n(Với Google Drive, các mục này sẽ được chuyển vào Thùng rác trên web Drive.)",
+			len(names), strings.Join(preview, "\n• "), extra)
 	}
 	ok := interaction.Ask(
 		interaction.Warning,
 		"Xóa nhanh trên Cloud",
-		fmt.Sprintf("Bạn có chắc muốn xóa nhanh \"%s\"?\n\n(Với Google Drive, mục này sẽ được chuyển vào Thùng rác trên web Drive.)", name),
+		prompt,
 		"Xóa nhanh",
 		"Hủy",
 	)
 	if !ok {
 		return
 	}
-	u.notifier.send("Rclone UI — Đang xóa nhanh", fmt.Sprintf("Đang xóa %s trên Cloud...", name))
-	res, err := u.apis.Mounts.FastDelete(context.Background(), targetPath)
-	if err != nil {
-		u.notifier.send("Rclone UI — Xóa thất bại", err.Error())
+	if len(names) == 1 {
+		u.notifier.send("Rclone UI — Đang xóa nhanh", fmt.Sprintf("Đang xóa %s trên Cloud...", names[0]))
+	} else {
+		u.notifier.send("Rclone UI — Đang xóa nhanh", fmt.Sprintf("Đang xóa song song %d mục trên Cloud...", len(names)))
+	}
+
+	var (
+		wg        sync.WaitGroup
+		mu        sync.Mutex
+		succeeded int
+		freed     int64
+		firstErr  error
+	)
+	for _, p := range paths {
+		wg.Add(1)
+		go func(target string) {
+			defer wg.Done()
+			res, err := u.apis.Mounts.FastDelete(context.Background(), target)
+			mu.Lock()
+			defer mu.Unlock()
+			if err != nil {
+				if firstErr == nil {
+					firstErr = err
+				}
+				return
+			}
+			succeeded++
+			freed += res.Bytes
+		}(p)
+	}
+	wg.Wait()
+
+	if succeeded == 0 && firstErr != nil {
+		u.notifier.send("Rclone UI — Xóa thất bại", firstErr.Error())
 		return
 	}
-	msg := fmt.Sprintf("Đã xóa xong \"%s\" trên Cloud.", res.Name)
-	if res.Bytes > 0 {
-		msg += fmt.Sprintf(" (Dọn %s Cache)", formatOfflineBytes(res.Bytes))
+	var msg string
+	if len(paths) == 1 {
+		msg = fmt.Sprintf("Đã xóa xong \"%s\" trên Cloud.", names[0])
+	} else {
+		msg = fmt.Sprintf("Đã xóa xong %d/%d mục trên Cloud.", succeeded, len(paths))
+	}
+	if freed > 0 {
+		msg += fmt.Sprintf(" (Dọn %s Cache)", formatOfflineBytes(freed))
+	}
+	if firstErr != nil {
+		msg += fmt.Sprintf("\nLỗi: %v", firstErr)
 	}
 	u.notifier.send("Rclone UI — Đã xóa xong", msg)
 }
