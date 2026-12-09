@@ -2,17 +2,24 @@ name: Release Windows Setup
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches:
+      - main
+    paths:
+      - 'rclone-ui/**'
+      - 'OpenCfDrive/**'
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version (e.g. 4.0.0; defaults to rclone-ui/package.json)'
+        description: 'Release version (leave blank to auto-bump patch from latest release)'
         required: false
         default: ''
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-windows
+  cancel-in-progress: false
 
 jobs:
   build-windows:
@@ -20,6 +27,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -67,15 +76,36 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          $v = "${{ inputs.version }}"
+          $v = "${{ inputs.version }}".Trim()
           if ([string]::IsNullOrWhiteSpace($v) -and "${{ github.ref_type }}" -eq "tag") {
             $v = "${{ github.ref_name }}".TrimStart("v")
           }
           if ([string]::IsNullOrWhiteSpace($v)) {
             $pkg = Get-Content "rclone-ui/package.json" -Raw | ConvertFrom-Json
-            $v = $pkg.version
+            $pkgVer = [version](($pkg.version.TrimStart("v")) -split '[-+]')[0]
+
+            # Find highest existing semver tag vX.Y.Z
+            $tags = git tag -l 'v*' | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' }
+            $latestTagVer = $null
+            foreach ($t in $tags) {
+              $parsed = [version]$t.TrimStart("v")
+              if ($null -eq $latestTagVer -or $parsed -gt $latestTagVer) {
+                $latestTagVer = $parsed
+              }
+            }
+
+            if ($null -eq $latestTagVer) {
+              $v = "$($pkgVer.Major).$($pkgVer.Minor).$($pkgVer.Build)"
+            } elseif ($pkgVer -gt $latestTagVer) {
+              # Manual minor/major bump in package.json takes effect directly
+              $v = "$($pkgVer.Major).$($pkgVer.Minor).$($pkgVer.Build)"
+            } else {
+              # Auto-bump patch: 4.0.0 -> 4.0.1 -> 4.0.2 ...
+              $v = "$($latestTagVer.Major).$($latestTagVer.Minor).$($latestTagVer.Build + 1)"
+            }
           }
           $v = $v.TrimStart("v")
+          Write-Host "Resolved release version: $v"
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "tag=v$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
