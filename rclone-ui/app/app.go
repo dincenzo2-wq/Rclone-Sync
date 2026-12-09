@@ -361,6 +361,17 @@ func (u *ui) started() {
 			u.log.Error("could not open the window", "route", u.opts.open, "error", err)
 		}
 	}
+	switch {
+	case u.opts.fastDelete != "":
+		u.noStartup.Store(true)
+		u.enqueueFastDelete(u.opts.fastDelete)
+	case u.opts.offlinePin != "":
+		u.noStartup.Store(true)
+		go u.handleOfflineAction(true, u.opts.offlinePin)
+	case u.opts.offlineUnpin != "":
+		u.noStartup.Store(true)
+		go u.handleOfflineAction(false, u.opts.offlineUnpin)
+	}
 	u.devEval()
 }
 
@@ -622,6 +633,9 @@ func (u *ui) handleFastDeleteBatch(paths []string) {
 		u.notifier.send("Rclone UI — Đang xóa nhanh", fmt.Sprintf("Đang xóa song song %d mục trên Cloud...", len(names)))
 	}
 
+	if u.log != nil {
+		u.log.Info("fast-delete batch confirmed", "count", len(paths), "paths", paths)
+	}
 	var (
 		wg        sync.WaitGroup
 		mu        sync.Mutex
@@ -637,6 +651,9 @@ func (u *ui) handleFastDeleteBatch(paths []string) {
 			mu.Lock()
 			defer mu.Unlock()
 			if err != nil {
+				if u.log != nil {
+					u.log.Error("fast-delete failed", "path", target, "error", err)
+				}
 				if firstErr == nil {
 					firstErr = err
 				}

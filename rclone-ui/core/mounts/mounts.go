@@ -83,6 +83,11 @@ type Service struct {
 	log     *slog.Logger
 	reg     *children.Registry[mount]
 	offline *offlineManager
+
+	delMu         sync.Mutex
+	delSeq        int64
+	activeDeletes map[int64]CloudFilesTransfer
+	recentDeletes []CloudFilesTransfer
 }
 
 type mount struct {
@@ -533,58 +538,58 @@ func (s *Service) CloudFilesTransfers(ctx context.Context) CloudFilesTransfers {
 		Recent:   []CloudFilesTransfer{},
 		Preindex: []CloudFilesPreindex{},
 	}
-	if len(targets) == 0 {
-		return out
-	}
-	type result struct {
-		m        Mount
-		list     CloudFilesTransfers
-		preindex *CloudFilesPreindex
-		err      error
-	}
-	results := make([]result, len(targets))
-	var wg sync.WaitGroup
-	for i, t := range targets {
-		wg.Add(1)
-		go func(idx int, tgt target) {
-			defer wg.Done()
-			qctx, cancel := context.WithTimeout(ctx, 2*time.Second)
-			defer cancel()
-			if tgt.m.CloudFiles {
-				tl, err := cloudFilesTransfers(qctx, tgt.m.MountPoint)
-				pi := cloudFilesPreindex(qctx, tgt.m.MountPoint)
-				results[idx] = result{m: tgt.m, list: tl, preindex: pi, err: err}
-				return
+	if len(targets) > 0 {
+		type result struct {
+			m        Mount
+			list     CloudFilesTransfers
+			preindex *CloudFilesPreindex
+			err      error
+		}
+		results := make([]result, len(targets))
+		var wg sync.WaitGroup
+		for i, t := range targets {
+			wg.Add(1)
+			go func(idx int, tgt target) {
+				defer wg.Done()
+				qctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+				defer cancel()
+				if tgt.m.CloudFiles {
+					tl, err := cloudFilesTransfers(qctx, tgt.m.MountPoint)
+					pi := cloudFilesPreindex(qctx, tgt.m.MountPoint)
+					results[idx] = result{m: tgt.m, list: tl, preindex: pi, err: err}
+					return
+				}
+				tl := s.winfspTransfers(qctx, tgt.c, tgt.m)
+				results[idx] = result{m: tgt.m, list: tl}
+			}(i, t)
+		}
+		wg.Wait()
+		for _, res := range results {
+			if res.preindex != nil {
+				pi := *res.preindex
+				pi.MountID = res.m.ID
+				pi.Source = res.m.Source
+				pi.MountPoint = res.m.MountPoint
+				out.Preindex = append(out.Preindex, pi)
 			}
-			tl := s.winfspTransfers(qctx, tgt.c, tgt.m)
-			results[idx] = result{m: tgt.m, list: tl}
-		}(i, t)
-	}
-	wg.Wait()
-	for _, res := range results {
-		if res.preindex != nil {
-			pi := *res.preindex
-			pi.MountID = res.m.ID
-			pi.Source = res.m.Source
-			pi.MountPoint = res.m.MountPoint
-			out.Preindex = append(out.Preindex, pi)
-		}
-		if res.err != nil {
-			continue
-		}
-		for _, item := range res.list.Active {
-			item.MountID = res.m.ID
-			item.Source = res.m.Source
-			item.MountPoint = res.m.MountPoint
-			out.Active = append(out.Active, item)
-		}
-		for _, item := range res.list.Recent {
-			item.MountID = res.m.ID
-			item.Source = res.m.Source
-			item.MountPoint = res.m.MountPoint
-			out.Recent = append(out.Recent, item)
+			if res.err != nil {
+				continue
+			}
+			for _, item := range res.list.Active {
+				item.MountID = res.m.ID
+				item.Source = res.m.Source
+				item.MountPoint = res.m.MountPoint
+				out.Active = append(out.Active, item)
+			}
+			for _, item := range res.list.Recent {
+				item.MountID = res.m.ID
+				item.Source = res.m.Source
+				item.MountPoint = res.m.MountPoint
+				out.Recent = append(out.Recent, item)
+			}
 		}
 	}
+	s.appendDeleteTasks(&out)
 	slices.SortFunc(out.Active, func(a, b CloudFilesTransfer) int {
 		return strings.Compare(a.Time, b.Time)
 	})
@@ -595,6 +600,57 @@ func (s *Service) CloudFilesTransfers(ctx context.Context) CloudFilesTransfers {
 		out.Recent = out.Recent[:50]
 	}
 	return out
+}
+
+func (s *Service) startDeleteTask(c *child, rel string) int64 {
+	s.delMu.Lock()
+	defer s.delMu.Unlock()
+	s.delSeq++
+	id := s.delSeq
+	if s.activeDeletes == nil {
+		s.activeDeletes = make(map[int64]CloudFilesTransfer)
+	}
+	s.activeDeletes[id] = CloudFilesTransfer{
+		MountID:    c.ID,
+		Source:     c.Source,
+		MountPoint: c.Own.mountPoint,
+		ID:         id,
+		Kind:       "Delete",
+		Path:       rel,
+		State:      "Active",
+		Time:       s.o.Now().UTC().Format(time.RFC3339),
+	}
+	return id
+}
+
+func (s *Service) finishDeleteTask(id int64, err error) {
+	s.delMu.Lock()
+	defer s.delMu.Unlock()
+	item, ok := s.activeDeletes[id]
+	if !ok {
+		return
+	}
+	delete(s.activeDeletes, id)
+	item.Time = s.o.Now().UTC().Format(time.RFC3339)
+	if err != nil {
+		item.State = "Failed"
+		item.Problem = err.Error()
+	} else {
+		item.State = "Completed"
+	}
+	s.recentDeletes = append([]CloudFilesTransfer{item}, s.recentDeletes...)
+	if len(s.recentDeletes) > 50 {
+		s.recentDeletes = s.recentDeletes[:50]
+	}
+}
+
+func (s *Service) appendDeleteTasks(out *CloudFilesTransfers) {
+	s.delMu.Lock()
+	defer s.delMu.Unlock()
+	for _, item := range s.activeDeletes {
+		out.Active = append(out.Active, item)
+	}
+	out.Recent = append(out.Recent, s.recentDeletes...)
 }
 
 func (s *Service) winfspTransfers(ctx context.Context, c *child, m Mount) CloudFilesTransfers {

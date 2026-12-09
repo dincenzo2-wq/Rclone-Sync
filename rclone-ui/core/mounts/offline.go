@@ -365,9 +365,14 @@ func (s *Service) FastDelete(ctx context.Context, localPath string) (OfflineResu
 	if u == nil || u.Process() == nil {
 		return OfflineResult{}, errors.New("Tiến trình ổ đĩa WinFsp chưa sẵn sàng.")
 	}
+	taskID := s.startDeleteTask(c, rel)
+	var taskErr error
+	defer func() { s.finishDeleteTask(taskID, taskErr) }()
+
 	info, err := os.Stat(cleaned)
 	if err != nil {
-		return OfflineResult{}, fmt.Errorf("Không thể đọc đường dẫn: %w", err)
+		taskErr = fmt.Errorf("Không thể đọc đường dẫn: %w", err)
+		return OfflineResult{}, taskErr
 	}
 
 	op := "operations/deletefile"
@@ -378,6 +383,7 @@ func (s *Service) FastDelete(ctx context.Context, localPath string) (OfflineResu
 		"fs":     c.Source,
 		"remote": rel,
 	}); err != nil {
+		taskErr = err
 		return OfflineResult{}, err
 	}
 
@@ -407,7 +413,6 @@ func (s *Service) FastDelete(ctx context.Context, localPath string) (OfflineResu
 }
 
 func (s *Service) findWinFspMountForPath(localPath string) (*child, string) {
-	normPath := normalizeOfflinePath(localPath)
 	var best *child
 	bestLen := -1
 	bestRel := ""
@@ -416,21 +421,38 @@ func (s *Service) findWinFspMountForPath(localPath string) (*child, string) {
 		if own.cloudFiles || r.Status != children.StatusRunning {
 			continue
 		}
-		mp := normalizeMountRoot(own.mountPoint)
-		if mp == "" {
-			continue
-		}
-		rel, ok := relativeToMount(normPath, mp)
+		rel, ok := matchMountRoot(localPath, own.mountPoint)
 		if !ok {
 			continue
 		}
-		if len(mp) > bestLen {
+		mpLen := len(normalizeMountRoot(own.mountPoint))
+		if mpLen > bestLen {
 			best = c
-			bestLen = len(mp)
+			bestLen = mpLen
 			bestRel = rel
 		}
 	}
 	return best, bestRel
+}
+
+// matchMountRoot matches localPath against mountPoint (case-insensitively on Windows)
+// and returns the relative path preserving the original casing of localPath.
+func matchMountRoot(localPath, mountPoint string) (string, bool) {
+	origSlash := strings.TrimRight(strings.ReplaceAll(strings.TrimSpace(localPath), `\`, "/"), "/")
+	normPath := normalizeOfflinePath(localPath)
+	mp := normalizeMountRoot(mountPoint)
+	if mp == "" {
+		return "", false
+	}
+	rel, ok := relativeToMount(normPath, mp)
+	if !ok {
+		return "", false
+	}
+	origRoot := strings.TrimRight(strings.ReplaceAll(strings.TrimSpace(mountPoint), `\`, "/"), "/")
+	if rel != "" && len(origSlash) > len(origRoot) && strings.EqualFold(origSlash[:len(origRoot)], origRoot) && origSlash[len(origRoot)] == '/' {
+		rel = origSlash[len(origRoot)+1:]
+	}
+	return rel, true
 }
 
 func preloadPath(ctx context.Context, target string, isDir bool) (int, int64, error) {

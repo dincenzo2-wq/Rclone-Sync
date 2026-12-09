@@ -748,15 +748,16 @@ export default function TaskManager({
 function CloudFilesTaskRow({ item, now }: { item: Mounts.CloudFilesTransfer; now: number }) {
     const isScan = item.path.startsWith('[Đang quét thư mục] ')
     const displayPath = isScan ? item.path.slice('[Đang quét thư mục] '.length) : item.path
+    const isDelete = item.kind === 'Delete'
     const isUpload = item.kind === 'Upload'
     const isWaiting = item.state === 'Waiting'
     const isFailed = item.state === 'Failed'
     const isActive = item.state === 'Active'
-    const pct = isScan ? null : progressPct(item.bytes, item.size)
-    const speed = isScan ? '' : formatSpeed(item.speed)
+    const pct = isScan || isDelete ? null : progressPct(item.bytes, item.size)
+    const speed = isScan || isDelete ? '' : formatSpeed(item.speed)
     const clock = formatClockTime(item.time)
     const elapsed = isActive ? formatElapsed(item.time, now) : ''
-    const eta = isActive && !isScan ? formatEta(item.bytes, item.size, item.speed) : ''
+    const eta = isActive && !isScan && !isDelete ? formatEta(item.bytes, item.size, item.speed) : ''
     const ago = !isActive && item.time ? timeAgo(item.time, now) : ''
 
     return (
@@ -767,6 +768,10 @@ function CloudFilesTaskRow({ item, now }: { item: Mounts.CloudFilesTransfer; now
                         <ArrowsRotateIcon className="size-4 text-secondary shrink-0" />
                     ) : isFailed ? (
                         <ExclamationTriangleIcon className="size-4 text-danger shrink-0" />
+                    ) : isDelete ? (
+                        <XmarkCircleIcon
+                            className={`size-4 shrink-0 ${isActive ? 'text-warning' : 'text-success'}`}
+                        />
                     ) : isScan ? (
                         <ArrowsRotateIcon className="size-4 text-success shrink-0" />
                     ) : isWaiting ? (
@@ -787,30 +792,40 @@ function CloudFilesTaskRow({ item, now }: { item: Mounts.CloudFilesTransfer; now
                                 color={
                                     isFailed
                                         ? 'danger'
-                                        : isScan
+                                        : isDelete
                                           ? isActive
-                                              ? 'secondary'
+                                              ? 'warning'
                                               : 'success'
-                                          : isWaiting
-                                            ? 'warning'
-                                            : isUpload
-                                              ? 'success'
-                                              : 'primary'
+                                          : isScan
+                                            ? isActive
+                                                ? 'secondary'
+                                                : 'success'
+                                            : isWaiting
+                                              ? 'warning'
+                                              : isUpload
+                                                ? 'success'
+                                                : 'primary'
                                 }
                             >
                                 {isFailed
                                     ? isScan
                                         ? 'Lỗi quét (Index)'
-                                        : 'Lỗi'
-                                    : isScan
+                                        : isDelete
+                                          ? 'Lỗi xóa nhanh'
+                                          : 'Lỗi'
+                                    : isDelete
                                       ? isActive
-                                          ? 'Đang quét (Index)'
-                                          : 'Đã quét (Index)'
-                                      : isWaiting
-                                        ? 'Đang chờ'
-                                        : isUpload
-                                          ? 'Tải lên'
-                                          : 'Tải xuống'}
+                                          ? 'Đang xóa nhanh'
+                                          : 'Đã xóa nhanh'
+                                      : isScan
+                                        ? isActive
+                                            ? 'Đang quét (Index)'
+                                            : 'Đã quét (Index)'
+                                        : isWaiting
+                                          ? 'Đang chờ'
+                                          : isUpload
+                                            ? 'Tải lên'
+                                            : 'Tải xuống'}
                             </Chip>
                             {clock ? (
                                 <span className="inline-flex items-center gap-1 text-[11px] text-default-400 tabular-nums shrink-0">
