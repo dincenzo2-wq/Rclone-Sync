@@ -180,7 +180,62 @@ func (s *Service) startOfflineKeeper() {
 	}()
 }
 
+func (s *Service) reconcilePinsWithActiveMounts() {
+	if s.offline == nil {
+		return
+	}
+	// Map normalized Source -> active WinFsp mount point (e.g. "dincenzo2:" -> "H:")
+	activeBySource := make(map[string]string)
+	for _, c := range s.reg.All() {
+		r, own := s.reg.View(c)
+		if own.cloudFiles || r.Status != children.StatusRunning || own.mountPoint == "" {
+			continue
+		}
+		activeBySource[strings.ToLower(strings.TrimSpace(c.Source))] = own.mountPoint
+	}
+	if len(activeBySource) == 0 {
+		return
+	}
+
+	s.offline.mu.Lock()
+	defer s.offline.mu.Unlock()
+	changed := false
+	for i := range s.offline.pins {
+		pin := &s.offline.pins[i]
+		if pin.Source == "" {
+			continue
+		}
+		newMP, ok := activeBySource[strings.ToLower(strings.TrimSpace(pin.Source))]
+		if !ok {
+			continue
+		}
+		if normalizeMountRoot(pin.MountPoint) == normalizeMountRoot(newMP) {
+			continue
+		}
+		// Remap drive letter / mount point while preserving RelPath.
+		pin.MountPoint = newMP
+		pin.Path = joinMountRelPath(newMP, pin.RelPath)
+		changed = true
+	}
+	if changed {
+		s.offline.saveLocked()
+	}
+}
+
+func joinMountRelPath(mountPoint, relPath string) string {
+	base := strings.TrimRight(mountPoint, `\/`)
+	rel := strings.Trim(strings.ReplaceAll(relPath, `\`, "/"), "/")
+	if rel == "" {
+		if strings.HasSuffix(base, ":") {
+			return base + string(filepath.Separator)
+		}
+		return base
+	}
+	return filepath.Join(base+string(filepath.Separator), filepath.FromSlash(rel))
+}
+
 func (s *Service) refreshPinnedOffline() {
+	s.reconcilePinsWithActiveMounts()
 	pins := s.offline.list()
 	if len(pins) == 0 {
 		return
@@ -204,6 +259,7 @@ func (s *Service) OfflinePins() []OfflinePin {
 	if s.offline == nil {
 		return []OfflinePin{}
 	}
+	s.reconcilePinsWithActiveMounts()
 	return s.offline.list()
 }
 
