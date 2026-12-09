@@ -727,6 +727,9 @@ func (s *Service) winfspTransfers(ctx context.Context, c *child, m Mount) CloudF
 				continue
 			}
 			kind := inferTransferKind(d.SrcFs, d.DstFs, m.Source)
+			if strings.Contains(strings.ToLower(d.What), "delet") {
+				kind = "Delete"
+			}
 			state := "Completed"
 			if d.Error != "" {
 				state = "Failed"

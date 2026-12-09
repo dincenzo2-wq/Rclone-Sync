@@ -30,7 +30,7 @@ import { StatusDot } from '../../components/look/Status'
 import { ToneProgress } from '../../components/look/ToneProgress'
 import { toastSuccess, toastWarning } from '../../components/toast'
 
-type TaskFilter = 'all' | 'upload' | 'download' | 'offline' | 'issues' | 'recent' | 'logs'
+type TaskFilter = 'all' | 'upload' | 'download' | 'delete' | 'offline' | 'issues' | 'recent' | 'logs'
 
 function baseName(path: string): string {
     const clean = path.replace(/\\/g, '/')
@@ -118,6 +118,12 @@ function operationLabel(op: string): string {
             return 'Di chuyển'
         case 'download':
             return 'Tải xuống'
+        case 'delete':
+        case 'deletefile':
+            return 'Đã xóa / Thùng rác'
+        case 'purge':
+        case 'deleteFolder':
+            return 'Xóa thư mục'
         default:
             return op
     }
@@ -164,17 +170,24 @@ export default function TaskManager({
             }
             if (filter === 'upload') return item.kind === 'Upload' && item.state !== 'Waiting'
             if (filter === 'download') return item.kind === 'Download'
+            if (filter === 'delete') return item.kind === 'Delete'
             if (filter === 'issues') return item.state === 'Waiting' || item.state === 'Failed'
             if (filter === 'recent') return false
             return true
         })
     }, [cf.active, filter, q])
 
+    const isDeleteOp = (op: string) =>
+        op === 'delete' || op === 'deletefile' || op === 'purge' || op === 'deleteFolder'
+
     const filteredRcloneActive = useMemo(() => {
         if (filter === 'recent' || filter === 'issues') return []
         return activeRclone.filter((t) => {
             if (filter === 'download' && t.operation !== 'download') return false
-            if (filter === 'upload' && t.operation === 'download') return false
+            if (filter === 'delete' && !isDeleteOp(t.operation)) return false
+            if (filter === 'upload' && (t.operation === 'download' || isDeleteOp(t.operation))) {
+                return false
+            }
             const files = live[t.id]?.transferring ?? []
             const hay = [
                 t.operation,
@@ -195,6 +208,7 @@ export default function TaskManager({
             }
             if (filter === 'upload') return item.kind === 'Upload'
             if (filter === 'download') return item.kind === 'Download'
+            if (filter === 'delete') return item.kind === 'Delete'
             if (filter === 'issues') return item.state === 'Failed' || item.state === 'Waiting'
             return true
         })
@@ -204,7 +218,8 @@ export default function TaskManager({
         if (filter === 'logs' || filter === 'offline') return []
         return ended.items.slice(0, 15).filter((t) => {
             if (filter === 'download') return t.operation === 'download'
-            if (filter === 'upload') return t.operation !== 'download'
+            if (filter === 'delete') return isDeleteOp(t.operation)
+            if (filter === 'upload') return t.operation !== 'download' && !isDeleteOp(t.operation)
             if (filter === 'issues') return t.state === 'failed'
             return true
         })
@@ -331,6 +346,7 @@ export default function TaskManager({
                     <Tab key="all" title="Tất cả" />
                     <Tab key="upload" title="Tải lên" />
                     <Tab key="download" title="Tải xuống" />
+                    <Tab key="delete" title="Xóa / Thùng rác" />
                     <Tab
                         key="offline"
                         title={
@@ -811,12 +827,12 @@ function CloudFilesTaskRow({ item, now }: { item: Mounts.CloudFilesTransfer; now
                                     ? isScan
                                         ? 'Lỗi quét (Index)'
                                         : isDelete
-                                          ? 'Lỗi xóa nhanh'
+                                          ? 'Lỗi xóa / Thùng rác'
                                           : 'Lỗi'
                                     : isDelete
                                       ? isActive
-                                          ? 'Đang xóa nhanh'
-                                          : 'Đã xóa nhanh'
+                                          ? 'Đang xóa / Chuyển thùng rác'
+                                          : 'Đã xóa / Chuyển thùng rác'
                                       : isScan
                                         ? isActive
                                             ? 'Đang quét (Index)'
