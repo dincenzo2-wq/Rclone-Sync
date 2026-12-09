@@ -45,6 +45,7 @@ import { StatusDot } from '../../components/look/Status'
 import { toastSuccess } from '../../components/toast'
 import { sourceOf } from '../Automounts/source'
 import { canMountNow, statusOf as mountStatusOf } from '../Automounts/status'
+import Commander from '../Commander'
 import HistoryList from '../History/HistoryList'
 import { firstLine, statusOf as watcherStatusOf } from '../Watchers/status'
 import { parseOAuthClientJson } from '../Remotes/oauthClientJson'
@@ -58,7 +59,7 @@ import {
 } from '../Watchers/watchers'
 import TaskManager from './TaskManager'
 
-type TabId = 'sync' | 'mounts' | 'remotes' | 'history'
+type TabId = 'sync' | 'mounts' | 'commander' | 'remotes' | 'history'
 
 const DOCK_HEIGHT_KEY = 'studio.taskDockHeight'
 const DOCK_MIN_HEIGHT = 150
@@ -336,6 +337,12 @@ export default function Studio() {
             badge: runningMounts.length,
         },
         {
+            id: 'commander',
+            label: 'Trình duyệt 2 khung',
+            icon: Layout1Icon,
+            tone: 'blue',
+        },
+        {
             id: 'remotes',
             label: 'Tài khoản Cloud',
             icon: CloudIcon,
@@ -416,14 +423,6 @@ export default function Studio() {
                     )}
                     <button
                         type="button"
-                        onClick={() => openWindow('/commander')}
-                        className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-default-600 hover:bg-default-100/80 dark:hover:bg-white/[0.04] transition-colors cursor-pointer"
-                    >
-                        <IconTile icon={Layout1Icon} tone="blue" size="xs" />
-                        <span>Trình duyệt 2 khung</span>
-                    </button>
-                    <button
-                        type="button"
                         onClick={() => openWindow('/settings')}
                         className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-default-600 hover:bg-default-100/80 dark:hover:bg-white/[0.04] transition-colors cursor-pointer"
                     >
@@ -436,12 +435,13 @@ export default function Studio() {
             {/* Main content */}
             <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden">
                 {/* Header */}
-                <header className="shrink-0 px-7 pt-6 pb-4">
+                <header className={cn('shrink-0 px-7 pt-6', tab === 'commander' ? 'pb-3' : 'pb-4')}>
                     <div className="flex flex-wrap items-center justify-between gap-4">
                         <div>
                             <h1 className="text-xl font-semibold tracking-tight">
                                 {tab === 'sync' && 'Đồng bộ thư mục'}
                                 {tab === 'mounts' && 'Ổ đĩa ảo (Mount)'}
+                                {tab === 'commander' && 'Trình duyệt 2 khung'}
                                 {tab === 'remotes' && 'Tài khoản Cloud'}
                                 {tab === 'history' && 'Lịch sử đồng bộ'}
                             </h1>
@@ -450,6 +450,8 @@ export default function Studio() {
                                     'Giữ đồng bộ 2 chiều giữa thư mục trên máy và Google Drive / Dropbox.'}
                                 {tab === 'mounts' &&
                                     'Gắn tài khoản Cloud thành ổ đĩa Windows với VFS Cache.'}
+                                {tab === 'commander' &&
+                                    'Duyệt, kéo thả sao chép và quản lý file trực tiếp giữa máy tính và Cloud.'}
                                 {tab === 'remotes' &&
                                     'Các kết nối trong rclone.conf (sử dụng Client ID riêng tốc độ cao).'}
                                 {tab === 'history' &&
@@ -458,7 +460,7 @@ export default function Studio() {
                         </div>
 
                         <div className="flex items-center gap-2.5">
-                            {tab !== 'history' && (
+                            {tab !== 'history' && tab !== 'commander' && (
                                 <Input
                                     size="sm"
                                     value={search}
@@ -526,52 +528,62 @@ export default function Studio() {
                     </div>
 
                     {/* Summary strip using native Panel */}
-                    <div className="grid grid-cols-3 gap-3 mt-4">
-                        <Panel className="flex items-center justify-between px-4 py-3">
-                            <div>
-                                <div className="text-xs text-default-500">Cặp đồng bộ đang bật</div>
-                                <div className="text-base font-semibold tabular-nums mt-0.5">
-                                    {activeWatchersCount} / {watchers.length}
+                    {tab !== 'commander' && (
+                        <div className="grid grid-cols-3 gap-3 mt-4">
+                            <Panel className="flex items-center justify-between px-4 py-3">
+                                <div>
+                                    <div className="text-xs text-default-500">
+                                        Cặp đồng bộ đang bật
+                                    </div>
+                                    <div className="text-base font-semibold tabular-nums mt-0.5">
+                                        {activeWatchersCount} / {watchers.length}
+                                    </div>
                                 </div>
-                            </div>
-                            <StatusDot kind={activeWatchersCount > 0 ? 'success' : 'idle'} />
-                        </Panel>
-                        <Panel className="flex items-center justify-between px-4 py-3">
-                            <div>
-                                <div className="text-xs text-default-500">Ổ đĩa đang gắn</div>
-                                <div className="text-base font-semibold tabular-nums mt-0.5">
-                                    {runningMounts.length} ổ
-                                    {pausedMountsCount > 0 ? (
-                                        <span className="text-xs font-normal text-warning ml-1.5">
-                                            ({pausedMountsCount} tạm dừng)
-                                        </span>
-                                    ) : null}
+                                <StatusDot kind={activeWatchersCount > 0 ? 'success' : 'idle'} />
+                            </Panel>
+                            <Panel className="flex items-center justify-between px-4 py-3">
+                                <div>
+                                    <div className="text-xs text-default-500">Ổ đĩa đang gắn</div>
+                                    <div className="text-base font-semibold tabular-nums mt-0.5">
+                                        {runningMounts.length} ổ
+                                        {pausedMountsCount > 0 ? (
+                                            <span className="text-xs font-normal text-warning ml-1.5">
+                                                ({pausedMountsCount} tạm dừng)
+                                            </span>
+                                        ) : null}
+                                    </div>
                                 </div>
-                            </div>
-                            <StatusDot
-                                kind={
-                                    runningMounts.length === 0
-                                        ? 'idle'
-                                        : pausedMountsCount === runningMounts.length
-                                          ? 'warning'
-                                          : 'active'
-                                }
-                            />
-                        </Panel>
-                        <Panel className="flex items-center justify-between px-4 py-3">
-                            <div>
-                                <div className="text-xs text-default-500">Tài khoản Cloud</div>
-                                <div className="text-base font-semibold tabular-nums mt-0.5">
-                                    {remotes.length} kết nối
+                                <StatusDot
+                                    kind={
+                                        runningMounts.length === 0
+                                            ? 'idle'
+                                            : pausedMountsCount === runningMounts.length
+                                              ? 'warning'
+                                              : 'active'
+                                    }
+                                />
+                            </Panel>
+                            <Panel className="flex items-center justify-between px-4 py-3">
+                                <div>
+                                    <div className="text-xs text-default-500">Tài khoản Cloud</div>
+                                    <div className="text-base font-semibold tabular-nums mt-0.5">
+                                        {remotes.length} kết nối
+                                    </div>
                                 </div>
-                            </div>
-                            <IconTile icon={CloudIcon} tone="blue" size="sm" />
-                        </Panel>
-                    </div>
+                                <IconTile icon={CloudIcon} tone="blue" size="sm" />
+                            </Panel>
+                        </div>
+                    )}
                 </header>
 
                 {/* Scrollable Body */}
-                <div className="flex-1 min-h-0 overflow-y-auto px-7 pb-7">
+                <div
+                    className={cn(
+                        'flex-1 min-h-0 px-7',
+                        tab === 'commander' ? 'overflow-hidden pb-4' : 'overflow-y-auto pb-7'
+                    )}
+                >
+                    {tab === 'commander' && <Commander embedded />}
                     {tab === 'sync' && (
                         <div className="flex flex-col gap-3">
                             {filteredWatchers.length === 0 ? (

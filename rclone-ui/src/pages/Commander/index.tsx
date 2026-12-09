@@ -1,4 +1,4 @@
-import { cn } from '@heroui/react'
+import { Button, cn } from '@heroui/react'
 import { t } from '@lingui/core/macro'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Group, Panel, Separator } from 'react-resizable-panels'
@@ -148,7 +148,7 @@ function useSnapshot() {
     return { opening, tracked, setTracked, barOpen, setBarOpen, moved, sorted, selected, scrolled }
 }
 
-export default function Commander() {
+export default function Commander({ embedded = false }: { embedded?: boolean } = {}) {
     const leftPanelRef = useRef<FilePanelHandle>(null)
     const rightPanelRef = useRef<FilePanelHandle>(null)
     const memory = useSnapshot()
@@ -436,12 +436,61 @@ export default function Commander() {
     }
 
     return (
-        <div className="flex flex-col w-screen h-screen overflow-hidden">
+        <div
+            className={cn(
+                'flex flex-col overflow-hidden',
+                embedded
+                    ? 'w-full h-full min-h-0 rounded-2xl border border-default-200/60 dark:border-white/[0.07] bg-content1/40 dark:bg-[#121212]/70'
+                    : 'w-screen h-screen'
+            )}
+        >
+            {embedded && (
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-default-200/60 dark:border-white/[0.07] bg-content1/60 dark:bg-[#161616]/80 shrink-0">
+                    <span className="text-xs text-default-500">
+                        Kéo thả file giữa 2 khung để sao chép hoặc di chuyển trực tiếp giữa máy và
+                        Cloud
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                        <Button
+                            size="sm"
+                            variant="flat"
+                            className="h-7 px-2.5 text-xs"
+                            isDisabled={!!compareDisabledReason}
+                            onPress={() => {
+                                setCompareOpen(true)
+                                track('compare_opened', {})
+                            }}
+                        >
+                            So sánh 2 khung
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant="flat"
+                            className="h-7 px-2.5 text-xs"
+                            isDisabled={!!renameDisabledReason}
+                            onPress={handleOpenBatchRename}
+                        >
+                            {renameSel.length > 0
+                                ? `Đổi tên (${renameSel.length})`
+                                : 'Đổi tên hàng loạt'}
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant="light"
+                            className="h-7 px-2.5 text-xs text-default-500"
+                            onPress={() => openWindow('/commander')}
+                        >
+                            Mở cửa sổ riêng
+                        </Button>
+                    </div>
+                </div>
+            )}
+
             <Group orientation="horizontal" className="flex-1 min-h-0">
                 <Panel defaultSize={50} minSize={25}>
                     {panel('left')}
                 </Panel>
-                <Separator className="relative w-4 group/split outline-hidden">
+                <Separator className="relative w-3 group/split outline-hidden">
                     <span
                         aria-hidden={true}
                         className={cn(
@@ -458,19 +507,21 @@ export default function Commander() {
                 </Panel>
             </Group>
 
-            <TransfersBar
-                trackedIds={trackedIds}
-                isExpanded={memory.barOpen}
-                onExpandedChange={memory.setBarOpen}
-                onOpenCompare={() => {
-                    setCompareOpen(true)
-                    track('compare_opened', {})
-                }}
-                compareDisabledReason={compareDisabledReason}
-                onOpenBatchRename={handleOpenBatchRename}
-                renameDisabledReason={renameDisabledReason}
-                renameCount={renameSel.length}
-            />
+            {!embedded && (
+                <TransfersBar
+                    trackedIds={trackedIds}
+                    isExpanded={memory.barOpen}
+                    onExpandedChange={memory.setBarOpen}
+                    onOpenCompare={() => {
+                        setCompareOpen(true)
+                        track('compare_opened', {})
+                    }}
+                    compareDisabledReason={compareDisabledReason}
+                    onOpenBatchRename={handleOpenBatchRename}
+                    renameDisabledReason={renameDisabledReason}
+                    renameCount={renameSel.length}
+                />
+            )}
 
             <CompareDrawer
                 isOpen={compareOpen}
@@ -501,7 +552,7 @@ export default function Commander() {
                 onMoved={handleMoved}
             />
 
-            <Intro />
+            {!embedded && <Intro />}
         </div>
     )
 }
