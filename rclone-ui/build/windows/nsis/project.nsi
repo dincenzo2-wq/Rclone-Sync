@@ -367,6 +367,19 @@ Section Uninstall
   StrCpy $0 "$INSTDIR\${MAINBINARY}"
   Call un.WaitUnlocked
 
+  ; Stop any running OpenCfDrive sidecar and unregister all Cloud Files sync
+  ; roots so Explorer entries and online-only placeholders are cleaned up
+  ; before the binary is removed. Downloaded files stay intact.
+  ${If} ${FileExists} "$INSTDIR\bin\opencfdrive\OpenCfDrive.Service.exe"
+    DetailPrint "Unregistering Cloud Files drives..."
+    ExecWait '"$INSTDIR\bin\opencfdrive\OpenCfDrive.Service.exe" --stop --unregister-all' $1
+  ${EndIf}
+
+  StrCpy $0 "$INSTDIR\bin\opencfdrive\OpenCfDrive.Service.exe"
+  Call un.WaitUnlocked
+  StrCpy $0 "$INSTDIR\bin\rclone.exe"
+  Call un.WaitUnlocked
+
   StrCpy $0 "${STARTMENUDIR}\${PRODUCTNAME}.lnk"
   Call un.DeleteOwnShortcut
   RMDir "${STARTMENUDIR}"
@@ -437,4 +450,24 @@ Section Uninstall
   DeleteRegKey SHCTX "${UNINSTKEY}"
   DeleteRegKey SHCTX "${MANUPRODUCTKEY}"
   DeleteRegKey /ifempty SHCTX "${MANUKEY}"
+
+  ; Optional clean removal of app data (settings DB, cache, logs).
+  ; Pass /PURGE for silent full cleanup; interactive uninstall prompts the user.
+  StrCpy $R1 0
+  ${GetParameters} $R9
+  ${GetOptions} $R9 "/PURGE" $R0
+  ${IfNot} ${Errors}
+    StrCpy $R1 1
+  ${ElseIfNot} ${Silent}
+    MessageBox MB_YESNO|MB_ICONQUESTION "Also remove ${PRODUCTNAME} settings, cache, and logs in AppData?$\r$\n$\r$\nYour rclone.conf and synced cloud files will not be deleted." /SD IDNO IDNO skip_purge
+      StrCpy $R1 1
+    skip_purge:
+  ${EndIf}
+  ${If} $R1 = 1
+    ReadEnvStr $1 "LOCALAPPDATA"
+    ${If} $1 != ""
+      RMDir /r "$1\${BUNDLEID}"
+      RMDir /r "$1\OpenCfDrive"
+    ${EndIf}
+  ${EndIf}
 SectionEnd

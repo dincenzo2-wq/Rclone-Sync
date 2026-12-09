@@ -365,6 +365,114 @@ public sealed class SyncRootRegistrar
     }
 
     /// <summary>
+    /// Unregisters every Cloud Files sync root registered by OpenCfDrive for
+    /// the current user (used by multi-mount hosts such as Rclone UI during
+    /// uninstall). Downloaded files stay intact; online-only placeholders and
+    /// Explorer entries are removed.
+    /// </summary>
+    public IReadOnlyList<RegistrationResult> UnregisterAll(string? fallbackSyncRoot = null)
+    {
+        if (!CloudFilesCapability.Current.IsSupported)
+        {
+            return [new RegistrationResult(false, -1, CloudFilesCapability.Current.Reason)];
+        }
+
+        var results = new List<RegistrationResult>();
+        var handledPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var sid = WindowsIdentity.GetCurrent().User?.Value;
+        var prefix = !string.IsNullOrEmpty(sid) ? $"{ProviderName}!{sid}!" : $"{ProviderName}!";
+
+        using (var rootManager = Registry.LocalMachine.OpenSubKey(ShellRegistryKey))
+        {
+            if (rootManager is not null)
+            {
+                foreach (var shellId in rootManager.GetSubKeyNames())
+                {
+                    if (!shellId.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    var paths = ReadShellSyncRootPaths(rootManager, shellId, sid);
+                    foreach (var path in paths)
+                    {
+                        var normalized = NormalizePath(path);
+                        if (handledPaths.Add(normalized))
+                        {
+                            results.Add(Unregister(normalized));
+                        }
+                    }
+
+                    // If the Explorer entry still exists (for example when
+                    // UserSyncRoots was empty or pointed to a moved folder),
+                    // remove it directly so no orphan nav-pane item remains.
+                    if (IsShellRegistered(shellId))
+                    {
+                        var removed = UnregisterFromShell(shellId);
+                        results.Add(new RegistrationResult(
+                            removed,
+                            0,
+                            removed
+                                ? $"Removed Explorer sync root entry '{shellId}'."
+                                : $"Could not remove Explorer sync root entry '{shellId}'.",
+                            ShellIntegrated: removed));
+                    }
+                }
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(fallbackSyncRoot))
+        {
+            var normalized = NormalizePath(fallbackSyncRoot);
+            if (handledPaths.Add(normalized) && IsSyncRoot(normalized))
+            {
+                results.Add(Unregister(normalized));
+            }
+        }
+
+        return results;
+    }
+
+    private static List<string> ReadShellSyncRootPaths(RegistryKey rootManager, string shellId, string? sid)
+    {
+        var paths = new List<string>();
+        using var userRoots = rootManager.OpenSubKey($@"{shellId}\UserSyncRoots");
+        if (userRoots is null)
+        {
+            return paths;
+        }
+
+        if (!string.IsNullOrEmpty(sid) && userRoots.GetValue(sid) is string sidPath && !string.IsNullOrWhiteSpace(sidPath))
+        {
+            paths.Add(sidPath);
+            return paths;
+        }
+
+        foreach (var valueName in userRoots.GetValueNames())
+        {
+            if (userRoots.GetValue(valueName) is string path && !string.IsNullOrWhiteSpace(path))
+            {
+                paths.Add(path);
+            }
+        }
+
+        return paths;
+    }
+
+    private static string NormalizePath(string path)
+    {
+        try
+        {
+            return Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+        }
+        catch (Exception)
+        {
+            return path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        }
+    }
+
+
+    /// <summary>
     /// Removes a drive's Explorer entry and makes sure it is gone.
     /// StorageProviderSyncRootManager.Unregister now and then returns, or
     /// throws "Element not found", while the entry stays: about one in fifty

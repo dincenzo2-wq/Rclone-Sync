@@ -14,19 +14,34 @@ ConsoleOutput.Connect();
 
 var syncRoot = DriveSettingsFile.Current().SyncRoot.Value;
 
+var unregister = args.Contains("--unregister", StringComparer.OrdinalIgnoreCase);
+var unregisterAll = args.Contains("--unregister-all", StringComparer.OrdinalIgnoreCase);
+
 // --stop: ends the other running copies of this same exe (the installer runs
 // it before replacing or removing the files). Copies elsewhere are left alone.
 if (args.Contains("--stop", StringComparer.OrdinalIgnoreCase))
 {
     var stopped = StopOtherInstances();
     Console.WriteLine($"Stopped {stopped} running instance(s).");
-    if (!args.Contains("--unregister", StringComparer.OrdinalIgnoreCase))
+    if (!unregister && !unregisterAll)
     {
         return 0;
     }
 }
 
-if (args.Contains("--unregister", StringComparer.OrdinalIgnoreCase))
+if (unregisterAll)
+{
+    var registrar = new SyncRootRegistrar();
+    var results = registrar.UnregisterAll(syncRoot);
+    foreach (var result in results)
+    {
+        Console.WriteLine(result.Message);
+    }
+
+    return results.All(r => r.Success) ? 0 : 1;
+}
+
+if (unregister)
 {
     var registrar = new SyncRootRegistrar();
     var result = registrar.Unregister(syncRoot);
