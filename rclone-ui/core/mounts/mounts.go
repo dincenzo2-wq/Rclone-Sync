@@ -91,13 +91,14 @@ type Service struct {
 }
 
 type mount struct {
-	args       operations.MountArgs
-	mountPoint string
-	folder     string
-	automount  bool
-	cloudFiles bool
-	paused     *atomic.Bool
-	streak     *notifications.Streak
+	args           operations.MountArgs
+	mountPoint     string
+	folder         string
+	automount      bool
+	cloudFiles     bool
+	paused         *atomic.Bool
+	savedWriteBack *atomic.Int64
+	streak         *notifications.Streak
 }
 
 func (m mount) isPaused() bool { return m.paused != nil && m.paused.Load() }
@@ -210,8 +211,9 @@ func (s *Service) start(ctx context.Context, a operations.MountArgs, so startOpt
 	}
 	c := &child{Source: a.Source, Started: s.o.Now(), Own: mount{
 		args: a, mountPoint: mountPoint, folder: m.CacheDir, automount: so.automount, cloudFiles: m.CloudFiles,
-		paused: &atomic.Bool{},
-		streak: notifications.NewStreak(s.o.Notifier, notifications.NotificationEventMountFailed, nil),
+		paused:         &atomic.Bool{},
+		savedWriteBack: newSavedWriteBack(),
+		streak:         notifications.NewStreak(s.o.Notifier, notifications.NotificationEventMountFailed, nil),
 	}}
 	failed := func(err error) (Mount, error) {
 		s.o.Notifier.Notify(ctx, notifications.NotificationEventMountFailed,
@@ -498,17 +500,20 @@ func (s *Service) view(c *child) Mount {
 	}
 }
 
-// SetPaused pauses or resumes syncing on a running Cloud Files mount.
+// SetPaused pauses or resumes syncing on a running Cloud Files or WinFsp mount.
 func (s *Service) SetPaused(ctx context.Context, id string, paused bool) error {
 	c := s.reg.Get(id)
 	if c == nil {
 		return ErrNotFound
 	}
-	if !c.Own.cloudFiles {
-		return errs.Unsupported("mount", "Only Windows Cloud Files mounts support pausing sync.")
-	}
-	if err := cloudFilesPause(ctx, c.Own.mountPoint, paused); err != nil {
-		return err
+	if c.Own.cloudFiles {
+		if err := cloudFilesPause(ctx, c.Own.mountPoint, paused); err != nil {
+			return err
+		}
+	} else {
+		if err := winfspPause(ctx, c, paused); err != nil {
+			return err
+		}
 	}
 	if c.Own.paused != nil {
 		c.Own.paused.Store(paused)

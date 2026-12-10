@@ -130,10 +130,6 @@ export default function Studio() {
         [watchers]
     )
 
-    const runningCloudMounts = useMemo(
-        () => runningMounts.filter((m) => m.cloudFiles && m.state === 'running'),
-        [runningMounts]
-    )
     const hasRunningMounts = useMemo(
         () => runningMounts.some((m) => m.state === 'running'),
         [runningMounts]
@@ -206,25 +202,25 @@ export default function Studio() {
     }
     const { transfers: activeTransfers } = useActiveTransfers()
     const activeTasksCount = cfTransfers.active.length + activeTransfers.length
-    const activeCloudMounts = useMemo(
-        () => runningCloudMounts.filter((m) => !m.paused),
-        [runningCloudMounts]
+    const activeMounts = useMemo(
+        () => runningMounts.filter((m) => !m.paused),
+        [runningMounts]
     )
     const activeWatchers = useMemo(
         () => watchers.filter((w) => !w.paused),
         [watchers]
     )
-    const hasSyncTargets = runningCloudMounts.length > 0 || watchers.length > 0
+    const hasSyncTargets = runningMounts.length > 0 || watchers.length > 0
     const allSyncPaused =
-        hasSyncTargets && activeCloudMounts.length === 0 && activeWatchers.length === 0
+        hasSyncTargets && activeMounts.length === 0 && activeWatchers.length === 0
     const pausedMountsCount = useMemo(
-        () => runningMounts.filter((m) => m.cloudFiles && m.paused).length,
+        () => runningMounts.filter((m) => m.paused).length,
         [runningMounts]
     )
 
     const toggleAllSync = () => {
         if (allSyncPaused) {
-            const pausedMounts = runningCloudMounts.filter((m) => m.paused)
+            const pausedMounts = runningMounts.filter((m) => m.paused)
             const pausedWatchers = watchers.filter((w) => w.paused)
             return runAction(
                 '__sync_all__',
@@ -241,7 +237,7 @@ export default function Studio() {
             '__sync_all__',
             async () => {
                 await Promise.all([
-                    ...activeCloudMounts.map((m) => pauseMount(m.id)),
+                    ...activeMounts.map((m) => pauseMount(m.id)),
                     ...activeWatchers.map((w) => setWatcherPaused(w.id, true)),
                 ])
             },
@@ -861,7 +857,7 @@ export default function Studio() {
                                             <div className="flex items-center gap-3 min-w-0">
                                                 <StatusDot
                                                     kind={
-                                                        m.cloudFiles && m.paused
+                                                        m.paused
                                                             ? 'warning'
                                                             : m.state === 'running'
                                                               ? 'success'
@@ -878,15 +874,15 @@ export default function Studio() {
                                                                 Cloud Files
                                                             </Chip>
                                                         )}
-                                                        {m.cloudFiles && m.paused && (
+                                                        {m.paused && (
                                                             <Chip size="sm" variant="flat" color="warning">
                                                                 Tạm dừng
                                                             </Chip>
                                                         )}
                                                     </div>
                                                     <div className="text-xs text-default-500 tabular-nums">
-                                                        {m.cloudFiles && m.paused
-                                                            ? `Đồng bộ đang tạm dừng · Đang chờ tải lên: ${m.uploadsPending} file`
+                                                        {m.paused
+                                                            ? `Đồng bộ đang tạm dừng (giữ tạm ở Cache) · Đang chờ tải lên: ${m.uploadsPending} file`
                                                             : `Đang chờ tải lên: ${m.uploadsPending} file`}
                                                     </div>
                                                 </div>
@@ -900,40 +896,38 @@ export default function Studio() {
                                                 >
                                                     Mở ổ đĩa
                                                 </Button>
-                                                {m.cloudFiles && (
-                                                    <Button
-                                                        size="sm"
-                                                        variant="flat"
-                                                        color={m.paused ? 'primary' : 'warning'}
-                                                        startContent={
-                                                            m.paused ? (
-                                                                <PlayIcon className="size-3.5" />
-                                                            ) : (
-                                                                <PauseIcon className="size-3.5" />
-                                                            )
-                                                        }
-                                                        isLoading={busyId === `${m.id}:sync`}
-                                                        isDisabled={
-                                                            m.state !== 'running' ||
-                                                            (busyId !== null &&
-                                                                busyId !== `${m.id}:sync`)
-                                                        }
-                                                        onPress={() =>
-                                                            runAction(
-                                                                `${m.id}:sync`,
-                                                                () =>
-                                                                    m.paused
-                                                                        ? resumeMount(m.id)
-                                                                        : pauseMount(m.id),
+                                                <Button
+                                                    size="sm"
+                                                    variant="flat"
+                                                    color={m.paused ? 'primary' : 'warning'}
+                                                    startContent={
+                                                        m.paused ? (
+                                                            <PlayIcon className="size-3.5" />
+                                                        ) : (
+                                                            <PauseIcon className="size-3.5" />
+                                                        )
+                                                    }
+                                                    isLoading={busyId === `${m.id}:sync`}
+                                                    isDisabled={
+                                                        m.state !== 'running' ||
+                                                        (busyId !== null &&
+                                                            busyId !== `${m.id}:sync`)
+                                                    }
+                                                    onPress={() =>
+                                                        runAction(
+                                                            `${m.id}:sync`,
+                                                            () =>
                                                                 m.paused
-                                                                    ? `Đã tiếp tục đồng bộ ${m.mountPoint}`
-                                                                    : `Đã tạm dừng đồng bộ ${m.mountPoint}`
-                                                            )
-                                                        }
-                                                    >
-                                                        {m.paused ? 'Tiếp tục' : 'Tạm dừng'}
-                                                    </Button>
-                                                )}
+                                                                    ? resumeMount(m.id)
+                                                                    : pauseMount(m.id),
+                                                            m.paused
+                                                                ? `Đã tiếp tục đồng bộ ${m.mountPoint}`
+                                                                : `Đã tạm dừng đồng bộ ${m.mountPoint}`
+                                                        )
+                                                    }
+                                                >
+                                                    {m.paused ? 'Tiếp tục' : 'Tạm dừng'}
+                                                </Button>
                                                 <Button
                                                     size="sm"
                                                     color="danger"
