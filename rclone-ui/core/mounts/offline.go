@@ -699,16 +699,80 @@ func displayBaseName(p string) string {
 	return base
 }
 
-func newSavedWriteBack() *atomic.Int64 {
-	v := &atomic.Int64{}
-	v.Store(-1)
-	return v
+type winfspPauseKeeper struct {
+	mu     sync.Mutex
+	cancel context.CancelFunc
+}
+
+func newWinFspPauseKeeper() *winfspPauseKeeper {
+	return &winfspPauseKeeper{}
+}
+
+func (k *winfspPauseKeeper) start(c *child) {
+	if k == nil || c == nil {
+		return
+	}
+	k.mu.Lock()
+	if k.cancel != nil {
+		k.cancel()
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	k.cancel = cancel
+	k.mu.Unlock()
+
+	go func() {
+		ticker := time.NewTicker(600 * time.Millisecond)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				u := c.Unit()
+				if u == nil || u.Process() == nil {
+					return
+				}
+				qctx, qcancel := context.WithTimeout(ctx, 1500*time.Millisecond)
+				_ = holdWinFspQueue(qctx, u.RC())
+				qcancel()
+			}
+		}
+	}()
+}
+
+func (k *winfspPauseKeeper) stop() {
+	if k == nil {
+		return
+	}
+	k.mu.Lock()
+	if k.cancel != nil {
+		k.cancel()
+		k.cancel = nil
+	}
+	k.mu.Unlock()
+}
+
+func holdWinFspQueue(ctx context.Context, rcClient *children.RC) error {
+	queue, err := rcClient.VFSQueue(ctx)
+	if err != nil {
+		return err
+	}
+	for _, q := range queue {
+		if q.Uploading || q.Expiry >= 3600 {
+			continue
+		}
+		_, _ = rcClient.Call(ctx, "vfs/queue-set-expiry", rc.Params{
+			"id":     int64(q.ID),
+			"expiry": 8640000.0,
+		})
+	}
+	return nil
 }
 
 // winfspPause pauses or resumes background VFS write-back uploads on a running
-// WinFsp mount without unmounting it. While paused, newly written or modified
-// files remain safely in the local VFS cache instead of uploading continuously;
-// on resume, the original WriteBack delay is restored and queued items upload.
+// WinFsp mount without unmounting it. While paused, a background keeper holds
+// every queued write-back item in the local VFS cache (via vfs/queue-set-expiry)
+// so newly saved/modified files do not upload until resumed.
 func winfspPause(ctx context.Context, c *child, paused bool) error {
 	u := c.Unit()
 	if u == nil || u.Process() == nil {
@@ -716,50 +780,18 @@ func winfspPause(ctx context.Context, c *child, paused bool) error {
 	}
 	rcClient := u.RC()
 
-	const pausedWriteBackNs = int64(2400 * time.Hour)
-	const defaultWriteBackNs = int64(5 * time.Second)
-
 	if paused {
-		if c.Own.savedWriteBack != nil && !c.Own.isPaused() {
-			wb := defaultWriteBackNs
-			if stats, err := rcClient.Call(ctx, "vfs/stats", nil); err == nil {
-				if opt, ok := stats["opt"].(map[string]any); ok {
-					if v, ok := opt["WriteBack"].(float64); ok && v >= 0 {
-						wb = int64(v)
-					}
-				}
-			}
-			c.Own.savedWriteBack.Store(wb)
-		}
-		if _, err := rcClient.Call(ctx, "options/set", rc.Params{
-			"vfs": map[string]any{"WriteBack": pausedWriteBackNs},
-		}); err != nil {
+		if err := holdWinFspQueue(ctx, rcClient); err != nil {
 			return fmt.Errorf("Không thể tạm dừng đồng bộ WinFsp: %w", err)
 		}
-		if queue, err := rcClient.VFSQueue(ctx); err == nil {
-			for _, q := range queue {
-				if q.Uploading {
-					continue
-				}
-				_, _ = rcClient.Call(ctx, "vfs/queue-set-expiry", rc.Params{
-					"id":     int64(q.ID),
-					"expiry": 8640000.0,
-				})
-			}
+		if c.Own.pauseKeeper != nil {
+			c.Own.pauseKeeper.start(c)
 		}
 		return nil
 	}
 
-	restoreNs := defaultWriteBackNs
-	if c.Own.savedWriteBack != nil {
-		if v := c.Own.savedWriteBack.Swap(-1); v >= 0 {
-			restoreNs = v
-		}
-	}
-	if _, err := rcClient.Call(ctx, "options/set", rc.Params{
-		"vfs": map[string]any{"WriteBack": restoreNs},
-	}); err != nil {
-		return fmt.Errorf("Không thể tiếp tục đồng bộ WinFsp: %w", err)
+	if c.Own.pauseKeeper != nil {
+		c.Own.pauseKeeper.stop()
 	}
 	if queue, err := rcClient.VFSQueue(ctx); err == nil {
 		for _, q := range queue {

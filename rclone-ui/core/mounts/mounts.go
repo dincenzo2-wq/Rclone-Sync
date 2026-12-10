@@ -91,14 +91,14 @@ type Service struct {
 }
 
 type mount struct {
-	args           operations.MountArgs
-	mountPoint     string
-	folder         string
-	automount      bool
-	cloudFiles     bool
-	paused         *atomic.Bool
-	savedWriteBack *atomic.Int64
-	streak         *notifications.Streak
+	args        operations.MountArgs
+	mountPoint  string
+	folder      string
+	automount   bool
+	cloudFiles  bool
+	paused      *atomic.Bool
+	pauseKeeper *winfspPauseKeeper
+	streak      *notifications.Streak
 }
 
 func (m mount) isPaused() bool { return m.paused != nil && m.paused.Load() }
@@ -211,9 +211,9 @@ func (s *Service) start(ctx context.Context, a operations.MountArgs, so startOpt
 	}
 	c := &child{Source: a.Source, Started: s.o.Now(), Own: mount{
 		args: a, mountPoint: mountPoint, folder: m.CacheDir, automount: so.automount, cloudFiles: m.CloudFiles,
-		paused:         &atomic.Bool{},
-		savedWriteBack: newSavedWriteBack(),
-		streak:         notifications.NewStreak(s.o.Notifier, notifications.NotificationEventMountFailed, nil),
+		paused:      &atomic.Bool{},
+		pauseKeeper: newWinFspPauseKeeper(),
+		streak:      notifications.NewStreak(s.o.Notifier, notifications.NotificationEventMountFailed, nil),
 	}}
 	failed := func(err error) (Mount, error) {
 		s.o.Notifier.Notify(ctx, notifications.NotificationEventMountFailed,
@@ -427,6 +427,9 @@ func (s *Service) down(c *child, msg error, again bool) {
 }
 
 func (s *Service) onStop(ctx context.Context, c *child) func(context.Context) {
+	if c.Own.pauseKeeper != nil {
+		c.Own.pauseKeeper.stop()
+	}
 	if c.Own.cloudFiles {
 		return func(context.Context) {}
 	}
