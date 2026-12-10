@@ -83,6 +83,7 @@ type Service struct {
 	log     *slog.Logger
 	reg     *children.Registry[mount]
 	offline *offlineManager
+	recent  *recentStore
 
 	delMu         sync.Mutex
 	delSeq        int64
@@ -154,7 +155,12 @@ func New(o Options) *Service {
 		o.probeDelays = []time.Duration{time.Second, 2 * time.Second, 4 * time.Second, 8 * time.Second,
 			15 * time.Second, 15 * time.Second, 15 * time.Second}
 	}
-	s := &Service{o: o, log: logs.Logger(logs.CompMounts, ""), offline: newOfflineManager(o.CacheRoot)}
+	s := &Service{
+		o:       o,
+		log:     logs.Logger(logs.CompMounts, ""),
+		offline: newOfflineManager(o.CacheRoot),
+		recent:  newRecentStore(o.CacheRoot),
+	}
 	s.reg = children.NewRegistry(children.RegistryOptions[mount]{
 		Kind: children.KindMount, Component: logs.CompMounts, Children: o.Children, Configs: o.Configs,
 		NotFound: ErrNotFound, Now: o.Now,
@@ -597,7 +603,24 @@ func (s *Service) CloudFilesTransfers(ctx context.Context) CloudFilesTransfers {
 			}
 		}
 	}
+	if len(out.Recent) > 0 && s.recent != nil {
+		s.recent.record(out.Recent)
+	}
 	s.appendDeleteTasks(&out)
+	if s.recent != nil {
+		seen := make(map[string]struct{}, len(out.Recent))
+		for _, it := range out.Recent {
+			seen[recentKey(it)] = struct{}{}
+		}
+		for _, it := range s.recent.list() {
+			k := recentKey(it)
+			if _, ok := seen[k]; ok {
+				continue
+			}
+			seen[k] = struct{}{}
+			out.Recent = append(out.Recent, it)
+		}
+	}
 	slices.SortFunc(out.Active, func(a, b CloudFilesTransfer) int {
 		return strings.Compare(a.Time, b.Time)
 	})
@@ -608,6 +631,16 @@ func (s *Service) CloudFilesTransfers(ctx context.Context) CloudFilesTransfers {
 		out.Recent = out.Recent[:50]
 	}
 	return out
+}
+
+// ClearRecent clears persisted recent mount transfers and recent fast-delete history.
+func (s *Service) ClearRecent() {
+	s.delMu.Lock()
+	s.recentDeletes = nil
+	s.delMu.Unlock()
+	if s.recent != nil {
+		s.recent.clear()
+	}
 }
 
 func (s *Service) startDeleteTask(c *child, rel string) int64 {
@@ -633,9 +666,9 @@ func (s *Service) startDeleteTask(c *child, rel string) int64 {
 
 func (s *Service) finishDeleteTask(id int64, err error) {
 	s.delMu.Lock()
-	defer s.delMu.Unlock()
 	item, ok := s.activeDeletes[id]
 	if !ok {
+		s.delMu.Unlock()
 		return
 	}
 	delete(s.activeDeletes, id)
@@ -649,6 +682,10 @@ func (s *Service) finishDeleteTask(id int64, err error) {
 	s.recentDeletes = append([]CloudFilesTransfer{item}, s.recentDeletes...)
 	if len(s.recentDeletes) > 50 {
 		s.recentDeletes = s.recentDeletes[:50]
+	}
+	s.delMu.Unlock()
+	if s.recent != nil {
+		s.recent.record([]CloudFilesTransfer{item})
 	}
 }
 

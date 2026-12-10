@@ -56,3 +56,33 @@ func TestDeleteTaskTrackingInCloudFilesTransfers(t *testing.T) {
 		t.Fatalf("unexpected recent[1]: %+v", tr.Recent[1])
 	}
 }
+
+func TestRecentStorePersistsAcrossReload(t *testing.T) {
+	dir := t.TempDir()
+	s1 := newRecentStore(dir)
+	s1.record([]CloudFilesTransfer{
+		{
+			MountID:    "m1",
+			Source:     "gdrive:",
+			MountPoint: `H:\`,
+			ID:         1,
+			Kind:       "Upload",
+			Path:       "Project/sfx-settings-sync.json",
+			Size:       1024,
+			State:      "Completed",
+			Time:       "2026-12-10T10:00:00Z",
+		},
+	})
+
+	s2 := newRecentStore(dir)
+	got := s2.list()
+	if len(got) != 1 || got[0].Path != "Project/sfx-settings-sync.json" {
+		t.Fatalf("expected persisted recent item after reload, got %+v", got)
+	}
+
+	s2.clear()
+	s3 := newRecentStore(dir)
+	if len(s3.list()) != 0 {
+		t.Fatalf("expected empty recent store after clear, got %+v", s3.list())
+	}
+}

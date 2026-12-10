@@ -38,13 +38,16 @@ export function useCloudFilesTransfers(enabled: boolean) {
     const query = useQuery({
         queryKey: coreKey('mounts', 'CloudFilesTransfers'),
         queryFn: () => api.CloudFilesTransfers(),
-        enabled,
         refetchInterval: enabled ? 1000 : false,
     })
     return {
         transfers: query.data ?? EMPTY_CF_TRANSFERS,
         query,
     }
+}
+
+export async function clearRecentMountTransfers(): Promise<void> {
+    await WailsCall.ByName('github.com/rclone/rclone-ui/core/mounts.API.ClearRecent')
 }
 
 export function useCloudFilesLogs(enabled: boolean, limit = 100) {

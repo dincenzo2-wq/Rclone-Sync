@@ -181,6 +181,14 @@ func (a *API) CloudFilesTransfers(ctx context.Context) (CloudFilesTransfers, err
 	})
 }
 
+// ClearRecent clears persisted recent mount transfers and fast-delete history.
+func (a *API) ClearRecent(ctx context.Context) error {
+	return a.s.Do(ctx, func(s *Service) error {
+		s.ClearRecent()
+		return nil
+	})
+}
+
 // CloudFilesLogEntry represents one error/warning/notice line from OpenCfDrive's rclone log.
 type CloudFilesLogEntry struct {
 	Time    string `json:"time"`

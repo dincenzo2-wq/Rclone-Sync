@@ -12,6 +12,7 @@ import { useMemo, useState } from 'react'
 import type { Mounts, Transfers } from '../../../lib/core/types'
 import { formatBytes, formatDate, timeAgo, useNow } from '../../../lib/format'
 import {
+    clearRecentMountTransfers,
     type OfflinePin,
     unpinOffline,
     useCloudFilesLogs,
@@ -143,9 +144,17 @@ export default function TaskManager({
     const [filter, setFilter] = useState<TaskFilter>('all')
     const [stoppingId, setStoppingId] = useState<string | null>(null)
     const [unpinningPath, setUnpinningPath] = useState<string | null>(null)
+    const [clearingRecent, setClearingRecent] = useState(false)
+    const [clearedEndedBefore, setClearedEndedBefore] = useState<string>(() => {
+        try {
+            return localStorage.getItem('studio.taskManager.clearedEndedBefore') ?? ''
+        } catch {
+            return ''
+        }
+    })
     const now = useNow()
 
-    const { transfers: cf } = useCloudFilesTransfers(hasCloudFiles)
+    const { transfers: cf, query: cfQuery } = useCloudFilesTransfers(hasCloudFiles)
     const { logs: rcloneLogs } = useCloudFilesLogs(hasCloudFiles || filter === 'logs', 100)
     const { pins: offlinePins, query: offlineQuery } = useOfflinePins(true)
     const { transfers: activeRclone } = useActiveTransfers()
@@ -216,14 +225,19 @@ export default function TaskManager({
 
     const filteredRcloneEnded = useMemo(() => {
         if (filter === 'logs' || filter === 'offline') return []
+        const clearedMs = clearedEndedBefore ? toMs(clearedEndedBefore) : null
         return ended.items.slice(0, 15).filter((t) => {
+            if (clearedMs != null) {
+                const endMs = toMs(t.endedAt || t.startedAt)
+                if (endMs != null && endMs <= clearedMs) return false
+            }
             if (filter === 'download') return t.operation === 'download'
             if (filter === 'delete') return isDeleteOp(t.operation)
             if (filter === 'upload') return t.operation !== 'download' && !isDeleteOp(t.operation)
             if (filter === 'issues') return t.state === 'failed'
             return true
         })
-    }, [ended.items, filter])
+    }, [ended.items, filter, clearedEndedBefore])
 
     const filteredLogs = useMemo(() => {
         return rcloneLogs.filter((entry) =>
@@ -689,9 +703,41 @@ export default function TaskManager({
             {/* Recent completed / failed transfers */}
             {filter !== 'logs' && filter !== 'offline' && hasRecent && (
                 <section className="flex flex-col gap-2.5">
-                    <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
-                        Gần đây ({filteredCfRecent.length + filteredRcloneEnded.length})
-                    </h2>
+                    <div className="flex items-center justify-between gap-2">
+                        <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
+                            Gần đây ({filteredCfRecent.length + filteredRcloneEnded.length})
+                        </h2>
+                        <Button
+                            size="sm"
+                            variant="flat"
+                            className="h-6 px-2.5 text-[11px]"
+                            isLoading={clearingRecent}
+                            onPress={async () => {
+                                setClearingRecent(true)
+                                try {
+                                    await clearRecentMountTransfers()
+                                    const nowIso = new Date().toISOString()
+                                    try {
+                                        localStorage.setItem(
+                                            'studio.taskManager.clearedEndedBefore',
+                                            nowIso
+                                        )
+                                    } catch {
+                                        // ignore storage quota errors
+                                    }
+                                    setClearedEndedBefore(nowIso)
+                                    await cfQuery.refetch()
+                                    toastSuccess('Đã dọn danh sách gần đây')
+                                } catch (e) {
+                                    toastWarning(String(e))
+                                } finally {
+                                    setClearingRecent(false)
+                                }
+                            }}
+                        >
+                            Dọn lịch sử
+                        </Button>
+                    </div>
                     <div className={cn(SURFACE, 'flex flex-col divide-y divide-divider')}>
                         {filteredCfRecent.map((item) => (
                             <CloudFilesTaskRow
