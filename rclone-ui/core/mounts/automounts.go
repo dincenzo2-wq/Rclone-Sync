@@ -39,18 +39,32 @@ func (s *Service) Automounts(ctx context.Context) ([]AutomountRow, error) {
 	out := make([]AutomountRow, len(all))
 	for i, a := range all {
 		out[i] = AutomountRow{Automount: a, RemoteMissing: !slices.Contains(names, a.Remote)}
-		m, err := s.o.command(a.args(), s.env(operations.PlaceholderNFSPort))
+		args := a.args()
+		m, err := s.o.command(args, s.env(operations.PlaceholderNFSPort))
 		if err != nil {
 			continue
 		}
 		for _, c := range running {
-			if samePath(c.Own.folder, m.CacheDir, s.o.goos) {
+			if matchesRunning(c, args, m, s.o.goos) {
 				out[i].MountID = c.ID
 				break
 			}
 		}
 	}
 	return out, nil
+}
+
+// matchesRunning reports whether the running mount c corresponds to the automount (args, m).
+// Matching on CacheDir alone breaks when multiple mounts share the same custom CacheDir base
+// folder, so we also require the same source and (for explicit destinations) the same mount point.
+func matchesRunning(c *child, args operations.MountArgs, m operations.Mount, goos string) bool {
+	if c.Source != args.Source {
+		return false
+	}
+	if m.MountPoint == "*" {
+		return samePath(c.Own.folder, m.CacheDir, goos)
+	}
+	return samePath(c.Own.mountPoint, m.MountPoint, goos)
 }
 
 // SaveAutomount checks an automount and saves it, creating it when it has no id. The checks are:

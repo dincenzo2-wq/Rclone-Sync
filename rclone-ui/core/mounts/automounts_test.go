@@ -536,3 +536,55 @@ func TestEnabled(t *testing.T) {
 		t.Fatalf("enabled %+v", got)
 	}
 }
+
+func TestSharedCustomCacheDir(t *testing.T) {
+	d := &sourceDouble{answer: func(_, _, _ string) (bool, bool, error) { return true, true, nil }}
+	f := newFixture(t, fixtureOpts{tweak: func(o *Options) {
+		d.seam(o)
+		o.RemoteNames = func() []string { return []string{"driveA", "driveB"} }
+	}})
+	sharedCache := filepath.Join(f.base, "shared-vfs-cache")
+	opts := operations.Groups{CacheDir: sharedCache}
+	srcA, mpA := f.place("driveA")
+	srcB, mpB := f.place("driveB")
+	conf := fmt.Sprintf("[driveA]\ntype = alias\nremote = %s\n\n[driveB]\ntype = alias\nremote = %s\n", filepath.ToSlash(srcA), filepath.ToSlash(srcB))
+	if err := os.WriteFile(f.config, []byte(conf), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	a1, err := f.s.SaveAutomount(f.ctx, Automount{Remote: "driveA", Enabled: true, MountPoint: mpA, Options: opts})
+	if err != nil {
+		t.Fatalf("SaveAutomount(a1): %v", err)
+	}
+	a2, err := f.s.SaveAutomount(f.ctx, Automount{Remote: "driveB", Enabled: true, MountPoint: mpB, Options: opts})
+	if err != nil {
+		t.Fatalf("SaveAutomount(a2): %v", err)
+	}
+
+	// Mount only driveA; driveB must NOT appear as Mounted just because both share sharedCache.
+	mA, ev := f.start(a1.args())
+	if ev.State != string(children.StatusRunning) {
+		t.Fatalf("driveA state = %q (err=%q), want running", ev.State, ev.Error)
+	}
+
+	rows, err := f.s.Automounts(f.ctx)
+	if err != nil {
+		t.Fatalf("Automounts(): %v", err)
+	}
+	byID := map[string]AutomountRow{}
+	for _, r := range rows {
+		byID[r.ID] = r
+	}
+	if byID[a1.ID].MountID != mA.ID {
+		t.Fatalf("driveA MountID = %q, want %q", byID[a1.ID].MountID, mA.ID)
+	}
+	if byID[a2.ID].MountID != "" {
+		t.Fatalf("driveB falsely matched running mount %q via shared CacheDir", byID[a2.ID].MountID)
+	}
+
+	// Boot must still start driveB even though driveA is running with the same CacheDir.
+	f.s.Boot(f.ctx)
+	if got := f.s.List(); len(got) != 2 {
+		t.Fatalf("after Boot, running mounts = %d (%+v), want 2", len(got), got)
+	}
+}

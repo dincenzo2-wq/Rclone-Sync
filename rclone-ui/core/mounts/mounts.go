@@ -361,7 +361,7 @@ func (s *Service) reserve(c *child, id string) error {
 			// when the mount starts again. So a second `*` mount of the same source would share
 			// the first one's cache, and two rclones on one VFS cache corrupt it.
 			for _, o := range others {
-				if samePath(o.Own.folder, c.Own.folder, s.o.goos) {
+				if o.Source == c.Source && samePath(o.Own.folder, c.Own.folder, s.o.goos) {
 					return errs.Errorf("%s is already mounted on a drive Rclone UI picked. Stop that mount first, or choose a drive letter for this one.", c.Source)
 				}
 			}

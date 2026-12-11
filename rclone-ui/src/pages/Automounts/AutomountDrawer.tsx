@@ -21,10 +21,11 @@ import {
 import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import type { Mounts, Operations } from '../../../lib/core/types'
 import { formatErrorMessage, refusedFields } from '../../../lib/errors'
-import { saveAutomount, useDriveLetters } from '../../../lib/mounts'
+import { mountAutomount, saveAutomount, useDriveLetters } from '../../../lib/mounts'
 import { pathProblem } from '../../../lib/paths'
 import { useRemoteNames } from '../../../lib/remotes'
 import { homeDir, platform } from '../../../lib/shell'
+import { toastWarning } from '../../components/toast'
 import { drawerContentClass, SheetHeader } from '../../components/list/drawer'
 import { toneButton } from '../../components/look/buttons'
 import { Panel } from '../../components/look/Panel'
@@ -205,9 +206,18 @@ export default function AutomountDrawer({
 
     const save = useMutation({
         mutationFn: saveAutomount,
-        onSuccess: () => {
+        onSuccess: (saved) => {
             unsaved.forget()
             onClose()
+            if (!automount && saved.enabled && saved.id) {
+                mountAutomount(saved.id).catch((err) => {
+                    console.error('[AutomountDrawer] auto-mount after save failed', err)
+                    toastWarning(
+                        `Đã lưu cấu hình nhưng chưa gắn được ổ ${saved.mountPoint}`,
+                        formatErrorMessage(err)
+                    )
+                })
+            }
         },
         onError: (error) => {
             const fields = refusedFields(error)

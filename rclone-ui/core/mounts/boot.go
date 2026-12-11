@@ -111,7 +111,7 @@ func (s *Service) startOnBoot(ctx context.Context, am Automount) bool {
 		return true
 	}
 	for _, c := range s.reg.All() {
-		if samePath(c.Own.folder, m.CacheDir, s.o.goos) {
+		if matchesRunning(c, a, m, s.o.goos) {
 			return true
 		}
 	}
