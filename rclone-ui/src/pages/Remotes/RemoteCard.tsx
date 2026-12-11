@@ -6,10 +6,8 @@ import {
     DropdownMenu,
     DropdownSection,
     DropdownTrigger,
-    Tooltip,
 } from '@heroui/react'
 import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
 import {
     Folder as FolderIcon,
     HardDrive as HardDriveIcon,
@@ -28,7 +26,7 @@ import { SURFACE, SURFACE_HOVER } from '../../components/look/Panel'
 import { StatusDot, type StatusKind } from '../../components/look/Status'
 import { ToneProgress } from '../../components/look/ToneProgress'
 import type { Tone } from '../../components/look/tones'
-import { formatSize, NEARLY_FULL, spaceFree, usageOf } from './usage'
+import { formatSize, NEARLY_FULL, usageOf } from './usage'
 
 export const CARD_HEIGHT = 76
 
@@ -106,12 +104,12 @@ export function RemoteCard({
                 <RemoteStatus type={type} health={health} />
             </div>
 
-            <div className="relative z-10 flex items-center gap-1 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none">
-                <QuickAction label={t`Browse in Commander`} onPress={() => browse(remote)}>
-                    <FolderIcon className="size-4" />
+            <div className="relative z-10 flex items-center gap-1.5 shrink-0">
+                <QuickAction label="Mở file" onPress={() => browse(remote)}>
+                    <FolderIcon className="size-3.5" />
                 </QuickAction>
-                <QuickAction label={MOUNT} onPress={() => mount(remote)}>
-                    <HardDriveIcon className="size-4" />
+                <QuickAction label="Gắn ổ đĩa" onPress={() => mount(remote)}>
+                    <HardDriveIcon className="size-3.5" />
                 </QuickAction>
             </div>
 
@@ -159,7 +157,7 @@ export function RemoteCard({
                                 key="browse"
                                 startContent={<FolderIcon className="size-4" />}
                             >
-                                <Trans>Browse in Commander</Trans>
+                                Mở trong Trình duyệt 2 khung
                             </DropdownItem>
                             <DropdownItem
                                 key="mount"
@@ -173,11 +171,7 @@ export function RemoteCard({
                                 key="config"
                                 startContent={<PenIcon className="size-4" />}
                             >
-                                {t({
-                                    message: 'Edit',
-                                    comment:
-                                        'Menu item: opens the item (a remote, a schedule…) to change it.',
-                                })}
+                                Chỉnh sửa cấu hình
                             </DropdownItem>
                             <DropdownItem
                                 key="reconnect"
@@ -193,10 +187,7 @@ export function RemoteCard({
                                 className="text-danger"
                                 startContent={<TrashIcon className="size-4" />}
                             >
-                                {t({
-                                    message: 'Delete',
-                                    comment: 'Menu item: deletes the remote, after a question.',
-                                })}
+                                Xóa tài khoản
                             </DropdownItem>
                         </DropdownSection>
                     </DropdownMenu>
@@ -206,15 +197,9 @@ export function RemoteCard({
     )
 }
 
-const MOUNT = t({
-    message: 'Mount',
-    comment: "Button: opens the Mount window with the remote's root as the source.",
-})
+const MOUNT = 'Gắn thành ổ đĩa'
 
-const RECONNECT = t({
-    message: 'Reconnect',
-    comment: 'Button: signs a remote in again after its sign-in expired.',
-})
+const RECONNECT = 'Đăng nhập lại'
 
 function QuickAction({
     label,
@@ -226,18 +211,16 @@ function QuickAction({
     children: ReactNode
 }) {
     return (
-        <Tooltip content={label} color="foreground" delay={400} closeDelay={0}>
-            <Button
-                isIconOnly={true}
-                size="sm"
-                variant="flat"
-                aria-label={label}
-                onPress={onPress}
-                className="text-default-600 data-[hover=true]:text-foreground"
-            >
-                {children}
-            </Button>
-        </Tooltip>
+        <Button
+            size="sm"
+            variant="flat"
+            aria-label={label}
+            startContent={children}
+            onPress={onPress}
+            className="h-7 px-2.5 text-xs text-default-700 data-[hover=true]:text-foreground"
+        >
+            {label}
+        </Button>
     )
 }
 
@@ -281,30 +264,24 @@ export function healthStatus(
         case 'ok':
             return {
                 kind: 'success',
-                label: t({ message: 'Connected', comment: 'State of a remote.' }),
+                label: 'Đã kết nối',
             }
         case 'checking':
             return {
                 kind: 'active',
-                label: t({
-                    message: 'Checking',
-                    comment: 'State of a remote: it is being checked.',
-                }),
+                label: 'Đang kiểm tra...',
             }
         case 'unknown':
             return {
                 kind: 'warning',
-                label: t({
-                    message: 'No answer',
-                    comment: 'State of a remote: its check got no answer.',
-                }),
+                label: 'Không phản hồi',
             }
         case 'faulty':
             return health.canReconnect
-                ? { kind: 'danger', label: t`Sign-in expired` }
+                ? { kind: 'danger', label: 'Hết hạn đăng nhập' }
                 : {
                       kind: 'danger',
-                      label: t({ message: 'Can’t connect', comment: 'State of a remote.' }),
+                      label: 'Lỗi kết nối',
                       detail: health.error,
                   }
         default:
@@ -338,10 +315,8 @@ function StorageMeter({
     if (usage.ratio === undefined) {
         return (
             <div className={box}>
-                <Trans comment='How much a remote stores, on two lines: "12 GB" and "used, no size limit given".'>
-                    <span className="font-medium text-foreground">{used}</span>
-                    <span className="text-default-500">used, no size limit given</span>
-                </Trans>
+                <span className="font-medium text-foreground">{used}</span>
+                <span className="text-default-500">đã dùng (không giới hạn)</span>
             </div>
         )
     }
@@ -352,29 +327,20 @@ function StorageMeter({
     return (
         <div className={box}>
             <span className="flex items-baseline justify-between gap-2">
-                <Trans comment='How much a remote stores, at the two ends of a line: "1.2 GB" and "of 15 GB".'>
-                    <span className="font-medium text-foreground">{used}</span>
-                    <span className="text-default-500">of {total}</span>
-                </Trans>
+                <span className="font-medium text-foreground">{used}</span>
+                <span className="text-default-500">/ {total}</span>
             </span>
             <ToneProgress
                 tone={full ? 'red' : (tone ?? 'blue')}
                 value={usage.ratio}
-                label={t`Storage used on ${remote}`}
+                label={`Dung lượng đã dùng trên ${remote}`}
             />
             <span className={cn(full ? 'text-danger' : 'text-default-500')}>
                 {usage.free === 0
-                    ? t({
-                          message: 'Full',
-                          context: 'storage',
-                          comment: 'A remote with no space left.',
-                      })
+                    ? 'Đã đầy'
                     : full
-                      ? t({
-                            message: `Almost full, ${free} free`,
-                            comment: 'The space left on a remote that is nearly full.',
-                        })
-                      : spaceFree(free)}
+                      ? `Gần đầy · Còn ${free}`
+                      : `Còn trống ${free}`}
             </span>
         </div>
     )

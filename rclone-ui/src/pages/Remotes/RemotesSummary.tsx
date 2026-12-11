@@ -1,6 +1,5 @@
 import { cn } from '@heroui/react'
-import { plural, t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
+import { t } from '@lingui/core/macro'
 import { AngleRightSmall as AngleRightSmallIcon } from '@zappicon/react'
 import { formatNumber } from '../../../lib/format'
 import { Panel } from '../../components/look/Panel'
@@ -35,15 +34,13 @@ export function RemotesSummary({
                 <div className="flex items-baseline gap-2 tabular-nums">
                     {reporting > 0 ? (
                         <>
-                            <Trans comment='How much all the remotes store together: "640 GB used".'>
-                                <span className="text-2xl font-semibold leading-none tracking-tight">
-                                    {usedSize}
-                                </span>{' '}
-                                <span className="text-small text-default-500">used</span>
-                            </Trans>
+                            <span className="text-2xl font-semibold leading-none tracking-tight">
+                                {usedSize}
+                            </span>{' '}
+                            <span className="text-small text-default-500">đã dùng</span>
                             {free > 0 && (
                                 <span className="ms-auto text-small text-default-500">
-                                    {spaceFree(freeSize)}
+                                    Còn trống {freeSize}
                                 </span>
                             )}
                         </>
@@ -51,7 +48,7 @@ export function RemotesSummary({
                         <span className="w-24 h-6 rounded-md bg-default-200/70 animate-pulse motion-reduce:animate-none" />
                     ) : (
                         <span className="text-small text-default-500">
-                            <Trans>None of your remotes reports how much it stores.</Trans>
+                            Chưa có tài khoản nào báo dung lượng.
                         </span>
                     )}
                 </div>
@@ -64,7 +61,7 @@ export function RemotesSummary({
                                   ...parts.map((p) => partStores(p.remote, formatSize(p.used))),
                                   ...(free > 0 ? [spaceFree(freeSize)] : []),
                               ])
-                            : t`No storage reported`
+                            : 'Chưa có thông tin dung lượng'
                     }
                     className={cn(
                         'flex h-2.5 overflow-hidden rounded-full bg-default-200/70 gap-0.5',
@@ -97,23 +94,11 @@ export function RemotesSummary({
                             </li>
                         ))}
                         {rest > 0 && (
-                            <li className="text-default-500">
-                                {t({
-                                    message: plural(rest, {
-                                        one: 'and # more',
-                                        other: 'and # more',
-                                    }),
-                                    comment:
-                                        'After a list of remotes with their sizes: the remotes that are not listed.',
-                                })}
-                            </li>
+                            <li className="text-default-500">và {rest} tài khoản khác</li>
                         )}
                         {silent > 0 && (
                             <li className="text-default-400 ms-auto">
-                                {plural(silent, {
-                                    one: '# remote doesn’t report its size',
-                                    other: '# remotes don’t report their size',
-                                })}
+                                {silent} tài khoản không báo dung lượng
                             </li>
                         )}
                     </ul>
@@ -121,10 +106,7 @@ export function RemotesSummary({
             </section>
 
             <section
-                aria-label={t({
-                    message: 'Status',
-                    comment: 'What the checks of the remotes found.',
-                })}
+                aria-label="Trạng thái"
                 className="flex flex-col justify-center gap-0.5 py-3 border-s border-divider w-56 px-2.5"
             >
                 <Count kind="success" count={summary.connected} line={connectedLine} />
@@ -147,38 +129,23 @@ export function RemotesSummary({
 }
 
 function partStores(remote: string, size: string): string {
-    return t({
-        message: `${remote} ${size}`,
-        comment: 'A remote and how much it stores: "gdrive 12 GB".',
-    })
+    return `${remote} ${size}`
 }
 
-function connectedLine(count: number, n: string): string {
-    return t({
-        message: plural(count, { one: `${n} connected`, other: `${n} connected` }),
-        comment: 'How many remotes are connected: "3 connected".',
-    })
+function connectedLine(_count: number, n: string): string {
+    return `${n} đã kết nối`
 }
 
-function failingLine(count: number, n: string): string {
-    return t({
-        message: plural(count, { one: `${n} can’t connect`, other: `${n} can’t connect` }),
-        comment: 'How many remotes can’t connect to their storage: "2 can’t connect".',
-    })
+function failingLine(_count: number, n: string): string {
+    return `${n} lỗi kết nối`
 }
 
-function noAnswerLine(count: number, n: string): string {
-    return t({
-        message: plural(count, { one: `${n} no answer`, other: `${n} no answer` }),
-        comment: 'How many remotes gave no answer when they were checked: "1 no answer".',
-    })
+function noAnswerLine(_count: number, n: string): string {
+    return `${n} không phản hồi`
 }
 
-function checkingLine(count: number, n: string): string {
-    return t({
-        message: plural(count, { one: `${n} checking`, other: `${n} checking` }),
-        comment: 'How many remotes are being checked now: "4 checking".',
-    })
+function checkingLine(_count: number, n: string): string {
+    return `${n} đang kiểm tra`
 }
 
 function Count({

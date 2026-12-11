@@ -286,7 +286,7 @@ export default function Remotes() {
             onPress={() => openCreate()}
             data-focus-visible="false"
         >
-            <Trans>New remote</Trans>
+            Thêm tài khoản
         </Button>
     )
 
@@ -298,7 +298,7 @@ export default function Remotes() {
         !creatingDrawerOpen
 
     const placeholder = remotesQuery.isLoading ? (
-        <div aria-busy={true} aria-label={t`Loading the remotes`} className="flex flex-col gap-2.5">
+        <div aria-busy={true} aria-label="Đang tải danh sách tài khoản" className="flex flex-col gap-2.5">
             {[0, 1, 2, 3].map((i) => (
                 <RemoteCardSkeleton key={i} />
             ))}
@@ -307,7 +307,7 @@ export default function Remotes() {
         <EmptyState
             icon={ExclamationTriangleIcon}
             tone="red"
-            title={t`Couldn't load the remotes`}
+            title="Không tải được danh sách tài khoản"
             description={formatErrorMessage(remotesQuery.error)}
             className="min-h-[50vh]"
             actions={
@@ -317,7 +317,7 @@ export default function Remotes() {
                     variant="flat"
                     data-focus-visible="false"
                 >
-                    <Trans>Retry</Trans>
+                    Thử lại
                 </Button>
             }
         />
@@ -327,15 +327,13 @@ export default function Remotes() {
         <EmptyState
             icon={CloudIcon}
             tone={LOOK.tone}
-            title={t`No remotes yet`}
-            description={t`A remote is storage you connect once: a cloud drive, a bucket or a server. Then you browse, copy, sync and mount it from here.`}
+            title="Chưa có tài khoản Cloud nào"
+            description="Kết nối Google Drive, Dropbox, OneDrive hoặc S3 một lần để mở file, đồng bộ hoặc gắn thành ổ đĩa trên máy."
             className="min-h-[calc(100dvh-12rem)] py-6"
             actions={newRemote}
         >
             <div className="flex flex-col items-center gap-3">
-                <p className="text-xs text-default-500">
-                    <Trans>Or start with one of these</Trans>
-                </p>
+                <p className="text-xs text-default-500">Hoặc chọn nhanh dịch vụ phổ biến:</p>
                 <ul className="flex flex-wrap justify-center gap-2">
                     {POPULAR.map((type) => (
                         <li key={type}>
@@ -366,17 +364,17 @@ export default function Remotes() {
     return (
         <SettingsWindow
             look={LOOK}
-            description={t`Your connected storage, and how full it is.`}
+            description="Quản lý các tài khoản Cloud đã kết nối và dung lượng còn trống."
             scrollRef={scrollRef}
             className="flex flex-col gap-4"
             actions={
                 <>
-                    <Tooltip content={t`Check every remote again`} color="foreground">
+                    <Tooltip content="Kiểm tra lại kết nối" color="foreground">
                         <Button
                             onPress={refresh}
                             isIconOnly={true}
                             variant="flat"
-                            aria-label={t`Check every remote again`}
+                            aria-label="Kiểm tra lại kết nối"
                             data-focus-visible="false"
                             isDisabled={refreshing}
                         >
@@ -395,7 +393,7 @@ export default function Remotes() {
                         isDisabled={!config}
                         startContent={<FileTextIcon className="size-4" />}
                     >
-                        <Trans>Config file</Trans>
+                        File cấu hình
                     </Button>
                     {!isEmpty && newRemote}
                 </>
@@ -406,8 +404,8 @@ export default function Remotes() {
                     <div className="flex flex-row items-center gap-3">
                         {remotes.length > SEARCH_FROM && (
                             <Input
-                                aria-label={t`Search remotes`}
-                                placeholder={t`Search remotes`}
+                                aria-label="Tìm tài khoản Cloud"
+                                placeholder="Tìm tài khoản Cloud..."
                                 value={searchQuery}
                                 onValueChange={setSearchQuery}
                                 startContent={
@@ -425,7 +423,7 @@ export default function Remotes() {
                         )}
                         {problems > 0 && (
                             <Tabs
-                                aria-label={t`Which remotes to show`}
+                                aria-label="Lọc tài khoản"
                                 size="sm"
                                 radius="md"
                                 selectedKey={showingProblems ? 'problems' : 'all'}
@@ -441,11 +439,7 @@ export default function Remotes() {
                                     key="all"
                                     title={
                                         <span className="flex items-center gap-1.5 tabular-nums">
-                                            {t({
-                                                message: 'All',
-                                                comment:
-                                                    'Tab: shows every remote. A count follows.',
-                                            })}
+                                            Tất cả
                                             <span className="text-default-500">
                                                 {formatNumber(remotes.length)}
                                             </span>
@@ -456,11 +450,7 @@ export default function Remotes() {
                                     key="problems"
                                     title={
                                         <span className="flex items-center gap-1.5 tabular-nums">
-                                            {t({
-                                                message: 'Needs attention',
-                                                comment:
-                                                    'Tab: shows only the remotes whose check found a problem. A count follows.',
-                                            })}
+                                            Cần kiểm tra
                                             <span className="grid h-4 px-1.5 text-white rounded-full place-items-center text-[10px] font-semibold bg-danger min-w-4">
                                                 {formatNumber(problems)}
                                             </span>
@@ -474,7 +464,7 @@ export default function Remotes() {
             }
         >
             {unreadable && (
-                <Alert color="danger" variant="faded" title={t`The remotes could not be read`}>
+                <Alert color="danger" variant="faded" title="Không đọc được file cấu hình">
                     <p className="text-small [overflow-wrap:anywhere]">{unreadable}</p>
                 </Alert>
             )}
@@ -489,8 +479,8 @@ export default function Remotes() {
                 <EmptyState
                     icon={SearchIcon}
                     tone={LOOK.tone}
-                    title={t`No remotes match`}
-                    description={t`No remote is named like “${searchQuery}”.`}
+                    title="Không tìm thấy tài khoản nào"
+                    description={`Không có tài khoản nào tên giống “${searchQuery}”.`}
                     className="min-h-[50vh]"
                     actions={
                         <Button
