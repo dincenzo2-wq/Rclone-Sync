@@ -82,6 +82,16 @@ export function List(): $CancellablePromise<$models.Remote[]> {
 }
 
 /**
+ * ListTeamDrives returns all Google Shared Drives (Team Drives) accessible to an existing Google
+ * Drive remote so users can pick one without manually copying IDs.
+ */
+export function ListTeamDrives(name: string): $CancellablePromise<$models.TeamDrive[]> {
+    return $Call.ByID(1573715232, name).then(($result: any) => {
+        return $$createType9($result);
+    });
+}
+
+/**
  * Recheck forgets the health results, so every remote is checked again.
  */
 export function Recheck(): $CancellablePromise<void> {
@@ -112,3 +122,5 @@ const $$createType4 = $models.HealthResult.createFrom;
 const $$createType5 = $Create.Map($Create.Any, $$createType4);
 const $$createType6 = $models.Remote.createFrom;
 const $$createType7 = $Create.Array($$createType6);
+const $$createType8 = $models.TeamDrive.createFrom;
+const $$createType9 = $Create.Array($$createType8);

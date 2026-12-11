@@ -1,6 +1,4 @@
 import { Button, cn, Drawer, DrawerBody, DrawerContent, Input } from '@heroui/react'
-import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
 import { useMutation } from '@tanstack/react-query'
 import { PlugSimple as PlugSimpleIcon } from '@zappicon/react'
 import { type MutableRefObject, useEffect, useRef, useState } from 'react'
@@ -91,15 +89,15 @@ export default function RemoteEditDrawer({
                             <EmptyState
                                 icon={PlugSimpleIcon}
                                 tone={WINDOWS.remotes.tone}
-                                title={t`No such remote`}
-                                description={t`Rclone has no remote called ${remoteName}. It may have been renamed or removed.`}
+                                title="Không tìm thấy tài khoản"
+                                description={`Rclone không có tài khoản nào tên "${remoteName}". Có thể tài khoản đã bị đổi tên hoặc xóa.`}
                                 actions={
                                     <Button
                                         variant="flat"
                                         onPress={close}
                                         data-focus-visible="false"
                                     >
-                                        <Trans>Close</Trans>
+                                        Đóng
                                     </Button>
                                 }
                             />
@@ -108,11 +106,11 @@ export default function RemoteEditDrawer({
                         <>
                             <SheetHeader
                                 tile={<BackendTile type={undefined} size="xl" />}
-                                title={t`Edit ${remoteName}`}
+                                title={`Chỉnh sửa ${remoteName}`}
                                 description={
                                     isError
-                                        ? t`Its settings couldn’t be read.`
-                                        : t`Reading the settings…`
+                                        ? 'Không đọc được cấu hình tài khoản.'
+                                        : 'Đang tải cấu hình…'
                                 }
                             />
                             <DrawerBody>
@@ -121,7 +119,7 @@ export default function RemoteEditDrawer({
                                         <Alert
                                             color="danger"
                                             variant="faded"
-                                            title={t`The remote's settings couldn't be read`}
+                                            title="Không đọc được cấu hình tài khoản"
                                         >
                                             <p className="text-small [overflow-wrap:anywhere]">
                                                 {formatErrorMessage(error)}
@@ -139,7 +137,7 @@ export default function RemoteEditDrawer({
                                         onPress={close}
                                         data-focus-visible="false"
                                     >
-                                        <Trans>Close</Trans>
+                                        Đóng
                                     </Button>
                                 </SheetFooter>
                             )}
@@ -205,7 +203,7 @@ function EditForm({
                     setRenameError(end.error)
                     return null
                 }
-                throw new Error(sessionFailure(end, t`Unknown error occurred`))
+                throw new Error(sessionFailure(end, 'Đã xảy ra lỗi không xác định'))
             }
             return end
         },
@@ -215,9 +213,9 @@ function EditForm({
                 const newName = end.resultName
                 const places = end.notRewritten.join('\n')
                 await message(
-                    t`The remote is now called ${newName}, but these still name ${remoteName}:\n\n${places}`,
+                    `Tài khoản đã được đổi tên thành "${newName}", nhưng các mục sau vẫn giữ tên "${remoteName}":\n\n${places}`,
                     {
-                        title: t({ message: 'Renamed', comment: 'Title: a remote was renamed.' }),
+                        title: 'Đã đổi tên',
                         kind: 'warning',
                     }
                 )
@@ -232,8 +230,8 @@ function EditForm({
                 return
             }
             await reportError(error, {
-                title: t`Could not update remote`,
-                fallback: t`Unknown error occurred`,
+                title: 'Không thể cập nhật tài khoản',
+                fallback: 'Đã xảy ra lỗi không xác định',
                 log: ['Failed to update remote:'],
             })
         },
@@ -242,12 +240,13 @@ function EditForm({
     const type = seed.type
     const backend = backendLabel(type)
     const status = healthStatus(health)
+    const isDrive = type === 'drive'
 
     return (
         <>
             <SheetHeader
                 tile={<BackendTile type={type} alt={backendLabel(type)} size="xl" />}
-                title={t`Edit ${remoteName}`}
+                title={`Chỉnh sửa ${remoteName}`}
                 description={
                     <span className="flex items-center gap-1.5">
                         {backend}
@@ -267,7 +266,7 @@ function EditForm({
                         <Alert
                             color="danger"
                             variant="faded"
-                            title={t`This remote is not working`}
+                            title="Tài khoản này đang gặp lỗi kết nối"
                             endContent={
                                 health?.state === 'faulty' &&
                                 health.canReconnect && (
@@ -279,11 +278,7 @@ function EditForm({
                                         startContent={<PlugSimpleIcon className="size-4" />}
                                         onPress={() => reconnect(remoteName)}
                                     >
-                                        {t({
-                                            message: 'Reconnect',
-                                            comment:
-                                                'Button: signs a remote in again after its sign-in expired.',
-                                        })}
+                                        Đăng nhập lại
                                     </Button>
                                 )
                             }
@@ -295,9 +290,9 @@ function EditForm({
                         <Input
                             id="edit-remote-name"
                             name="name"
-                            label={t({ message: 'Name', comment: "Label of a remote's name." })}
+                            label="Tên gợi nhớ"
                             labelPlacement="outside"
-                            placeholder={t`Remote name (for your reference)`}
+                            placeholder="VD: Drive công việc, Team Media..."
                             value={name}
                             onValueChange={(value) => {
                                 setName(value)
@@ -307,7 +302,7 @@ function EditForm({
                             errorMessage={nameError}
                             description={
                                 renaming && !nameError
-                                    ? t`Saving renames the remote. Favorites, templates and mount settings follow the new name. Anything mounted or served under the old name keeps running until stopped.`
+                                    ? 'Lưu lại sẽ đổi tên tài khoản. Các mục yêu thích và cấu hình gắn ổ đĩa sẽ tự cập nhật theo tên mới.'
                                     : undefined
                             }
                             autoComplete="off"
@@ -324,11 +319,23 @@ function EditForm({
                         >
                             <SectionTitle
                                 id="edit-remote-options"
-                                title={backend ? t`${backend} options` : t`Remote options`}
-                                description={t`Only what you change is saved.`}
+                                title={
+                                    isDrive
+                                        ? 'Cấu hình Google Drive'
+                                        : backend
+                                          ? `Cấu hình ${backend}`
+                                          : 'Cấu hình tài khoản'
+                                }
+                                description={
+                                    isDrive
+                                        ? 'Chọn nhanh Ổ đĩa của tôi, Được chia sẻ với tôi hoặc Team Drive.'
+                                        : 'Chỉ những mục bạn thay đổi mới được lưu lại.'
+                                }
                             />
                             <Panel className="flex flex-col gap-4 p-5">
                                 <RemoteFields
+                                    mode="edit"
+                                    editingRemoteName={remoteName}
                                     fields={fields}
                                     values={effective}
                                     saved={seed}
@@ -344,7 +351,7 @@ function EditForm({
             </DrawerBody>
             <SheetFooter>
                 <Button variant="flat" onPress={close} data-focus-visible="false">
-                    <Trans>Close</Trans>
+                    Đóng
                 </Button>
                 <Button
                     color="primary"
@@ -353,12 +360,12 @@ function EditForm({
                     isDisabled={
                         missingCredentials.length > 0 ||
                         !!nameProblem ||
-                        (Object.keys(config).length === 0 && !renaming)
+                        !edited
                     }
                     data-focus-visible="false"
                     onPress={() => updateRemoteMutation.mutate()}
                 >
-                    {updateRemoteMutation.isPending ? t`Saving…` : t`Save changes`}
+                    {updateRemoteMutation.isPending ? 'Đang lưu…' : 'Lưu thay đổi'}
                 </Button>
             </SheetFooter>
         </>
@@ -370,7 +377,7 @@ function FormSkeleton() {
     return (
         <div
             aria-busy={true}
-            aria-label={t`Reading the remote's settings`}
+            aria-label="Đang đọc cấu hình tài khoản"
             className="flex flex-col gap-6"
         >
             {[1, 3].map((count) => (

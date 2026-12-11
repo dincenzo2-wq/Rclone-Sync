@@ -243,3 +243,11 @@ func (a *API) Release(ctx context.Context, name, holder string) error {
 func (a *API) FilenAPIKey(ctx context.Context, email, password, code string) (string, error) {
 	return filen.APIKey(ctx, email, password, code)
 }
+
+// ListTeamDrives returns all Google Shared Drives (Team Drives) accessible to an existing Google
+// Drive remote so users can pick one without manually copying IDs.
+func (a *API) ListTeamDrives(ctx context.Context, name string) ([]TeamDrive, error) {
+	return late.Call(ctx, a.s, func(s *Service) ([]TeamDrive, error) {
+		return s.ListTeamDrives(ctx, name)
+	})
+}

@@ -8,8 +8,6 @@ import {
     DrawerContent,
     Input,
 } from '@heroui/react'
-import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
 import { useMutation } from '@tanstack/react-query'
 import { ArrowsRotate as ArrowsRotateIcon, Cloud as CloudIcon } from '@zappicon/react'
 import { type Key, startTransition, useCallback, useEffect, useRef, useState } from 'react'
@@ -55,8 +53,8 @@ export default function RemoteCreateDrawer({
     const nameError = useNameProblem(config.name ?? '', !!config.name)
 
     const [refused, setRefused] = useState<{ name?: string; type?: string }>({})
-
     const [showMore, setShowMore] = useState(false)
+    const lastSuggestedName = useRef<string>('')
 
     const optionsFilled = Object.entries(config).some(
         ([k, v]) => k !== 'name' && k !== 'type' && v !== undefined && v !== null && v !== ''
@@ -81,7 +79,7 @@ export default function RemoteCreateDrawer({
             session.current = first.id
             const end = await followSession(first, name)
             if (end?.state === 'failed') {
-                throw new Error(sessionFailure(end, t`Unknown error occurred`))
+                throw new Error(sessionFailure(end, 'Đã xảy ra lỗi không xác định'))
             }
             return end?.state === 'done'
         },
@@ -97,8 +95,8 @@ export default function RemoteCreateDrawer({
                 setRefused({ name: fields.name, type: fields.type })
                 return
             }
-            await message(formatErrorMessage(error, t`Unknown error occurred`), {
-                title: t`Could not create remote`,
+            await message(formatErrorMessage(error, 'Đã xảy ra lỗi không xác định'), {
+                title: 'Không thể tạo tài khoản',
                 kind: 'error',
             })
         },
@@ -107,6 +105,7 @@ export default function RemoteCreateDrawer({
     const reset = useCallback(() => {
         setConfig({})
         setRefused({})
+        lastSuggestedName.current = ''
         createRemoteMutation.reset()
     }, [setConfig, createRemoteMutation])
 
@@ -130,12 +129,27 @@ export default function RemoteCreateDrawer({
         [setConfig]
     )
 
+    const handleSuggestName = useCallback(
+        (suggested: string) => {
+            setConfig((prev) => {
+                const current = String(prev.name ?? '').trim()
+                if (!current || current === lastSuggestedName.current) {
+                    lastSuggestedName.current = suggested
+                    return { ...prev, name: suggested }
+                }
+                return prev
+            })
+        },
+        [setConfig]
+    )
+
     useEffect(() => {
         if (isOpen && type) handleTypeChange(type)
     }, [isOpen, type, handleTypeChange])
 
     const chosen = config.type
     const backend = chosen ? backendLabel(chosen) : ''
+    const isDrive = chosen === 'drive'
     const popular = POPULAR.filter((type) => backends.some((b) => b.name === type))
 
     return (
@@ -157,11 +171,13 @@ export default function RemoteCreateDrawer({
                                     <IconTile icon={CloudIcon} tone={LOOK.tone} size="xl" />
                                 )
                             }
-                            title={chosen ? t`New ${backend} remote` : t`New remote`}
+                            title={chosen ? `Thêm tài khoản ${backend}` : 'Thêm tài khoản mới'}
                             description={
-                                chosen
-                                    ? t`Fill in what it asks for, then create it. You connect it once.`
-                                    : t`Name it, pick what kind of storage it is, then fill in what that provider asks for.`
+                                isDrive
+                                    ? 'Chọn loại dữ liệu (My Drive, Share, Team Drive), đặt tên và bấm Tạo.'
+                                    : chosen
+                                      ? 'Điền thông tin cần thiết rồi bấm Tạo. Bạn chỉ cần đăng nhập một lần.'
+                                      : 'Đặt tên gợi nhớ, chọn loại lưu trữ đám mây và làm theo hướng dẫn.'
                             }
                             actions={
                                 <Button
@@ -171,14 +187,12 @@ export default function RemoteCreateDrawer({
                                     onPress={() => {
                                         setConfig({})
                                         setRefused({})
+                                        lastSuggestedName.current = ''
                                     }}
                                     isDisabled={!edited}
                                     data-focus-visible="false"
                                 >
-                                    {t({
-                                        message: 'Reset',
-                                        comment: 'Button: clears everything typed in the form.',
-                                    })}
+                                    Làm lại
                                 </Button>
                             }
                         />
@@ -188,12 +202,9 @@ export default function RemoteCreateDrawer({
                                     <Input
                                         id="remote-name"
                                         name="name"
-                                        label={t({
-                                            message: 'Name',
-                                            comment: "Label of a remote's name.",
-                                        })}
+                                        label="Tên gợi nhớ"
                                         labelPlacement="outside"
-                                        placeholder={t`Remote name (for your reference)`}
+                                        placeholder="VD: Drive công việc, Team Media..."
                                         value={config.name || ''}
                                         onValueChange={(value) => {
                                             setConfig({ ...config, name: value })
@@ -211,13 +222,9 @@ export default function RemoteCreateDrawer({
                                     <Autocomplete
                                         id="remote-type"
                                         name="type"
-                                        label={t({
-                                            message: 'Type',
-                                            comment:
-                                                'Label of the kind of storage a remote is (Google Drive, S3…).',
-                                        })}
+                                        label="Loại lưu trữ"
                                         labelPlacement="outside"
-                                        placeholder={t`Select type or search`}
+                                        placeholder="Chọn loại lưu trữ hoặc gõ để tìm"
                                         selectedKey={config.type ?? null}
                                         onSelectionChange={handleTypeChange}
                                         isRequired={true}
@@ -225,7 +232,7 @@ export default function RemoteCreateDrawer({
                                         errorMessage={refused.type}
                                         description={
                                             optionsFilled
-                                                ? t`Choosing another type clears the options filled in below.`
+                                                ? 'Đổi loại lưu trữ sẽ xóa các cấu hình đã điền bên dưới.'
                                                 : undefined
                                         }
                                         startContent={
@@ -266,12 +273,8 @@ export default function RemoteCreateDrawer({
                                     >
                                         <SectionTitle
                                             id="popular-types"
-                                            title={t({
-                                                message: 'Popular',
-                                                comment:
-                                                    'A heading over the kinds of remote that most people use.',
-                                            })}
-                                            description={t`Pick one or search every kind above.`}
+                                            title="Phổ biến"
+                                            description="Chọn nhanh dịch vụ bên dưới hoặc tìm trong danh sách ở trên."
                                         />
                                         <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                                             {popular.map((type) => (
@@ -305,12 +308,21 @@ export default function RemoteCreateDrawer({
                                         >
                                             <SectionTitle
                                                 id="remote-options"
-                                                title={t`${backend} options`}
-                                                description={t`Most can stay as they are. Sign-ins open in your browser when you create the remote.`}
+                                                title={
+                                                    isDrive
+                                                        ? 'Cấu hình Google Drive'
+                                                        : `Cấu hình ${backend}`
+                                                }
+                                                description={
+                                                    isDrive
+                                                        ? 'Thiết lập nhanh cho Drive cá nhân, mục Được chia sẻ hoặc Team Drive.'
+                                                        : 'Phần lớn có thể giữ nguyên mặc định. Trình duyệt sẽ mở để đăng nhập khi bạn bấm Tạo.'
+                                                }
                                             />
                                             <Panel className="flex flex-col gap-4 p-5">
                                                 <RemoteFields
                                                     key={config.type ?? ''}
+                                                    mode="create"
                                                     fields={fields}
                                                     values={config}
                                                     setValues={setConfig}
@@ -318,6 +330,7 @@ export default function RemoteCreateDrawer({
                                                     onToggleMore={() =>
                                                         setShowMore((prev) => !prev)
                                                     }
+                                                    onSuggestName={handleSuggestName}
                                                 />
                                             </Panel>
                                         </section>
@@ -326,7 +339,7 @@ export default function RemoteCreateDrawer({
                         </DrawerBody>
                         <SheetFooter>
                             <Button variant="flat" onPress={closeDrawer} data-focus-visible="false">
-                                <Trans>Cancel</Trans>
+                                Hủy
                             </Button>
                             <Button
                                 color="primary"
@@ -342,14 +355,18 @@ export default function RemoteCreateDrawer({
                                 onPress={() => {
                                     const { name, type, ...values } = config
                                     setRefused({})
+                                    const filtered = {
+                                        ...shownValues(values, fields),
+                                        ...(values.token ? { token: values.token } : {}),
+                                    }
                                     createRemoteMutation.mutate({
                                         name,
                                         type: type ?? '',
-                                        values: valuesAsText(shownValues(values, fields)),
+                                        values: valuesAsText(filtered),
                                     })
                                 }}
                             >
-                                {createRemoteMutation.isPending ? t`Creating…` : t`Create remote`}
+                                {createRemoteMutation.isPending ? 'Đang tạo…' : 'Tạo tài khoản'}
                             </Button>
                         </SheetFooter>
                     </>

@@ -185,6 +185,11 @@ func (ss *Sessions) begin(x *session) {
 	switch x.step.Kind {
 	case KindCreate:
 		params := withLogin(x.values)
+		if !x.interactive {
+			if tok, ok := x.values["token"].(string); ok && strings.TrimSpace(tok) != "" {
+				params["config_refresh_token"] = "false"
+			}
+		}
 		ss.run(x, func(ctx context.Context) (*fs.ConfigOut, error) {
 			return config.CreateRemote(ctx, name, x.typ, params, opt)
 		})

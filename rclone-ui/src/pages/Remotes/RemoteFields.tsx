@@ -1,6 +1,4 @@
 import { Button, cn } from '@heroui/react'
-import { t } from '@lingui/core/macro'
-import { Trans } from '@lingui/react/macro'
 import {
     AngleDownSmall as AngleDownSmallIcon,
     Page as PageIcon,
@@ -11,6 +9,7 @@ import { reportError } from '../../../lib/errors'
 import { formatNumber } from '../../../lib/format'
 import { OVERRIDES, OWN_OAUTH_TYPES } from '../../../lib/rclone/overrides'
 import { toastSuccess } from '../../components/toast'
+import GoogleDriveSetup from './GoogleDriveSetup'
 import { parseOAuthClientJson } from './oauthClientJson'
 import RemoteField, { type RemoteValues } from './RemoteField'
 
@@ -77,6 +76,8 @@ export function valuesAsText(values: RemoteValues): Record<string, string> {
 }
 
 export default function RemoteFields({
+    mode = 'create',
+    editingRemoteName,
     fields,
     values,
     saved,
@@ -84,7 +85,10 @@ export default function RemoteFields({
     disabledFields = [],
     showMore,
     onToggleMore,
+    onSuggestName,
 }: {
+    mode?: 'create' | 'edit'
+    editingRemoteName?: string
     fields: { normal: Option[]; advanced: Option[] }
     values: RemoteValues
     saved?: RemoteValues
@@ -92,10 +96,28 @@ export default function RemoteFields({
     disabledFields?: readonly string[]
     showMore: boolean
     onToggleMore: () => void
+    onSuggestName?: (suggestedName: string) => void
 }) {
     const extra = fields.advanced.filter((opt) => !opt.hidden).length
     const supportsOAuthJson = OWN_OAUTH_TYPES.includes(values?.type ?? '')
     const fileInputRef = useRef<HTMLInputElement>(null)
+
+    if (values?.type === 'drive') {
+        return (
+            <GoogleDriveSetup
+                mode={mode}
+                editingRemoteName={editingRemoteName}
+                fields={fields}
+                values={values}
+                saved={saved}
+                setValues={setValues}
+                disabledFields={disabledFields}
+                showMore={showMore}
+                onToggleMore={onToggleMore}
+                onSuggestName={onSuggestName}
+            />
+        )
+    }
 
     const onSelectJson = async (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
@@ -108,18 +130,18 @@ export default function RemoteFields({
                 client_id: creds.clientId,
                 ...(creds.clientSecret ? { client_secret: creds.clientSecret } : {}),
             }))
-            toastSuccess(t`Loaded client credentials from ${file.name}`)
+            toastSuccess(`Đã nhập khóa kết nối từ ${file.name}`)
         } catch (error) {
-            await reportError(error, { title: t`Could not read client JSON` })
+            await reportError(error, { title: 'Không đọc được file JSON' })
         }
     }
 
     return (
         <>
             {supportsOAuthJson && (
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-divider">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-divider">
                     <div className="text-xs text-default-500">
-                        <Trans>Have an OAuth client JSON file from Google Cloud?</Trans>
+                        Có sẵn file OAuth JSON từ Google Cloud?
                     </div>
                     <input
                         ref={fileInputRef}
@@ -136,7 +158,7 @@ export default function RemoteFields({
                         onPress={() => fileInputRef.current?.click()}
                         data-focus-visible="false"
                     >
-                        <Trans>Import JSON</Trans>
+                        Nhập file JSON
                     </Button>
                 </div>
             )}
@@ -165,11 +187,7 @@ export default function RemoteFields({
                                 !showMore && '-rotate-90'
                             )}
                         />
-                        <span>
-                            <Trans comment="A button that shows a backend's advanced options. A count follows.">
-                                More options
-                            </Trans>
-                        </span>
+                        <span>Tùy chọn nâng cao</span>
                         <span className="px-1.5 rounded-full text-tiny tabular-nums bg-default-100 text-default-500">
                             {formatNumber(extra)}
                         </span>

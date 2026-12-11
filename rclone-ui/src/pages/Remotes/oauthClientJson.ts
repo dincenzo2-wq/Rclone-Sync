@@ -1,5 +1,3 @@
-import { t } from '@lingui/core/macro'
-
 export interface OAuthClientCredentials {
     clientId: string
     clientSecret: string
@@ -23,10 +21,10 @@ export function parseOAuthClientJson(raw: string): OAuthClientCredentials {
     try {
         parsed = JSON.parse(raw)
     } catch {
-        throw new Error(t`Invalid JSON file.`)
+        throw new Error('File JSON không hợp lệ.')
     }
     if (!parsed || typeof parsed !== 'object') {
-        throw new Error(t`JSON does not contain OAuth client credentials.`)
+        throw new Error('File JSON không chứa thông tin OAuth Client.')
     }
     const root = parsed as Record<string, unknown>
     const creds =
@@ -34,7 +32,7 @@ export function parseOAuthClientJson(raw: string): OAuthClientCredentials {
         readCredentialsObject(root.web) ??
         readCredentialsObject(root)
     if (!creds) {
-        throw new Error(t`Could not find client_id in this JSON file.`)
+        throw new Error('Không tìm thấy client_id trong file JSON này.')
     }
     return creds
 }

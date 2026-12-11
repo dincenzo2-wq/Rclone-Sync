@@ -365,6 +365,34 @@ export class SessionRequest {
     }
 }
 
+/**
+ * TeamDrive is a Google Shared Drive (Team Drive) returned by the drive backend.
+ */
+export class TeamDrive {
+    "id": string;
+    "name": string;
+
+    /** Creates a new TeamDrive instance. */
+    constructor($$source: Partial<TeamDrive> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TeamDrive instance from a string or object.
+     */
+    static createFrom($$source: any = {}): TeamDrive {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TeamDrive($$parsedSource as Partial<TeamDrive>);
+    }
+}
+
 // Private type creation functions
 const $$createType0 = $Create.Array($Create.Any);
 const $$createType1 = catalog$0.Option.createFrom;

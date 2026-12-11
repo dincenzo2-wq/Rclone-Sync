@@ -11,9 +11,10 @@ import type {
     Remote,
     RemoteValues,
     SessionRequest,
+    TeamDrive,
 } from './shell/bindings/github.com/rclone/rclone-ui/core/remotes/models'
 
-export type { ConfigStep, FsInfoView, HealthResult, Remote }
+export type { ConfigStep, FsInfoView, HealthResult, Remote, TeamDrive }
 
 const NOT_REMOTES = new Set(['UI_LOCAL_FS', 'UI_FAVORITES'])
 
@@ -81,6 +82,16 @@ export function deleteRemote(name: string): Promise<void> {
  */
 export function filenApiKey(email: string, password: string, code: string): Promise<string> {
     return api.FilenAPIKey(email, password, code)
+}
+
+/** Lists all Shared Drives (Team Drives) accessible to an existing Google Drive remote. */
+export function listTeamDrives(remoteName: string): Promise<TeamDrive[]> {
+    return api.ListTeamDrives(remoteName)
+}
+
+/** Reads a remote's saved configuration values directly. */
+export async function getRemoteConfig(remoteName: string): Promise<Record<string, string>> {
+    return remoteValues(await api.Get(remoteName))
 }
 
 export function useFsInfo(remote: string | undefined | null) {

@@ -475,6 +475,55 @@ func fsinfoFrom(info *operations.FsInfo) FSInfo {
 	}
 }
 
+// TeamDrive is a Google Shared Drive (Team Drive) returned by the drive backend.
+type TeamDrive struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// ListTeamDrives returns all Shared Drives (Team Drives) accessible to the given Google Drive remote.
+func (s *Service) ListTeamDrives(ctx context.Context, name string) ([]TeamDrive, error) {
+	sec := s.section(name)
+	if sec["type"] == "" {
+		return nil, ErrNotFound
+	}
+	if sec["type"] != "drive" {
+		return nil, errs.Precondition("Only Google Drive remotes support Shared Drives.")
+	}
+	var out []TeamDrive
+	_, err := rclone.Run(ctx, rclone.CallOpts{}, func(ctx context.Context) error {
+		f, err := cache.Get(ctx, name+":")
+		if err != nil {
+			return err
+		}
+		cmd := f.Features().Command
+		if cmd == nil {
+			return errs.Precondition("This remote does not support listing Shared Drives.")
+		}
+		res, err := cmd(ctx, "drives", nil, nil)
+		if err != nil {
+			return err
+		}
+		raw, err := json.Marshal(res)
+		if err != nil {
+			return err
+		}
+		var drives []TeamDrive
+		if err := json.Unmarshal(raw, &drives); err != nil {
+			return err
+		}
+		out = drives
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	if out == nil {
+		out = []TeamDrive{}
+	}
+	return out, nil
+}
+
 func (s *Service) Delete(ctx context.Context, name string) error {
 	if !s.exists(name) {
 		return ErrNotFound
