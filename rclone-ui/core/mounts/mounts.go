@@ -421,6 +421,9 @@ func (s *Service) up(c *child) {
 		c.Log.Warn("could not forget the stopped mount this one resumes", "error", err)
 	}
 	c.Log.Info("mounted", "source", c.Source, "id", c.ID)
+	if !c.Own.cloudFiles {
+		s.triggerOfflineRefresh()
+	}
 }
 
 func (s *Service) down(c *child, msg error, again bool) {

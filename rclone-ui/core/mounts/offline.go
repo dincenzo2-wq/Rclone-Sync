@@ -48,8 +48,9 @@ type offlineManager struct {
 	mu   sync.Mutex
 	pins []OfflinePin
 
-	stopOnce sync.Once
-	stopCh   chan struct{}
+	stopOnce  sync.Once
+	stopCh    chan struct{}
+	refreshCh chan struct{}
 }
 
 func newOfflineManager(cacheRoot string) *offlineManager {
@@ -61,6 +62,7 @@ func newOfflineManager(cacheRoot string) *offlineManager {
 	m := &offlineManager{
 		storePath: storePath,
 		stopCh:    make(chan struct{}),
+		refreshCh: make(chan struct{}, 1),
 	}
 	m.load()
 	return m
@@ -160,6 +162,16 @@ func (m *offlineManager) remove(localPath string) bool {
 
 const keepAliveInterval = 20 * time.Minute
 
+func (s *Service) triggerOfflineRefresh() {
+	if s.offline == nil || s.offline.refreshCh == nil {
+		return
+	}
+	select {
+	case s.offline.refreshCh <- struct{}{}:
+	default:
+	}
+}
+
 // startOfflineKeeper keeps pinned WinFsp files warm in rclone's VFS cache so
 // rclone does not evict them after vfs_cache_max_age, while non-pinned online
 // files continue to expire and free disk space automatically.
@@ -168,12 +180,18 @@ func (s *Service) startOfflineKeeper() {
 		return
 	}
 	go func() {
+		initial := time.NewTimer(3 * time.Second)
+		defer initial.Stop()
 		ticker := time.NewTicker(keepAliveInterval)
 		defer ticker.Stop()
 		for {
 			select {
 			case <-s.offline.stopCh:
 				return
+			case <-initial.C:
+				s.refreshPinnedOffline()
+			case <-s.offline.refreshCh:
+				s.refreshPinnedOffline()
 			case <-ticker.C:
 				s.refreshPinnedOffline()
 			}
