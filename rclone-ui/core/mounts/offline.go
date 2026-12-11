@@ -603,16 +603,13 @@ func touchPathForKeepAlive(target string, stopCh <-chan struct{}) {
 	})
 }
 
-// purgeVfsCachePath removes cached files and metadata under rclone's VFS cache
-// directory (<cacheDir>/vfs/<remote>/<subpath>/<rel> and vfsMeta/...) so disk
-// space is freed immediately without touching remote files on the cloud.
-func purgeVfsCachePath(cacheDir, source, relPath string) (int, int64) {
+func vfsCacheTargets(cacheDir, source, relPath string) (string, string) {
 	if cacheDir == "" {
-		return 0, 0
+		return "", ""
 	}
 	remoteName, remoteSub, hasColon := strings.Cut(source, ":")
 	if !hasColon || remoteName == "" {
-		return 0, 0
+		return "", ""
 	}
 	parts := []string{remoteName}
 	if sub := strings.Trim(strings.ReplaceAll(remoteSub, `\`, "/"), "/"); sub != "" {
@@ -621,13 +618,96 @@ func purgeVfsCachePath(cacheDir, source, relPath string) (int, int64) {
 	if rel := strings.Trim(strings.ReplaceAll(relPath, `\`, "/"), "/"); rel != "" {
 		parts = append(parts, strings.Split(rel, "/")...)
 	}
-
 	vfsTarget := filepath.Join(append([]string{cacheDir, "vfs"}, parts...)...)
 	metaTarget := filepath.Join(append([]string{cacheDir, "vfsMeta"}, parts...)...)
+	return vfsTarget, metaTarget
+}
+
+// purgeVfsCachePath removes cached files and metadata under rclone's VFS cache
+// directory (<cacheDir>/vfs/<remote>/<subpath>/<rel> and vfsMeta/...) so disk
+// space is freed immediately without touching remote files on the cloud.
+func purgeVfsCachePath(cacheDir, source, relPath string) (int, int64) {
+	vfsTarget, metaTarget := vfsCacheTargets(cacheDir, source, relPath)
+	if vfsTarget == "" {
+		return 0, 0
+	}
 
 	files, freed := removeTreeCountingBytes(vfsTarget)
 	_, _ = removeTreeCountingBytes(metaTarget)
 	return files, freed
+}
+
+// preservePinnedCacheBeforeMount updates the ATime inside rclone's vfsMeta JSON
+// files for all offline-pinned paths belonging to this mount before rclone cmount
+// starts. Without this, shutting down a PC longer than vfs_cache_max_age (1h)
+// causes rclone's startup cache cleaner to evict pinned files and re-download them.
+func (s *Service) preservePinnedCacheBeforeMount(cacheDir, source, mountPoint string) {
+	if s.offline == nil || cacheDir == "" {
+		return
+	}
+	pins := s.offline.list()
+	if len(pins) == 0 {
+		return
+	}
+	now := s.o.Now().UTC()
+	nowStr := now.Format(time.RFC3339Nano)
+	srcNorm := strings.ToLower(strings.TrimSpace(source))
+	mpNorm := normalizeMountRoot(mountPoint)
+
+	for _, pin := range pins {
+		pinSrc := strings.ToLower(strings.TrimSpace(pin.Source))
+		if pinSrc != "" && pinSrc != srcNorm {
+			continue
+		}
+		rel := pin.RelPath
+		if rel == "" && mpNorm != "" {
+			if r, ok := matchMountRoot(pin.Path, mountPoint); ok {
+				rel = r
+			}
+		}
+		if pinSrc == "" && rel == "" {
+			continue
+		}
+		_, metaTarget := vfsCacheTargets(cacheDir, source, rel)
+		if metaTarget == "" {
+			continue
+		}
+		refreshVfsMetaATime(metaTarget, nowStr)
+	}
+}
+
+func refreshVfsMetaATime(metaTarget, nowStr string) {
+	info, err := os.Stat(metaTarget)
+	if err != nil {
+		return
+	}
+	updateOne := func(p string) {
+		raw, err := os.ReadFile(p)
+		if err != nil {
+			return
+		}
+		var doc map[string]any
+		if err := json.Unmarshal(raw, &doc); err != nil || doc == nil {
+			return
+		}
+		doc["ATime"] = nowStr
+		out, err := json.Marshal(doc)
+		if err != nil {
+			return
+		}
+		_ = os.WriteFile(p, out, 0o600)
+	}
+	if !info.IsDir() {
+		updateOne(metaTarget)
+		return
+	}
+	_ = filepath.WalkDir(metaTarget, func(p string, d fs.DirEntry, walkErr error) error {
+		if walkErr != nil || d.IsDir() {
+			return nil
+		}
+		updateOne(p)
+		return nil
+	})
 }
 
 func removeTreeCountingBytes(target string) (int, int64) {

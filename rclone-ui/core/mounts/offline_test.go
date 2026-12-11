@@ -2,7 +2,10 @@ package mounts
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -84,5 +87,46 @@ func TestRecentStorePersistsAcrossReload(t *testing.T) {
 	s3 := newRecentStore(dir)
 	if len(s3.list()) != 0 {
 		t.Fatalf("expected empty recent store after clear, got %+v", s3.list())
+	}
+}
+
+func TestPreservePinnedCacheBeforeMountUpdatesATime(t *testing.T) {
+	now := time.Date(2026, 12, 11, 8, 0, 0, 0, time.UTC)
+	cacheDir := t.TempDir()
+	s := New(Options{
+		CacheRoot: cacheDir,
+		Now:       func() time.Time { return now },
+	})
+	s.offline.add(OfflinePin{
+		Path:       `H:\Music\Song.mp3`,
+		MountPoint: `H:\`,
+		Source:     "gdrive:",
+		RelPath:    "Music/Song.mp3",
+	})
+
+	metaFile := cacheDir + "/vfsMeta/gdrive/Music/Song.mp3"
+	if err := os.MkdirAll(filepath.Dir(metaFile), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	oldJSON := `{"ModTime":"2026-12-01T00:00:00Z","ATime":"2026-12-09T00:00:00Z","Size":1234,"Dirty":false}`
+	if err := os.WriteFile(metaFile, []byte(oldJSON), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	s.preservePinnedCacheBeforeMount(cacheDir, "gdrive:", `H:\`)
+
+	raw, err := os.ReadFile(metaFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc map[string]any
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	if doc["ATime"] != now.Format(time.RFC3339Nano) {
+		t.Fatalf("ATime = %v, want %v", doc["ATime"], now.Format(time.RFC3339Nano))
+	}
+	if doc["ModTime"] != "2026-12-01T00:00:00Z" {
+		t.Fatalf("ModTime mutated: %v", doc["ModTime"])
 	}
 }
