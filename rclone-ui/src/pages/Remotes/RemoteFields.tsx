@@ -47,13 +47,19 @@ export function useRemoteForm({ saved }: { saved?: RemoteValues } = {}) {
         }
     }, [options])
 
-    const missingCredentials = useMemo(
-        () =>
-            OWN_OAUTH_TYPES.includes(effective.type ?? '')
-                ? ['client_id', 'client_secret'].filter((f) => !(effective[f] || '').trim())
-                : [],
-        [effective]
-    )
+    const missingCredentials = useMemo(() => {
+        const type = effective.type ?? ''
+        if (!OWN_OAUTH_TYPES.includes(type)) return []
+        const hasId = Boolean((effective.client_id || '').trim())
+        const hasSecret = Boolean((effective.client_secret || '').trim())
+        if (type === 'drive') {
+            // Google Drive works with rclone's built-in default OAuth client when both are blank.
+            // Only require the pair when one of the two is filled in.
+            if (!hasId && !hasSecret) return []
+            return ['client_id', 'client_secret'].filter((f) => !(effective[f] || '').trim())
+        }
+        return ['client_id', 'client_secret'].filter((f) => !(effective[f] || '').trim())
+    }, [effective])
 
     return { backends, fields, fieldsReady, pending, setPending, effective, missingCredentials }
 }

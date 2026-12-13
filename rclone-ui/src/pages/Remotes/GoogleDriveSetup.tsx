@@ -104,10 +104,11 @@ export default function GoogleDriveSetup({
     const [loadingSource, setLoadingSource] = useState(false)
     const [extractedHint, setExtractedHint] = useState<string | null>(null)
 
-    const hasCredentials = Boolean(
-        String(values.client_id ?? '').trim() && String(values.client_secret ?? '').trim()
-    )
-    const [showCredentials, setShowCredentials] = useState(!hasCredentials)
+    const hasClientId = Boolean(String(values.client_id ?? '').trim())
+    const hasClientSecret = Boolean(String(values.client_secret ?? '').trim())
+    const hasCredentials = hasClientId && hasClientSecret
+    const hasPartialCredentials = hasClientId !== hasClientSecret
+    const [showCredentials, setShowCredentials] = useState(hasPartialCredentials)
     const fileInputRef = useRef<HTMLInputElement>(null)
 
     const { remotes } = useRemotes()
@@ -492,7 +493,7 @@ export default function GoogleDriveSetup({
                 ))}
             </Select>
 
-            {/* Step 3: Google OAuth Client credentials */}
+            {/* Step 3: Google OAuth Client credentials (optional) */}
             <div className="flex flex-col gap-3 pt-2 border-t border-divider">
                 <input
                     ref={fileInputRef}
@@ -507,19 +508,26 @@ export default function GoogleDriveSetup({
                         {hasCredentials ? (
                             <CheckCircleIcon className="size-4 text-success shrink-0" />
                         ) : (
-                            <KeySimpleSquareIcon className="size-4 text-warning shrink-0" />
+                            <KeySimpleSquareIcon
+                                className={cn(
+                                    'size-4 shrink-0',
+                                    hasPartialCredentials ? 'text-warning' : 'text-default-400'
+                                )}
+                            />
                         )}
                         <div className="flex flex-col">
                             <span className="text-small font-medium text-foreground">
                                 {hasCredentials
-                                    ? 'Đã cấu hình khóa kết nối Google (Client ID & Secret)'
-                                    : 'Khóa kết nối Google (Client ID & Secret)'}
+                                    ? 'Đã cấu hình khóa Google riêng (Client ID & Secret)'
+                                    : 'Khóa kết nối Google riêng — Tùy chọn'}
                             </span>
-                            {!hasCredentials && (
-                                <span className="text-tiny text-default-500">
-                                    Nhập file JSON từ Google Cloud hoặc dán trực tiếp bên dưới.
-                                </span>
-                            )}
+                            <span className="text-tiny text-default-500">
+                                {hasPartialCredentials
+                                    ? 'Vui lòng điền đủ cả Client ID và Client Secret, hoặc để trống cả hai.'
+                                    : hasCredentials
+                                      ? 'Đang dùng Client ID riêng để đồng bộ nhanh và ổn định hơn.'
+                                      : 'Không bắt buộc — để trống sẽ dùng mặc định của Rclone.'}
+                            </span>
                         </div>
                     </div>
 
@@ -534,28 +542,29 @@ export default function GoogleDriveSetup({
                         >
                             Nhập file JSON
                         </Button>
-                        {hasCredentials && (
-                            <Button
-                                size="sm"
-                                variant="light"
-                                onPress={() => setShowCredentials((prev) => !prev)}
-                                data-focus-visible="false"
-                            >
-                                {showCredentials ? 'Ẩn bớt' : 'Thay đổi'}
-                            </Button>
-                        )}
+                        <Button
+                            size="sm"
+                            variant="light"
+                            onPress={() => setShowCredentials((prev) => !prev)}
+                            data-focus-visible="false"
+                        >
+                            {showCredentials
+                                ? 'Ẩn bớt'
+                                : hasCredentials
+                                  ? 'Thay đổi'
+                                  : 'Tự nhập'}
+                        </Button>
                     </div>
                 </div>
 
-                {(showCredentials || !hasCredentials) && (
+                {(showCredentials || hasPartialCredentials) && (
                     <div className="flex flex-col gap-3.5 pt-1">
                         <Input
                             id="field-client_id"
                             name="client_id"
-                            label="Client ID"
+                            label="Client ID (không bắt buộc)"
                             labelPlacement="outside"
-                            placeholder="xxxx.apps.googleusercontent.com"
-                            isRequired={true}
+                            placeholder="Để trống để dùng mặc định, hoặc dán xxxx.apps.googleusercontent.com"
                             value={String(values.client_id ?? '')}
                             onValueChange={(value) =>
                                 setValues((prev) => ({ ...prev, client_id: value }))
@@ -587,10 +596,9 @@ export default function GoogleDriveSetup({
                         <Input
                             id="field-client_secret"
                             name="client_secret"
-                            label="Client Secret"
+                            label="Client Secret (không bắt buộc)"
                             labelPlacement="outside"
-                            placeholder="GOCSPX-..."
-                            isRequired={true}
+                            placeholder="Để trống để dùng mặc định, hoặc dán GOCSPX-..."
                             value={String(values.client_secret ?? '')}
                             onValueChange={(value) =>
                                 setValues((prev) => ({ ...prev, client_secret: value }))
