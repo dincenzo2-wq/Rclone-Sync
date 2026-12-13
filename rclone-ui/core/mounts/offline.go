@@ -269,7 +269,8 @@ func (s *Service) refreshPinnedOffline() {
 		if c == nil {
 			continue
 		}
-		touchPathForKeepAlive(pin.Path, s.offline.stopCh)
+		_, own := s.reg.View(c)
+		keepAliveOrHealPinnedPath(pin.Path, own.folder, c.Source, own.mountPoint, s.offline.stopCh)
 	}
 }
 
@@ -571,13 +572,109 @@ func streamFileWithBuf(ctx context.Context, path string, buf []byte) (int64, err
 	}
 }
 
-func touchPathForKeepAlive(target string, stopCh <-chan struct{}) {
+func normalizeSourceKey(source string) string {
+	s := strings.ToLower(strings.TrimSpace(source))
+	if remote, sub, ok := strings.Cut(s, ":"); ok {
+		sub = strings.Trim(strings.ReplaceAll(sub, `\`, "/"), "/")
+		if sub == "" {
+			return remote + ":"
+		}
+		return remote + ":" + sub
+	}
+	return s
+}
+
+func (s *Service) hasOfflinePinsForMount(source, mountPoint string) bool {
+	if s.offline == nil {
+		return false
+	}
+	pins := s.offline.list()
+	if len(pins) == 0 {
+		return false
+	}
+	srcNorm := normalizeSourceKey(source)
+	mpNorm := normalizeMountRoot(mountPoint)
+	for _, pin := range pins {
+		if pinSrc := normalizeSourceKey(pin.Source); pinSrc != "" && pinSrc == srcNorm {
+			return true
+		}
+		if mpNorm != "" {
+			if _, ok := matchMountRoot(pin.Path, mountPoint); ok {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// isVfsFileFullyCached checks rclone's vfsMeta JSON ("Size" and "Rs" byte ranges)
+// plus the presence of the cached data file under <cacheDir>/vfs/... to determine
+// whether the entire file is genuinely present locally (not evicted or 128 B sparse).
+func isVfsFileFullyCached(cacheDir, source, relPath string) bool {
+	vfsFile, metaFile := vfsCacheTargets(cacheDir, source, relPath)
+	if vfsFile == "" || metaFile == "" {
+		return false
+	}
+	if _, err := os.Stat(vfsFile); err != nil {
+		return false
+	}
+	raw, err := os.ReadFile(metaFile)
+	if err != nil {
+		return false
+	}
+	var meta struct {
+		Size int64 `json:"Size"`
+		Rs   []struct {
+			Pos  int64 `json:"Pos"`
+			Size int64 `json:"Size"`
+		} `json:"Rs"`
+	}
+	if err := json.Unmarshal(raw, &meta); err != nil {
+		return false
+	}
+	if meta.Size <= 0 {
+		return true
+	}
+	var cached int64
+	for _, r := range meta.Rs {
+		if r.Size > 0 {
+			cached += r.Size
+		}
+	}
+	return cached >= meta.Size
+}
+
+// keepAliveOrHealPinnedPath keeps every file under a pinned WinFsp path warm in
+// rclone's VFS cache. If a file is already 100% cached locally, it reads 1 byte
+// (0 network traffic) to refresh rclone's in-memory ATime so 24h cleanup skips it.
+// If a pinned file was evicted or reduced to a sparse 128 B stub, it streams the
+// full file back into cache so the pin stays genuinely offline.
+func keepAliveOrHealPinnedPath(target, cacheDir, source, mountPoint string, stopCh <-chan struct{}) {
 	info, err := os.Stat(target)
 	if err != nil {
 		return
 	}
 	var one [1]byte
-	touch := func(p string) {
+	var healBuf []byte
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go func() {
+		select {
+		case <-stopCh:
+			cancel()
+		case <-ctx.Done():
+		}
+	}()
+
+	touchOrHeal := func(p string) {
+		rel, ok := matchMountRoot(p, mountPoint)
+		if ok && cacheDir != "" && source != "" && !isVfsFileFullyCached(cacheDir, source, rel) {
+			if healBuf == nil {
+				healBuf = make([]byte, 1024*1024)
+			}
+			_, _ = streamFileWithBuf(ctx, p, healBuf)
+			return
+		}
 		f, err := os.Open(p)
 		if err != nil {
 			return
@@ -585,8 +682,9 @@ func touchPathForKeepAlive(target string, stopCh <-chan struct{}) {
 		_, _ = f.Read(one[:])
 		_ = f.Close()
 	}
+
 	if !info.IsDir() {
-		touch(target)
+		touchOrHeal(target)
 		return
 	}
 	_ = filepath.WalkDir(target, func(p string, d fs.DirEntry, walkErr error) error {
@@ -598,7 +696,7 @@ func touchPathForKeepAlive(target string, stopCh <-chan struct{}) {
 		if walkErr != nil || d.IsDir() {
 			return nil
 		}
-		touch(p)
+		touchOrHeal(p)
 		return nil
 	})
 }
@@ -638,9 +736,10 @@ func purgeVfsCachePath(cacheDir, source, relPath string) (int, int64) {
 }
 
 // preservePinnedCacheBeforeMount updates the ATime inside rclone's vfsMeta JSON
-// files for all offline-pinned paths belonging to this mount before rclone cmount
-// starts. Without this, shutting down a PC longer than vfs_cache_max_age (1h)
-// causes rclone's startup cache cleaner to evict pinned files and re-download them.
+// files (and OS timestamps on cached data files) for all offline-pinned paths
+// belonging to this mount before rclone cmount starts. Without this, shutting down
+// a PC longer than vfs_cache_max_age causes rclone's startup cache cleaner to evict
+// pinned files while non-pinned online files continue to expire normally.
 func (s *Service) preservePinnedCacheBeforeMount(cacheDir, source, mountPoint string) {
 	if s.offline == nil || cacheDir == "" {
 		return
@@ -651,11 +750,11 @@ func (s *Service) preservePinnedCacheBeforeMount(cacheDir, source, mountPoint st
 	}
 	now := s.o.Now().UTC()
 	nowStr := now.Format(time.RFC3339Nano)
-	srcNorm := strings.ToLower(strings.TrimSpace(source))
+	srcNorm := normalizeSourceKey(source)
 	mpNorm := normalizeMountRoot(mountPoint)
 
 	for _, pin := range pins {
-		pinSrc := strings.ToLower(strings.TrimSpace(pin.Source))
+		pinSrc := normalizeSourceKey(pin.Source)
 		if pinSrc != "" && pinSrc != srcNorm {
 			continue
 		}
@@ -668,15 +767,35 @@ func (s *Service) preservePinnedCacheBeforeMount(cacheDir, source, mountPoint st
 		if pinSrc == "" && rel == "" {
 			continue
 		}
-		_, metaTarget := vfsCacheTargets(cacheDir, source, rel)
-		if metaTarget == "" {
-			continue
+		vfsTarget, metaTarget := vfsCacheTargets(cacheDir, source, rel)
+		if metaTarget != "" {
+			refreshVfsMetaATime(metaTarget, nowStr, now)
 		}
-		refreshVfsMetaATime(metaTarget, nowStr)
+		if vfsTarget != "" {
+			touchTreeTimes(vfsTarget, now)
+		}
 	}
 }
 
-func refreshVfsMetaATime(metaTarget, nowStr string) {
+func touchTreeTimes(target string, now time.Time) {
+	info, err := os.Stat(target)
+	if err != nil {
+		return
+	}
+	if !info.IsDir() {
+		_ = os.Chtimes(target, now, now)
+		return
+	}
+	_ = filepath.WalkDir(target, func(p string, d fs.DirEntry, walkErr error) error {
+		if walkErr != nil || d.IsDir() {
+			return nil
+		}
+		_ = os.Chtimes(p, now, now)
+		return nil
+	})
+}
+
+func refreshVfsMetaATime(metaTarget, nowStr string, now time.Time) {
 	info, err := os.Stat(metaTarget)
 	if err != nil {
 		return
@@ -695,7 +814,9 @@ func refreshVfsMetaATime(metaTarget, nowStr string) {
 		if err != nil {
 			return
 		}
-		_ = os.WriteFile(p, out, 0o600)
+		if err := os.WriteFile(p, out, 0o600); err == nil {
+			_ = os.Chtimes(p, now, now)
+		}
 	}
 	if !info.IsDir() {
 		updateOne(metaTarget)

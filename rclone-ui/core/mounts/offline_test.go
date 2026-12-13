@@ -130,3 +130,58 @@ func TestPreservePinnedCacheBeforeMountUpdatesATime(t *testing.T) {
 		t.Fatalf("ModTime mutated: %v", doc["ModTime"])
 	}
 }
+
+func TestIsVfsFileFullyCached(t *testing.T) {
+	cacheDir := t.TempDir()
+	vfsFile := filepath.Join(cacheDir, "vfs", "dincenzo2", "Music", "Track.mp3")
+	metaFile := filepath.Join(cacheDir, "vfsMeta", "dincenzo2", "Music", "Track.mp3")
+	if err := os.MkdirAll(filepath.Dir(vfsFile), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Dir(metaFile), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	// Missing vfs data file -> false
+	if isVfsFileFullyCached(cacheDir, "dincenzo2:", "Music/Track.mp3") {
+		t.Fatal("expected false when vfs data file is missing")
+	}
+
+	if err := os.WriteFile(vfsFile, []byte("audio-data"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	// Sparse 128 B stub of a 5 MB file -> false (needs auto-heal)
+	sparseMeta := `{"Size":5242880,"Rs":[{"Pos":0,"Size":128}]}`
+	if err := os.WriteFile(metaFile, []byte(sparseMeta), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if isVfsFileFullyCached(cacheDir, "dincenzo2:", "Music/Track.mp3") {
+		t.Fatal("expected false for sparse 128 B stub")
+	}
+
+	// Complete file in Rs -> true
+	fullMeta := `{"Size":5242880,"Rs":[{"Pos":0,"Size":5242880}]}`
+	if err := os.WriteFile(metaFile, []byte(fullMeta), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if !isVfsFileFullyCached(cacheDir, "dincenzo2:", "Music/Track.mp3") {
+		t.Fatal("expected true when Rs covers full Size")
+	}
+}
+
+func TestHasOfflinePinsForMount(t *testing.T) {
+	s := New(Options{CacheRoot: t.TempDir()})
+	s.offline.add(OfflinePin{
+		Path:       `M:\Music`,
+		MountPoint: `M:`,
+		Source:     "dincenzo2:/",
+		RelPath:    "Music",
+	})
+	if !s.hasOfflinePinsForMount("dincenzo2:", "M:") {
+		t.Fatal("expected hasOfflinePinsForMount to match normalized source")
+	}
+	if s.hasOfflinePinsForMount("other:", "N:") {
+		t.Fatal("expected false for unrelated mount")
+	}
+}
