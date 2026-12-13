@@ -90,6 +90,7 @@ type options struct {
 	offlinePin   string
 	offlineUnpin string
 	fastDelete   string
+	openCloud    string
 }
 
 func parseOptions(args []string) (options, error) {
@@ -103,6 +104,7 @@ func parseOptions(args []string) (options, error) {
 	fs.StringVar(&o.offlinePin, "offline-pin", "", "pin a WinFsp path for offline cache")
 	fs.StringVar(&o.offlineUnpin, "offline-unpin", "", "unpin a WinFsp path and free its cache")
 	fs.StringVar(&o.fastDelete, "fast-delete", "", "fast delete a WinFsp path on Cloud")
+	fs.StringVar(&o.openCloud, "open-cloud", "", "open a mounted Cloud file or folder in the browser")
 	// macOS passes -psn_<serial> to an app started by a quarantined first launch. It isn't one of
 	// our flags, and parsing it would make the app exit.
 	args = slices.DeleteFunc(slices.Clone(args), func(a string) bool { return strings.HasPrefix(a, "-psn_") })
@@ -362,6 +364,9 @@ func (u *ui) started() {
 		}
 	}
 	switch {
+	case u.opts.openCloud != "":
+		u.noStartup.Store(true)
+		go u.handleOpenCloud(u.opts.openCloud)
 	case u.opts.fastDelete != "":
 		u.noStartup.Store(true)
 		u.enqueueFastDelete(u.opts.fastDelete)
@@ -527,9 +532,12 @@ func (l *links) handle(raw string, handle func(string) bool) {
 
 func (u *ui) secondInstance(data application.SecondInstanceData) {
 	if action, path, ok := offlineActionFromArgs(data.Args); ok {
-		if action == "delete" {
+		switch action {
+		case "delete":
 			u.enqueueFastDelete(path)
-		} else {
+		case "open-cloud":
+			go u.handleOpenCloud(path)
+		default:
 			go u.handleOfflineAction(action == "pin", path)
 		}
 		return
@@ -560,6 +568,10 @@ func offlineActionFromArgs(args []string) (action, path string, ok bool) {
 			return "delete", args[i+1], true
 		case strings.HasPrefix(a, "--fast-delete="):
 			return "delete", strings.TrimPrefix(a, "--fast-delete="), true
+		case a == "--open-cloud" && i+1 < len(args):
+			return "open-cloud", args[i+1], true
+		case strings.HasPrefix(a, "--open-cloud="):
+			return "open-cloud", strings.TrimPrefix(a, "--open-cloud="), true
 		}
 	}
 	return "", "", false
@@ -715,6 +727,26 @@ func (u *ui) handleOfflineAction(pin bool, targetPath string) {
 		"Rclone UI — Đã chuyển Chỉ Online",
 		fmt.Sprintf("%s: đã giải phóng %s dung lượng Cache.", res.Name, formatOfflineBytes(res.Bytes)),
 	)
+}
+
+func (u *ui) handleOpenCloud(targetPath string) {
+	if u.apis == nil || u.apis.Mounts == nil {
+		return
+	}
+	url, err := u.apis.Mounts.CloudWebURL(context.Background(), targetPath)
+	if err != nil {
+		if u.log != nil {
+			u.log.Warn("open cloud url failed", "path", targetPath, "error", err)
+		}
+		u.notifier.send("Rclone UI — Không mở được link Drive", err.Error())
+		return
+	}
+	if err := u.openURL(url); err != nil {
+		if u.log != nil {
+			u.log.Warn("open cloud url in browser failed", "url", url, "error", err)
+		}
+		u.notifier.send("Rclone UI — Không mở được trình duyệt", err.Error())
+	}
 }
 
 func formatOfflineBytes(b int64) string {

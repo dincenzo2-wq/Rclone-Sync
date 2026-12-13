@@ -76,6 +76,11 @@ func registerContextMenu(exe string) error {
 				flag   string
 			}{`shell\03_FastDelete`, "Xóa nhanh trên Cloud (Nhiều luồng)", "--fast-delete"})
 		}
+		items = append(items, struct {
+			subkey string
+			label  string
+			flag   string
+		}{`shell\04_OpenDrive`, "Mở trên Google Drive", "--open-cloud"})
 		for _, it := range items {
 			itemKey, _, err := registry.CreateKey(registry.CURRENT_USER, t.keyPath+`\`+it.subkey, registry.ALL_ACCESS)
 			if err != nil {

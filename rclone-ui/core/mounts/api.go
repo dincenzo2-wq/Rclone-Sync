@@ -223,6 +223,13 @@ func (a *API) FastDelete(ctx context.Context, localPath string) (OfflineResult, 
 	})
 }
 
+// CloudWebURL resolves the direct Google Drive web URL for a file or folder inside an active mount.
+func (a *API) CloudWebURL(ctx context.Context, localPath string) (string, error) {
+	return late.Call(ctx, a.s, func(s *Service) (string, error) {
+		return s.CloudWebURL(ctx, localPath)
+	})
+}
+
 // OfflinePins returns all currently pinned offline files and folders.
 func (a *API) OfflinePins(ctx context.Context) ([]OfflinePin, error) {
 	return late.Call(ctx, a.s, func(s *Service) ([]OfflinePin, error) {
