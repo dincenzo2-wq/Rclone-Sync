@@ -68,6 +68,10 @@ func (s *Service) CloudWebURL(ctx context.Context, localPath string) (string, er
 			res, err := u.RC().Call(qctx, "operations/stat", rc.Params{
 				"fs":     statFs,
 				"remote": statRemote,
+				"opt": rc.Params{
+					"noModTime":  true,
+					"noMimeType": true,
+				},
 			})
 			if err == nil {
 				id, isDir, ok := parseStatItem(res)
@@ -92,7 +96,10 @@ func (s *Service) CloudWebURL(ctx context.Context, localPath string) (string, er
 		if err != nil {
 			return err
 		}
-		item, err := fsops.StatJSON(ctx, f, statRemote, &fsops.ListJSONOpt{})
+		item, err := fsops.StatJSON(ctx, f, statRemote, &fsops.ListJSONOpt{
+			NoModTime:  true,
+			NoMimeType: true,
+		})
 		if err != nil {
 			return err
 		}

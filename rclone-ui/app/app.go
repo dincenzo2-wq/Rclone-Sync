@@ -738,8 +738,11 @@ func (u *ui) handleOpenCloud(targetPath string) {
 		if u.log != nil {
 			u.log.Warn("open cloud url failed", "path", targetPath, "error", err)
 		}
-		u.notifier.send("Rclone UI — Không mở được link Drive", err.Error())
+		u.notifier.send("Rclone UI — Không mở được link", err.Error())
 		return
+	}
+	if u.log != nil {
+		u.log.Info("open cloud url", "path", targetPath, "url", url)
 	}
 	if err := u.openURL(url); err != nil {
 		if u.log != nil {

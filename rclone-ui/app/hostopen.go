@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/url"
 	"os"
@@ -15,6 +16,8 @@ import (
 	"github.com/rclone/rclone-ui/app/platform"
 )
 
+var errUseDefaultBrowser = errors.New("use default browser")
+
 // Under an AppImage, a browser that xdg-open starts would fail with the AppImage's libraries.
 func (u *ui) openURL(raw string) error {
 	if err := browsable(raw); err != nil {
@@ -22,6 +25,13 @@ func (u *ui) openURL(raw string) error {
 	}
 	if platform.AppDir() != "" {
 		return hostOpen(raw)
+	}
+	if err := openNativeURL(raw); err == nil {
+		return nil
+	} else if !errors.Is(err, errUseDefaultBrowser) {
+		if u.log != nil {
+			u.log.Warn("native openURL failed, falling back to browser manager", "url", raw, "error", err)
+		}
 	}
 	return u.app.Browser.OpenURL(raw)
 }
