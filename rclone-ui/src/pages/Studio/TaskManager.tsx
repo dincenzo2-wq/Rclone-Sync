@@ -251,11 +251,12 @@ export default function TaskManager({
     )
 
     // Summary counters
+    const isRunningState = (state: string) => state === 'Active' || state === 'Running'
     const uploadCount =
-        cf.active.filter((i) => i.kind === 'Upload' && i.state === 'Active').length +
-        activeRclone.filter((t) => t.operation !== 'download').length
+        cf.active.filter((i) => i.kind === 'Upload' && isRunningState(i.state)).length +
+        activeRclone.filter((t) => t.operation !== 'download' && !isDeleteOp(t.operation)).length
     const downloadCount =
-        cf.active.filter((i) => i.kind === 'Download' && i.state === 'Active').length +
+        cf.active.filter((i) => i.kind === 'Download' && isRunningState(i.state)).length +
         activeRclone.filter((t) => t.operation === 'download').length
     const issueCount =
         cf.active.filter((i) => i.state === 'Waiting' || i.state === 'Failed').length +
@@ -679,7 +680,7 @@ export default function TaskManager({
                         <div className={cn(SURFACE, 'flex flex-col divide-y divide-divider')}>
                             {filteredCfActive.map((item) => (
                                 <CloudFilesTaskRow
-                                    key={`${item.mountId}-${item.id}`}
+                                    key={`active-${item.mountId}-${item.kind}-${item.path}-${item.id}`}
                                     item={item}
                                     now={now}
                                 />
@@ -739,9 +740,9 @@ export default function TaskManager({
                         </Button>
                     </div>
                     <div className={cn(SURFACE, 'flex flex-col divide-y divide-divider')}>
-                        {filteredCfRecent.map((item) => (
+                        {filteredCfRecent.map((item, idx) => (
                             <CloudFilesTaskRow
-                                key={`recent-${item.mountId}-${item.id}`}
+                                key={`recent-${item.mountId}-${item.kind}-${item.path}-${item.time}-${idx}`}
                                 item={item}
                                 now={now}
                             />
@@ -814,7 +815,7 @@ function CloudFilesTaskRow({ item, now }: { item: Mounts.CloudFilesTransfer; now
     const isUpload = item.kind === 'Upload'
     const isWaiting = item.state === 'Waiting'
     const isFailed = item.state === 'Failed'
-    const isActive = item.state === 'Active'
+    const isActive = item.state === 'Active' || item.state === 'Running'
     const pct = isScan || isDelete ? null : progressPct(item.bytes, item.size)
     const speed = isScan || isDelete ? '' : formatSpeed(item.speed)
     const clock = formatClockTime(item.time)

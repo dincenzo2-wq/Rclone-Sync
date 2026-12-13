@@ -185,3 +185,70 @@ func TestHasOfflinePinsForMount(t *testing.T) {
 		t.Fatal("expected false for unrelated mount")
 	}
 }
+
+func TestInferTransferKind(t *testing.T) {
+	cases := []struct {
+		name        string
+		srcFs       string
+		dstFs       string
+		mountSource string
+		want        string
+	}{
+		{
+			name:        "vfs upload standard remote",
+			srcFs:       `D:\Cache\vfs\dincenzo2`,
+			dstFs:       "dincenzo2:",
+			mountSource: "dincenzo2:",
+			want:        "Upload",
+		},
+		{
+			name:        "vfs upload with overridden remote hash suffix",
+			srcFs:       `\\?\D:\MyCache\data`,
+			dstFs:       "dincenzo2{AbC12}:",
+			mountSource: "dincenzo2:",
+			want:        "Upload",
+		},
+		{
+			name:        "vfs upload with comma remote options",
+			srcFs:       `D:\MyCache`,
+			dstFs:       "dincenzo2,chunk_size=64M:",
+			mountSource: "dincenzo2:",
+			want:        "Upload",
+		},
+		{
+			name:        "vfs download nil dstFs",
+			srcFs:       "dincenzo2:",
+			dstFs:       "",
+			mountSource: "dincenzo2:",
+			want:        "Download",
+		},
+		{
+			name:        "vfs download overridden remote nil dstFs",
+			srcFs:       "dincenzo2{AbC12}:",
+			dstFs:       "",
+			mountSource: "dincenzo2:",
+			want:        "Download",
+		},
+		{
+			name:        "upload with empty srcFs and remote dstFs",
+			srcFs:       "",
+			dstFs:       "dincenzo2:",
+			mountSource: "dincenzo2:",
+			want:        "Upload",
+		},
+		{
+			name:        "upload from Windows drive path without vfs in name",
+			srcFs:       `D:\TempCache`,
+			dstFs:       "",
+			mountSource: "dincenzo2:",
+			want:        "Upload",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := inferTransferKind(tc.srcFs, tc.dstFs, tc.mountSource); got != tc.want {
+				t.Fatalf("inferTransferKind(%q, %q, %q) = %q, want %q", tc.srcFs, tc.dstFs, tc.mountSource, got, tc.want)
+			}
+		})
+	}
+}

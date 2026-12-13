@@ -808,20 +808,53 @@ func (s *Service) winfspTransfers(ctx context.Context, c *child, m Mount) CloudF
 func inferTransferKind(srcFs, dstFs, mountSource string) string {
 	remotePrefix, _, _ := strings.Cut(mountSource, ":")
 	remotePrefix = strings.ToLower(strings.TrimSpace(remotePrefix))
-	dstLower := strings.ToLower(dstFs)
-	srcLower := strings.ToLower(srcFs)
+	dstTrim := strings.TrimSpace(dstFs)
+	srcTrim := strings.TrimSpace(srcFs)
+	dstLower := strings.ToLower(dstTrim)
+	srcLower := strings.ToLower(srcTrim)
+
+	// In rclone VFS mounts:
+	// - Downloads (vfscache/downloaders & vfs/read) call NewTransfer(srcObj, nil), so dstFs is empty.
+	// - Uploads (vfscache/item Copy & vfs/write Rcat) pass the remote fs as dstFs, so dstFs is non-empty.
 	if remotePrefix != "" {
-		if strings.HasPrefix(dstLower, remotePrefix+":") || strings.Contains(dstLower, remotePrefix+":") {
+		if matchesRemotePrefix(dstLower, remotePrefix) {
 			return "Upload"
 		}
-		if strings.HasPrefix(srcLower, remotePrefix+":") || strings.Contains(srcLower, remotePrefix+":") {
+		if matchesRemotePrefix(srcLower, remotePrefix) {
 			return "Download"
 		}
 	}
-	if strings.Contains(srcLower, "local") || strings.Contains(srcLower, "vfs") {
+	if dstLower != "" && !isLocalFsPath(dstLower) {
+		return "Upload"
+	}
+	if srcLower != "" && isLocalFsPath(srcLower) {
 		return "Upload"
 	}
 	return "Download"
+}
+
+func matchesRemotePrefix(fsLower, remotePrefix string) bool {
+	if fsLower == "" || remotePrefix == "" {
+		return false
+	}
+	return strings.HasPrefix(fsLower, remotePrefix+":") ||
+		strings.HasPrefix(fsLower, remotePrefix+"{") ||
+		strings.HasPrefix(fsLower, remotePrefix+",")
+}
+
+func isLocalFsPath(fsLower string) bool {
+	if strings.Contains(fsLower, "local") || strings.Contains(fsLower, "vfs") {
+		return true
+	}
+	// Windows extended path (\\?\C:\...) or drive path (C:\... or C:/...)
+	if strings.HasPrefix(fsLower, `\\?\`) || strings.HasPrefix(fsLower, `\\.\`) {
+		return true
+	}
+	if len(fsLower) >= 3 && fsLower[0] >= 'a' && fsLower[0] <= 'z' && fsLower[1] == ':' && (fsLower[2] == '\\' || fsLower[2] == '/') {
+		return true
+	}
+	// Unix absolute path
+	return strings.HasPrefix(fsLower, "/")
 }
 
 // Stop stops a mount. It reads the upload queue and sends the child SIGTERM, so rclone
