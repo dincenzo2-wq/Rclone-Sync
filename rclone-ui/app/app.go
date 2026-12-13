@@ -738,7 +738,7 @@ func (u *ui) handleOpenCloud(targetPath string) {
 		if u.log != nil {
 			u.log.Warn("open cloud url failed", "path", targetPath, "error", err)
 		}
-		u.notifier.send("Rclone UI — Không mở được link", err.Error())
+		interaction.Message(interaction.Error, "Mở link", err.Error())
 		return
 	}
 	if u.log != nil {
@@ -748,7 +748,7 @@ func (u *ui) handleOpenCloud(targetPath string) {
 		if u.log != nil {
 			u.log.Warn("open cloud url in browser failed", "url", url, "error", err)
 		}
-		u.notifier.send("Rclone UI — Không mở được trình duyệt", err.Error())
+		interaction.Message(interaction.Error, "Mở link", fmt.Sprintf("Không mở được trình duyệt:\n%v\n\nLink: %s", err, url))
 	}
 }
 
