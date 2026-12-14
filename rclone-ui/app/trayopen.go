@@ -3,32 +3,12 @@ package app
 import (
 	"context"
 	"encoding/json"
-	"runtime"
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/rclone/rclone-ui/app/interaction"
-	"github.com/rclone/rclone-ui/app/launcher"
-	"github.com/rclone/rclone-ui/core/i18n"
 )
 
-const openShortcutAck = "openShortcut"
-
-func (u *ui) trayOpen(ctx context.Context) {
-	if !u.acknowledged(ctx, openShortcutAck) {
-		shortcut := u.settings().General.LauncherShortcut
-		if shortcut == "" {
-			shortcut = launcher.DefaultShortcut
-		}
-		interaction.Show(interaction.Dialog{
-			Kind:    interaction.Info,
-			Title:   i18n.T("Did you know?"),
-			Message: i18n.T("You can also open the Launcher using the shortcut %s.", shortcutLabel(shortcut, runtime.GOOS)),
-			OK:      i18n.T("Good to know"),
-		})
-		u.acknowledge(ctx, openShortcutAck)
-	}
+func (u *ui) trayOpen(_ context.Context) {
 	if err := u.windows.Open("/studio"); err != nil {
 		u.launcher.Show()
 	}

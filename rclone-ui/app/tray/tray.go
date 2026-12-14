@@ -137,8 +137,14 @@ func New(app *application.App, actions Actions, linuxMint bool) *Tray {
 		// Both clicks open the menu, which is Wails' default on macOS when there is no click
 		// handler.
 	case "windows":
-		// Wails opens the menu on a right click by default.
-		t.st.OnClick(t.st.OpenMenu)
+		// Wails opens the menu on a right click by default; left click opens the main app directly.
+		t.st.OnClick(func() {
+			if actions.Open != nil {
+				actions.Open()
+				return
+			}
+			actions.ShowLauncher()
+		})
 	default:
 		t.st.OnClick(func() { actions.ShowLauncher() })
 	}
