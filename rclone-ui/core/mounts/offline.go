@@ -259,6 +259,7 @@ func (s *Service) refreshPinnedOffline() {
 	if len(pins) == 0 {
 		return
 	}
+	syncedMounts := make(map[string]bool)
 	for _, pin := range pins {
 		select {
 		case <-s.offline.stopCh:
@@ -268,6 +269,10 @@ func (s *Service) refreshPinnedOffline() {
 		c, _ := s.findWinFspMountForPath(pin.Path)
 		if c == nil {
 			continue
+		}
+		if !syncedMounts[c.ID] {
+			syncedMounts[c.ID] = true
+			s.syncOfflineCacheMaxSize(context.Background(), c, 0)
 		}
 		_, own := s.reg.View(c)
 		keepAliveOrHealPinnedPath(pin.Path, own.folder, c.Source, own.mountPoint, s.offline.stopCh)
@@ -285,7 +290,7 @@ func (s *Service) OfflinePins() []OfflinePin {
 
 // PinOffline pins localPath (file or directory inside an active WinFsp mount)
 // and preloads all its files into the mount's VFS cache so they stay available
-// offline permanently (exempt from vfs_cache_max_age eviction).
+// offline permanently (exempt from vfs_cache_max_age and vfs_cache_max_size eviction).
 func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResult, error) {
 	cleaned := cleanLocalPath(localPath)
 	if cleaned == "" {
@@ -300,6 +305,7 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 		return OfflineResult{}, fmt.Errorf("Không thể đọc đường dẫn: %w", err)
 	}
 
+	expectedBytes := estimatePathBytes(cleaned, info)
 	name := displayBaseName(cleaned)
 	pin := OfflinePin{
 		Path:       cleaned,
@@ -307,18 +313,23 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 		MountPoint: c.Own.mountPoint,
 		Source:     c.Source,
 		RelPath:    rel,
+		Bytes:      expectedBytes,
 		State:      "downloading",
 		PinnedAt:   s.o.Now(),
 	}
 	if s.offline != nil {
 		s.offline.add(pin)
 	}
+	// Expand rclone's live vfs_cache_max_size BEFORE streaming so large pinned folders
+	// (e.g. 60 GB Fly Cam on a 50 GB online cache setting) are never evicted mid-download.
+	s.syncOfflineCacheMaxSize(ctx, c, expectedBytes)
 
 	files, totalBytes, err := preloadPath(ctx, cleaned, info.IsDir())
 	if err != nil {
 		if s.offline != nil {
 			s.offline.remove(cleaned)
 		}
+		s.syncOfflineCacheMaxSize(context.Background(), c, 0)
 		return OfflineResult{}, err
 	}
 	pin.Files = files
@@ -327,6 +338,7 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 	if s.offline != nil {
 		s.offline.add(pin)
 	}
+	s.syncOfflineCacheMaxSize(ctx, c, 0)
 	return OfflineResult{
 		Path:   cleaned,
 		Name:   name,
@@ -355,6 +367,7 @@ func (s *Service) UnpinOffline(ctx context.Context, localPath string) (OfflineRe
 	}
 
 	files, freedBytes := purgeVfsCachePath(c.Own.folder, c.Source, rel)
+	s.syncOfflineCacheMaxSize(ctx, c, 0)
 	return OfflineResult{
 		Path:   cleaned,
 		Name:   displayBaseName(cleaned),

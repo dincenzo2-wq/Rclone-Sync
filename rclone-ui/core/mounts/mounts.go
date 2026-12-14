@@ -253,6 +253,7 @@ func (s *Service) start(ctx context.Context, a operations.MountArgs, so startOpt
 		}
 		s.preservePinnedCacheBeforeMount(m.CacheDir, a.Source, c.Own.mountPoint)
 		s.guardStaleDirtyCacheBeforeMount(ctx, m.CacheDir, a.Source)
+		m = s.adjustMountForOfflinePins(m, a, c.Own.mountPoint)
 	}
 	raw, err := json.Marshal(meta{Args: a, Automount: so.automount})
 	if err != nil {
