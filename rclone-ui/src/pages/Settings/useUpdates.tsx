@@ -68,13 +68,20 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
     useEffect(
         () =>
             updater.onState((state) => {
-                startTransition(() =>
+                startTransition(() => {
                     setFlowState(
                         state.phase === 'downloading' || state.phase === 'installing'
                             ? { phase: state.phase, done: state.done, total: state.total }
                             : null
                     )
-                )
+                    if (state.phase === 'idle' && state.version) {
+                        setFound({
+                            kind: 'release',
+                            version: state.version,
+                            page: `https://github.com/dincenzo2-wq/Rclone-Sync/releases/tag/v${state.version}`,
+                        })
+                    }
+                })
             }),
         []
     )

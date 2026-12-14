@@ -11,6 +11,7 @@ import (
 	"github.com/rclone/rclone-ui/core/errs"
 	"github.com/rclone/rclone-ui/core/i18n"
 	"github.com/rclone/rclone-ui/core/notifications"
+	"github.com/rclone/rclone-ui/core/version"
 )
 
 type UpdateRequest struct {
@@ -121,11 +122,13 @@ func (f *updateFlow) check(ctx context.Context, req UpdateRequest) (*offer, erro
 		f.state(UpdateState{Phase: "error", Error: i18n.Localize(err)})
 		return nil, err
 	}
-	f.state(UpdateState{Phase: "idle"})
 	var o *offer
+	var availableVersion string
 	if rel := releaseFor(found, req.Version); rel != nil {
 		o = &offer{rel: rel, eng: eng, found: found}
+		availableVersion = rel.Version
 	}
+	f.state(UpdateState{Phase: "idle", Version: availableVersion})
 	if req != (UpdateRequest{}) {
 		return o, nil
 	}
@@ -137,6 +140,13 @@ func (f *updateFlow) check(ctx context.Context, req UpdateRequest) (*offer, erro
 		f.report(o.rel)
 	}
 	return o, nil
+}
+
+func (f *updateFlow) currentVersion() string {
+	if f.engine.CurrentVersion != "" {
+		return f.engine.CurrentVersion
+	}
+	return version.App
 }
 
 func (f *updateFlow) report(rel *UpdateRelease) {
@@ -163,7 +173,10 @@ func (f *updateFlow) report(rel *UpdateRelease) {
 	f.mu.Unlock()
 }
 
-const autoCheckInterval = 15 * time.Minute
+const (
+	autoCheckInterval   = 30 * time.Second
+	betaCheckEveryTicks = 10 // 5 minutes for beta channel (uses GitHub API 60/hr limit)
+)
 
 func (f *updateFlow) startUp() {
 	f.startOnce.Do(func() {
@@ -178,11 +191,29 @@ func (f *updateFlow) watchUpdates(ctx context.Context) {
 	}
 	ticker := time.NewTicker(autoCheckInterval)
 	defer ticker.Stop()
+	var (
+		lastCheckedTag string
+		ticks          int
+	)
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
+			ticks++
+			ch := f.channel(UpdateRequest{})
+			if ch == update.Stable && f.engine.FeedURL == "" {
+				tag, err := update.LatestStableVersion(ctx, f.engine.HTTPClient, "")
+				if err != nil {
+					continue
+				}
+				if update.CompareVersions(tag, f.currentVersion()) <= 0 || tag == lastCheckedTag {
+					continue
+				}
+			} else if f.engine.FeedURL == "" && ticks%betaCheckEveryTicks != 0 {
+				continue
+			}
+
 			o, err := f.check(ctx, UpdateRequest{})
 			if err != nil {
 				continue
@@ -191,6 +222,7 @@ func (f *updateFlow) watchUpdates(ctx context.Context) {
 			if rel == nil {
 				continue
 			}
+			lastCheckedTag = rel.Version
 			if !rel.Required && rel.Version == f.u.settings().Updates.SkippedVersion {
 				continue
 			}

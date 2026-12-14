@@ -136,8 +136,9 @@ export default function Studio() {
     )
     const { transfers: cfTransfers } = useCloudFilesTransfers(hasRunningMounts)
 
-    // In-app update indicator: checks silently on load and every 5 minutes so the
-    // user sees a 1-click "Cập nhật vX.Y.Z" button right on the Studio sidebar.
+    // In-app update indicator: reacts immediately to backend update detection,
+    // window focus, and a lightweight 60-second fallback check so the 1-click
+    // "Cập nhật vX.Y.Z" button appears right away once a release is published.
     const [availableUpdate, setAvailableUpdate] = useState<{
         version: string
         page: string
@@ -147,6 +148,24 @@ export default function Studio() {
     const [updatePct, setUpdatePct] = useState<number | null>(null)
 
     useEffect(() => {
+        let cancelled = false
+        let lastCheckAt = 0
+        const runCheck = async (force = false) => {
+            const now = Date.now()
+            if (!force && now - lastCheckAt < 25_000) return
+            lastCheckAt = now
+            try {
+                const avail = await updater.available()
+                if (!avail?.ok && !avail?.manual) return
+                const rel = await updater.check()
+                if (cancelled) return
+                setAvailableUpdate(
+                    rel ? { version: rel.version, page: rel.page, manual: !!avail.manual } : null
+                )
+            } catch {
+                // Silent on background check
+            }
+        }
         const off = updater.onState((st) => {
             if (st.phase === 'downloading') {
                 const pct =
@@ -161,27 +180,33 @@ export default function Studio() {
             } else {
                 setUpdatePct(null)
                 setUpdatePhase(null)
+                if (st.phase === 'idle' && st.version) {
+                    setAvailableUpdate((prev) =>
+                        prev?.version === st.version
+                            ? prev
+                            : {
+                                  version: st.version,
+                                  page: `https://github.com/dincenzo2-wq/Rclone-Sync/releases/tag/v${st.version}`,
+                                  manual: prev?.manual ?? false,
+                              }
+                    )
+                }
             }
         })
-        let cancelled = false
-        const runCheck = async () => {
-            try {
-                const avail = await updater.available()
-                if (!avail?.ok && !avail?.manual) return
-                const rel = await updater.check()
-                if (cancelled) return
-                setAvailableUpdate(
-                    rel ? { version: rel.version, page: rel.page, manual: !!avail.manual } : null
-                )
-            } catch {
-                // Silent on background check
+        const onFocus = () => {
+            if (document.visibilityState === 'visible') {
+                void runCheck(false)
             }
         }
-        runCheck()
-        const timer = window.setInterval(runCheck, 5 * 60 * 1000)
+        void runCheck(true)
+        const timer = window.setInterval(() => void runCheck(true), 60 * 1000)
+        window.addEventListener('focus', onFocus)
+        document.addEventListener('visibilitychange', onFocus)
         return () => {
             cancelled = true
             window.clearInterval(timer)
+            window.removeEventListener('focus', onFocus)
+            document.removeEventListener('visibilitychange', onFocus)
             off()
         }
     }, [])
