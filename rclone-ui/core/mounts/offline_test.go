@@ -252,3 +252,44 @@ func TestInferTransferKind(t *testing.T) {
 		})
 	}
 }
+
+func TestRecentStoreKeepsUploadsDespiteManyDownloads(t *testing.T) {
+	s := newRecentStore(t.TempDir())
+	s.record([]CloudFilesTransfer{
+		{
+			MountID: "m1",
+			Kind:    "Upload",
+			Path:    "Z-Station_Studio/sfx-settings-sync.json",
+			State:   "Completed",
+			Time:    "2026-12-14T03:00:00Z",
+		},
+	})
+	var downloads []CloudFilesTransfer
+	for i := 0; i < 65; i++ {
+		downloads = append(downloads, CloudFilesTransfer{
+			MountID: "m1",
+			Kind:    "Download",
+			Path:    filepath.ToSlash(filepath.Join("Music", "Song", time.Duration(i).String()+".mp3")),
+			State:   "Completed",
+			Time:    time.Date(2026, 12, 14, 3, 1, i, 0, time.UTC).Format(time.RFC3339),
+		})
+	}
+	s.record(downloads)
+
+	got := s.list()
+	uploads, dls := 0, 0
+	for _, it := range got {
+		switch it.Kind {
+		case "Upload":
+			uploads++
+		case "Download":
+			dls++
+		}
+	}
+	if uploads != 1 {
+		t.Fatalf("expected upload preserved despite 65 downloads, got %d uploads", uploads)
+	}
+	if dls != maxRecentPerKind {
+		t.Fatalf("expected downloads capped at %d, got %d", maxRecentPerKind, dls)
+	}
+}

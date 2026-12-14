@@ -10,9 +10,29 @@ import (
 )
 
 const (
-	recentStoreFile = "mount-recent.json"
-	maxRecentItems  = 50
+	recentStoreFile  = "mount-recent.json"
+	maxRecentPerKind = 50
 )
+
+func capRecentPerKind(items []CloudFilesTransfer, perKind int) []CloudFilesTransfer {
+	if len(items) == 0 || perKind <= 0 {
+		return items
+	}
+	counts := make(map[string]int, 3)
+	out := make([]CloudFilesTransfer, 0, min(len(items), perKind*3))
+	for _, it := range items {
+		k := it.Kind
+		if k == "" {
+			k = "Download"
+		}
+		if counts[k] >= perKind {
+			continue
+		}
+		counts[k]++
+		out = append(out, it)
+	}
+	return out
+}
 
 type recentStore struct {
 	mu    sync.Mutex
@@ -81,9 +101,7 @@ func (s *recentStore) sortAndCapLocked() {
 	slices.SortFunc(s.items, func(a, b CloudFilesTransfer) int {
 		return strings.Compare(b.Time, a.Time)
 	})
-	if len(s.items) > maxRecentItems {
-		s.items = s.items[:maxRecentItems]
-	}
+	s.items = capRecentPerKind(s.items, maxRecentPerKind)
 	s.seen = make(map[string]struct{}, len(s.items))
 	for _, it := range s.items {
 		s.seen[recentKey(it)] = struct{}{}

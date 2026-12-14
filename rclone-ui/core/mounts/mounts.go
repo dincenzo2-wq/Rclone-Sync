@@ -632,9 +632,7 @@ func (s *Service) CloudFilesTransfers(ctx context.Context) CloudFilesTransfers {
 	slices.SortFunc(out.Recent, func(a, b CloudFilesTransfer) int {
 		return strings.Compare(b.Time, a.Time)
 	})
-	if len(out.Recent) > 50 {
-		out.Recent = out.Recent[:50]
-	}
+	out.Recent = capRecentPerKind(out.Recent, maxRecentPerKind)
 	return out
 }
 
@@ -770,8 +768,8 @@ func (s *Service) winfspTransfers(ctx context.Context, c *child, m Mount) CloudF
 
 	// 3. Recently completed uploads & downloads from rclone core/transferred
 	if done, err := rc.CoreTransferred(ctx); err == nil {
-		// rclone returns oldest first; iterate newest first and cap to 30 per mount
-		for i := len(done) - 1; i >= 0 && len(out.Recent) < 30; i-- {
+		// rclone returns oldest first (up to 100 items); iterate newest first
+		for i := len(done) - 1; i >= 0; i-- {
 			d := done[i]
 			if d.Name == "" || d.What == "checking" {
 				continue
