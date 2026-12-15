@@ -118,11 +118,6 @@ msgstr "已将 {address} 复制到剪贴板"
 msgid "{attention, plural, one {# needs you.} other {# need you.}}"
 msgstr "{attention, plural, other {# 个需要你处理。}}"
 
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "{backend} options"
-msgstr "{backend} 选项"
-
 #: src/pages/History/describe.ts
 msgid "{checking, plural, one {Checking # file} other {Checking # files}}"
 msgstr "{checking, plural, other {正在检查 # 个文件}}"
@@ -150,26 +145,6 @@ msgstr "{column}。激活可按升序排列。"
 #: src/components/schedule/form.ts
 msgid "{count, plural, one {{list} is for a single run, so the schedule leaves it off.} other {{list} are for a single run, so the schedule leaves them off.}}"
 msgstr "{count, plural, other {{list}仅适用于单次运行，定时任务中不会启用。}}"
-
-#. How many remotes can’t connect to their storage: "2 can’t connect".
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "{count, plural, one {{n} can’t connect} other {{n} can’t connect}}"
-msgstr "{count, plural, other {{n} 个无法连接}}"
-
-#. How many remotes are being checked now: "4 checking".
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "{count, plural, one {{n} checking} other {{n} checking}}"
-msgstr "{count, plural, other {{n} 个正在检查}}"
-
-#. How many remotes are connected: "3 connected".
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "{count, plural, one {{n} connected} other {{n} connected}}"
-msgstr "{count, plural, other {{n} 个已连接}}"
-
-#. How many remotes gave no answer when they were checked: "1 no answer".
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "{count, plural, one {{n} no answer} other {{n} no answer}}"
-msgstr "{count, plural, other {{n} 个无响应}}"
 
 #: src/components/MetadataMapper.tsx
 msgid "{count, plural, one {{remote} will not write this field as it is set up now:} other {{remote} will not write these fields as it is set up now:}}"
@@ -527,20 +502,10 @@ msgstr "{reason}\n"
 "\n"
 "在这台电脑上设置好后，再重新挂载。"
 
-#. A remote and how much it stores: "gdrive 12 GB".
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "{remote} {size}"
-msgstr "{remote} {size}"
-
 #. The last item of a list of website names, for the ones not named: "Instagram, TikTok, and 2 more".
 #: src/pages/downloadSites.ts
 msgid "{rest, plural, one {# more} other {# more}}"
 msgstr "{rest, plural, other {其他 # 个网站}}"
-
-#. After a list of remotes with their sizes: the remotes that are not listed.
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "{rest, plural, one {and # more} other {and # more}}"
-msgstr "{rest, plural, other {还有 # 个}}"
 
 #: src/components/operation/landings.ts
 msgid "{rest, plural, one {Lands in {place} as {first}, {second}, {third} and # more} other {Lands in {place} as {first}, {second}, {third} and # more}}"
@@ -569,10 +534,6 @@ msgstr "{selected, plural, other {已选择 # 项}}"
 #: src/pages/History/TransferDetails.tsx
 msgid "{shown, plural, one {The last # of {total}.} other {The last # of {total}.}}"
 msgstr "{shown, plural, other {仅显示 {total} 个中最近的 # 个。}}"
-
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "{silent, plural, one {# remote doesn’t report its size} other {# remotes don’t report their size}}"
-msgstr "{silent, plural, other {# 个远程存储未报告用量}}"
 
 #. The suggested filename for a downloaded page: the site, the date and the time, as in "example 11-10-26 at 3.04.05 PM".
 #: src/pages/downloadFilename.ts
@@ -685,21 +646,6 @@ msgstr "<0>{selectedWords}</0><1>共 {summary}</1>"
 msgid "<0>{subject}:</0> {error}"
 msgstr "<0>{subject}：</0>{error}"
 
-#. How much a remote stores, at the two ends of a line: "1.2 GB" and "of 15 GB".
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "<0>{used}</0><1>of {total}</1>"
-msgstr "<0>{used}</0><1>共 {total}</1>"
-
-#. How much a remote stores, on two lines: "12 GB" and "used, no size limit given".
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "<0>{used}</0><1>used, no size limit given</1>"
-msgstr "<0>{used}</0><1>已用，未提供容量上限</1>"
-
-#. How much all the remotes store together: "640 GB used".
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "<0>{usedSize}</0> <1>used</1>"
-msgstr "<1>已用</1> <0>{usedSize}</0>"
-
 #. The App Store badge: a small line over the store's name.
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "<0>Download on the</0><1>App Store</1>"
@@ -803,10 +749,6 @@ msgstr "数据以这个随机 ID 发送。关闭共享后会丢弃它，再次�
 #: src/pages/Guides/guides.ts
 msgid "A remote can have several automounts, each with its own folder and mount point."
 msgstr "一个远程存储可以有多个自动挂载，每个都有自己的文件夹和挂载点。"
-
-#: src/pages/Remotes/index.tsx
-msgid "A remote is storage you connect once: a cloud drive, a bucket or a server. Then you browse, copy, sync and mount it from here."
-msgstr "远程存储是只需连接一次的存储空间：云盘、存储桶或服务器。之后就可以在这里浏览、复制、同步和挂载它。"
 
 #: src/pages/Guides/guides.ts
 msgid "A remote is storage you connect once: Google Drive, Dropbox, OneDrive, an S3 bucket, an SFTP server and more than seventy others."
@@ -1048,11 +990,6 @@ msgctxt "search panel of the text viewer"
 msgid "all"
 msgstr "全部"
 
-#. Tab: shows every remote. A count follows.
-#: src/pages/Remotes/index.tsx
-msgid "All"
-msgstr "全部"
-
 #. Every transfer.
 #: src/pages/History/shown.ts
 msgctxt "History tab"
@@ -1088,11 +1025,6 @@ msgstr "全部指南"
 #: src/pages/Schedules/status.ts
 msgid "All paused."
 msgstr "全部已暂停。"
-
-#. The space left on a remote that is nearly full.
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "Almost full, {free} free"
-msgstr "快满了，剩余 {free}"
 
 #: src/components/navigator/selection.ts
 msgid "Already selected"
@@ -1441,10 +1373,6 @@ msgstr "浏览文件"
 msgid "Browse for folder"
 msgstr "浏览文件夹"
 
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "Browse in Commander"
-msgstr "在文件管理器中浏览"
-
 #: src/pages/Guides/guides.ts
 msgid "Browse with Commander"
 msgstr "用文件管理器浏览"
@@ -1467,11 +1395,6 @@ msgstr "缓存"
 msgid "Caching and buffering on this computer"
 msgstr "这台电脑上的缓存和缓冲"
 
-#. State of a remote.
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "Can’t connect"
-msgstr "无法连接"
-
 #: lib/mounts.ts
 #: lib/shell/index.ts
 #: src/components/DialogHost.tsx
@@ -1489,7 +1412,6 @@ msgstr "无法连接"
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
 #: src/pages/Notifications/SmtpDrawer.tsx
 #: src/pages/Remotes/Config/ConfigPanel.tsx
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
 #: src/pages/Schedules/index.tsx
 #: src/pages/Settings/ProxyRows.tsx
 #: src/pages/Templates/index.tsx
@@ -1581,10 +1503,6 @@ msgstr "聊天 ID"
 msgid "Check again"
 msgstr "重新检查"
 
-#: src/pages/Remotes/index.tsx
-msgid "Check every remote again"
-msgstr "重新检查所有远程存储"
-
 #: src/pages/Settings/useUpdates.tsx
 msgid "Check for updates"
 msgstr "检查更新"
@@ -1602,11 +1520,9 @@ msgctxt "files"
 msgid "Checked"
 msgstr "已检查"
 
-#. State of a remote: it is being checked.
 #. The files that are being compared now.
 #: src/pages/History/TransferDetails.tsx
 #: src/pages/MobileRemoteControl/index.tsx
-#: src/pages/Remotes/RemoteCard.tsx
 msgid "Checking"
 msgstr "正在检查"
 
@@ -1652,10 +1568,6 @@ msgstr "选择操作"
 #: src/pages/Automounts/index.tsx
 msgid "Choose where it shows up on this computer."
 msgstr "选择它在这台电脑上的显示位置。"
-
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Choosing another type clears the options filled in below."
-msgstr "选择其他类型会清空下方已填写的选项。"
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Claude Code and the other apps that connect by the address send it with each request. Keep it private."
@@ -1710,7 +1622,6 @@ msgstr "关闭"
 #: src/components/operation/CommandModal.tsx
 #: src/components/operation/useOperationSubmission.tsx
 #: src/pages/Remotes/Config/ConfigDrawer.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
 #: src/pages/Templates/index.tsx
 msgid "Close"
 msgstr "关闭"
@@ -1803,7 +1714,6 @@ msgid "Config Encryption"
 msgstr "配置加密"
 
 #: src/pages/Remotes/Config/ConfigDrawer.tsx
-#: src/pages/Remotes/index.tsx
 msgid "Config file"
 msgstr "配置文件"
 
@@ -1848,11 +1758,6 @@ msgstr "连接手机"
 #: src/pages/Guides/guides.ts
 msgid "Connect your storage"
 msgstr "连接你的存储"
-
-#. State of a remote.
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "Connected"
-msgstr "已连接"
 
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
 msgid "Connection"
@@ -2037,10 +1942,6 @@ msgstr "可以定时的操作有复制、移动、同步、双向同步、删除
 msgid "Could not complete the operation"
 msgstr "无法完成操作"
 
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Could not create remote"
-msgstr "无法创建远程存储"
-
 #: src/pages/Remotes/index.tsx
 msgid "Could not delete remote"
 msgstr "无法删除远程存储"
@@ -2068,10 +1969,6 @@ msgstr "无法保存配置"
 #: src/pages/History/TransferDetails.tsx
 msgid "Could not stop the transfer"
 msgstr "无法停止传输"
-
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Could not update remote"
-msgstr "无法更新远程存储"
 
 #: src/pages/Remotes/index.tsx
 msgid "Couldn't check the remotes"
@@ -2104,10 +2001,6 @@ msgstr "无法加载挂载列表"
 #: src/pages/Notifications/index.tsx
 msgid "Couldn't load the notifications"
 msgstr "无法加载通知"
-
-#: src/pages/Remotes/index.tsx
-msgid "Couldn't load the remotes"
-msgstr "无法加载远程存储"
 
 #: src/components/list/ListWindow.tsx
 msgid "Couldn't load the schedules"
@@ -2175,10 +2068,6 @@ msgstr "创建监视器"
 msgid "Create folder failed"
 msgstr "无法创建文件夹"
 
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Create remote"
-msgstr "创建远程存储"
-
 #: src/components/schedule/ScheduleDrawer.tsx
 msgid "Create schedule"
 msgstr "创建定时任务"
@@ -2190,10 +2079,6 @@ msgstr "创建监视器"
 #: src/pages/Schedules/index.tsx
 msgid "Created {copyName}"
 msgstr "已创建“{copyName}”"
-
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Creating…"
-msgstr "正在创建…"
 
 #: src/pages/Notifications/SmtpDrawer.tsx
 msgid "Credentials"
@@ -2245,7 +2130,6 @@ msgstr "删除"
 #. Button: deletes the file or folder.
 #. Button: deletes the notification.
 #. Button: deletes the picked templates.
-#. Menu item: deletes the remote, after a question.
 #. The name of the operation, as a title.
 #: src/components/navigator/DiskUsageDrawer.tsx
 #: src/components/navigator/useEntryActions.ts
@@ -2254,7 +2138,6 @@ msgstr "删除"
 #: src/pages/Automounts/index.tsx
 #: src/pages/Delete.tsx
 #: src/pages/Notifications/TargetRow.tsx
-#: src/pages/Remotes/RemoteCard.tsx
 #: src/pages/Schedules/ScheduleRow.tsx
 #: src/pages/Templates/index.tsx
 #: src/pages/Watchers/WatcherRow.tsx
@@ -2690,6 +2573,10 @@ msgstr "试运行"
 msgid "Dry run first"
 msgstr "先试运行"
 
+#: src/routes.ts
+msgid "Đường dẫn Cloud"
+msgstr ""
+
 #. Button: makes a copy of the template or the schedule.
 #: src/pages/Schedules/ScheduleRow.tsx
 #: src/pages/Templates/TemplateDrawer.tsx
@@ -2781,10 +2668,8 @@ msgstr "两侧会分别建议各自服务支持的字段。有些服务需要先
 msgid "Each time Rclone UI starts, it mounts there."
 msgstr "每次 Rclone UI 启动时，都会挂载到那里。"
 
-#. Menu item: opens the item (a remote, a schedule…) to change it.
 #: src/pages/Automounts/AutomountRow.tsx
 #: src/pages/Notifications/TargetRow.tsx
-#: src/pages/Remotes/RemoteCard.tsx
 #: src/pages/Schedules/ScheduleRow.tsx
 #: src/pages/Watchers/WatcherRow.tsx
 msgid "Edit"
@@ -2797,10 +2682,6 @@ msgstr "编辑"
 #: src/pages/Watchers/WatcherRow.tsx
 msgid "Edit {name}"
 msgstr "编辑“{name}”"
-
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Edit {remoteName}"
-msgstr "编辑 {remoteName}"
 
 #: src/pages/Automounts/AutomountDrawer.tsx
 msgid "Edit automount"
@@ -3353,10 +3234,6 @@ msgstr "目标中的同名文件会被替换。"
 msgid "Fill in **Source** and **Destination**. Type a path, or press the folder button next to the field to pick one."
 msgstr "填写**源**和**目标**。可以直接输入路径，也可以点击输入框旁的文件夹按钮来选择。"
 
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Fill in what it asks for, then create it. You connect it once."
-msgstr "填写所需信息后即可创建，只需连接一次。"
-
 #: src/pages/Guides/guides.ts
 msgid "Fill in what the type asks for, then press **Create remote**. For a service you sign in to, your browser opens: sign in there, and the remote is ready."
 msgstr "填写该类型需要的信息，然后点击**创建远程存储**。如果服务需要登录，浏览器会自动打开：在那里登录后，远程存储就准备好了。"
@@ -3657,12 +3534,6 @@ msgstr "来自模板库"
 #: src/pages/Mount/CacheMode.tsx
 msgid "Full"
 msgstr "完整"
-
-#. A remote with no space left.
-#: src/pages/Remotes/RemoteCard.tsx
-msgctxt "storage"
-msgid "Full"
-msgstr "已满"
 
 #: src/pages/Guides/guides.ts
 msgid "gallery"
@@ -4046,10 +3917,6 @@ msgstr "项目不能拖放到自身上"
 msgid "Its contents land straight in {path}"
 msgstr "其中的内容会直接放入 {path}"
 
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Its settings couldn’t be read."
-msgstr "无法读取它的设置。"
-
 #: src/pages/Guides/guides.ts
 msgid "jobs"
 msgstr "任务"
@@ -4306,10 +4173,6 @@ msgstr "正在加载"
 msgid "Loading preview…"
 msgstr "正在加载预览"
 
-#: src/pages/Remotes/index.tsx
-msgid "Loading the remotes"
-msgstr "正在加载远程存储"
-
 #. The place in a path bar that stands for this computer.
 #. Where a file is: on this computer, not on a remote.
 #. Where a file is: on this computer.
@@ -4528,26 +4391,15 @@ msgstr "“{name}”的更多选项"
 msgid "More for {source}"
 msgstr "{source} 的更多选项"
 
-#. A button that shows a backend's advanced options. A count follows.
-#: src/pages/Remotes/RemoteFields.tsx
-msgid "More options"
-msgstr "更多选项"
-
 #: src/pages/Mount/CacheMode.tsx
 msgid "Most apps can open files, but not save them."
 msgstr "大多数应用可以打开文件，但无法保存。"
-
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Most can stay as they are. Sign-ins open in your browser when you create the remote."
-msgstr "大多数选项保持默认即可。如需登录，创建远程存储时会在浏览器中打开登录页面。"
 
 #: src/pages/Guides/index.tsx
 msgid "Most things start in the launcher. Press [[shortcut]] in any app and type what you want to do, or click the launcher above to open it."
 msgstr "大多数操作都从启动器开始。在任意应用中按 [[shortcut]]，输入你想做的事；也可以点击上方的启动器打开它。"
 
-#. Button: opens the Mount window with the remote's root as the source.
 #: src/components/navigator/FilePanel.tsx
-#: src/pages/Remotes/RemoteCard.tsx
 #: src/routes.ts
 msgid "Mount"
 msgstr "挂载"
@@ -4728,16 +4580,12 @@ msgid "My template"
 msgstr "我的模板"
 
 #. A field for the template's name.
-#. Label of a remote's name.
-#. Label of a remote's name.
 #. The name of a file.
 #: src/components/navigator/DiskUsageDrawer.tsx
 #: src/components/navigator/FilePanel.tsx
 #: src/components/schedule/ScheduleDrawer.tsx
 #: src/pages/Commander/introScenes.tsx
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
 #: src/pages/Templates/TemplateDrawer.tsx
 #: src/pages/Watchers/WatcherDrawer.tsx
 msgid "Name"
@@ -4759,16 +4607,10 @@ msgstr "起个名字，然后选择**时间**：每小时、每天、每个工�
 msgid "Name it, and pick **Folder A** and **Folder B**. Either can be on this computer or on a remote."
 msgstr "起个名字，然后选择**文件夹 A** 和**文件夹 B**。它们都可以在这台电脑上，也可以在远程存储中。"
 
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Name it, pick what kind of storage it is, then fill in what that provider asks for."
-msgstr "起个名字，选择存储类型，然后填写该服务商所需的信息。"
-
 #: src/pages/Commander/IntroDialog.tsx
 msgid "Navigate quickly"
 msgstr "快速浏览"
 
-#. Tab: shows only the remotes whose check found a problem. A count follows.
-#: src/pages/Remotes/index.tsx
 #: src/pages/Watchers/status.ts
 msgid "Needs attention"
 msgstr "需要处理"
@@ -4791,7 +4633,6 @@ msgid "NEW"
 msgstr "新建"
 
 #: src/pages/Remotes/index.tsx
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
 msgid "New {backend} remote"
 msgstr "新建 {backend} 远程存储"
 
@@ -4837,11 +4678,6 @@ msgstr "新建移动"
 #: src/pages/Purge.tsx
 msgid "New purge"
 msgstr "新建清除"
-
-#: src/pages/Remotes/index.tsx
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "New remote"
-msgstr "新建远程存储"
 
 #: src/components/schedule/ScheduleDrawer.tsx
 #: src/pages/Schedules/index.tsx
@@ -4940,11 +4776,6 @@ msgstr "无访问权限或文件夹不存在"
 msgid "No active transfers"
 msgstr "没有进行中的传输"
 
-#. State of a remote: its check got no answer.
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "No answer"
-msgstr "无响应"
-
 #: src/pages/Automounts/index.tsx
 msgid "No automount has “{search}” in its source or mount point."
 msgstr "没有源或挂载点包含“{search}”的自动挂载。"
@@ -5014,18 +4845,6 @@ msgstr "无选项"
 msgid "No paths"
 msgstr "无路径"
 
-#: src/pages/Remotes/index.tsx
-msgid "No remote is named like “{searchQuery}”."
-msgstr "没有名称包含“{searchQuery}”的远程存储。"
-
-#: src/pages/Remotes/index.tsx
-msgid "No remotes match"
-msgstr "没有匹配的远程存储"
-
-#: src/pages/Remotes/index.tsx
-msgid "No remotes yet"
-msgstr "还没有远程存储"
-
 #: src/pages/History/shown.ts
 msgid "No running transfers"
 msgstr "没有正在运行的传输"
@@ -5045,14 +4864,6 @@ msgstr "还没有定时任务"
 #: src/pages/History/shown.ts
 msgid "No stopped transfers"
 msgstr "没有已停止的传输"
-
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "No storage reported"
-msgstr "没有存储用量数据"
-
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "No such remote"
-msgstr "找不到此远程存储"
 
 #: src/pages/History/TransferDetails.tsx
 msgid "No such transfer"
@@ -5117,10 +4928,6 @@ msgstr "还没有监视器"
 #: src/pages/Notifications/SmtpDrawer.tsx
 msgid "None"
 msgstr "无"
-
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "None of your remotes reports how much it stores."
-msgstr "你的远程存储都没有报告用量。"
 
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
 msgid "None picked: nothing is sent."
@@ -5365,10 +5172,6 @@ msgstr "只删除符合筛选条件的文件。"
 #: src/pages/Wizard/flow.ts
 msgid "Only the files, with their modification times."
 msgstr "只传输文件及其修改时间。"
-
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Only what you change is saved."
-msgstr "只会保存你修改的内容。"
 
 #: src/pages/Mount/index.tsx
 #: src/pages/Mount/running.tsx
@@ -5722,10 +5525,6 @@ msgstr "JSON 格式的选项"
 msgid "Or schedule it, to run at set times."
 msgstr "也可以设为定时，在设定的时间运行。"
 
-#: src/pages/Remotes/index.tsx
-msgid "Or start with one of these"
-msgstr "或者从这些开始"
-
 #. Letter case option: names keep the case they have.
 #: src/components/navigator/BatchRenameDrawer.tsx
 msgid "Original"
@@ -5836,11 +5635,20 @@ msgstr "路径"
 msgid "Paths, links and dropped files"
 msgstr "路径、链接和拖入的文件"
 
+#: src/pages/Mount/running.tsx
+msgid "Pause"
+msgstr ""
+
 #: src/pages/Schedules/ScheduleRow.tsx
 #: src/pages/Watchers/WatcherRow.tsx
 msgid "Pause {name}"
 msgstr "暂停“{name}”"
 
+#: src/pages/Mount/running.tsx
+msgid "Pause sync"
+msgstr ""
+
+#: src/pages/Mount/running.tsx
 #: src/pages/Schedules/ScheduleRow.tsx
 #: src/pages/Watchers/status.ts
 msgid "Paused"
@@ -5904,10 +5712,6 @@ msgstr "选择当前文件夹"
 #: src/pages/Wizard/flow.ts
 msgid "Pick one or more folders or single files. Where they go is a folder, which is created if it does not exist yet."
 msgstr "选择一个或多个文件夹，或单个文件。目标是一个文件夹，不存在时会自动创建。"
-
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Pick one or search every kind above."
-msgstr "选择一个或在上方搜索所有类型。"
 
 #: src/pages/Templates/index.tsx
 msgid "Pick templates"
@@ -5993,11 +5797,6 @@ msgstr "请选择文件夹 B"
 #: src/pages/Startup.tsx
 msgid "Please try again later."
 msgstr "请稍后再试。"
-
-#. A heading over the kinds of remote that most people use.
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Popular"
-msgstr "常用"
 
 #. The network port that the agents' server listens on.
 #: src/pages/Notifications/SmtpDrawer.tsx
@@ -6267,10 +6066,6 @@ msgstr "Rclone 无法读取配置文件。"
 msgid "Rclone docs"
 msgstr "rclone 文档"
 
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Rclone has no remote called {remoteName}. It may have been renamed or removed."
-msgstr "Rclone 中没有名为 {remoteName} 的远程存储。它可能已被重命名或删除。"
-
 #: src/pages/Startup.tsx
 msgid "Rclone is initializing…"
 msgstr "正在启动 rclone…"
@@ -6278,6 +6073,10 @@ msgstr "正在启动 rclone…"
 #: src/components/MetadataMapper.tsx
 msgid "Rclone runs this once per file and folder:"
 msgstr "Rclone 会对每个文件和文件夹运行一次："
+
+#: src/routes.ts
+msgid "Rclone Sync Studio"
+msgstr ""
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Rclone UI and rclone connect through this server. It's tested before it's saved, and Rclone UI restarts to apply it."
@@ -6356,14 +6155,6 @@ msgstr "查看设置方法"
 msgid "Read next"
 msgstr "继续阅读"
 
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Reading the remote's settings"
-msgstr "正在读取远程存储的设置"
-
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Reading the settings…"
-msgstr "正在读取设置…"
-
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "Ready to scan"
 msgstr "可以扫描了"
@@ -6373,11 +6164,7 @@ msgid "Ready-made templates"
 msgstr "现成的模板"
 
 #. Button: signs a remote in again after its sign-in expired.
-#. Button: signs a remote in again after its sign-in expired.
-#. Button: signs a remote in again after its sign-in expired.
 #: lib/reconnect.ts
-#: src/pages/Remotes/RemoteCard.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
 msgid "Reconnect"
 msgstr "重新连接"
 
@@ -6464,15 +6251,6 @@ msgstr "远程控制"
 #: src/pages/Automounts/status.ts
 msgid "Remote missing"
 msgstr "缺少远程存储"
-
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Remote name (for your reference)"
-msgstr "远程存储名称（便于你识别）"
-
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Remote options"
-msgstr "远程存储选项"
 
 #: src/pages/Mount/index.tsx
 msgid "Remote path"
@@ -6561,10 +6339,8 @@ msgstr "无法重命名"
 msgid "Rename, set or drop fields on the way across."
 msgstr "在传输时重命名、设置或去掉字段。"
 
-#. Title: a remote was renamed.
 #. Under a name: this item was renamed.
 #: src/components/navigator/BatchRenameDrawer.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
 msgid "Renamed"
 msgstr "已重命名"
 
@@ -6733,11 +6509,6 @@ msgstr "提出功能建议"
 msgid "Rescan"
 msgstr "重新扫描"
 
-#. Button: clears everything typed in the form.
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Reset"
-msgstr "重置"
-
 #: src/components/operation/OperationFooter.tsx
 msgid "Reset all"
 msgstr "全部重置"
@@ -6786,6 +6557,10 @@ msgstr "正在重启"
 msgid "Restic backups"
 msgstr "Restic 备份"
 
+#: src/pages/Mount/running.tsx
+msgid "Resume"
+msgstr ""
+
 #: src/pages/Schedules/ScheduleRow.tsx
 #: src/pages/Watchers/WatcherRow.tsx
 msgid "Resume {name}"
@@ -6794,6 +6569,10 @@ msgstr "恢复“{name}”"
 #: src/pages/Settings/StartupGroup.tsx
 msgid "Resume after logout or restart"
 msgstr "注销或重启后恢复运行"
+
+#: src/pages/Mount/running.tsx
+msgid "Resume sync"
+msgstr ""
 
 #. Button: merges a watcher's two folders again, as its first sync did.
 #. Merges a watcher's two folders again, as its first sync did.
@@ -6827,7 +6606,6 @@ msgstr "重试"
 #: src/pages/Mount/running.tsx
 #: src/pages/Notifications/index.tsx
 #: src/pages/Remotes/Config/ConfigPanel.tsx
-#: src/pages/Remotes/index.tsx
 #: src/pages/Templates/TemplateDrawer.tsx
 msgid "Retry"
 msgstr "重试"
@@ -7117,7 +6895,6 @@ msgstr "存为模板"
 #: src/pages/Automounts/AutomountDrawer.tsx
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
 #: src/pages/Remotes/Config/ConfigDrawer.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
 #: src/pages/Templates/TemplateDrawer.tsx
 #: src/pages/Watchers/WatcherDrawer.tsx
 msgid "Save changes"
@@ -7176,12 +6953,7 @@ msgstr "正在保存 {shortcut}…"
 msgid "Saving is off until they load, so this template keeps its options."
 msgstr "加载完成前无法保存，以免此模板丢失选项。"
 
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Saving renames the remote. Favorites, templates and mount settings follow the new name. Anything mounted or served under the old name keeps running until stopped."
-msgstr "保存时会重命名远程存储。收藏、模板和挂载设置会随新名称更新。以旧名称挂载或提供服务的内容会继续运行，直到被停止。"
-
 #: src/components/operation/useOperationSubmission.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
 #: src/pages/Templates/TemplateDrawer.tsx
 msgid "Saving…"
 msgstr "正在保存…"
@@ -7341,10 +7113,6 @@ msgstr "搜索历史记录"
 msgid "Search in sub-folders"
 msgstr "在子文件夹中搜索"
 
-#: src/pages/Remotes/index.tsx
-msgid "Search remotes"
-msgstr "搜索远程存储"
-
 #: src/components/list/ListWindow.tsx
 msgid "Search schedules"
 msgstr "搜索定时任务"
@@ -7440,10 +7208,6 @@ msgstr "批量重命名时，只能在一个面板中选择项目。"
 #: src/pages/Templates/index.tsx
 msgid "Select none"
 msgstr "取消全选"
-
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Select type or search"
-msgstr "选择类型或搜索"
 
 #: src/pages/Guides/guides.ts
 msgid "send"
@@ -7783,10 +7547,6 @@ msgstr "登录"
 msgid "Sign in"
 msgstr "登录"
 
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "Sign-in expired"
-msgstr "登录已过期"
-
 #. The size of a file.
 #. The size of a file.
 #: src/components/navigator/DiskUsageDrawer.tsx
@@ -7966,9 +7726,7 @@ msgid "Startup"
 msgstr "启动"
 
 #. The tabs that show the transfers in one state.
-#. What the checks of the remotes found.
 #: src/pages/History/HistoryList.tsx
-#: src/pages/Remotes/RemotesSummary.tsx
 msgid "Status"
 msgstr "状态"
 
@@ -8072,10 +7830,6 @@ msgstr "已停止 {address} 上的服务"
 msgid "Storage"
 msgstr "存储空间"
 
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "Storage used on {remote}"
-msgstr "{remote} 的已用空间"
-
 #. How the last run of a schedule went.
 #: src/pages/Schedules/status.ts
 msgid "Succeeded"
@@ -8135,6 +7889,14 @@ msgstr "立即同步"
 #: src/pages/Wizard/flow.ts
 msgid "Sync or bisync"
 msgstr "同步或双向同步"
+
+#: src/pages/Mount/running.tsx
+msgid "Sync paused for {place}"
+msgstr ""
+
+#: src/pages/Mount/running.tsx
+msgid "Sync resumed for {place}"
+msgstr ""
 
 #: src/components/operation/TransferOperationPage.tsx
 msgid "Sync started"
@@ -8517,14 +8279,6 @@ msgstr "代理已保存，下次启动 Rclone UI 时生效。"
 msgid "The rclone that Rclone UI runs, in your terminal too."
 msgstr "Rclone UI 使用的 rclone，也能在终端中使用。"
 
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "The remote is now called {newName}, but these still name {remoteName}:\n"
-"\n"
-"{places}"
-msgstr "远程存储已改名为 {newName}，但以下内容仍在使用 {remoteName}：\n"
-"\n"
-"{places}"
-
 #: src/pages/Guides/guides.ts
 msgid "The remote’s name is how you write paths on it: `gdrive:Photos/2024` is the folder Photos/2024 on the remote gdrive."
 msgstr "远程存储的名称决定了它的路径写法：`gdrive:Photos/2024` 就是远程存储 gdrive 中的 Photos/2024 文件夹。"
@@ -8532,14 +8286,6 @@ msgstr "远程存储的名称决定了它的路径写法：`gdrive:Photos/2024` 
 #: lib/paths.ts
 msgid "The remote’s options are not finished. End them with a colon, as in remote,option=value:path."
 msgstr "远程存储的选项不完整。请以冒号结尾，例如 remote,option=value:path。"
-
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "The remote's settings couldn't be read"
-msgstr "无法读取远程存储的设置"
-
-#: src/pages/Remotes/index.tsx
-msgid "The remotes could not be read"
-msgstr "无法读取远程存储"
 
 #: src/components/navigator/BatchRenameDrawer.tsx
 msgid "The renames did not complete."
@@ -8848,10 +8594,6 @@ msgstr "在终端或脚本中运行这个操作"
 msgid "This purge, to run from the terminal or a script"
 msgstr "在终端或脚本中运行这次清除"
 
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "This remote is not working"
-msgstr "此远程存储无法正常工作"
-
 #: src/components/navigator/DiskUsageDrawer.tsx
 msgid "This scan is no longer available"
 msgstr "这次扫描的结果已不可用"
@@ -9070,10 +8812,8 @@ msgid "two-way"
 msgstr "双向"
 
 #. Heading above the kinds of server to pick from (HTTP, WebDAV, FTP…).
-#. Label of the kind of storage a remote is (Google Drive, S3…).
 #. Label: the type of a file.
 #: src/components/navigator/preview/PreviewDrawer.tsx
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
 #: src/pages/Serve/index.tsx
 msgid "Type"
 msgstr "类型"
@@ -9160,8 +8900,6 @@ msgstr "未知"
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
 #: src/pages/Notifications/TargetRow.tsx
 #: src/pages/Remotes/index.tsx
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
 msgid "Unknown error occurred"
 msgstr "发生未知错误"
 
@@ -9576,10 +9314,6 @@ msgstr "以哪个位置为准？"
 msgid "Which place should match it?"
 msgstr "哪个位置要与它保持一致？"
 
-#: src/pages/Remotes/index.tsx
-msgid "Which remotes to show"
-msgstr "要显示的远程存储"
-
 #: src/pages/Wizard/flow.ts
 msgid "Which two places?"
 msgstr "哪两个位置？"
@@ -9660,10 +9394,6 @@ msgstr "也可以把链接粘贴到启动器中，它会帮你下载。"
 #: src/pages/Wizard/flow.ts
 msgid "You start it yourself."
 msgstr "由你手动启动。"
-
-#: src/pages/Remotes/index.tsx
-msgid "Your connected storage, and how full it is."
-msgstr "已连接的存储及其使用情况。"
 
 #: src/pages/Settings/PrivacyGroup.tsx
 msgid "Your files and their names. Your folders and paths. Your remotes’ names, settings and passwords. Your location."

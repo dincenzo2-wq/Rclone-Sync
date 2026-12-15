@@ -235,6 +235,11 @@ msgstr "%q se movió a un nombre temporal que empieza por %q, pero no se pudo re
 msgid "%q was partly moved to %q: %w"
 msgstr "%q se movió solo en parte a %q: %w"
 
+#. A Cloud Files mount or folder sync in the tray menu that is paused, as in "gdrive: → F:\Drive (paused)".
+#: app/trayrunning.go
+msgid "%s (paused)"
+msgstr ""
+
 #. A mount or a serve in the tray menu that is still starting, as in "gdrive: → M: (starting)".
 #: app/trayrunning.go
 msgid "%s (starting)"
@@ -1256,10 +1261,6 @@ msgstr "Eliminar: %s"
 msgid "Destination and source are required"
 msgstr "Faltan el origen y el destino"
 
-#: app/trayopen.go
-msgid "Did you know?"
-msgstr "¿Sabías que…?"
-
 #: app/app.go
 msgid "Disk access to manage your files"
 msgstr "Acceso al disco para gestionar tus archivos"
@@ -1456,6 +1457,11 @@ msgstr "La carpeta A y la carpeta B son la misma carpeta."
 msgid "Folder A and Folder B can't be inside each other."
 msgstr "La carpeta A y la carpeta B no pueden estar una dentro de la otra."
 
+#. The tray menu's submenu of folder sync watchers, with their number.
+#: app/trayrunning.go
+msgid "Folder Syncs (%d)"
+msgstr ""
+
 #. An option of a bisync: it runs even when many files were deleted.
 #: core/schedules/api.go
 msgid "Force"
@@ -1519,10 +1525,6 @@ msgstr "la lista de versiones de GitHub no es válida (%s): %w"
 #: core/rclone/names.go
 msgid "Give the remote a name."
 msgstr "Ponle un nombre al remoto."
-
-#: app/trayopen.go
-msgid "Good to know"
-msgstr "Entendido"
 
 #: app/tray/tray.go
 msgid "Guide"
@@ -1862,6 +1864,10 @@ msgstr "Notificaciones"
 msgid "OK"
 msgstr "Aceptar"
 
+#: core/remotes/service.go
+msgid "Only Google Drive remotes support Shared Drives."
+msgstr ""
+
 #: core/mounts/support_other.go
 msgid "Only Windows installs WinFsp."
 msgstr "WinFsp solo se instala en Windows."
@@ -2004,6 +2010,10 @@ msgstr "Ábrelo en Commander."
 msgid "Open the Rclone UI launcher"
 msgstr "Abrir el lanzador de Rclone UI"
 
+#: core/mounts/cloudfiles_windows.go
+msgid "OpenCfDrive.Service.exe was not found next to the app."
+msgstr ""
+
 #. A group of the launcher's rows: copy, sync, mount, and so on.
 #: app/launcher/engine/types.go
 msgid "Operations"
@@ -2020,6 +2030,10 @@ msgstr "Pegar"
 #: app/menus/menus.go
 msgid "Paste and Match Style"
 msgstr "Pegar y adaptar estilo"
+
+#: app/trayrunning.go
+msgid "Pause Sync"
+msgstr ""
 
 #: core/browse/api.go
 msgid "Pick an entry inside the folder."
@@ -2340,6 +2354,10 @@ msgstr "Reiniciar"
 #: app/app.go
 msgid "Restart Rclone UI afterwards."
 msgstr "Después, vuelve a abrir Rclone UI."
+
+#: app/trayrunning.go
+msgid "Resume Sync"
+msgstr ""
 
 #. An option of a bisync: it merges the two folders again.
 #: core/schedules/api.go
@@ -2727,6 +2745,10 @@ msgstr "Sincronizar desde aquí"
 #: app/launcher/engine/providers/dropped.go
 msgid "Sync Here"
 msgstr "Sincronizar aquí"
+
+#: app/trayrunning.go
+msgid "Sync Now"
+msgstr ""
 
 #: core/transfers/retry.go
 msgid "Sync can't run: %v"
@@ -3158,6 +3180,10 @@ msgstr "Este remoto no puede crear un enlace público a una carpeta. (%s)"
 msgid "This remote can't store empty files. (%s)"
 msgstr "Este remoto no puede guardar archivos vacíos. (%s)"
 
+#: core/remotes/service.go
+msgid "This remote does not support listing Shared Drives."
+msgstr ""
+
 #: core/rclone/errors.go
 msgid "This remote doesn't support that. (%s)"
 msgstr "Este remoto no admite esa acción. (%s)"
@@ -3419,6 +3445,15 @@ msgstr "No se instaló WinFsp."
 msgid "Window"
 msgstr "Ventana"
 
+#: core/mounts/cloudfiles_other.go
+#: core/operations/mount.go
+msgid "Windows Cloud Files mode is only available on Windows."
+msgstr ""
+
+#: core/operations/mount.go
+msgid "Windows Cloud Files requires a folder path (such as F:\\CloudDrive), not a drive letter."
+msgstr ""
+
 #. %s is the new version, such as 4.0.2.
 #: app/updateflow.go
 msgid "You are running an outdated version of Rclone UI. Please update to the latest version (%s)."
@@ -3427,10 +3462,6 @@ msgstr "Estás usando una versión antigua de Rclone UI. Actualiza a la última 
 #: app/app.go
 msgid "You are running the flatpak version of Rclone UI, which is sandboxed."
 msgstr "Estás usando la versión Flatpak de Rclone UI, que se ejecuta en un entorno aislado."
-
-#: app/trayopen.go
-msgid "You can also open the Launcher using the shortcut %s."
-msgstr "También puedes abrir el lanzador con el atajo %s."
 
 #: core/rclone/errors.go
 msgid "You don't have permission to do that. (%s)"
@@ -4140,6 +4171,11 @@ msgstr "observadores, observar, vigilar, mantener sincronizado, mantener sincron
 #: app/launcher/engine/providers/operations.go
 msgid "wizard, run, operation, start, new"
 msgstr "asistente, ejecutar, operación, operacion, iniciar, empezar, nuevo, nueva"
+
+#. The title of the window that shows a mounted file's cloud link.
+#: app/windows/titles.go
+msgid "Đường dẫn Cloud"
+msgstr ""
 
 #: core/operations/args.go
 msgid "‘%s’ and ‘%s’ are the same option"

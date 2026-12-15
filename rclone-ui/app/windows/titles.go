@@ -55,7 +55,8 @@ func titleOf(name string) (string, bool) {
 	case "Guides":
 		return i18n.T("Guides"), true
 	case "Cloudlink":
-		return i18n.T("Cloud Link"), true
+		// i18n: The title of the window that shows a mounted file's cloud link.
+		return i18n.T("Đường dẫn Cloud"), true
 	case "Studio":
 		return "Rclone Sync Studio", true
 	}

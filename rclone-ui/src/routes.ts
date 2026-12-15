@@ -144,7 +144,7 @@ export const ROUTES = {
     },
     cloudlink: {
         page: () => import('./pages/Cloudlink'),
-        look: { title: t`Cloud Link`, icon: LinkSimpleIcon, tone: 'blue' },
+        look: { title: t`Đường dẫn Cloud`, icon: LinkSimpleIcon, tone: 'blue' },
     },
     launcher: { page: () => import('./pages/Launcher'), frame: 'bare' },
     test: {

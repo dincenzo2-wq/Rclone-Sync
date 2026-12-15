@@ -118,11 +118,6 @@ msgstr "Se copió {address} al portapapeles"
 msgid "{attention, plural, one {# needs you.} other {# need you.}}"
 msgstr "{attention, plural, one {# necesita tu atención.} other {# necesitan tu atención.}}"
 
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "{backend} options"
-msgstr "Opciones de {backend}"
-
 #: src/pages/History/describe.ts
 msgid "{checking, plural, one {Checking # file} other {Checking # files}}"
 msgstr "{checking, plural, one {Comprobando # archivo} other {Comprobando # archivos}}"
@@ -150,26 +145,6 @@ msgstr "{column}. Activa para ordenar de forma ascendente."
 #: src/components/schedule/form.ts
 msgid "{count, plural, one {{list} is for a single run, so the schedule leaves it off.} other {{list} are for a single run, so the schedule leaves them off.}}"
 msgstr "{count, plural, one {{list} es para una sola ejecución, así que no se incluye en la tarea programada.} other {{list} son para una sola ejecución, así que no se incluyen en la tarea programada.}}"
-
-#. How many remotes can’t connect to their storage: "2 can’t connect".
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "{count, plural, one {{n} can’t connect} other {{n} can’t connect}}"
-msgstr "{count, plural, one {{n} no se puede conectar} other {{n} no se pueden conectar}}"
-
-#. How many remotes are being checked now: "4 checking".
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "{count, plural, one {{n} checking} other {{n} checking}}"
-msgstr "{count, plural, one {{n} comprobando} other {{n} comprobando}}"
-
-#. How many remotes are connected: "3 connected".
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "{count, plural, one {{n} connected} other {{n} connected}}"
-msgstr "{count, plural, one {{n} conectado} other {{n} conectados}}"
-
-#. How many remotes gave no answer when they were checked: "1 no answer".
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "{count, plural, one {{n} no answer} other {{n} no answer}}"
-msgstr "{count, plural, one {{n} sin respuesta} other {{n} sin respuesta}}"
 
 #: src/components/MetadataMapper.tsx
 msgid "{count, plural, one {{remote} will not write this field as it is set up now:} other {{remote} will not write these fields as it is set up now:}}"
@@ -527,20 +502,10 @@ msgstr "{reason}\n"
 "\n"
 "Configúralo en este equipo y vuelve a montar."
 
-#. A remote and how much it stores: "gdrive 12 GB".
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "{remote} {size}"
-msgstr "{remote} {size}"
-
 #. The last item of a list of website names, for the ones not named: "Instagram, TikTok, and 2 more".
 #: src/pages/downloadSites.ts
 msgid "{rest, plural, one {# more} other {# more}}"
 msgstr "{rest, plural, one {# más} other {# más}}"
-
-#. After a list of remotes with their sizes: the remotes that are not listed.
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "{rest, plural, one {and # more} other {and # more}}"
-msgstr "{rest, plural, one {y # más} other {y # más}}"
 
 #: src/components/operation/landings.ts
 msgid "{rest, plural, one {Lands in {place} as {first}, {second}, {third} and # more} other {Lands in {place} as {first}, {second}, {third} and # more}}"
@@ -569,10 +534,6 @@ msgstr "{selected, plural, one {# seleccionado} other {# seleccionados}}"
 #: src/pages/History/TransferDetails.tsx
 msgid "{shown, plural, one {The last # of {total}.} other {The last # of {total}.}}"
 msgstr "{shown, plural, one {Se muestra el último de {total}.} other {Se muestran los últimos # de {total}.}}"
-
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "{silent, plural, one {# remote doesn’t report its size} other {# remotes don’t report their size}}"
-msgstr "{silent, plural, one {# remoto no indica su tamaño} other {# remotos no indican su tamaño}}"
 
 #. The suggested filename for a downloaded page: the site, the date and the time, as in "example 11-10-26 at 3.04.05 PM".
 #: src/pages/downloadFilename.ts
@@ -685,21 +646,6 @@ msgstr "<0>{selectedWords}</0><1>de {summary}</1>"
 msgid "<0>{subject}:</0> {error}"
 msgstr "<0>{subject}:</0> {error}"
 
-#. How much a remote stores, at the two ends of a line: "1.2 GB" and "of 15 GB".
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "<0>{used}</0><1>of {total}</1>"
-msgstr "<0>{used}</0><1>de {total}</1>"
-
-#. How much a remote stores, on two lines: "12 GB" and "used, no size limit given".
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "<0>{used}</0><1>used, no size limit given</1>"
-msgstr "<0>{used}</0><1>usados, sin límite indicado</1>"
-
-#. How much all the remotes store together: "640 GB used".
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "<0>{usedSize}</0> <1>used</1>"
-msgstr "<0>{usedSize}</0> <1>usados</1>"
-
 #. The App Store badge: a small line over the store's name.
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "<0>Download on the</0><1>App Store</1>"
@@ -803,10 +749,6 @@ msgstr "Un ID aleatorio con el que se envían los datos. Al desactivar el envío
 #: src/pages/Guides/guides.ts
 msgid "A remote can have several automounts, each with its own folder and mount point."
 msgstr "Un remoto puede tener varios montajes automáticos, cada uno con su propia carpeta y su propio punto de montaje."
-
-#: src/pages/Remotes/index.tsx
-msgid "A remote is storage you connect once: a cloud drive, a bucket or a server. Then you browse, copy, sync and mount it from here."
-msgstr "Un remoto es un almacenamiento que conectas una sola vez: una unidad en la nube, un bucket o un servidor. Después puedes explorarlo, copiarlo, sincronizarlo y montarlo desde aquí."
 
 #: src/pages/Guides/guides.ts
 msgid "A remote is storage you connect once: Google Drive, Dropbox, OneDrive, an S3 bucket, an SFTP server and more than seventy others."
@@ -1048,11 +990,6 @@ msgctxt "search panel of the text viewer"
 msgid "all"
 msgstr "todas"
 
-#. Tab: shows every remote. A count follows.
-#: src/pages/Remotes/index.tsx
-msgid "All"
-msgstr "Todos"
-
 #. Every transfer.
 #: src/pages/History/shown.ts
 msgctxt "History tab"
@@ -1088,11 +1025,6 @@ msgstr "Todas las guías"
 #: src/pages/Schedules/status.ts
 msgid "All paused."
 msgstr "Todas en pausa."
-
-#. The space left on a remote that is nearly full.
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "Almost full, {free} free"
-msgstr "Casi lleno, {free} libres"
 
 #: src/components/navigator/selection.ts
 msgid "Already selected"
@@ -1441,10 +1373,6 @@ msgstr "Elegir archivo"
 msgid "Browse for folder"
 msgstr "Elegir carpeta"
 
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "Browse in Commander"
-msgstr "Explorar en Commander"
-
 #: src/pages/Guides/guides.ts
 msgid "Browse with Commander"
 msgstr "Explorar con Commander"
@@ -1467,11 +1395,6 @@ msgstr "Caché"
 msgid "Caching and buffering on this computer"
 msgstr "Caché y búfer en este equipo"
 
-#. State of a remote.
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "Can’t connect"
-msgstr "No se puede conectar"
-
 #: lib/mounts.ts
 #: lib/shell/index.ts
 #: src/components/DialogHost.tsx
@@ -1489,7 +1412,6 @@ msgstr "No se puede conectar"
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
 #: src/pages/Notifications/SmtpDrawer.tsx
 #: src/pages/Remotes/Config/ConfigPanel.tsx
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
 #: src/pages/Schedules/index.tsx
 #: src/pages/Settings/ProxyRows.tsx
 #: src/pages/Templates/index.tsx
@@ -1581,10 +1503,6 @@ msgstr "ID del chat"
 msgid "Check again"
 msgstr "Volver a buscar"
 
-#: src/pages/Remotes/index.tsx
-msgid "Check every remote again"
-msgstr "Volver a comprobar todos los remotos"
-
 #: src/pages/Settings/useUpdates.tsx
 msgid "Check for updates"
 msgstr "Buscar actualizaciones"
@@ -1602,11 +1520,9 @@ msgctxt "files"
 msgid "Checked"
 msgstr "Comprobados"
 
-#. State of a remote: it is being checked.
 #. The files that are being compared now.
 #: src/pages/History/TransferDetails.tsx
 #: src/pages/MobileRemoteControl/index.tsx
-#: src/pages/Remotes/RemoteCard.tsx
 msgid "Checking"
 msgstr "Comprobando"
 
@@ -1652,10 +1568,6 @@ msgstr "Elegir la operación"
 #: src/pages/Automounts/index.tsx
 msgid "Choose where it shows up on this computer."
 msgstr "Elige dónde aparece en este equipo."
-
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Choosing another type clears the options filled in below."
-msgstr "Si eliges otro tipo, se borran las opciones que hayas completado abajo."
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Claude Code and the other apps that connect by the address send it with each request. Keep it private."
@@ -1710,7 +1622,6 @@ msgstr "cerrar"
 #: src/components/operation/CommandModal.tsx
 #: src/components/operation/useOperationSubmission.tsx
 #: src/pages/Remotes/Config/ConfigDrawer.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
 #: src/pages/Templates/index.tsx
 msgid "Close"
 msgstr "Cerrar"
@@ -1803,7 +1714,6 @@ msgid "Config Encryption"
 msgstr "Cifrado de la configuración"
 
 #: src/pages/Remotes/Config/ConfigDrawer.tsx
-#: src/pages/Remotes/index.tsx
 msgid "Config file"
 msgstr "Archivo de configuración"
 
@@ -1848,11 +1758,6 @@ msgstr "Conectar tu teléfono"
 #: src/pages/Guides/guides.ts
 msgid "Connect your storage"
 msgstr "Conectar tu almacenamiento"
-
-#. State of a remote.
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "Connected"
-msgstr "Conectado"
 
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
 msgid "Connection"
@@ -2037,10 +1942,6 @@ msgstr "Puedes programar Copiar, Mover, Sincronizar, Bisync, Eliminar y Purgar. 
 msgid "Could not complete the operation"
 msgstr "No se pudo completar la operación"
 
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Could not create remote"
-msgstr "No se pudo crear el remoto"
-
 #: src/pages/Remotes/index.tsx
 msgid "Could not delete remote"
 msgstr "No se pudo eliminar el remoto"
@@ -2068,10 +1969,6 @@ msgstr "No se pudo guardar la configuración"
 #: src/pages/History/TransferDetails.tsx
 msgid "Could not stop the transfer"
 msgstr "No se pudo detener la transferencia"
-
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Could not update remote"
-msgstr "No se pudo actualizar el remoto"
 
 #: src/pages/Remotes/index.tsx
 msgid "Couldn't check the remotes"
@@ -2104,10 +2001,6 @@ msgstr "No se pudieron cargar los montajes"
 #: src/pages/Notifications/index.tsx
 msgid "Couldn't load the notifications"
 msgstr "No se pudieron cargar las notificaciones"
-
-#: src/pages/Remotes/index.tsx
-msgid "Couldn't load the remotes"
-msgstr "No se pudieron cargar los remotos"
 
 #: src/components/list/ListWindow.tsx
 msgid "Couldn't load the schedules"
@@ -2175,10 +2068,6 @@ msgstr "Crear un observador"
 msgid "Create folder failed"
 msgstr "No se pudo crear la carpeta"
 
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Create remote"
-msgstr "Crear remoto"
-
 #: src/components/schedule/ScheduleDrawer.tsx
 msgid "Create schedule"
 msgstr "Crear tarea programada"
@@ -2190,10 +2079,6 @@ msgstr "Crear observador"
 #: src/pages/Schedules/index.tsx
 msgid "Created {copyName}"
 msgstr "Se creó {copyName}"
-
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Creating…"
-msgstr "Creando…"
 
 #: src/pages/Notifications/SmtpDrawer.tsx
 msgid "Credentials"
@@ -2245,7 +2130,6 @@ msgstr "eliminar"
 #. Button: deletes the file or folder.
 #. Button: deletes the notification.
 #. Button: deletes the picked templates.
-#. Menu item: deletes the remote, after a question.
 #. The name of the operation, as a title.
 #: src/components/navigator/DiskUsageDrawer.tsx
 #: src/components/navigator/useEntryActions.ts
@@ -2254,7 +2138,6 @@ msgstr "eliminar"
 #: src/pages/Automounts/index.tsx
 #: src/pages/Delete.tsx
 #: src/pages/Notifications/TargetRow.tsx
-#: src/pages/Remotes/RemoteCard.tsx
 #: src/pages/Schedules/ScheduleRow.tsx
 #: src/pages/Templates/index.tsx
 #: src/pages/Watchers/WatcherRow.tsx
@@ -2690,6 +2573,10 @@ msgstr "Simulación"
 msgid "Dry run first"
 msgstr "Simular primero"
 
+#: src/routes.ts
+msgid "Đường dẫn Cloud"
+msgstr ""
+
 #. Button: makes a copy of the template or the schedule.
 #: src/pages/Schedules/ScheduleRow.tsx
 #: src/pages/Templates/TemplateDrawer.tsx
@@ -2781,10 +2668,8 @@ msgstr "Cada lado sugiere los campos que conoce su servicio. Algunos servicios n
 msgid "Each time Rclone UI starts, it mounts there."
 msgstr "Cada vez que se inicia Rclone UI, se monta ahí."
 
-#. Menu item: opens the item (a remote, a schedule…) to change it.
 #: src/pages/Automounts/AutomountRow.tsx
 #: src/pages/Notifications/TargetRow.tsx
-#: src/pages/Remotes/RemoteCard.tsx
 #: src/pages/Schedules/ScheduleRow.tsx
 #: src/pages/Watchers/WatcherRow.tsx
 msgid "Edit"
@@ -2797,10 +2682,6 @@ msgstr "Editar"
 #: src/pages/Watchers/WatcherRow.tsx
 msgid "Edit {name}"
 msgstr "Editar {name}"
-
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Edit {remoteName}"
-msgstr "Editar {remoteName}"
 
 #: src/pages/Automounts/AutomountDrawer.tsx
 msgid "Edit automount"
@@ -3353,10 +3234,6 @@ msgstr "Se reemplazan los archivos del destino que tengan el mismo nombre."
 msgid "Fill in **Source** and **Destination**. Type a path, or press the folder button next to the field to pick one."
 msgstr "Rellena **Origen** y **Destino**. Escribe una ruta o pulsa el botón de carpeta junto al campo para elegirla."
 
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Fill in what it asks for, then create it. You connect it once."
-msgstr "Completa lo que te pide y créalo. Solo tienes que conectarlo una vez."
-
 #: src/pages/Guides/guides.ts
 msgid "Fill in what the type asks for, then press **Create remote**. For a service you sign in to, your browser opens: sign in there, and the remote is ready."
 msgstr "Rellena lo que pide el tipo y pulsa **Crear remoto**. Si el servicio requiere iniciar sesión, se abre tu navegador: inicia sesión allí y el remoto estará listo."
@@ -3657,12 +3534,6 @@ msgstr "De la galería"
 #: src/pages/Mount/CacheMode.tsx
 msgid "Full"
 msgstr "Completa"
-
-#. A remote with no space left.
-#: src/pages/Remotes/RemoteCard.tsx
-msgctxt "storage"
-msgid "Full"
-msgstr "Lleno"
 
 #: src/pages/Guides/guides.ts
 msgid "gallery"
@@ -4046,10 +3917,6 @@ msgstr "No puedes soltar elementos sobre sí mismos"
 msgid "Its contents land straight in {path}"
 msgstr "Su contenido quedará directamente en {path}"
 
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Its settings couldn’t be read."
-msgstr "No se pudo leer su configuración."
-
 #: src/pages/Guides/guides.ts
 msgid "jobs"
 msgstr "trabajos"
@@ -4306,10 +4173,6 @@ msgstr "Cargando"
 msgid "Loading preview…"
 msgstr "Cargando la vista previa"
 
-#: src/pages/Remotes/index.tsx
-msgid "Loading the remotes"
-msgstr "Cargando los remotos"
-
 #. The place in a path bar that stands for this computer.
 #. Where a file is: on this computer, not on a remote.
 #. Where a file is: on this computer.
@@ -4528,26 +4391,15 @@ msgstr "Más opciones de {name}"
 msgid "More for {source}"
 msgstr "Más opciones de {source}"
 
-#. A button that shows a backend's advanced options. A count follows.
-#: src/pages/Remotes/RemoteFields.tsx
-msgid "More options"
-msgstr "Más opciones"
-
 #: src/pages/Mount/CacheMode.tsx
 msgid "Most apps can open files, but not save them."
 msgstr "La mayoría de las apps puede abrir archivos, pero no guardarlos."
-
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Most can stay as they are. Sign-ins open in your browser when you create the remote."
-msgstr "La mayoría puede quedarse como está. Si hay que iniciar sesión, se abrirá tu navegador al crear el remoto."
 
 #: src/pages/Guides/index.tsx
 msgid "Most things start in the launcher. Press [[shortcut]] in any app and type what you want to do, or click the launcher above to open it."
 msgstr "Casi todo empieza en el lanzador. Pulsa [[shortcut]] en cualquier app y escribe lo que quieres hacer, o haz clic en el lanzador de arriba para abrirlo."
 
-#. Button: opens the Mount window with the remote's root as the source.
 #: src/components/navigator/FilePanel.tsx
-#: src/pages/Remotes/RemoteCard.tsx
 #: src/routes.ts
 msgid "Mount"
 msgstr "Montar"
@@ -4728,16 +4580,12 @@ msgid "My template"
 msgstr "Mi plantilla"
 
 #. A field for the template's name.
-#. Label of a remote's name.
-#. Label of a remote's name.
 #. The name of a file.
 #: src/components/navigator/DiskUsageDrawer.tsx
 #: src/components/navigator/FilePanel.tsx
 #: src/components/schedule/ScheduleDrawer.tsx
 #: src/pages/Commander/introScenes.tsx
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
 #: src/pages/Templates/TemplateDrawer.tsx
 #: src/pages/Watchers/WatcherDrawer.tsx
 msgid "Name"
@@ -4759,16 +4607,10 @@ msgstr "Ponle un nombre y elige **Cuándo**: cada hora, cada día, de lunes a vi
 msgid "Name it, and pick **Folder A** and **Folder B**. Either can be on this computer or on a remote."
 msgstr "Ponle un nombre y elige **Carpeta A** y **Carpeta B**. Cada una puede estar en este equipo o en un remoto."
 
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Name it, pick what kind of storage it is, then fill in what that provider asks for."
-msgstr "Ponle un nombre, elige el tipo de almacenamiento y completa lo que pida ese proveedor."
-
 #: src/pages/Commander/IntroDialog.tsx
 msgid "Navigate quickly"
 msgstr "Navega rápido"
 
-#. Tab: shows only the remotes whose check found a problem. A count follows.
-#: src/pages/Remotes/index.tsx
 #: src/pages/Watchers/status.ts
 msgid "Needs attention"
 msgstr "Requiere atención"
@@ -4791,7 +4633,6 @@ msgid "NEW"
 msgstr "NUEVA"
 
 #: src/pages/Remotes/index.tsx
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
 msgid "New {backend} remote"
 msgstr "Nuevo remoto de {backend}"
 
@@ -4837,11 +4678,6 @@ msgstr "Nuevo movimiento"
 #: src/pages/Purge.tsx
 msgid "New purge"
 msgstr "Nueva purga"
-
-#: src/pages/Remotes/index.tsx
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "New remote"
-msgstr "Nuevo remoto"
 
 #: src/components/schedule/ScheduleDrawer.tsx
 #: src/pages/Schedules/index.tsx
@@ -4940,11 +4776,6 @@ msgstr "Sin acceso o la carpeta no existe"
 msgid "No active transfers"
 msgstr "No hay transferencias activas"
 
-#. State of a remote: its check got no answer.
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "No answer"
-msgstr "Sin respuesta"
-
 #: src/pages/Automounts/index.tsx
 msgid "No automount has “{search}” in its source or mount point."
 msgstr "Ningún montaje automático tiene “{search}” en su origen ni en su punto de montaje."
@@ -5014,18 +4845,6 @@ msgstr "Sin opciones"
 msgid "No paths"
 msgstr "Sin rutas"
 
-#: src/pages/Remotes/index.tsx
-msgid "No remote is named like “{searchQuery}”."
-msgstr "Ningún remoto tiene un nombre parecido a “{searchQuery}”."
-
-#: src/pages/Remotes/index.tsx
-msgid "No remotes match"
-msgstr "Ningún remoto coincide"
-
-#: src/pages/Remotes/index.tsx
-msgid "No remotes yet"
-msgstr "Todavía no hay remotos"
-
 #: src/pages/History/shown.ts
 msgid "No running transfers"
 msgstr "No hay transferencias en curso"
@@ -5045,14 +4864,6 @@ msgstr "Aún no hay tareas programadas"
 #: src/pages/History/shown.ts
 msgid "No stopped transfers"
 msgstr "No hay transferencias detenidas"
-
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "No storage reported"
-msgstr "Sin datos de almacenamiento"
-
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "No such remote"
-msgstr "Este remoto no existe"
 
 #: src/pages/History/TransferDetails.tsx
 msgid "No such transfer"
@@ -5117,10 +4928,6 @@ msgstr "Aún no hay observadores"
 #: src/pages/Notifications/SmtpDrawer.tsx
 msgid "None"
 msgstr "Ninguno"
-
-#: src/pages/Remotes/RemotesSummary.tsx
-msgid "None of your remotes reports how much it stores."
-msgstr "Ninguno de tus remotos indica cuánto ocupa."
 
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
 msgid "None picked: nothing is sent."
@@ -5365,10 +5172,6 @@ msgstr "Solo se eliminan los archivos que coinciden con los filtros."
 #: src/pages/Wizard/flow.ts
 msgid "Only the files, with their modification times."
 msgstr "Solo los archivos, con su fecha de modificación."
-
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Only what you change is saved."
-msgstr "Solo se guarda lo que cambies."
 
 #: src/pages/Mount/index.tsx
 #: src/pages/Mount/running.tsx
@@ -5722,10 +5525,6 @@ msgstr "Opciones en JSON"
 msgid "Or schedule it, to run at set times."
 msgstr "O prográmala para que se ejecute a las horas que elijas."
 
-#: src/pages/Remotes/index.tsx
-msgid "Or start with one of these"
-msgstr "O empieza con uno de estos"
-
 #. Letter case option: names keep the case they have.
 #: src/components/navigator/BatchRenameDrawer.tsx
 msgid "Original"
@@ -5836,11 +5635,20 @@ msgstr "Rutas"
 msgid "Paths, links and dropped files"
 msgstr "Rutas, enlaces y archivos arrastrados"
 
+#: src/pages/Mount/running.tsx
+msgid "Pause"
+msgstr ""
+
 #: src/pages/Schedules/ScheduleRow.tsx
 #: src/pages/Watchers/WatcherRow.tsx
 msgid "Pause {name}"
 msgstr "Pausar {name}"
 
+#: src/pages/Mount/running.tsx
+msgid "Pause sync"
+msgstr ""
+
+#: src/pages/Mount/running.tsx
 #: src/pages/Schedules/ScheduleRow.tsx
 #: src/pages/Watchers/status.ts
 msgid "Paused"
@@ -5904,10 +5712,6 @@ msgstr "ELEGIR CARPETA ACTUAL"
 #: src/pages/Wizard/flow.ts
 msgid "Pick one or more folders or single files. Where they go is a folder, which is created if it does not exist yet."
 msgstr "Elige una o varias carpetas o archivos sueltos. El destino es una carpeta, que se crea si todavía no existe."
-
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Pick one or search every kind above."
-msgstr "Elige uno o busca cualquier tipo arriba."
 
 #: src/pages/Templates/index.tsx
 msgid "Pick templates"
@@ -5993,11 +5797,6 @@ msgstr "Elige la carpeta B"
 #: src/pages/Startup.tsx
 msgid "Please try again later."
 msgstr "Inténtalo de nuevo más tarde."
-
-#. A heading over the kinds of remote that most people use.
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Popular"
-msgstr "Populares"
 
 #. The network port that the agents' server listens on.
 #: src/pages/Notifications/SmtpDrawer.tsx
@@ -6267,10 +6066,6 @@ msgstr "Rclone no pudo leer el archivo de configuración."
 msgid "Rclone docs"
 msgstr "Documentación de rclone"
 
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Rclone has no remote called {remoteName}. It may have been renamed or removed."
-msgstr "Rclone no tiene ningún remoto llamado {remoteName}. Puede que se haya renombrado o eliminado."
-
 #: src/pages/Startup.tsx
 msgid "Rclone is initializing…"
 msgstr "Iniciando rclone…"
@@ -6278,6 +6073,10 @@ msgstr "Iniciando rclone…"
 #: src/components/MetadataMapper.tsx
 msgid "Rclone runs this once per file and folder:"
 msgstr "Rclone ejecuta esto una vez por cada archivo y carpeta:"
+
+#: src/routes.ts
+msgid "Rclone Sync Studio"
+msgstr ""
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Rclone UI and rclone connect through this server. It's tested before it's saved, and Rclone UI restarts to apply it."
@@ -6356,14 +6155,6 @@ msgstr "Ver cómo configurarlo"
 msgid "Read next"
 msgstr "Sigue leyendo"
 
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Reading the remote's settings"
-msgstr "Leyendo la configuración del remoto"
-
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Reading the settings…"
-msgstr "Leyendo la configuración…"
-
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "Ready to scan"
 msgstr "Listo para escanear"
@@ -6373,11 +6164,7 @@ msgid "Ready-made templates"
 msgstr "Plantillas listas para usar"
 
 #. Button: signs a remote in again after its sign-in expired.
-#. Button: signs a remote in again after its sign-in expired.
-#. Button: signs a remote in again after its sign-in expired.
 #: lib/reconnect.ts
-#: src/pages/Remotes/RemoteCard.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
 msgid "Reconnect"
 msgstr "Reconectar"
 
@@ -6464,15 +6251,6 @@ msgstr "Control remoto"
 #: src/pages/Automounts/status.ts
 msgid "Remote missing"
 msgstr "Falta el remoto"
-
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Remote name (for your reference)"
-msgstr "Nombre del remoto (para que lo reconozcas)"
-
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Remote options"
-msgstr "Opciones del remoto"
 
 #: src/pages/Mount/index.tsx
 msgid "Remote path"
@@ -6561,10 +6339,8 @@ msgstr "No se pudo renombrar"
 msgid "Rename, set or drop fields on the way across."
 msgstr "Renombra, cambia o quita campos durante la transferencia."
 
-#. Title: a remote was renamed.
 #. Under a name: this item was renamed.
 #: src/components/navigator/BatchRenameDrawer.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
 msgid "Renamed"
 msgstr "Renombrado"
 
@@ -6733,11 +6509,6 @@ msgstr "Pedir una función"
 msgid "Rescan"
 msgstr "Volver a analizar"
 
-#. Button: clears everything typed in the form.
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Reset"
-msgstr "Restablecer"
-
 #: src/components/operation/OperationFooter.tsx
 msgid "Reset all"
 msgstr "Restablecer todo"
@@ -6786,6 +6557,10 @@ msgstr "Reiniciando"
 msgid "Restic backups"
 msgstr "Copias de seguridad de restic"
 
+#: src/pages/Mount/running.tsx
+msgid "Resume"
+msgstr ""
+
 #: src/pages/Schedules/ScheduleRow.tsx
 #: src/pages/Watchers/WatcherRow.tsx
 msgid "Resume {name}"
@@ -6794,6 +6569,10 @@ msgstr "Reanudar {name}"
 #: src/pages/Settings/StartupGroup.tsx
 msgid "Resume after logout or restart"
 msgstr "Reanudar tras cerrar sesión o reiniciar"
+
+#: src/pages/Mount/running.tsx
+msgid "Resume sync"
+msgstr ""
 
 #. Button: merges a watcher's two folders again, as its first sync did.
 #. Merges a watcher's two folders again, as its first sync did.
@@ -6827,7 +6606,6 @@ msgstr "reintentar"
 #: src/pages/Mount/running.tsx
 #: src/pages/Notifications/index.tsx
 #: src/pages/Remotes/Config/ConfigPanel.tsx
-#: src/pages/Remotes/index.tsx
 #: src/pages/Templates/TemplateDrawer.tsx
 msgid "Retry"
 msgstr "Reintentar"
@@ -7117,7 +6895,6 @@ msgstr "Guardar como plantilla"
 #: src/pages/Automounts/AutomountDrawer.tsx
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
 #: src/pages/Remotes/Config/ConfigDrawer.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
 #: src/pages/Templates/TemplateDrawer.tsx
 #: src/pages/Watchers/WatcherDrawer.tsx
 msgid "Save changes"
@@ -7176,12 +6953,7 @@ msgstr "Guardando {shortcut}…"
 msgid "Saving is off until they load, so this template keeps its options."
 msgstr "No se puede guardar hasta que se carguen, para que la plantilla no pierda sus opciones."
 
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "Saving renames the remote. Favorites, templates and mount settings follow the new name. Anything mounted or served under the old name keeps running until stopped."
-msgstr "Al guardar, se renombra el remoto. Los favoritos, las plantillas y la configuración de montaje pasan al nuevo nombre. Lo que esté montado o servido con el nombre anterior sigue en marcha hasta que lo detengas."
-
 #: src/components/operation/useOperationSubmission.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
 #: src/pages/Templates/TemplateDrawer.tsx
 msgid "Saving…"
 msgstr "Guardando…"
@@ -7341,10 +7113,6 @@ msgstr "Historial de búsqueda"
 msgid "Search in sub-folders"
 msgstr "Buscar en subcarpetas"
 
-#: src/pages/Remotes/index.tsx
-msgid "Search remotes"
-msgstr "Buscar remotos"
-
 #: src/components/list/ListWindow.tsx
 msgid "Search schedules"
 msgstr "Buscar tareas programadas"
@@ -7440,10 +7208,6 @@ msgstr "Para renombrar en lote, selecciona elementos en un solo panel."
 #: src/pages/Templates/index.tsx
 msgid "Select none"
 msgstr "Deseleccionar todo"
-
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-msgid "Select type or search"
-msgstr "Elige un tipo o busca"
 
 #: src/pages/Guides/guides.ts
 msgid "send"
@@ -7783,10 +7547,6 @@ msgstr "iniciar sesión"
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "Sign-in expired"
-msgstr "Sesión caducada"
-
 #. The size of a file.
 #. The size of a file.
 #: src/components/navigator/DiskUsageDrawer.tsx
@@ -7966,9 +7726,7 @@ msgid "Startup"
 msgstr "Inicio"
 
 #. The tabs that show the transfers in one state.
-#. What the checks of the remotes found.
 #: src/pages/History/HistoryList.tsx
-#: src/pages/Remotes/RemotesSummary.tsx
 msgid "Status"
 msgstr "Estado"
 
@@ -8072,10 +7830,6 @@ msgstr "Servidor detenido en {address}"
 msgid "Storage"
 msgstr "Almacenamiento"
 
-#: src/pages/Remotes/RemoteCard.tsx
-msgid "Storage used on {remote}"
-msgstr "Espacio usado en {remote}"
-
 #. How the last run of a schedule went.
 #: src/pages/Schedules/status.ts
 msgid "Succeeded"
@@ -8135,6 +7889,14 @@ msgstr "Sincronizar ahora"
 #: src/pages/Wizard/flow.ts
 msgid "Sync or bisync"
 msgstr "Sincronizar o Bisync"
+
+#: src/pages/Mount/running.tsx
+msgid "Sync paused for {place}"
+msgstr ""
+
+#: src/pages/Mount/running.tsx
+msgid "Sync resumed for {place}"
+msgstr ""
 
 #: src/components/operation/TransferOperationPage.tsx
 msgid "Sync started"
@@ -8517,14 +8279,6 @@ msgstr "El proxy está guardado. Se aplicará la próxima vez que se abra Rclone
 msgid "The rclone that Rclone UI runs, in your terminal too."
 msgstr "El rclone que ejecuta Rclone UI, también en tu terminal."
 
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "The remote is now called {newName}, but these still name {remoteName}:\n"
-"\n"
-"{places}"
-msgstr "El remoto ahora se llama {newName}, pero estos elementos todavía usan {remoteName}:\n"
-"\n"
-"{places}"
-
 #: src/pages/Guides/guides.ts
 msgid "The remote’s name is how you write paths on it: `gdrive:Photos/2024` is the folder Photos/2024 on the remote gdrive."
 msgstr "El nombre del remoto es la forma de escribir sus rutas: `gdrive:Photos/2024` es la carpeta Photos/2024 del remoto gdrive."
@@ -8532,14 +8286,6 @@ msgstr "El nombre del remoto es la forma de escribir sus rutas: `gdrive:Photos/2
 #: lib/paths.ts
 msgid "The remote’s options are not finished. End them with a colon, as in remote,option=value:path."
 msgstr "Las opciones del remoto están incompletas. Termínalas con dos puntos, como en remote,option=value:path."
-
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "The remote's settings couldn't be read"
-msgstr "No se pudo leer la configuración del remoto"
-
-#: src/pages/Remotes/index.tsx
-msgid "The remotes could not be read"
-msgstr "No se pudieron leer los remotos"
 
 #: src/components/navigator/BatchRenameDrawer.tsx
 msgid "The renames did not complete."
@@ -8848,10 +8594,6 @@ msgstr "Esta operación, para ejecutarla desde la línea de comandos o un script
 msgid "This purge, to run from the terminal or a script"
 msgstr "Esta purga, para ejecutarla desde la línea de comandos o un script"
 
-#: src/pages/Remotes/RemoteEditDrawer.tsx
-msgid "This remote is not working"
-msgstr "Este remoto no funciona"
-
 #: src/components/navigator/DiskUsageDrawer.tsx
 msgid "This scan is no longer available"
 msgstr "Este análisis ya no está disponible"
@@ -9070,10 +8812,8 @@ msgid "two-way"
 msgstr "bidireccional"
 
 #. Heading above the kinds of server to pick from (HTTP, WebDAV, FTP…).
-#. Label of the kind of storage a remote is (Google Drive, S3…).
 #. Label: the type of a file.
 #: src/components/navigator/preview/PreviewDrawer.tsx
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
 #: src/pages/Serve/index.tsx
 msgid "Type"
 msgstr "Tipo"
@@ -9160,8 +8900,6 @@ msgstr "Desconocido"
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
 #: src/pages/Notifications/TargetRow.tsx
 #: src/pages/Remotes/index.tsx
-#: src/pages/Remotes/RemoteCreateDrawer.tsx
-#: src/pages/Remotes/RemoteEditDrawer.tsx
 msgid "Unknown error occurred"
 msgstr "Se produjo un error desconocido"
 
@@ -9576,10 +9314,6 @@ msgstr "¿Cuál es la ubicación principal?"
 msgid "Which place should match it?"
 msgstr "¿Qué ubicación debe igualarse a ella?"
 
-#: src/pages/Remotes/index.tsx
-msgid "Which remotes to show"
-msgstr "Qué remotos mostrar"
-
 #: src/pages/Wizard/flow.ts
 msgid "Which two places?"
 msgstr "¿Qué dos ubicaciones?"
@@ -9660,10 +9394,6 @@ msgstr "También puedes pegar un enlace en el lanzador y te ayudará a descargar
 #: src/pages/Wizard/flow.ts
 msgid "You start it yourself."
 msgstr "La inicias tú."
-
-#: src/pages/Remotes/index.tsx
-msgid "Your connected storage, and how full it is."
-msgstr "Tu almacenamiento conectado y cuánto ocupa."
 
 #: src/pages/Settings/PrivacyGroup.tsx
 msgid "Your files and their names. Your folders and paths. Your remotes’ names, settings and passwords. Your location."

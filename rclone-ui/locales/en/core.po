@@ -235,6 +235,11 @@ msgstr ""
 msgid "%q was partly moved to %q: %w"
 msgstr ""
 
+#. A Cloud Files mount or folder sync in the tray menu that is paused, as in "gdrive: → F:\Drive (paused)".
+#: app/trayrunning.go
+msgid "%s (paused)"
+msgstr ""
+
 #. A mount or a serve in the tray menu that is still starting, as in "gdrive: → M: (starting)".
 #: app/trayrunning.go
 msgid "%s (starting)"
@@ -1256,10 +1261,6 @@ msgstr ""
 msgid "Destination and source are required"
 msgstr ""
 
-#: app/trayopen.go
-msgid "Did you know?"
-msgstr ""
-
 #: app/app.go
 msgid "Disk access to manage your files"
 msgstr ""
@@ -1456,6 +1457,11 @@ msgstr ""
 msgid "Folder A and Folder B can't be inside each other."
 msgstr ""
 
+#. The tray menu's submenu of folder sync watchers, with their number.
+#: app/trayrunning.go
+msgid "Folder Syncs (%d)"
+msgstr ""
+
 #. An option of a bisync: it runs even when many files were deleted.
 #: core/schedules/api.go
 msgid "Force"
@@ -1518,10 +1524,6 @@ msgstr ""
 
 #: core/rclone/names.go
 msgid "Give the remote a name."
-msgstr ""
-
-#: app/trayopen.go
-msgid "Good to know"
 msgstr ""
 
 #: app/tray/tray.go
@@ -1862,6 +1864,10 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
+#: core/remotes/service.go
+msgid "Only Google Drive remotes support Shared Drives."
+msgstr ""
+
 #: core/mounts/support_other.go
 msgid "Only Windows installs WinFsp."
 msgstr ""
@@ -2004,6 +2010,10 @@ msgstr ""
 msgid "Open the Rclone UI launcher"
 msgstr ""
 
+#: core/mounts/cloudfiles_windows.go
+msgid "OpenCfDrive.Service.exe was not found next to the app."
+msgstr ""
+
 #. A group of the launcher's rows: copy, sync, mount, and so on.
 #: app/launcher/engine/types.go
 msgid "Operations"
@@ -2019,6 +2029,10 @@ msgstr ""
 
 #: app/menus/menus.go
 msgid "Paste and Match Style"
+msgstr ""
+
+#: app/trayrunning.go
+msgid "Pause Sync"
 msgstr ""
 
 #: core/browse/api.go
@@ -2339,6 +2353,10 @@ msgstr ""
 
 #: app/app.go
 msgid "Restart Rclone UI afterwards."
+msgstr ""
+
+#: app/trayrunning.go
+msgid "Resume Sync"
 msgstr ""
 
 #. An option of a bisync: it merges the two folders again.
@@ -2726,6 +2744,10 @@ msgstr ""
 
 #: app/launcher/engine/providers/dropped.go
 msgid "Sync Here"
+msgstr ""
+
+#: app/trayrunning.go
+msgid "Sync Now"
 msgstr ""
 
 #: core/transfers/retry.go
@@ -3158,6 +3180,10 @@ msgstr ""
 msgid "This remote can't store empty files. (%s)"
 msgstr ""
 
+#: core/remotes/service.go
+msgid "This remote does not support listing Shared Drives."
+msgstr ""
+
 #: core/rclone/errors.go
 msgid "This remote doesn't support that. (%s)"
 msgstr ""
@@ -3419,6 +3445,15 @@ msgstr ""
 msgid "Window"
 msgstr ""
 
+#: core/mounts/cloudfiles_other.go
+#: core/operations/mount.go
+msgid "Windows Cloud Files mode is only available on Windows."
+msgstr ""
+
+#: core/operations/mount.go
+msgid "Windows Cloud Files requires a folder path (such as F:\\CloudDrive), not a drive letter."
+msgstr ""
+
 #. %s is the new version, such as 4.0.2.
 #: app/updateflow.go
 msgid "You are running an outdated version of Rclone UI. Please update to the latest version (%s)."
@@ -3426,10 +3461,6 @@ msgstr ""
 
 #: app/app.go
 msgid "You are running the flatpak version of Rclone UI, which is sandboxed."
-msgstr ""
-
-#: app/trayopen.go
-msgid "You can also open the Launcher using the shortcut %s."
 msgstr ""
 
 #: core/rclone/errors.go
@@ -4139,6 +4170,11 @@ msgstr ""
 #. Search words for the launcher's Run row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/operations.go
 msgid "wizard, run, operation, start, new"
+msgstr ""
+
+#. The title of the window that shows a mounted file's cloud link.
+#: app/windows/titles.go
+msgid "Đường dẫn Cloud"
 msgstr ""
 
 #: core/operations/args.go

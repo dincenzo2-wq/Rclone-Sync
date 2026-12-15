@@ -211,6 +211,11 @@ msgstr "%q 已移到以 %q 开头的临时名称，但无法重命名为 %q：%w
 msgid "%q was partly moved to %q: %w"
 msgstr "%q 只有部分内容移到了 %q：%w"
 
+#. A Cloud Files mount or folder sync in the tray menu that is paused, as in "gdrive: → F:\Drive (paused)".
+#: app/trayrunning.go
+msgid "%s (paused)"
+msgstr ""
+
 #. A mount or a serve in the tray menu that is still starting, as in "gdrive: → M: (starting)".
 #: app/trayrunning.go
 msgid "%s (starting)"
@@ -1223,10 +1228,6 @@ msgstr "删除：%s"
 msgid "Destination and source are required"
 msgstr "请选择源和目标"
 
-#: app/trayopen.go
-msgid "Did you know?"
-msgstr "小提示"
-
 #: app/app.go
 msgid "Disk access to manage your files"
 msgstr "磁盘访问权限，用于管理你的文件"
@@ -1423,6 +1424,11 @@ msgstr "文件夹 A 和文件夹 B 是同一个文件夹。"
 msgid "Folder A and Folder B can't be inside each other."
 msgstr "文件夹 A 和文件夹 B 不能互相包含。"
 
+#. The tray menu's submenu of folder sync watchers, with their number.
+#: app/trayrunning.go
+msgid "Folder Syncs (%d)"
+msgstr ""
+
 #. An option of a bisync: it runs even when many files were deleted.
 #: core/schedules/api.go
 msgid "Force"
@@ -1486,10 +1492,6 @@ msgstr "GitHub 的版本列表无效（%s）：%w"
 #: core/rclone/names.go
 msgid "Give the remote a name."
 msgstr "请为远程存储命名。"
-
-#: app/trayopen.go
-msgid "Good to know"
-msgstr "知道了"
 
 #: app/tray/tray.go
 msgid "Guide"
@@ -1829,6 +1831,10 @@ msgstr "通知"
 msgid "OK"
 msgstr "确定"
 
+#: core/remotes/service.go
+msgid "Only Google Drive remotes support Shared Drives."
+msgstr ""
+
 #: core/mounts/support_other.go
 msgid "Only Windows installs WinFsp."
 msgstr "WinFsp 只能在 Windows 上安装。"
@@ -1971,6 +1977,10 @@ msgstr "在文件管理器中打开。"
 msgid "Open the Rclone UI launcher"
 msgstr "打开 Rclone UI 启动器"
 
+#: core/mounts/cloudfiles_windows.go
+msgid "OpenCfDrive.Service.exe was not found next to the app."
+msgstr ""
+
 #. A group of the launcher's rows: copy, sync, mount, and so on.
 #: app/launcher/engine/types.go
 msgid "Operations"
@@ -1987,6 +1997,10 @@ msgstr "粘贴"
 #: app/menus/menus.go
 msgid "Paste and Match Style"
 msgstr "粘贴并匹配样式"
+
+#: app/trayrunning.go
+msgid "Pause Sync"
+msgstr ""
 
 #: core/browse/api.go
 msgid "Pick an entry inside the folder."
@@ -2304,6 +2318,10 @@ msgstr "重启"
 #: app/app.go
 msgid "Restart Rclone UI afterwards."
 msgstr "完成后重新打开 Rclone UI。"
+
+#: app/trayrunning.go
+msgid "Resume Sync"
+msgstr ""
 
 #. An option of a bisync: it merges the two folders again.
 #: core/schedules/api.go
@@ -2687,6 +2705,10 @@ msgstr "从这里同步"
 #: app/launcher/engine/providers/dropped.go
 msgid "Sync Here"
 msgstr "同步到这里"
+
+#: app/trayrunning.go
+msgid "Sync Now"
+msgstr ""
 
 #: core/transfers/retry.go
 msgid "Sync can't run: %v"
@@ -3118,6 +3140,10 @@ msgstr "此远程存储无法为文件夹创建公开链接。（%s）"
 msgid "This remote can't store empty files. (%s)"
 msgstr "此远程存储无法存储空文件。（%s）"
 
+#: core/remotes/service.go
+msgid "This remote does not support listing Shared Drives."
+msgstr ""
+
 #: core/rclone/errors.go
 msgid "This remote doesn't support that. (%s)"
 msgstr "此远程存储不支持该操作。（%s）"
@@ -3376,6 +3402,15 @@ msgstr "WinFsp 没有安装。"
 msgid "Window"
 msgstr "窗口"
 
+#: core/mounts/cloudfiles_other.go
+#: core/operations/mount.go
+msgid "Windows Cloud Files mode is only available on Windows."
+msgstr ""
+
+#: core/operations/mount.go
+msgid "Windows Cloud Files requires a folder path (such as F:\\CloudDrive), not a drive letter."
+msgstr ""
+
 #. %s is the new version, such as 4.0.2.
 #: app/updateflow.go
 msgid "You are running an outdated version of Rclone UI. Please update to the latest version (%s)."
@@ -3384,10 +3419,6 @@ msgstr "你正在使用旧版本的 Rclone UI。请更新到最新版本（%s）
 #: app/app.go
 msgid "You are running the flatpak version of Rclone UI, which is sandboxed."
 msgstr "你正在使用 Flatpak 版 Rclone UI，它运行在沙盒中。"
-
-#: app/trayopen.go
-msgid "You can also open the Launcher using the shortcut %s."
-msgstr "你也可以用快捷键 %s 打开启动器。"
 
 #: core/rclone/errors.go
 msgid "You don't have permission to do that. (%s)"
@@ -4093,6 +4124,11 @@ msgstr "监视器，监视，保持同步，自动同步，文件夹"
 #: app/launcher/engine/providers/operations.go
 msgid "wizard, run, operation, start, new"
 msgstr "向导，运行，操作，开始，新建"
+
+#. The title of the window that shows a mounted file's cloud link.
+#: app/windows/titles.go
+msgid "Đường dẫn Cloud"
+msgstr ""
 
 #: core/operations/args.go
 msgid "‘%s’ and ‘%s’ are the same option"
