@@ -123,16 +123,16 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = "${{ steps.ver.outputs.tag }}"
-          $setup = "rclone-ui\build\dist\Rclone-UI-${{ steps.ver.outputs.version }}-windows-x64-setup.exe"
+          $setup = "rclone-ui\build\dist\Z-Cloud-${{ steps.ver.outputs.version }}-windows-x64-setup.exe"
           $feed = "rclone-ui\build\dist\rclone-ui-update.json"
-          $notes = "Windows x64 NSIS Setup installer bundling Rclone UI, rclone, OpenCfDrive Cloud Files sidecar, WinFsp, WebView2 bootstrapper, clean Cloud Files unregistration + optional AppData cleanup on uninstall, and auto-update feed."
+          $notes = "Windows x64 NSIS Setup installer for Z-Cloud, bundling its engine, OpenCfDrive Cloud Files sidecar, WinFsp, WebView2 bootstrapper, clean Cloud Files unregistration + optional AppData cleanup on uninstall, and auto-update feed."
 
           gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $setup $feed --clobber
           } else {
             gh release create $tag $setup $feed `
-              --title "Rclone UI $tag" `
+              --title "Z-Cloud $tag" `
               --notes $notes `
               --target main
           }

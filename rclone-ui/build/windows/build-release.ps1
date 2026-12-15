@@ -89,7 +89,7 @@ try {
     }
 
     # 4. Build NSIS setup.exe
-    $setupName = "Rclone-UI-$Version-windows-$arch-setup.exe"
+    $setupName = "Z-Cloud-$Version-windows-$arch-setup.exe"
     $outFile = Join-Path $distDir $setupName
     $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
     if (-not (Test-Path $makensis)) {
