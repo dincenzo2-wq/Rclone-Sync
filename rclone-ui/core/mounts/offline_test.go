@@ -6,11 +6,73 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/rclone/rclone-ui/core/children"
 )
+
+func TestPreloadPathStreamsNestedFilesAndReportsProgress(t *testing.T) {
+	root := t.TempDir()
+	filesToCreate := map[string]string{
+		"a.txt":          "hello",
+		"sub/b.txt":      "world!",
+		"sub/deep/c.bin": "0123456789",
+	}
+	var wantBytes int64
+	for rel, content := range filesToCreate {
+		p := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		wantBytes += int64(len(content))
+	}
+
+	var mu sync.Mutex
+	var maxFiles int
+	var maxBytes int64
+	gotFiles, gotBytes, err := preloadPath(context.Background(), root, true, func(files int, bytes int64) {
+		mu.Lock()
+		defer mu.Unlock()
+		if files > maxFiles {
+			maxFiles = files
+			maxBytes = bytes
+		}
+		if files < 1 || files > len(filesToCreate) {
+			t.Errorf("progress files = %d, want 1..%d", files, len(filesToCreate))
+		}
+		if bytes < 0 || bytes > wantBytes {
+			t.Errorf("progress bytes = %d, want 0..%d", bytes, wantBytes)
+		}
+	})
+	if err != nil {
+		t.Fatalf("preloadPath: %v", err)
+	}
+	if gotFiles != len(filesToCreate) || gotBytes != wantBytes {
+		t.Fatalf("preloadPath = (%d, %d), want (%d, %d)", gotFiles, gotBytes, len(filesToCreate), wantBytes)
+	}
+	if maxFiles != len(filesToCreate) || maxBytes != wantBytes {
+		t.Fatalf("final progress = (%d, %d), want (%d, %d)", maxFiles, maxBytes, len(filesToCreate), wantBytes)
+	}
+}
+
+func TestPreloadPathSingleFile(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "one.txt")
+	if err := os.WriteFile(p, []byte("abc"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	files, bytes, err := preloadPath(context.Background(), p, false, nil)
+	if err != nil {
+		t.Fatalf("preloadPath: %v", err)
+	}
+	if files != 1 || bytes != 3 {
+		t.Fatalf("preloadPath = (%d, %d), want (1, 3)", files, bytes)
+	}
+}
 
 func TestMatchMountRootPreservesCase(t *testing.T) {
 	rel, ok := matchMountRoot(`H:\Project_ABC\Video\Clip_01.mp4`, `H:\`)

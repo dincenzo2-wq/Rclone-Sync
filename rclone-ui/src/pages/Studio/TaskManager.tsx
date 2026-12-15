@@ -179,6 +179,10 @@ export default function TaskManager({
         )
     }, [offlinePins, q])
 
+    const offlineDownloadingPins = useMemo(() => {
+        return filteredOfflinePins.filter((pin) => pin.state === 'downloading')
+    }, [filteredOfflinePins])
+
     const filteredCfActive = useMemo(() => {
         return cf.active.filter((item) => {
             if (item.path.startsWith('[Đang ')) return false
@@ -273,7 +277,8 @@ export default function TaskManager({
         activeRclone.filter((t) => t.operation !== 'download' && !isDeleteOp(t.operation)).length
     const downloadCount =
         cf.active.filter((i) => i.kind === 'Download' && isRunningState(i.state)).length +
-        activeRclone.filter((t) => t.operation === 'download').length
+        activeRclone.filter((t) => t.operation === 'download').length +
+        offlinePins.filter((p) => p.state === 'downloading').length
     const issueCount =
         cf.active.filter((i) => i.state === 'Waiting' || i.state === 'Failed').length +
         cf.recent.filter((i) => i.state === 'Failed').length
@@ -285,7 +290,12 @@ export default function TaskManager({
         .filter((i) => i.kind === 'Download' && i.speed)
         .reduce((sum, i) => sum + (i.speed ?? 0), 0)
 
-    const hasActive = filteredCfActive.length > 0 || filteredRcloneActive.length > 0
+    const showOfflineDownloads = filter === 'download' && offlineDownloadingPins.length > 0
+    const activeCount =
+        filteredCfActive.length +
+        filteredRcloneActive.length +
+        (showOfflineDownloads ? offlineDownloadingPins.length : 0)
+    const hasActive = activeCount > 0
     const hasRecent = filteredCfRecent.length > 0 || filteredRcloneEnded.length > 0
 
     const handleStopRclone = async (id: string) => {
@@ -680,11 +690,46 @@ export default function TaskManager({
             {filter !== 'recent' && filter !== 'logs' && filter !== 'offline' && (
                 <section className="flex flex-col gap-2.5">
                     <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
-                        Đang chạy ({filteredCfActive.length + filteredRcloneActive.length})
+                        Đang chạy ({activeCount})
                     </h2>
 
                     {hasActive ? (
                         <div className={cn(SURFACE, 'flex flex-col divide-y divide-divider')}>
+                            {showOfflineDownloads &&
+                                offlineDownloadingPins.map((pin) => (
+                                    <div
+                                        key={`offline-dl-${pin.path}`}
+                                        className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs"
+                                    >
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <StatusDot kind="active" />
+                                            <div className="min-w-0">
+                                                <div className="flex items-center gap-2 min-w-0">
+                                                    <Chip
+                                                        size="sm"
+                                                        variant="flat"
+                                                        color="primary"
+                                                        className="shrink-0 h-5 text-[10px]"
+                                                    >
+                                                        Đang tải vào Cache...
+                                                    </Chip>
+                                                    <span className="font-semibold text-foreground truncate">
+                                                        {pin.name || baseName(pin.path)}
+                                                    </span>
+                                                    {pin.files > 0 && (
+                                                        <span className="text-default-500 tabular-nums shrink-0">
+                                                            · {pin.files} file (
+                                                            {formatBytes(pin.bytes)})
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div className="text-xs text-default-500 font-mono truncate mt-0.5">
+                                                    {pin.path}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
                             {filteredCfActive.map((item) => (
                                 <CloudFilesTaskRow
                                     key={`active-${item.mountId}-${item.kind}-${item.path}-${item.id}`}

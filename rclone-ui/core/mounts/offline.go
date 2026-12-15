@@ -139,6 +139,27 @@ func (m *offlineManager) add(pin OfflinePin) {
 	m.saveLocked()
 }
 
+func (m *offlineManager) updateProgress(localPath string, files int, bytes int64) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	norm := normalizeOfflinePath(localPath)
+	for i := range m.pins {
+		if normalizeOfflinePath(m.pins[i].Path) != norm {
+			continue
+		}
+		if m.pins[i].State != "downloading" {
+			return
+		}
+		if m.pins[i].Files == files && m.pins[i].Bytes == bytes {
+			return
+		}
+		m.pins[i].Files = files
+		m.pins[i].Bytes = bytes
+		m.saveLocked()
+		return
+	}
+}
+
 func (m *offlineManager) remove(localPath string) bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -261,6 +282,11 @@ func (s *Service) refreshPinnedOffline() {
 	}
 	syncedMounts := make(map[string]bool)
 	for _, pin := range pins {
+		// A pin still downloading is already being streamed by PinOffline;
+		// walking it here would duplicate work over WinFsp.
+		if pin.State == "downloading" {
+			continue
+		}
 		select {
 		case <-s.offline.stopCh:
 			return
@@ -305,26 +331,65 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 		return OfflineResult{}, fmt.Errorf("Không thể đọc đường dẫn: %w", err)
 	}
 
-	expectedBytes := estimatePathBytes(cleaned, info)
 	name := displayBaseName(cleaned)
+	// Register the pin immediately (state "downloading") so the app shows it right
+	// away and starts streaming without a blocking size-estimate walk first.
 	pin := OfflinePin{
 		Path:       cleaned,
 		Name:       name,
 		MountPoint: c.Own.mountPoint,
 		Source:     c.Source,
 		RelPath:    rel,
-		Bytes:      expectedBytes,
 		State:      "downloading",
 		PinnedAt:   s.o.Now(),
 	}
 	if s.offline != nil {
 		s.offline.add(pin)
 	}
-	// Expand rclone's live vfs_cache_max_size BEFORE streaming so large pinned folders
-	// (e.g. 60 GB Fly Cam on a 50 GB online cache setting) are never evicted mid-download.
-	s.syncOfflineCacheMaxSize(ctx, c, expectedBytes)
+	// Expand rclone's live vfs_cache_max_size before streaming when pins already
+	// need headroom; it is refreshed as progress grows below.
+	s.syncOfflineCacheMaxSize(ctx, c, 0)
 
-	files, totalBytes, err := preloadPath(ctx, cleaned, info.IsDir())
+	var (
+		doneFiles atomic.Int64
+		doneBytes atomic.Int64
+		progMu    sync.Mutex
+	)
+	onProgress := func(files int, bytes int64) {
+		progMu.Lock()
+		defer progMu.Unlock()
+		if int64(files) > doneFiles.Load() {
+			doneFiles.Store(int64(files))
+			doneBytes.Store(bytes)
+		}
+	}
+	progressDone := make(chan struct{})
+	var progressWG sync.WaitGroup
+	progressWG.Add(1)
+	go func() {
+		defer progressWG.Done()
+		ticker := time.NewTicker(time.Second)
+		defer ticker.Stop()
+		lastQuotaSync := time.Now()
+		for {
+			select {
+			case <-progressDone:
+				return
+			case <-ticker.C:
+				if s.offline != nil {
+					s.offline.updateProgress(cleaned, int(doneFiles.Load()), doneBytes.Load())
+				}
+				if time.Since(lastQuotaSync) >= 15*time.Second {
+					s.syncOfflineCacheMaxSize(context.Background(), c, 0)
+					lastQuotaSync = time.Now()
+				}
+			}
+		}
+	}()
+
+	files, totalBytes, err := preloadPath(ctx, cleaned, info.IsDir(), onProgress)
+	close(progressDone)
+	progressWG.Wait()
 	if err != nil {
 		if s.offline != nil {
 			s.offline.remove(cleaned)
@@ -487,42 +552,80 @@ func matchMountRoot(localPath, mountPoint string) (string, bool) {
 	return rel, true
 }
 
-func preloadPath(ctx context.Context, target string, isDir bool) (int, int64, error) {
+// preloadPath streams a file or every file under target into rclone's VFS cache.
+// Directory discovery and downloads run concurrently, so large folders begin
+// downloading immediately instead of waiting for a full tree walk first.
+// onProgress, when non-nil, is called after each completed file with the number
+// of files and bytes downloaded so far.
+func preloadPath(ctx context.Context, target string, isDir bool, onProgress func(files int, bytes int64)) (int, int64, error) {
+	files := make(chan string, 4096)
 	if !isDir {
-		n, err := streamFileToCache(ctx, target)
-		if err != nil {
-			return 0, 0, err
+		select {
+		case files <- target:
+		case <-ctx.Done():
 		}
-		return 1, n, nil
+		close(files)
+	} else {
+		const dirWorkers = 8
+		dirs := make(chan string, 1024)
+		var pending atomic.Int64
+		var dirWG sync.WaitGroup
+		for range dirWorkers {
+			dirWG.Add(1)
+			go func() {
+				defer dirWG.Done()
+				for {
+					var dir string
+					select {
+					case d, ok := <-dirs:
+						if !ok {
+							return
+						}
+						dir = d
+					case <-ctx.Done():
+						return
+					}
+					entries, err := os.ReadDir(dir)
+					if err == nil {
+						for _, entry := range entries {
+							if ctx.Err() != nil {
+								return
+							}
+							p := filepath.Join(dir, entry.Name())
+							if entry.IsDir() {
+								pending.Add(1)
+								select {
+								case dirs <- p:
+								case <-ctx.Done():
+									return
+								}
+								continue
+							}
+							select {
+							case files <- p:
+							case <-ctx.Done():
+								return
+							}
+						}
+					}
+					if pending.Add(-1) == 0 {
+						close(dirs)
+					}
+				}
+			}()
+		}
+		pending.Add(1)
+		select {
+		case dirs <- target:
+		case <-ctx.Done():
+		}
+		go func() {
+			dirWG.Wait()
+			close(files)
+		}()
 	}
 
-	var paths []string
-	err := filepath.WalkDir(target, func(p string, d fs.DirEntry, walkErr error) error {
-		if walkErr != nil {
-			return nil
-		}
-		if ctx.Err() != nil {
-			return ctx.Err()
-		}
-		if !d.IsDir() {
-			paths = append(paths, p)
-		}
-		return nil
-	})
-	if err != nil {
-		return 0, 0, err
-	}
-	if len(paths) == 0 {
-		return 0, 0, nil
-	}
-
-	const workers = 4
-	jobs := make(chan string, len(paths))
-	for _, p := range paths {
-		jobs <- p
-	}
-	close(jobs)
-
+	const workers = 8
 	var (
 		totalFiles atomic.Int64
 		totalBytes atomic.Int64
@@ -530,12 +633,12 @@ func preloadPath(ctx context.Context, target string, isDir bool) (int, int64, er
 		errOnce    sync.Once
 		wg         sync.WaitGroup
 	)
-	for range min(workers, len(paths)) {
+	for range workers {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			buf := make([]byte, 1024*1024)
-			for p := range jobs {
+			for p := range files {
 				if ctx.Err() != nil {
 					return
 				}
@@ -544,8 +647,11 @@ func preloadPath(ctx context.Context, target string, isDir bool) (int, int64, er
 					errOnce.Do(func() { firstErr = err })
 					continue
 				}
-				totalFiles.Add(1)
-				totalBytes.Add(n)
+				f := totalFiles.Add(1)
+				b := totalBytes.Add(n)
+				if onProgress != nil {
+					onProgress(int(f), b)
+				}
 			}
 		}()
 	}

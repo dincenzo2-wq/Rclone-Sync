@@ -128,7 +128,9 @@ func (s *Service) pinnedBytesForMount(cacheDir, source, mountPoint string, inclu
 				}
 			}
 		}
-		if includeLiveStat && pin.Path != "" && sz == 0 {
+		// Actively downloading pins report progress as they stream; never walk
+		// their full tree here or it would block/repeat the download's own scan.
+		if includeLiveStat && pin.State != "downloading" && pin.Path != "" && sz == 0 {
 			if liveSz := estimatePathBytes(pin.Path, nil); liveSz > sz {
 				sz = liveSz
 			}
