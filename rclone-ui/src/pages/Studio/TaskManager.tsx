@@ -95,6 +95,17 @@ function formatClockTime(value?: string | number | null): string {
     return `${hh}:${mm}:${ss} ${dd}/${mo}`
 }
 
+function offlinePinActivity(pin: OfflinePin, nowMs: number): { stalled: boolean; label: string } {
+    const ms = toMs(pin.updatedAt) ?? toMs(pin.pinnedAt)
+    if (ms == null) return { stalled: false, label: '' }
+    const ageMs = Math.max(0, nowMs - ms)
+    if (ageMs < 5_000) return { stalled: false, label: 'vừa cập nhật' }
+    if (ageMs < 30_000) {
+        return { stalled: false, label: `cập nhật ${Math.floor(ageMs / 1000)}s trước` }
+    }
+    return { stalled: true, label: `chưa cập nhật ${formatDuration(ageMs / 1000)}` }
+}
+
 function formatElapsed(value?: string | number | null, nowMs?: number): string {
     const ms = toMs(value)
     if (ms == null) return ''
@@ -161,6 +172,7 @@ export default function TaskManager({
         }
     })
     const now = useNow()
+    const pinNow = useNow(5_000)
 
     const { transfers: cf, query: cfQuery } = useCloudFilesTransfers(hasCloudFiles)
     const { logs: rcloneLogs } = useCloudFilesLogs(hasCloudFiles || filter === 'logs', 100)
@@ -432,6 +444,9 @@ export default function TaskManager({
                         <div className={cn(SURFACE, 'flex flex-col divide-y divide-divider')}>
                             {filteredOfflinePins.map((pin) => {
                                 const isDownloading = pin.state === 'downloading'
+                                const activity = isDownloading
+                                    ? offlinePinActivity(pin, pinNow)
+                                    : null
                                 return (
                                     <div
                                         key={pin.path}
@@ -442,12 +457,20 @@ export default function TaskManager({
                                                 <Chip
                                                     size="sm"
                                                     variant="flat"
-                                                    color={isDownloading ? 'primary' : 'success'}
+                                                    color={
+                                                        !isDownloading
+                                                            ? 'success'
+                                                            : activity?.stalled
+                                                              ? 'warning'
+                                                              : 'primary'
+                                                    }
                                                     className="shrink-0 h-5 text-[10px]"
                                                 >
-                                                    {isDownloading
-                                                        ? 'Đang tải vào Cache...'
-                                                        : 'Đã giữ Offline'}
+                                                    {!isDownloading
+                                                        ? 'Đã giữ Offline'
+                                                        : activity?.stalled
+                                                          ? 'Chưa có cập nhật'
+                                                          : 'Đang tải vào Cache...'}
                                                 </Chip>
                                                 <span className="font-semibold text-foreground truncate">
                                                     {pin.name || baseName(pin.path)}
@@ -456,6 +479,16 @@ export default function TaskManager({
                                                     <span className="text-default-500 tabular-nums shrink-0">
                                                         · {pin.files} file ({formatBytes(pin.bytes)}
                                                         )
+                                                    </span>
+                                                )}
+                                                {isDownloading && activity?.label && (
+                                                    <span
+                                                        className={cn(
+                                                            'shrink-0',
+                                                            activity.stalled && 'text-warning'
+                                                        )}
+                                                    >
+                                                        · {activity.label}
                                                     </span>
                                                 )}
                                             </div>
@@ -696,40 +729,62 @@ export default function TaskManager({
                     {hasActive ? (
                         <div className={cn(SURFACE, 'flex flex-col divide-y divide-divider')}>
                             {showOfflineDownloads &&
-                                offlineDownloadingPins.map((pin) => (
-                                    <div
-                                        key={`offline-dl-${pin.path}`}
-                                        className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs"
-                                    >
-                                        <div className="flex items-center gap-3 min-w-0">
-                                            <StatusDot kind="active" />
-                                            <div className="min-w-0">
-                                                <div className="flex items-center gap-2 min-w-0">
-                                                    <Chip
-                                                        size="sm"
-                                                        variant="flat"
-                                                        color="primary"
-                                                        className="shrink-0 h-5 text-[10px]"
-                                                    >
-                                                        Đang tải vào Cache...
-                                                    </Chip>
-                                                    <span className="font-semibold text-foreground truncate">
-                                                        {pin.name || baseName(pin.path)}
-                                                    </span>
-                                                    {pin.files > 0 && (
-                                                        <span className="text-default-500 tabular-nums shrink-0">
-                                                            · {pin.files} file (
-                                                            {formatBytes(pin.bytes)})
+                                offlineDownloadingPins.map((pin) => {
+                                    const activity = offlinePinActivity(pin, pinNow)
+                                    return (
+                                        <div
+                                            key={`offline-dl-${pin.path}`}
+                                            className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs"
+                                        >
+                                            <div className="flex items-center gap-3 min-w-0">
+                                                <StatusDot
+                                                    kind={activity.stalled ? 'warning' : 'active'}
+                                                />
+                                                <div className="min-w-0">
+                                                    <div className="flex flex-wrap items-center gap-2 min-w-0">
+                                                        <Chip
+                                                            size="sm"
+                                                            variant="flat"
+                                                            color={
+                                                                activity.stalled
+                                                                    ? 'warning'
+                                                                    : 'primary'
+                                                            }
+                                                            className="shrink-0 h-5 text-[10px]"
+                                                        >
+                                                            {activity.stalled
+                                                                ? 'Chưa có cập nhật'
+                                                                : 'Đang tải vào Cache...'}
+                                                        </Chip>
+                                                        <span className="font-semibold text-foreground truncate">
+                                                            {pin.name || baseName(pin.path)}
                                                         </span>
-                                                    )}
-                                                </div>
-                                                <div className="text-xs text-default-500 font-mono truncate mt-0.5">
-                                                    {pin.path}
+                                                        <span className="text-default-500 tabular-nums shrink-0">
+                                                            {pin.files > 0
+                                                                ? `· Đã tải ${pin.files} file (${formatBytes(pin.bytes)})`
+                                                                : '· Đang quét thư mục...'}
+                                                        </span>
+                                                        {activity.label && (
+                                                            <span
+                                                                className={cn(
+                                                                    'shrink-0',
+                                                                    activity.stalled
+                                                                        ? 'text-warning'
+                                                                        : 'text-default-500'
+                                                                )}
+                                                            >
+                                                                · {activity.label}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <div className="text-xs text-default-500 font-mono truncate mt-0.5">
+                                                        {pin.path}
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-                                ))}
+                                    )
+                                })}
                             {filteredCfActive.map((item) => (
                                 <CloudFilesTaskRow
                                     key={`active-${item.mountId}-${item.kind}-${item.path}-${item.id}`}

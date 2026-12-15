@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"sync"
@@ -42,8 +43,8 @@ func TestPreloadPathStreamsNestedFilesAndReportsProgress(t *testing.T) {
 			maxFiles = files
 			maxBytes = bytes
 		}
-		if files < 1 || files > len(filesToCreate) {
-			t.Errorf("progress files = %d, want 1..%d", files, len(filesToCreate))
+		if files < 0 || files > len(filesToCreate) {
+			t.Errorf("progress files = %d, want 0..%d", files, len(filesToCreate))
 		}
 		if bytes < 0 || bytes > wantBytes {
 			t.Errorf("progress bytes = %d, want 0..%d", bytes, wantBytes)
@@ -57,6 +58,76 @@ func TestPreloadPathStreamsNestedFilesAndReportsProgress(t *testing.T) {
 	}
 	if maxFiles != len(filesToCreate) || maxBytes != wantBytes {
 		t.Fatalf("final progress = (%d, %d), want (%d, %d)", maxFiles, maxBytes, len(filesToCreate), wantBytes)
+	}
+}
+
+func TestPreloadPathLargeDirectoryTreeDoesNotStall(t *testing.T) {
+	root := t.TempDir()
+	const topDirs = 1200
+	const filesPerTop = 2
+	var wantFiles int
+	var wantBytes int64
+	for i := range topDirs {
+		for j := range filesPerTop {
+			dir := filepath.Join(root, fmt.Sprintf("pkg-%04d", i), fmt.Sprintf("sub-%d", j))
+			if err := os.MkdirAll(dir, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(dir, "index.js"), []byte("x"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			wantFiles++
+			wantBytes++
+		}
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	files, bytes, err := preloadPath(ctx, root, true, nil)
+	if err != nil {
+		t.Fatalf("preloadPath: %v", err)
+	}
+	if files != wantFiles || bytes != wantBytes {
+		t.Fatalf("preloadPath = (%d, %d), want (%d, %d)", files, bytes, wantFiles, wantBytes)
+	}
+}
+
+func TestOfflineManagerLoadKeepsDownloadingState(t *testing.T) {
+	root := t.TempDir()
+	cacheRoot := filepath.Join(root, "cache")
+	if err := os.MkdirAll(cacheRoot, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	store := filepath.Join(root, "offline_pins.json")
+	data := `[
+		{"path":"H:\\downloading","state":"downloading","pinnedAt":"2026-12-16T00:00:00Z"},
+		{"path":"H:\\legacy","pinnedAt":"2026-12-16T00:00:00Z"}
+	]`
+	if err := os.WriteFile(store, []byte(data), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	m := newOfflineManager(cacheRoot)
+	pins := m.list()
+	if len(pins) != 2 {
+		t.Fatalf("got %d pins, want 2", len(pins))
+	}
+	if pins[0].State != "downloading" {
+		t.Fatalf("downloading state changed to %q on load", pins[0].State)
+	}
+	if pins[1].State != "offline" {
+		t.Fatalf("empty state = %q, want offline", pins[1].State)
+	}
+
+	before := pins[0].UpdatedAt
+	time.Sleep(5 * time.Millisecond)
+	m.updateProgress(`H:\downloading`, 3, 99)
+	updated := m.list()[0]
+	if updated.Files != 3 || updated.Bytes != 99 {
+		t.Fatalf("progress = (%d, %d), want (3, 99)", updated.Files, updated.Bytes)
+	}
+	if !updated.UpdatedAt.After(before) {
+		t.Fatalf("updatedAt did not advance: before=%v after=%v", before, updated.UpdatedAt)
 	}
 }
 

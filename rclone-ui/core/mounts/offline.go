@@ -31,6 +31,7 @@ type OfflinePin struct {
 	Bytes      int64     `json:"bytes"`
 	State      string    `json:"state"` // "downloading" | "offline"
 	PinnedAt   time.Time `json:"pinnedAt"`
+	UpdatedAt  time.Time `json:"updatedAt,omitempty"`
 }
 
 // OfflineResult summarizes a PinOffline or UnpinOffline operation.
@@ -86,7 +87,7 @@ func (m *offlineManager) load() {
 			if pins[i].Name == "" {
 				pins[i].Name = displayBaseName(pins[i].Path)
 			}
-			if pins[i].State == "" || pins[i].State == "downloading" {
+			if pins[i].State == "" {
 				pins[i].State = "offline"
 			}
 		}
@@ -155,6 +156,7 @@ func (m *offlineManager) updateProgress(localPath string, files int, bytes int64
 		}
 		m.pins[i].Files = files
 		m.pins[i].Bytes = bytes
+		m.pins[i].UpdatedAt = time.Now()
 		m.saveLocked()
 		return
 	}
@@ -211,6 +213,7 @@ func (s *Service) startOfflineKeeper() {
 				return
 			case <-initial.C:
 				s.refreshPinnedOffline()
+				s.resumeDownloadingPins()
 			case <-s.offline.refreshCh:
 				s.refreshPinnedOffline()
 			case <-ticker.C:
@@ -218,6 +221,25 @@ func (s *Service) startOfflineKeeper() {
 			}
 		}
 	}()
+}
+
+// resumeDownloadingPins restarts pins that were interrupted by an app restart or a
+// previous stall, instead of silently treating their partial cache as offline.
+func (s *Service) resumeDownloadingPins() {
+	if s.offline == nil {
+		return
+	}
+	for _, pin := range s.offline.list() {
+		if pin.State != "downloading" {
+			continue
+		}
+		if c, _ := s.findWinFspMountForPath(pin.Path); c == nil {
+			continue
+		}
+		go func(localPath string) {
+			_, _ = s.PinOffline(context.Background(), localPath)
+		}(pin.Path)
+	}
 }
 
 func (s *Service) reconcilePinsWithActiveMounts() {
@@ -342,6 +364,7 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 		RelPath:    rel,
 		State:      "downloading",
 		PinnedAt:   s.o.Now(),
+		UpdatedAt:  s.o.Now(),
 	}
 	if s.offline != nil {
 		s.offline.add(pin)
@@ -358,7 +381,7 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 	onProgress := func(files int, bytes int64) {
 		progMu.Lock()
 		defer progMu.Unlock()
-		if int64(files) > doneFiles.Load() {
+		if int64(files) > doneFiles.Load() || bytes > doneBytes.Load() {
 			doneFiles.Store(int64(files))
 			doneBytes.Store(bytes)
 		}
@@ -400,6 +423,7 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 	pin.Files = files
 	pin.Bytes = totalBytes
 	pin.State = "offline"
+	pin.UpdatedAt = time.Now()
 	if s.offline != nil {
 		s.offline.add(pin)
 	}
@@ -555,8 +579,8 @@ func matchMountRoot(localPath, mountPoint string) (string, bool) {
 // preloadPath streams a file or every file under target into rclone's VFS cache.
 // Directory discovery and downloads run concurrently, so large folders begin
 // downloading immediately instead of waiting for a full tree walk first.
-// onProgress, when non-nil, is called after each completed file with the number
-// of files and bytes downloaded so far.
+// onProgress, when non-nil, is called while files are being read and after each
+// completed file with the number of completed files and bytes read so far.
 func preloadPath(ctx context.Context, target string, isDir bool, onProgress func(files int, bytes int64)) (int, int64, error) {
 	files := make(chan string, 4096)
 	if !isDir {
@@ -566,61 +590,43 @@ func preloadPath(ctx context.Context, target string, isDir bool, onProgress func
 		}
 		close(files)
 	} else {
-		const dirWorkers = 8
-		dirs := make(chan string, 1024)
-		var pending atomic.Int64
-		var dirWG sync.WaitGroup
-		for range dirWorkers {
-			dirWG.Add(1)
-			go func() {
-				defer dirWG.Done()
-				for {
-					var dir string
-					select {
-					case d, ok := <-dirs:
-						if !ok {
-							return
-						}
-						dir = d
-					case <-ctx.Done():
-						return
-					}
-					entries, err := os.ReadDir(dir)
-					if err == nil {
-						for _, entry := range entries {
-							if ctx.Err() != nil {
-								return
-							}
-							p := filepath.Join(dir, entry.Name())
-							if entry.IsDir() {
-								pending.Add(1)
-								select {
-								case dirs <- p:
-								case <-ctx.Done():
-									return
-								}
-								continue
-							}
-							select {
-							case files <- p:
-							case <-ctx.Done():
-								return
-							}
-						}
-					}
-					if pending.Add(-1) == 0 {
-						close(dirs)
-					}
+		const dirReaders = 8
+		sem := make(chan struct{}, dirReaders)
+		var walkWG sync.WaitGroup
+		var walkDir func(string)
+		walkDir = func(dir string) {
+			defer walkWG.Done()
+			select {
+			case sem <- struct{}{}:
+			case <-ctx.Done():
+				return
+			}
+			entries, err := os.ReadDir(dir)
+			<-sem
+			if err != nil {
+				return
+			}
+			for _, entry := range entries {
+				if ctx.Err() != nil {
+					return
 				}
-			}()
+				p := filepath.Join(dir, entry.Name())
+				if entry.IsDir() {
+					walkWG.Add(1)
+					go walkDir(p)
+					continue
+				}
+				select {
+				case files <- p:
+				case <-ctx.Done():
+					return
+				}
+			}
 		}
-		pending.Add(1)
-		select {
-		case dirs <- target:
-		case <-ctx.Done():
-		}
+		walkWG.Add(1)
 		go func() {
-			dirWG.Wait()
+			walkDir(target)
+			walkWG.Wait()
 			close(files)
 		}()
 	}
@@ -629,6 +635,7 @@ func preloadPath(ctx context.Context, target string, isDir bool, onProgress func
 	var (
 		totalFiles atomic.Int64
 		totalBytes atomic.Int64
+		readBytes  atomic.Int64
 		firstErr   error
 		errOnce    sync.Once
 		wg         sync.WaitGroup
@@ -642,15 +649,20 @@ func preloadPath(ctx context.Context, target string, isDir bool, onProgress func
 				if ctx.Err() != nil {
 					return
 				}
-				n, err := streamFileWithBuf(ctx, p, buf)
+				n, err := streamFileWithBufProgress(ctx, p, buf, func(read int64) {
+					b := readBytes.Add(read)
+					if onProgress != nil {
+						onProgress(int(totalFiles.Load()), b)
+					}
+				})
 				if err != nil {
 					errOnce.Do(func() { firstErr = err })
 					continue
 				}
-				f := totalFiles.Add(1)
-				b := totalBytes.Add(n)
+				totalFiles.Add(1)
+				totalBytes.Add(n)
 				if onProgress != nil {
-					onProgress(int(f), b)
+					onProgress(int(totalFiles.Load()), readBytes.Load())
 				}
 			}
 		}()
@@ -668,6 +680,10 @@ func streamFileToCache(ctx context.Context, path string) (int64, error) {
 }
 
 func streamFileWithBuf(ctx context.Context, path string, buf []byte) (int64, error) {
+	return streamFileWithBufProgress(ctx, path, buf, nil)
+}
+
+func streamFileWithBufProgress(ctx context.Context, path string, buf []byte, onRead func(int64)) (int64, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return 0, err
@@ -681,6 +697,9 @@ func streamFileWithBuf(ctx context.Context, path string, buf []byte) (int64, err
 		n, rerr := f.Read(buf)
 		if n > 0 {
 			total += int64(n)
+			if onRead != nil {
+				onRead(int64(n))
+			}
 		}
 		if rerr == io.EOF {
 			return total, nil

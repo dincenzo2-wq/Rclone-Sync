@@ -73,6 +73,7 @@ export interface OfflinePin {
     bytes: number
     state: 'downloading' | 'offline' | string
     pinnedAt: string
+    updatedAt?: string
 }
 
 export interface OfflineResult {
