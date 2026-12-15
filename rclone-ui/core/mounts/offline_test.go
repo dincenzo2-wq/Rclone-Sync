@@ -121,13 +121,76 @@ func TestOfflineManagerLoadKeepsDownloadingState(t *testing.T) {
 
 	before := pins[0].UpdatedAt
 	time.Sleep(5 * time.Millisecond)
-	m.updateProgress(`H:\downloading`, 3, 99)
+	m.updateProgress(`H:\downloading`, 3, 99, 10, 500)
 	updated := m.list()[0]
 	if updated.Files != 3 || updated.Bytes != 99 {
 		t.Fatalf("progress = (%d, %d), want (3, 99)", updated.Files, updated.Bytes)
 	}
+	if updated.TotalFiles != 10 || updated.TotalBytes != 500 {
+		t.Fatalf("totals = (%d, %d), want (10, 500)", updated.TotalFiles, updated.TotalBytes)
+	}
 	if !updated.UpdatedAt.After(before) {
 		t.Fatalf("updatedAt did not advance: before=%v after=%v", before, updated.UpdatedAt)
+	}
+}
+
+func TestPreloadPathCachedReportsTotalsAndSkipsCachedFiles(t *testing.T) {
+	root := t.TempDir()
+	wantFiles := map[string]int64{
+		"a.txt":          5,
+		"sub/b.txt":      6,
+		"sub/deep/c.bin": 10,
+	}
+	var wantBytes int64
+	for rel, size := range wantFiles {
+		p := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, make([]byte, size), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		wantBytes += size
+	}
+
+	var mu sync.Mutex
+	var totalsFiles int
+	var totalsBytes int64
+	cachedCalls := 0
+	files, bytes, err := preloadPathCached(
+		context.Background(),
+		root,
+		true,
+		func(p string) (int64, bool) {
+			mu.Lock()
+			defer mu.Unlock()
+			cachedCalls++
+			if filepath.Base(p) == "b.txt" {
+				return 6, true
+			}
+			return 0, false
+		},
+		func(totalFiles int, totalBytes int64) {
+			mu.Lock()
+			defer mu.Unlock()
+			if totalFiles > totalsFiles {
+				totalsFiles = totalFiles
+				totalsBytes = totalBytes
+			}
+		},
+		func(int, int64) {},
+	)
+	if err != nil {
+		t.Fatalf("preloadPathCached: %v", err)
+	}
+	if files != len(wantFiles) || bytes != wantBytes {
+		t.Fatalf("preloadPathCached = (%d, %d), want (%d, %d)", files, bytes, len(wantFiles), wantBytes)
+	}
+	if totalsFiles != len(wantFiles) || totalsBytes != wantBytes {
+		t.Fatalf("totals = (%d, %d), want (%d, %d)", totalsFiles, totalsBytes, len(wantFiles), wantBytes)
+	}
+	if cachedCalls == 0 {
+		t.Fatal("cachedSize hook was never called")
 	}
 }
 
@@ -142,6 +205,27 @@ func TestPreloadPathSingleFile(t *testing.T) {
 	}
 	if files != 1 || bytes != 3 {
 		t.Fatalf("preloadPath = (%d, %d), want (1, 3)", files, bytes)
+	}
+}
+
+func TestOfflineManagerPreventsDuplicateActiveDownload(t *testing.T) {
+	m := newOfflineManager(t.TempDir())
+	path := `H:\Folder\Sub`
+	if !m.beginDownload(path) {
+		t.Fatal("first beginDownload should succeed")
+	}
+	if m.beginDownload(`h:/folder/sub/`) {
+		t.Fatal("duplicate path should not start a second download")
+	}
+	if !m.downloadActive(path) {
+		t.Fatal("downloadActive should report the in-flight path")
+	}
+	m.endDownload(path)
+	if m.downloadActive(path) {
+		t.Fatal("downloadActive should be false after endDownload")
+	}
+	if !m.beginDownload(path) {
+		t.Fatal("beginDownload should succeed again after endDownload")
 	}
 }
 

@@ -29,6 +29,8 @@ type OfflinePin struct {
 	RelPath    string    `json:"relPath"`
 	Files      int       `json:"files"`
 	Bytes      int64     `json:"bytes"`
+	TotalFiles int       `json:"totalFiles,omitempty"`
+	TotalBytes int64     `json:"totalBytes,omitempty"`
 	State      string    `json:"state"` // "downloading" | "offline"
 	PinnedAt   time.Time `json:"pinnedAt"`
 	UpdatedAt  time.Time `json:"updatedAt,omitempty"`
@@ -46,8 +48,9 @@ type OfflineResult struct {
 type offlineManager struct {
 	storePath string
 
-	mu   sync.Mutex
-	pins []OfflinePin
+	mu     sync.Mutex
+	pins   []OfflinePin
+	active map[string]bool // normalized paths with a PinOffline download in flight
 
 	stopOnce  sync.Once
 	stopCh    chan struct{}
@@ -62,11 +65,41 @@ func newOfflineManager(cacheRoot string) *offlineManager {
 	}
 	m := &offlineManager{
 		storePath: storePath,
+		active:    make(map[string]bool),
 		stopCh:    make(chan struct{}),
 		refreshCh: make(chan struct{}, 1),
 	}
 	m.load()
 	return m
+}
+
+// beginDownload marks localPath as having an active PinOffline run. It returns
+// false when one is already in flight so resume callbacks cannot start a second
+// concurrent download of the same tree.
+func (m *offlineManager) beginDownload(localPath string) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.active == nil {
+		m.active = make(map[string]bool)
+	}
+	key := normalizeOfflinePath(localPath)
+	if m.active[key] {
+		return false
+	}
+	m.active[key] = true
+	return true
+}
+
+func (m *offlineManager) endDownload(localPath string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	delete(m.active, normalizeOfflinePath(localPath))
+}
+
+func (m *offlineManager) downloadActive(localPath string) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.active[normalizeOfflinePath(localPath)]
 }
 
 func (m *offlineManager) stop() {
@@ -140,7 +173,7 @@ func (m *offlineManager) add(pin OfflinePin) {
 	m.saveLocked()
 }
 
-func (m *offlineManager) updateProgress(localPath string, files int, bytes int64) {
+func (m *offlineManager) updateProgress(localPath string, files int, bytes int64, totalFiles int, totalBytes int64) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	norm := normalizeOfflinePath(localPath)
@@ -151,11 +184,14 @@ func (m *offlineManager) updateProgress(localPath string, files int, bytes int64
 		if m.pins[i].State != "downloading" {
 			return
 		}
-		if m.pins[i].Files == files && m.pins[i].Bytes == bytes {
+		if m.pins[i].Files == files && m.pins[i].Bytes == bytes &&
+			m.pins[i].TotalFiles == totalFiles && m.pins[i].TotalBytes == totalBytes {
 			return
 		}
 		m.pins[i].Files = files
 		m.pins[i].Bytes = bytes
+		m.pins[i].TotalFiles = totalFiles
+		m.pins[i].TotalBytes = totalBytes
 		m.pins[i].UpdatedAt = time.Now()
 		m.saveLocked()
 		return
@@ -207,17 +243,31 @@ func (s *Service) startOfflineKeeper() {
 		defer initial.Stop()
 		ticker := time.NewTicker(keepAliveInterval)
 		defer ticker.Stop()
+		var refreshing atomic.Bool
+		launchRefresh := func() {
+			if !refreshing.CompareAndSwap(false, true) {
+				return
+			}
+			go func() {
+				defer refreshing.Store(false)
+				s.refreshPinnedOffline()
+			}()
+		}
 		for {
 			select {
 			case <-s.offline.stopCh:
 				return
 			case <-initial.C:
-				s.refreshPinnedOffline()
+				// Resume interrupted downloads first: the keep-alive pass walks and
+				// heals every other pin, which can take minutes and must not delay them.
 				s.resumeDownloadingPins()
+				launchRefresh()
 			case <-s.offline.refreshCh:
-				s.refreshPinnedOffline()
+				s.resumeDownloadingPins()
+				launchRefresh()
 			case <-ticker.C:
-				s.refreshPinnedOffline()
+				s.resumeDownloadingPins()
+				launchRefresh()
 			}
 		}
 	}()
@@ -233,8 +283,14 @@ func (s *Service) resumeDownloadingPins() {
 		if pin.State != "downloading" {
 			continue
 		}
+		if s.offline.downloadActive(pin.Path) {
+			continue
+		}
 		if c, _ := s.findWinFspMountForPath(pin.Path); c == nil {
 			continue
+		}
+		if s.log != nil {
+			s.log.Info("resuming interrupted offline download", "path", pin.Path)
 		}
 		go func(localPath string) {
 			_, _ = s.PinOffline(context.Background(), localPath)
@@ -344,6 +400,12 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 	if cleaned == "" {
 		return OfflineResult{}, errors.New("Đường dẫn không hợp lệ.")
 	}
+	if s.offline != nil {
+		if !s.offline.beginDownload(cleaned) {
+			return OfflineResult{}, errors.New("Mục này đang được tải offline.")
+		}
+		defer s.offline.endDownload(cleaned)
+	}
 	c, rel := s.findWinFspMountForPath(cleaned)
 	if c == nil {
 		return OfflineResult{}, errors.New("Đường dẫn này không nằm trong ổ đĩa WinFsp đang gắn kết.")
@@ -374,9 +436,11 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 	s.syncOfflineCacheMaxSize(ctx, c, 0)
 
 	var (
-		doneFiles atomic.Int64
-		doneBytes atomic.Int64
-		progMu    sync.Mutex
+		doneFiles      atomic.Int64
+		doneBytes      atomic.Int64
+		totalFiles     atomic.Int64
+		totalBytesDisc atomic.Int64
+		progMu         sync.Mutex
 	)
 	onProgress := func(files int, bytes int64) {
 		progMu.Lock()
@@ -384,6 +448,24 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 		if int64(files) > doneFiles.Load() || bytes > doneBytes.Load() {
 			doneFiles.Store(int64(files))
 			doneBytes.Store(bytes)
+		}
+	}
+	onTotals := func(files int, bytes int64) {
+		totalFiles.Store(int64(files))
+		totalBytesDisc.Store(bytes)
+	}
+	// Files already complete in the local VFS cache do not need to be read back
+	// through WinFsp/FUSE on resume; count them instantly from rclone's metadata.
+	var cachedSize func(string) (int64, bool)
+	if c.Own.folder != "" && c.Source != "" {
+		cacheDir := c.Own.folder
+		mountPoint := c.Own.mountPoint
+		cachedSize = func(p string) (int64, bool) {
+			rel, ok := matchMountRoot(p, mountPoint)
+			if !ok {
+				return 0, false
+			}
+			return vfsFileCachedSize(cacheDir, c.Source, rel)
 		}
 	}
 	progressDone := make(chan struct{})
@@ -400,7 +482,13 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 				return
 			case <-ticker.C:
 				if s.offline != nil {
-					s.offline.updateProgress(cleaned, int(doneFiles.Load()), doneBytes.Load())
+					s.offline.updateProgress(
+						cleaned,
+						int(doneFiles.Load()),
+						doneBytes.Load(),
+						int(totalFiles.Load()),
+						totalBytesDisc.Load(),
+					)
 				}
 				if time.Since(lastQuotaSync) >= 15*time.Second {
 					s.syncOfflineCacheMaxSize(context.Background(), c, 0)
@@ -410,7 +498,7 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 		}
 	}()
 
-	files, totalBytes, err := preloadPath(ctx, cleaned, info.IsDir(), onProgress)
+	files, totalBytes, err := preloadPathCached(ctx, cleaned, info.IsDir(), cachedSize, onTotals, onProgress)
 	close(progressDone)
 	progressWG.Wait()
 	if err != nil {
@@ -422,6 +510,16 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 	}
 	pin.Files = files
 	pin.Bytes = totalBytes
+	totFiles := int(totalFiles.Load())
+	if totFiles < files {
+		totFiles = files
+	}
+	totBytes := totalBytesDisc.Load()
+	if totBytes < totalBytes {
+		totBytes = totalBytes
+	}
+	pin.TotalFiles = totFiles
+	pin.TotalBytes = totBytes
 	pin.State = "offline"
 	pin.UpdatedAt = time.Now()
 	if s.offline != nil {
@@ -582,12 +680,37 @@ func matchMountRoot(localPath, mountPoint string) (string, bool) {
 // onProgress, when non-nil, is called while files are being read and after each
 // completed file with the number of completed files and bytes read so far.
 func preloadPath(ctx context.Context, target string, isDir bool, onProgress func(files int, bytes int64)) (int, int64, error) {
-	files := make(chan string, 4096)
+	return preloadPathCached(ctx, target, isDir, nil, nil, onProgress)
+}
+
+// preloadPathCached is preloadPath with two optional hooks:
+//   - cachedSize counts a file that is already complete in the local VFS cache
+//     immediately, without reading it back through WinFsp.
+//   - onTotals receives the cumulative number of discovered files and their
+//     known total size while the directory tree is being scanned.
+func preloadPathCached(
+	ctx context.Context,
+	target string,
+	isDir bool,
+	cachedSize func(path string) (int64, bool),
+	onTotals func(totalFiles int, totalBytes int64),
+	onProgress func(files int, bytes int64),
+) (int, int64, error) {
+	// A large queue lets directory discovery stay well ahead of the download
+	// workers, so the total number of files is known early.
+	const fileQueueSize = 1 << 17
+	files := make(chan string, fileQueueSize)
+	var discoveredFiles atomic.Int64
+	var discoveredBytes atomic.Int64
 	if !isDir {
-		select {
-		case files <- target:
-		case <-ctx.Done():
+		if fi, err := os.Stat(target); err == nil {
+			discoveredFiles.Store(1)
+			discoveredBytes.Store(fi.Size())
+			if onTotals != nil {
+				onTotals(1, fi.Size())
+			}
 		}
+		files <- target
 		close(files)
 	} else {
 		const dirReaders = 8
@@ -615,6 +738,15 @@ func preloadPath(ctx context.Context, target string, isDir bool, onProgress func
 					walkWG.Add(1)
 					go walkDir(p)
 					continue
+				}
+				var size int64
+				if info, infoErr := entry.Info(); infoErr == nil {
+					size = info.Size()
+				}
+				df := discoveredFiles.Add(1)
+				db := discoveredBytes.Add(size)
+				if onTotals != nil {
+					onTotals(int(df), db)
 				}
 				select {
 				case files <- p:
@@ -648,6 +780,17 @@ func preloadPath(ctx context.Context, target string, isDir bool, onProgress func
 			for p := range files {
 				if ctx.Err() != nil {
 					return
+				}
+				if cachedSize != nil {
+					if size, ok := cachedSize(p); ok {
+						totalFiles.Add(1)
+						totalBytes.Add(size)
+						b := readBytes.Add(size)
+						if onProgress != nil {
+							onProgress(int(totalFiles.Load()), b)
+						}
+						continue
+					}
 				}
 				n, err := streamFileWithBufProgress(ctx, p, buf, func(read int64) {
 					b := readBytes.Add(read)
@@ -749,16 +892,23 @@ func (s *Service) hasOfflinePinsForMount(source, mountPoint string) bool {
 // plus the presence of the cached data file under <cacheDir>/vfs/... to determine
 // whether the entire file is genuinely present locally (not evicted or 128 B sparse).
 func isVfsFileFullyCached(cacheDir, source, relPath string) bool {
+	_, ok := vfsFileCachedSize(cacheDir, source, relPath)
+	return ok
+}
+
+// vfsFileCachedSize reports whether the file is genuinely fully cached and, if
+// so, returns its size from rclone's vfsMeta JSON.
+func vfsFileCachedSize(cacheDir, source, relPath string) (int64, bool) {
 	vfsFile, metaFile := vfsCacheTargets(cacheDir, source, relPath)
 	if vfsFile == "" || metaFile == "" {
-		return false
+		return 0, false
 	}
 	if _, err := os.Stat(vfsFile); err != nil {
-		return false
+		return 0, false
 	}
 	raw, err := os.ReadFile(metaFile)
 	if err != nil {
-		return false
+		return 0, false
 	}
 	var meta struct {
 		Size int64 `json:"Size"`
@@ -768,10 +918,10 @@ func isVfsFileFullyCached(cacheDir, source, relPath string) bool {
 		} `json:"Rs"`
 	}
 	if err := json.Unmarshal(raw, &meta); err != nil {
-		return false
+		return 0, false
 	}
 	if meta.Size <= 0 {
-		return true
+		return meta.Size, true
 	}
 	var cached int64
 	for _, r := range meta.Rs {
@@ -779,7 +929,10 @@ func isVfsFileFullyCached(cacheDir, source, relPath string) bool {
 			cached += r.Size
 		}
 	}
-	return cached >= meta.Size
+	if cached < meta.Size {
+		return 0, false
+	}
+	return meta.Size, true
 }
 
 // keepAliveOrHealPinnedPath keeps every file under a pinned WinFsp path warm in
@@ -792,8 +945,6 @@ func keepAliveOrHealPinnedPath(target, cacheDir, source, mountPoint string, stop
 	if err != nil {
 		return
 	}
-	var one [1]byte
-	var healBuf []byte
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go func() {
@@ -804,27 +955,48 @@ func keepAliveOrHealPinnedPath(target, cacheDir, source, mountPoint string, stop
 		}
 	}()
 
-	touchOrHeal := func(p string) {
+	touchOrHeal := func(p string, one []byte, healBuf *[]byte) {
 		rel, ok := matchMountRoot(p, mountPoint)
 		if ok && cacheDir != "" && source != "" && !isVfsFileFullyCached(cacheDir, source, rel) {
-			if healBuf == nil {
-				healBuf = make([]byte, 1024*1024)
+			if *healBuf == nil {
+				*healBuf = make([]byte, 1024*1024)
 			}
-			_, _ = streamFileWithBuf(ctx, p, healBuf)
+			_, _ = streamFileWithBuf(ctx, p, *healBuf)
 			return
 		}
 		f, err := os.Open(p)
 		if err != nil {
 			return
 		}
-		_, _ = f.Read(one[:])
+		_, _ = f.Read(one)
 		_ = f.Close()
 	}
 
 	if !info.IsDir() {
-		touchOrHeal(target)
+		var one [1]byte
+		var healBuf []byte
+		touchOrHeal(target, one[:], &healBuf)
 		return
 	}
+
+	const workers = 4
+	paths := make(chan string, 256)
+	var wg sync.WaitGroup
+	for range workers {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			var one [1]byte
+			var healBuf []byte
+			for p := range paths {
+				if ctx.Err() != nil {
+					return
+				}
+				touchOrHeal(p, one[:], &healBuf)
+			}
+		}()
+	}
+
 	_ = filepath.WalkDir(target, func(p string, d fs.DirEntry, walkErr error) error {
 		select {
 		case <-stopCh:
@@ -834,9 +1006,15 @@ func keepAliveOrHealPinnedPath(target, cacheDir, source, mountPoint string, stop
 		if walkErr != nil || d.IsDir() {
 			return nil
 		}
-		touchOrHeal(p)
+		select {
+		case paths <- p:
+		case <-ctx.Done():
+			return filepath.SkipAll
+		}
 		return nil
 	})
+	close(paths)
+	wg.Wait()
 }
 
 func vfsCacheTargets(cacheDir, source, relPath string) (string, string) {

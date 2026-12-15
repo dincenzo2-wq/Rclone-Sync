@@ -71,6 +71,8 @@ export interface OfflinePin {
     relPath: string
     files: number
     bytes: number
+    totalFiles?: number
+    totalBytes?: number
     state: 'downloading' | 'offline' | string
     pinnedAt: string
     updatedAt?: string

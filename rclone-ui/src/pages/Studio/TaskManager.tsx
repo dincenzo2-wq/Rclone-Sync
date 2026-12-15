@@ -106,6 +106,45 @@ function offlinePinActivity(pin: OfflinePin, nowMs: number): { stalled: boolean;
     return { stalled: true, label: `chưa cập nhật ${formatDuration(ageMs / 1000)}` }
 }
 
+function offlinePinProgressText(pin: OfflinePin): string {
+    const files = pin.files ?? 0
+    const bytes = pin.bytes ?? 0
+    const totalFiles = pin.totalFiles ?? 0
+    const totalBytes = pin.totalBytes ?? 0
+    const downloading = pin.state === 'downloading'
+
+    if (downloading && files <= 0) {
+        if (totalFiles > 0) {
+            return `Đang quét thư mục... (đã phát hiện ${totalFiles.toLocaleString('vi-VN')} file)`
+        }
+        return 'Đang quét thư mục...'
+    }
+    if (!downloading && files <= 0) return ''
+
+    const hasTotals = totalFiles > 0 || totalBytes > 0
+    const showFraction = hasTotals && (totalFiles > files || totalBytes > bytes)
+    if (!showFraction) {
+        return `${files.toLocaleString('vi-VN')} file (${formatBytes(bytes)})`
+    }
+
+    const pct =
+        totalBytes > 0
+            ? Math.min(100, Math.floor((bytes / totalBytes) * 100))
+            : totalFiles > 0
+              ? Math.min(100, Math.floor((files / totalFiles) * 100))
+              : null
+    const filesPart =
+        totalFiles > 0
+            ? `${files.toLocaleString('vi-VN')}/${totalFiles.toLocaleString('vi-VN')}`
+            : files.toLocaleString('vi-VN')
+    const bytesPart =
+        totalBytes > 0
+            ? `${formatBytes(bytes)}/${formatBytes(totalBytes)}`
+            : formatBytes(bytes)
+    const prefix = downloading ? 'Đã tải ' : ''
+    return `${prefix}${filesPart} file (${bytesPart})${pct != null ? ` · ${pct}%` : ''}`
+}
+
 function formatElapsed(value?: string | number | null, nowMs?: number): string {
     const ms = toMs(value)
     if (ms == null) return ''
@@ -475,10 +514,9 @@ export default function TaskManager({
                                                 <span className="font-semibold text-foreground truncate">
                                                     {pin.name || baseName(pin.path)}
                                                 </span>
-                                                {pin.files > 0 && (
+                                                {offlinePinProgressText(pin) && (
                                                     <span className="text-default-500 tabular-nums shrink-0">
-                                                        · {pin.files} file ({formatBytes(pin.bytes)}
-                                                        )
+                                                        · {offlinePinProgressText(pin)}
                                                     </span>
                                                 )}
                                                 {isDownloading && activity?.label && (
@@ -760,9 +798,7 @@ export default function TaskManager({
                                                             {pin.name || baseName(pin.path)}
                                                         </span>
                                                         <span className="text-default-500 tabular-nums shrink-0">
-                                                            {pin.files > 0
-                                                                ? `· Đã tải ${pin.files} file (${formatBytes(pin.bytes)})`
-                                                                : '· Đang quét thư mục...'}
+                                                            · {offlinePinProgressText(pin)}
                                                         </span>
                                                         {activity.label && (
                                                             <span
