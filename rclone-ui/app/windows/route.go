@@ -4,6 +4,7 @@ import "strings"
 
 const (
 	Commander = "Commander"
+	Cloudlink = "Cloudlink"
 	Startup   = "Startup"
 	Studio    = "Studio"
 )
@@ -14,6 +15,7 @@ const (
 	Standard Shape = iota
 	Full
 	Small
+	Compact
 )
 
 func ForRoute(url string) (name string, shape Shape) {
@@ -34,6 +36,8 @@ func ForRoute(url string) (name string, shape Shape) {
 		return name, Full
 	case Startup:
 		return name, Small
+	case Cloudlink:
+		return name, Compact
 	}
 	return name, Standard
 }

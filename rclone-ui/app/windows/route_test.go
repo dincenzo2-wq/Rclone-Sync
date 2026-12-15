@@ -15,6 +15,7 @@ func TestForRoute(t *testing.T) {
 		{"/settings?tab=about", "Settings", Standard},
 		{"/history/", "History", Standard},
 		{"/copy", "Copy", Standard},
+		{"/cloudlink?path=C%3A%5Cx", "Cloudlink", Compact},
 	} {
 		if name, shape := ForRoute(tc.url); name != tc.name || shape != tc.shape {
 			t.Errorf("%s: %s %v", tc.url, name, shape)

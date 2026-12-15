@@ -108,6 +108,13 @@ export async function unpinOffline(localPath: string): Promise<OfflineResult> {
     )) as OfflineResult
 }
 
+export async function cloudWebURL(localPath: string): Promise<string> {
+    return (await WailsCall.ByName(
+        'github.com/rclone/rclone-ui/core/mounts.API.CloudWebURL',
+        localPath
+    )) as string
+}
+
 export function useDriveLetters(enabled: boolean) {
     const query = useQuery({
         queryKey: coreKey('mounts', 'DriveLetters'),

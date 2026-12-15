@@ -80,7 +80,7 @@ func registerContextMenu(exe string) error {
 			subkey string
 			label  string
 			flag   string
-		}{`shell\04_OpenDrive`, "Mở link", "--open-cloud"})
+		}{`shell\04_OpenDrive`, "Sao chép link", "--open-cloud"})
 		for _, it := range items {
 			itemKey, _, err := registry.CreateKey(registry.CURRENT_USER, t.keyPath+`\`+it.subkey, registry.ALL_ACCESS)
 			if err != nil {

@@ -138,6 +138,8 @@ func (m *Manager) Open(url string) error {
 		m.openFull(opts, screen)
 	case Small:
 		m.openSmall(opts, screen)
+	case Compact:
+		m.openCompact(opts, screen)
 	default:
 		m.openStandard(opts, screen)
 	}
@@ -180,6 +182,23 @@ func (m *Manager) openFull(opts application.WebviewWindowOptions, screen *applic
 	opts.Width, opts.Height = screen.WorkArea.Width, screen.WorkArea.Height
 	opts.InitialPosition = application.WindowCentered
 	opts.Mac.TitleBar = overlayTitleBar
+	m.showWhenReady(m.app.Window.NewWithOptions(opts), opts, nil)
+}
+
+func (m *Manager) openCompact(opts application.WebviewWindowOptions, screen *application.Screen) {
+	w, h, zoom := fit(580, 440, platform.TextScale(), Area{Width: screen.WorkArea.Width, Height: screen.WorkArea.Height})
+	minW, minH := min(grow(480, platform.TextScale()), w), min(grow(360, platform.TextScale()), h)
+	maxW, maxH := max(w, grow(760, platform.TextScale())), max(h, grow(600, platform.TextScale()))
+	opts.Width, opts.Height, opts.Zoom = w, h, zoom
+	opts.MinWidth, opts.MinHeight = minW, minH
+	opts.MaxWidth, opts.MaxHeight = maxW, maxH
+	opts.InitialPosition = application.WindowCentered
+	opts.MinimiseButtonState = application.ButtonHidden
+	opts.MaximiseButtonState = application.ButtonHidden
+	opts.Mac.TitleBar = overlayTitleBar
+	opts.KeyBindings = map[string]func(application.Window){
+		"escape": func(win application.Window) { win.Close() },
+	}
 	m.showWhenReady(m.app.Window.NewWithOptions(opts), opts, nil)
 }
 

@@ -54,6 +54,8 @@ func titleOf(name string) (string, bool) {
 		return i18n.T("Run"), true
 	case "Guides":
 		return i18n.T("Guides"), true
+	case "Cloudlink":
+		return i18n.T("Cloud Link"), true
 	case "Studio":
 		return "Rclone Sync Studio", true
 	}

@@ -13,6 +13,7 @@ import {
     Inbox as InboxIcon,
     LayerGroup as LayerGroupIcon,
     Layout1 as Layout1Icon,
+    LinkSimple as LinkSimpleIcon,
     Mobile as MobileIcon,
     Page as PageIcon,
     PlayCircle as PlayCircleIcon,
@@ -140,6 +141,10 @@ export const ROUTES = {
         page: () => import('./pages/Guides'),
         look: { title: t`Guides`, icon: GraduationCapIcon, tone: 'graphite' },
         wash: false,
+    },
+    cloudlink: {
+        page: () => import('./pages/Cloudlink'),
+        look: { title: t`Cloud Link`, icon: LinkSimpleIcon, tone: 'blue' },
     },
     launcher: { page: () => import('./pages/Launcher'), frame: 'bare' },
     test: {

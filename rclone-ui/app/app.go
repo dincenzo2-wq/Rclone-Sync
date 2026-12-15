@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net/url"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -730,25 +731,15 @@ func (u *ui) handleOfflineAction(pin bool, targetPath string) {
 }
 
 func (u *ui) handleOpenCloud(targetPath string) {
-	if u.apis == nil || u.apis.Mounts == nil {
-		return
-	}
-	url, err := u.apis.Mounts.CloudWebURL(context.Background(), targetPath)
-	if err != nil {
-		if u.log != nil {
-			u.log.Warn("open cloud url failed", "path", targetPath, "error", err)
-		}
-		interaction.Message(interaction.Error, "Mở link", err.Error())
-		return
-	}
+	route := "/cloudlink?path=" + url.QueryEscape(targetPath)
 	if u.log != nil {
-		u.log.Info("open cloud url", "path", targetPath, "url", url)
+		u.log.Info("open cloud link window", "path", targetPath, "route", route)
 	}
-	if err := u.openURL(url); err != nil {
+	if err := u.windows.Open(route); err != nil {
 		if u.log != nil {
-			u.log.Warn("open cloud url in browser failed", "url", url, "error", err)
+			u.log.Warn("could not open cloud link window", "path", targetPath, "error", err)
 		}
-		interaction.Message(interaction.Error, "Mở link", fmt.Sprintf("Không mở được trình duyệt:\n%v\n\nLink: %s", err, url))
+		interaction.Message(interaction.Error, "Sao chép link", err.Error())
 	}
 }
 
