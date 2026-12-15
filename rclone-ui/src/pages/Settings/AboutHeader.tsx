@@ -9,7 +9,7 @@ import { useLogFiles } from './logs'
 import { useUpdates } from './useUpdates'
 
 export const LOGO_MASK: CSSProperties = {
-    maskImage: 'url(/icon.png)',
+    maskImage: 'url(/logo-mark.png)',
     maskSize: 'contain',
     maskRepeat: 'no-repeat',
     maskPosition: 'center',
@@ -88,7 +88,7 @@ export default function AboutHeader() {
                 </div>
 
                 <div className="flex flex-row flex-wrap items-center px-6 pt-6 pb-5 gap-x-5 gap-y-4">
-                    <AppIcon className="size-[72px] rounded-[20px] shadow-[0_12px_32px_-8px_rgb(37_99_235/0.7),inset_0_1px_0_rgb(255_255_255/0.3),0_0_0_1px_rgb(0_0_0/0.08)] [&>div]:size-11" />
+                    <AppIcon className="size-[72px] rounded-[17px] shadow-[0_12px_32px_-8px_rgb(37_99_235/0.7),inset_0_1px_0_rgb(255_255_255/0.3),0_0_0_1px_rgb(0_0_0/0.08)] [&>div]:size-11" />
 
                     <div className="flex flex-col flex-1 min-w-48 gap-2">
                         <h1 className="text-[26px] font-semibold leading-none tracking-tight font-rounded">

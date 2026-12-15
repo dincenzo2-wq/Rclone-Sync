@@ -231,7 +231,7 @@ export default function RemoteField({
                                         className="object-contain w-4 h-4"
                                         alt={item.value}
                                         onError={(e) => {
-                                            e.currentTarget.src = '/icon.png'
+                                            e.currentTarget.src = '/logo-mark.png'
                                             e.currentTarget.className += ' invert dark:invert-0'
                                             e.currentTarget.onerror = null
                                         }}
