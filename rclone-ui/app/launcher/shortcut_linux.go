@@ -274,7 +274,7 @@ func (p *portal) bind(session dbus.ObjectPath, trigger string) error {
 	}
 	list := []shortcut{{ID: shortcutID, Props: map[string]dbus.Variant{
 		// i18n: The description of the launcher's shortcut, which the desktop shows in its keyboard settings.
-		"description":       dbus.MakeVariant(i18n.T("Open the Rclone UI launcher")),
+		"description":       dbus.MakeVariant(i18n.T("Open the Z-Cloud launcher")),
 		"preferred_trigger": dbus.MakeVariant(trigger),
 	}}}
 	r, err := p.call("BindShortcuts", map[string]dbus.Variant{}, session, list, "")

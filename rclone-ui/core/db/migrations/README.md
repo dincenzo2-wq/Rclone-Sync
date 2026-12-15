@@ -1,6 +1,6 @@
 # Schema
 
-These files make a new `app.db`. Rclone UI 4 isn't released, so the database is never migrated:
+These files make a new `app.db`. Z-Cloud 4 isn't released, so the database is never migrated:
 a change to the schema edits these files in place, and there are no steps that move data.
 
 | Number | Owner | What |

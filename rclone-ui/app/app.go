@@ -237,8 +237,8 @@ func (u *ui) setup() error {
 	u.updates = &updateFlow{u: u, enabled: u.production || testFeed() != "", engine: update.Options{FeedURL: testFeed()}}
 
 	u.app = application.New(application.Options{
-		Name:        "Rclone UI",
-		Description: i18n.T("Cross-platform GUI for rclone & S3"),
+		Name:        "Z-Cloud",
+		Description: i18n.T("Cross-platform GUI for cloud storage & S3"),
 		Icon:        appIcon,
 		Services:    u.services(),
 		Assets: application.AssetOptions{
@@ -395,8 +395,8 @@ func (u *ui) waitForScreens(limit time.Duration) {
 
 func (u *ui) flatpakGate(m platform.Missing) {
 	cmd := platform.FlatpakOverride()
-	msg := i18n.T("You are running the flatpak version of Rclone UI, which is sandboxed.") + "\n\n" + flatpakNeeds(m) +
-		"\n\n" + cmd + "\n\n" + i18n.T("Restart Rclone UI afterwards.")
+	msg := i18n.T("You are running the flatpak version of Z-Cloud, which is sandboxed.") + "\n\n" + flatpakNeeds(m) +
+		"\n\n" + cmd + "\n\n" + i18n.T("Restart Z-Cloud afterwards.")
 	// i18n: The title of the dialog that asks for the Flatpak's permissions.
 	title := i18n.T("Flatpak Permissions Required")
 	// i18n: A button that copies the command that grants the Flatpak's permissions, then quits the app.
@@ -421,10 +421,10 @@ func flatpakNeeds(m platform.Missing) string {
 		needs = append(needs, i18n.T("Access to the session bus, for the tray icon"))
 	}
 	// i18n: Followed by a list of the permissions that the Flatpak needs.
-	head := i18n.T("Rclone UI needs:")
+	head := i18n.T("Z-Cloud needs:")
 	if !m.Disk {
 		// i18n: Followed by a list of the permissions that the Flatpak needs, after an update that needs more.
-		head = i18n.T("Rclone UI now also needs:")
+		head = i18n.T("Z-Cloud now also needs:")
 	}
 	// i18n: Followed by the command. "It" or "them" are the permissions listed above.
 	grant := i18n.N("Please grant it with this command, in your terminal:",
@@ -641,9 +641,9 @@ func (u *ui) handleFastDeleteBatch(paths []string) {
 		return
 	}
 	if len(names) == 1 {
-		u.notifier.send("Rclone UI — Đang xóa nhanh", fmt.Sprintf("Đang xóa %s trên Cloud...", names[0]))
+		u.notifier.send("Z-Cloud — Đang xóa nhanh", fmt.Sprintf("Đang xóa %s trên Cloud...", names[0]))
 	} else {
-		u.notifier.send("Rclone UI — Đang xóa nhanh", fmt.Sprintf("Đang xóa song song %d mục trên Cloud...", len(names)))
+		u.notifier.send("Z-Cloud — Đang xóa nhanh", fmt.Sprintf("Đang xóa song song %d mục trên Cloud...", len(names)))
 	}
 
 	if u.log != nil {
@@ -679,7 +679,7 @@ func (u *ui) handleFastDeleteBatch(paths []string) {
 	wg.Wait()
 
 	if succeeded == 0 && firstErr != nil {
-		u.notifier.send("Rclone UI — Xóa thất bại", firstErr.Error())
+		u.notifier.send("Z-Cloud — Xóa thất bại", firstErr.Error())
 		return
 	}
 	var msg string
@@ -694,7 +694,7 @@ func (u *ui) handleFastDeleteBatch(paths []string) {
 	if firstErr != nil {
 		msg += fmt.Sprintf("\nLỗi: %v", firstErr)
 	}
-	u.notifier.send("Rclone UI — Đã xóa xong", msg)
+	u.notifier.send("Z-Cloud — Đã xóa xong", msg)
 }
 
 func (u *ui) handleOfflineAction(pin bool, targetPath string) {
@@ -706,14 +706,14 @@ func (u *ui) handleOfflineAction(pin bool, targetPath string) {
 		name = targetPath
 	}
 	if pin {
-		u.notifier.send("Rclone UI — Giữ Offline", fmt.Sprintf("Đang tải vào Cache: %s...", name))
+		u.notifier.send("Z-Cloud — Giữ Offline", fmt.Sprintf("Đang tải vào Cache: %s...", name))
 		res, err := u.apis.Mounts.PinOffline(context.Background(), targetPath)
 		if err != nil {
-			u.notifier.send("Rclone UI — Không thể giữ Offline", err.Error())
+			u.notifier.send("Z-Cloud — Không thể giữ Offline", err.Error())
 			return
 		}
 		u.notifier.send(
-			"Rclone UI — Đã giữ Offline",
+			"Z-Cloud — Đã giữ Offline",
 			fmt.Sprintf("%s (%d file, %s). Sẽ được giữ lâu dài trên máy.", res.Name, res.Files, formatOfflineBytes(res.Bytes)),
 		)
 		return
@@ -721,11 +721,11 @@ func (u *ui) handleOfflineAction(pin bool, targetPath string) {
 
 	res, err := u.apis.Mounts.UnpinOffline(context.Background(), targetPath)
 	if err != nil {
-		u.notifier.send("Rclone UI — Giải phóng Cache", err.Error())
+		u.notifier.send("Z-Cloud — Giải phóng Cache", err.Error())
 		return
 	}
 	u.notifier.send(
-		"Rclone UI — Đã chuyển Chỉ Online",
+		"Z-Cloud — Đã chuyển Chỉ Online",
 		fmt.Sprintf("%s: đã giải phóng %s dung lượng Cache.", res.Name, formatOfflineBytes(res.Bytes)),
 	)
 }

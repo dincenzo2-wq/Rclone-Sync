@@ -44,5 +44,5 @@ export function sitesDescription(names: readonly string[]): string {
             'The last item of a list of website names, for the ones not named: "Instagram, TikTok, and 2 more".',
     })
     const sites = listOf(rest > 0 ? [...named, more] : named)
-    return t`A link to a file or a page on ${sites}. Rclone UI detects the content behind it and downloads the video, audio or image.`
+    return t`A link to a file or a page on ${sites}. Z-Cloud detects the content behind it and downloads the video, audio or image.`
 }

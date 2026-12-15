@@ -316,7 +316,7 @@ export default function TemplateDrawer({
                                     description={
                                         editing
                                             ? t`Change its operations, paths and options.`
-                                            : t`Start from an rclone command, or fill in the fields.`
+                                            : t`Start from a command, or fill in the fields.`
                                     }
                                 />
                             </div>
@@ -328,7 +328,7 @@ export default function TemplateDrawer({
                                         <Alert
                                             color="danger"
                                             variant="faded"
-                                            title={t`Couldn't load rclone's options`}
+                                            title={t`Couldn't load the options`}
                                             endContent={
                                                 <Button
                                                     size="sm"
@@ -360,7 +360,7 @@ export default function TemplateDrawer({
                                         <section className="flex flex-col gap-2.5">
                                             <SectionTitle
                                                 title={t`Start from a command`}
-                                                description={t`Paste an rclone command to use it as a starting point.`}
+                                                description={t`Paste a command to use it as a starting point.`}
                                                 className="px-1"
                                             />
                                             <Panel className="p-1.5">
@@ -370,7 +370,7 @@ export default function TemplateDrawer({
                                                         comment:
                                                             'A field for an rclone command line.',
                                                     })}
-                                                    placeholder="rclone copy --vfs-cache-mode writes ..."
+                                                    placeholder="copy --vfs-cache-mode writes ..."
                                                     value={importString}
                                                     onValueChange={(value) =>
                                                         setImportString(value)

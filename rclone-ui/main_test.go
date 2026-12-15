@@ -13,7 +13,7 @@ func TestDispatch(t *testing.T) {
 		args  []string
 		want  role
 	}{
-		{"/Applications/Rclone UI.app/Contents/MacOS/rcui", nil, roleUI},
+		{"/Applications/Z-Cloud.app/Contents/MacOS/rcui", nil, roleUI},
 		{"rcui", []string{"ui"}, roleUI},
 		{"rcui", []string{"rclone://add-template?x=1"}, roleUI},
 		{"rcui", []string{"rclone:add-template?x=1"}, roleUI},
@@ -31,7 +31,7 @@ func TestDispatch(t *testing.T) {
 		{"rcui", []string{"tunnel"}, roleRclone},
 		{"rcui", []string{"rcd", "--rc-addr", ":5572"}, roleRclone},
 		{"rcui", []string{"mount", "a:", "/mnt"}, roleRclone},
-		{`C:\Program Files\Rclone UI\rcui.exe`, []string{"cat", "a:b"}, roleRclone},
+		{`C:\Program Files\Z-Cloud\rcui.exe`, []string{"cat", "a:b"}, roleRclone},
 		{"/usr/local/bin/rclone", nil, roleRclone},
 		{"/usr/local/bin/rclone", []string{"core"}, roleRclone},
 		{`C:\bin\rclone.exe`, []string{"ui"}, roleRclone},
@@ -77,7 +77,7 @@ func TestRoleWordsAreNotRcloneCommands(t *testing.T) {
 }
 
 func TestWithConfig(t *testing.T) {
-	const conf = `D:\Rclone UI\rclone.conf`
+	const conf = `D:\Z-Cloud\rclone.conf`
 	unset := func(string) (string, bool) { return "", false }
 	for _, c := range []struct {
 		args []string

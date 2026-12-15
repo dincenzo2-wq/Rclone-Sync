@@ -16,7 +16,7 @@ export default function StartupGroup() {
 
             <SwitchRow
                 title={t`Show the startup screen`}
-                description={t`A welcome window with the launcher's shortcut, each time Rclone UI starts.`}
+                description={t`A welcome window with the launcher's shortcut, each time Z-Cloud starts.`}
                 isSelected={!settings?.general?.hideStartup}
                 onValueChange={(value) => saveSettings({ hideStartup: !value })}
             />
@@ -24,7 +24,7 @@ export default function StartupGroup() {
             {platform() !== 'linux' && (
                 <SwitchRow
                     title={t`Resume after logout or restart`}
-                    description={t`Mounts, serves and transfers that are running when you log out, restart or shut down start again the next time Rclone UI opens.`}
+                    description={t`Mounts, serves and transfers that are running when you log out, restart or shut down start again the next time Z-Cloud opens.`}
                     isSelected={!!settings?.general?.resumeAfterLogout}
                     onValueChange={(value) => saveSettings({ resumeAfterLogout: value })}
                 />
@@ -40,7 +40,7 @@ function StartOnBootRow() {
     return (
         <SwitchRow
             title={t`Start at login`}
-            description={t`Open Rclone UI when you log in to this computer.`}
+            description={t`Open Z-Cloud when you log in to this computer.`}
             isSelected={!!enabledQuery.data}
             onValueChange={async (value) => {
                 try {
@@ -48,7 +48,7 @@ function StartOnBootRow() {
                 } catch (error) {
                     const reason = formatErrorMessage(error)
                     await message(
-                        t`Rclone UI couldn't change whether it starts at login. ${reason}`,
+                        t`Z-Cloud couldn't change whether it starts at login. ${reason}`,
                         {
                             title: t`Start at login`,
                             kind: 'error',

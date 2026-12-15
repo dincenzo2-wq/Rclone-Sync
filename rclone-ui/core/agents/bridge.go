@@ -54,7 +54,7 @@ func find(ctx context.Context, dir string, args []string) (Found, error) {
 		return f, nil
 	}
 	if err := startApp(args); err != nil {
-		return Found{}, fmt.Errorf("Rclone UI isn't running, and couldn't be started: %w", err)
+		return Found{}, fmt.Errorf("Z-Cloud isn't running, and couldn't be started: %w", err)
 	}
 	deadline := time.Now().Add(startWait)
 	for time.Now().Before(deadline) {
@@ -67,7 +67,7 @@ func find(ctx context.Context, dir string, args []string) (Found, error) {
 		case <-time.After(300 * time.Millisecond):
 		}
 	}
-	return Found{}, errors.New("Rclone UI isn't letting agents in. Open its Settings, and under Agents turn on \"Let AI agents use Rclone UI\"")
+	return Found{}, errors.New("Z-Cloud isn't letting agents in. Open its Settings, and under Agents turn on \"Let AI agents use Z-Cloud\"")
 }
 
 func answers(ctx context.Context, f Found) bool {

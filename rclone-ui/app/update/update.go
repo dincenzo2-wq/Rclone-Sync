@@ -36,7 +36,7 @@ const (
 
 const ReleasesList = "https://github.com/dincenzo2-wq/Rclone-Sync/releases"
 
-const PortableNote = "This is a portable copy of Rclone UI, which doesn't update itself. Download the new release's portable zip, and replace rcui.exe, winfsp.msi and the bin folder with the ones in it. Your data folder and rclone.conf stay as they are."
+const PortableNote = "This is a portable copy of Z-Cloud, which doesn't update itself. Download the new release's portable zip, and replace rcui.exe, winfsp.msi and the bin folder with the ones in it. Your data folder and rclone.conf stay as they are."
 
 // ReleasePage returns the page with the downloads of version, or ReleasesList when version is "".
 func ReleasePage(version string) string {
@@ -49,8 +49,8 @@ func ReleasePage(version string) string {
 var (
 	ErrNoRelease      = errs.New("no such release")
 	ErrNoArtifact     = errs.New("the release has no download for this platform")
-	ErrCantSelfUpdate = errs.New("this copy of Rclone UI can't update itself")
-	ErrBadVersion     = errs.New("not an Rclone UI version, like 4.0.2")
+	ErrCantSelfUpdate = errs.New("this copy of Z-Cloud can't update itself")
+	ErrBadVersion     = errs.New("not an Z-Cloud version, like 4.0.2")
 	ErrFeedFormat     = errs.New("unknown feed format")
 )
 
@@ -184,12 +184,12 @@ func (e *Engine) WhyNot() i18n.Text {
 	e.detect()
 	switch e.installed {
 	case TypeFlatpak:
-		return i18n.M("Rclone UI was installed from Flathub: update it through your software manager (or `flatpak update %s`).", platform.FlatpakAppID)
+		return i18n.M("Z-Cloud was installed from Flathub: update it through your software manager (or `flatpak update %s`).", platform.FlatpakAppID)
 	case TypeUnmanaged:
 		if e.location == "" {
 			return i18n.M("No installer put this copy there, so it can't update itself. Download the latest release from %s.", ReleasesList)
 		}
-		// i18n: %[1]s is where Rclone UI runs from, and %[2]s the page of its releases.
+		// i18n: %[1]s is where Z-Cloud runs from, and %[2]s the page of its releases.
 		return i18n.M("No installer put %[1]s there, so it can't update itself. Download the latest release from %[2]s.", e.location, ReleasesList)
 	case TypePortable:
 		return i18n.M(PortableNote)

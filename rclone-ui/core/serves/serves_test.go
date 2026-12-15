@@ -130,7 +130,7 @@ func TestHTTPServe(t *testing.T) {
 	_, port, _ := net.SplitHostPort(v.Addr)
 	for _, addr := range []string{v.Addr, ":" + port, "0.0.0.0:" + port, "localhost:" + port, "[::1]:" + port} {
 		if _, err := f.s.Start(f.ctx, operations.ServeArgs{Type: "http", Source: f.folder(), Addr: addr}); !errs.Is(err) ||
-			!strings.Contains(err.Error(), "A serve of Rclone UI listens on") {
+			!strings.Contains(err.Error(), "A serve of Z-Cloud listens on") {
 			t.Fatalf("the same address twice, as %s: %v", addr, err)
 		}
 	}

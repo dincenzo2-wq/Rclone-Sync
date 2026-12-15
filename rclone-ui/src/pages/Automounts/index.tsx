@@ -87,7 +87,7 @@ export default function Automounts() {
             }
             empty={{
                 title: t`No automounts yet`,
-                description: t`An automount mounts a folder of a remote each time Rclone UI starts. A remote can have several, each at its own mount point.`,
+                description: t`An automount mounts a folder of a remote each time Z-Cloud starts. A remote can have several, each at its own mount point.`,
                 steps: STEPS,
             }}
             notice={<StartAtLoginNotice what="Automounts" />}
@@ -120,7 +120,7 @@ export default function Automounts() {
 const STEPS = [
     t`Pick a remote, and a folder in it or the whole remote.`,
     t`Choose where it shows up on this computer.`,
-    t`Each time Rclone UI starts, it mounts there.`,
+    t`Each time Z-Cloud starts, it mounts there.`,
 ]
 
 function saved(a: Automount): Mounts.Automount {

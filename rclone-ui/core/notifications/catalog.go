@@ -82,7 +82,7 @@ var events = []event{
 	{
 		ID: NotificationEventAppCrashed,
 		// i18n: A notification event, and the title of its notification.
-		label:       i18n.M("Rclone UI crashed"),
+		label:       i18n.M("Z-Cloud crashed"),
 		description: i18n.M("The app quit unexpectedly, and was started again"),
 		Category:    NotificationCategorySystem,
 		Severity:    NotificationSeverityError,
@@ -91,7 +91,7 @@ var events = []event{
 		ID: NotificationEventUpdateAvailable,
 		// i18n: A notification event, and the title of its notification.
 		label:       i18n.M("Update available"),
-		description: i18n.M("A new version of Rclone UI is available"),
+		description: i18n.M("A new version of Z-Cloud is available"),
 		Category:    NotificationCategorySystem,
 		Severity:    NotificationSeverityInfo,
 	},

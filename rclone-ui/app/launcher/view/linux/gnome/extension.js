@@ -1,7 +1,7 @@
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-const TITLE = 'Rclone UI Launcher';
+const TITLE = 'Z-Cloud Launcher';
 const APP_IDS = ['org.rclone.ui'];
 const WIDTH = 700;
 const FULL_HEIGHT = 478;

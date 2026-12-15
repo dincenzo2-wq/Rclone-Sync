@@ -336,11 +336,7 @@ function StorageMeter({
                 label={`Dung lượng đã dùng trên ${remote}`}
             />
             <span className={cn(full ? 'text-danger' : 'text-default-500')}>
-                {usage.free === 0
-                    ? 'Đã đầy'
-                    : full
-                      ? `Gần đầy · Còn ${free}`
-                      : `Còn trống ${free}`}
+                {usage.free === 0 ? 'Đã đầy' : full ? `Gần đầy · Còn ${free}` : `Còn trống ${free}`}
             </span>
         </div>
     )

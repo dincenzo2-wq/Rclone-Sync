@@ -51,7 +51,7 @@ func (l *Value[T]) Get(ctx context.Context) (T, error) {
 	case <-l.ready:
 		if l.err != nil {
 			var zero T
-			return zero, errs.Unavailable(fmt.Errorf("Rclone UI's core didn't start: %w", l.err))
+			return zero, errs.Unavailable(fmt.Errorf("Z-Cloud's core didn't start: %w", l.err))
 		}
 		return l.v, nil
 	case <-ctx.Done():

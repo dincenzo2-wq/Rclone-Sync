@@ -6,8 +6,8 @@ SetCompressor /SOLID lzma
   !warning "NSIS_MAX_STRLEN is ${NSIS_MAX_STRLEN}: use NSIS's strlen_8192 build for releases"
 !endif
 
-!define PRODUCTNAME "Rclone UI"
-!define MANUFACTURER "Rclone"
+!define PRODUCTNAME "Z-Cloud"
+!define MANUFACTURER "Z-Cloud"
 !define BUNDLEID "org.rclone.ui"
 !define HOMEPAGE "https://github.com/dincenzo2-wq/Rclone-Sync"
 !define MAINBINARY "rcui.exe"

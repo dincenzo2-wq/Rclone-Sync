@@ -2,8 +2,8 @@
 <component type="desktop-application">
   <id>org.rclone.ui</id>
 
-  <name>Rclone UI</name>
-  <summary>The GUI for rclone.</summary>
+  <name>Z-Cloud</name>
+  <summary>The GUI for your cloud storage.</summary>
 
   <metadata_license>MIT</metadata_license>
   <project_license>Apache-2.0</project_license>

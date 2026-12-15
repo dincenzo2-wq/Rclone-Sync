@@ -24,7 +24,7 @@ func (u *ui) unlockConfig(ctx context.Context) {
 	}
 	// Windows' prompt shows one line of about 45 characters, so the message is short, and a retry
 	// shows only why the password failed.
-	message := i18n.T("Enter the password of your rclone config.")
+	message := i18n.T("Enter the password of your Z-Cloud config.")
 	// i18n: The title of the prompt for the password that encrypts the rclone config file.
 	title := i18n.T("Config Password")
 	for {

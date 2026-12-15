@@ -16,7 +16,7 @@ type Operations struct{}
 func wizard() engine.Result {
 	return engine.Result{
 		ID: "op:wizard", Key: "op:wizard", Icon: icons.Wizard, Score: 50,
-		Subtitle: i18n.T("Copy, Sync, Move, Bisync, and other rclone operations."),
+		Subtitle: i18n.T("Copy, Sync, Move, Bisync, and other operations."),
 		Actions:  []engine.Action{open("open", "Wizard", "/wizard", icons.Wizard)},
 	}.Say(
 		// i18n: The launcher's row that opens the Wizard, which asks what to do and finds the operation for it.

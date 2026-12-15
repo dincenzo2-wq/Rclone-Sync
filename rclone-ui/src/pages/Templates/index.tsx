@@ -545,7 +545,7 @@ function SelectionBar({
 }
 
 const STEPS = [
-    t`Paste an rclone command, or fill in the paths and options.`,
+    t`Paste a command, or fill in the paths and options.`,
     t`Run it from its card, in one click.`,
     t`Or schedule it, to run at set times.`,
 ]

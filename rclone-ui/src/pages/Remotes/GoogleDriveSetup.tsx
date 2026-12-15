@@ -112,10 +112,7 @@ export default function GoogleDriveSetup({
     const fileInputRef = useRef<HTMLInputElement>(null)
 
     const { remotes } = useRemotes()
-    const existingDriveRemotes = useMemo(
-        () => remotes.filter((r) => r.type === 'drive'),
-        [remotes]
-    )
+    const existingDriveRemotes = useMemo(() => remotes.filter((r) => r.type === 'drive'), [remotes])
 
     const teamDriveSource = mode === 'edit' ? editingRemoteName : reusedRemote || undefined
 
@@ -275,7 +272,7 @@ export default function GoogleDriveSetup({
                     </span>
                     <span className="text-tiny text-default-500">
                         Chọn 1 trong 4 chế độ phổ biến bên dưới — hệ thống tự điền đúng cấu hình
-                        Rclone cho bạn.
+                        Z-Cloud cho bạn.
                     </span>
                 </div>
 
@@ -526,7 +523,7 @@ export default function GoogleDriveSetup({
                                     ? 'Vui lòng điền đủ cả Client ID và Client Secret, hoặc để trống cả hai.'
                                     : hasCredentials
                                       ? 'Đang dùng Client ID riêng để đồng bộ nhanh và ổn định hơn.'
-                                      : 'Không bắt buộc — để trống sẽ dùng mặc định của Rclone.'}
+                                      : 'Không bắt buộc — để trống sẽ dùng mặc định của Z-Cloud.'}
                             </span>
                         </div>
                     </div>
@@ -548,11 +545,7 @@ export default function GoogleDriveSetup({
                             onPress={() => setShowCredentials((prev) => !prev)}
                             data-focus-visible="false"
                         >
-                            {showCredentials
-                                ? 'Ẩn bớt'
-                                : hasCredentials
-                                  ? 'Thay đổi'
-                                  : 'Tự nhập'}
+                            {showCredentials ? 'Ẩn bớt' : hasCredentials ? 'Thay đổi' : 'Tự nhập'}
                         </Button>
                     </div>
                 </div>
@@ -630,7 +623,7 @@ export default function GoogleDriveSetup({
                 )}
             </div>
 
-            {/* Step 4: Advanced Rclone options (collapsed by default) */}
+            {/* Step 4: Advanced Z-Cloud options (collapsed by default) */}
             {extraFields.length > 0 && (
                 <div className="flex flex-col gap-4 pt-1 border-t border-divider">
                     <button

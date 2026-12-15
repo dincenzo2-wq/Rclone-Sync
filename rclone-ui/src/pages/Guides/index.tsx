@@ -168,8 +168,8 @@ function Overview({ onSelect }: { onSelect: (id: string) => void }) {
                     </h1>
                     <p className="text-default-600 text-pretty">
                         <Trans>
-                            Short guides to what Rclone UI can do. Their buttons open the windows
-                            they talk about.
+                            Short guides to what Z-Cloud can do. Their buttons open the windows they
+                            talk about.
                         </Trans>
                     </p>
                 </div>

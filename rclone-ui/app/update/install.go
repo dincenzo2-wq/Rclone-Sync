@@ -7,7 +7,7 @@ import (
 	"runtime"
 )
 
-// Install replaces this copy of Rclone UI with the artifact, in the same way it was installed.
+// Install replaces this copy of Z-Cloud with the artifact, in the same way it was installed.
 //
 // relaunch starts the new version once this process has exited (on macOS, through Launch
 // Services). Call it, then exit at once. On Windows the installer starts the app instead, and

@@ -16,5 +16,5 @@ func detectInstall() (InstallType, string, i18n.Text) {
 }
 
 func (e *Engine) install(context.Context, *Artifact) (func() error, error) {
-	return nil, errors.New("Rclone UI doesn't update itself on this system")
+	return nil, errors.New("Z-Cloud doesn't update itself on this system")
 }

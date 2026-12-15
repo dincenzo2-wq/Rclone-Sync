@@ -133,7 +133,8 @@ export function MountSupportNotice() {
                 {support.reason}
                 {support.cloudFilesSupported ? (
                     <span className="block mt-1 text-tiny text-default-600">
-                        Bạn vẫn có thể bật chế độ Windows Cloud Files (OpenCfDrive) để dùng thư mục On-Demand giống Dropbox mà không cần WinFsp.
+                        Bạn vẫn có thể bật chế độ Windows Cloud Files (OpenCfDrive) để dùng thư mục
+                        On-Demand giống Dropbox mà không cần WinFsp.
                     </span>
                 ) : null}
                 {action ? (
@@ -298,7 +299,12 @@ export function MountList() {
                                 <div className="flex items-center min-w-0 gap-2">
                                     <span className="font-medium truncate">{mount.source}</span>
                                     {mount.cloudFiles ? (
-                                        <Chip size="sm" variant="flat" color="primary" className="shrink-0">
+                                        <Chip
+                                            size="sm"
+                                            variant="flat"
+                                            color="primary"
+                                            className="shrink-0"
+                                        >
                                             Cloud Files
                                         </Chip>
                                     ) : null}
@@ -360,11 +366,7 @@ export function MountList() {
                                     onPress={() => togglePause(mount)}
                                     data-focus-visible="false"
                                 >
-                                    {mount.paused ? (
-                                        <Trans>Resume</Trans>
-                                    ) : (
-                                        <Trans>Pause</Trans>
-                                    )}
+                                    {mount.paused ? <Trans>Resume</Trans> : <Trans>Pause</Trans>}
                                 </Button>
                             ) : null}
                             <Button

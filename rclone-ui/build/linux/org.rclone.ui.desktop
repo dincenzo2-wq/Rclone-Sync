@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Rclone UI
-Comment=Cross-platform GUI for rclone & S3
+Name=Z-Cloud
+Comment=Cross-platform GUI for cloud storage
 Exec=/usr/bin/rcui %u
 Icon=org.rclone.ui
 Terminal=false

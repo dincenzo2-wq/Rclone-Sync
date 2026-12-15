@@ -109,7 +109,7 @@ export default function Remotes() {
     const config = configQuery.data ?? null
     const unreadable =
         config?.status === ConfigStatus.StatusError
-            ? config.message || t`Rclone could not read the config file.`
+            ? config.message || t`Z-Cloud could not read the config file.`
             : undefined
 
     const { remotes: remoteList, query: remotesQuery } = useRemotes()
@@ -298,7 +298,11 @@ export default function Remotes() {
         !creatingDrawerOpen
 
     const placeholder = remotesQuery.isLoading ? (
-        <div aria-busy={true} aria-label="Đang tải danh sách tài khoản" className="flex flex-col gap-2.5">
+        <div
+            aria-busy={true}
+            aria-label="Đang tải danh sách tài khoản"
+            className="flex flex-col gap-2.5"
+        >
             {[0, 1, 2, 3].map((i) => (
                 <RemoteCardSkeleton key={i} />
             ))}

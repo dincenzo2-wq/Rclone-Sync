@@ -16,17 +16,17 @@ const PARAGRAPH = 'text-small leading-relaxed text-default-600 text-pretty'
 
 const LIMITS: { title: string; body: ReactNode[] }[] = [
     {
-        title: 'Custom rclone binaries',
+        title: 'Custom binaries',
         body: [
-            'Rclone UI does not officially support custom rclone binaries. Differences between builds can introduce compatibility issues and unexpected behavior that we cannot reliably account for.',
-            'If you need a custom binary, we recommend compiling your own version of Rclone UI with it.',
+            'Z-Cloud does not officially support custom binaries. Differences between builds can introduce compatibility issues and unexpected behavior that we cannot reliably account for.',
+            'If you need a custom binary, we recommend compiling your own version of Z-Cloud with it.',
             "Thanks to the project's clean and straightforward architecture, tools like Claude or Codex can help you make the necessary changes and test them locally, often in around 30–60 minutes.",
         ],
     },
     {
         title: 'Connections to remote hosts or servers',
         body: [
-            'Rclone UI does not support connecting to or managing rclone instances running on remote hosts.',
+            'Z-Cloud does not support connecting to or managing Z-Cloud instances running on remote hosts.',
             <>
                 For remote access, we recommend using <code className={CODE}>rclone gui</code> on
                 your server or <strong className={STRONG}>Rclone Cloud</strong>. Both are free and
@@ -37,9 +37,9 @@ const LIMITS: { title: string; body: ReactNode[] }[] = [
     {
         title: 'Workflow automation',
         body: [
-            'Rclone UI will not include a workflow automation engine.',
+            'Z-Cloud will not include a workflow automation engine.',
             'Reliable workflow automation requires careful handling of failures, retries, recovery, and data integrity. These are not areas where shortcuts are acceptable. A hastily developed or sloppy implementation could lead to failed operations, inconsistent results, or even data loss.',
-            "Integrating an established workflow engine would offer better reliability, but could also double or triple the application's size, which conflicts with Rclone UI's lightweight design.",
+            "Integrating an established workflow engine would offer better reliability, but could also double or triple the application's size, which conflicts with Z-Cloud's lightweight design.",
             <>
                 <strong className={STRONG}>
                     We believe workflow automation should be implemented properly or not at all.
@@ -77,8 +77,8 @@ const LIMITS: { title: string; body: ReactNode[] }[] = [
     {
         title: 'Built-in file explorer',
         body: [
-            'Rclone UI will not include a clone of Finder, Nautilus, or Windows Explorer.',
-            'Your operating system already provides a mature, reliable file manager. Vibecoding that functionality inside Rclone UI would add substantial complexity, duplicate existing capabilities, and likely deliver a less polished experience. Your data is more valuable than that.',
+            'Z-Cloud will not include a clone of Finder, Nautilus, or Windows Explorer.',
+            'Your operating system already provides a mature, reliable file manager. Vibecoding that functionality inside Z-Cloud would add substantial complexity, duplicate existing capabilities, and likely deliver a less polished experience. Your data is more valuable than that.',
             'We prefer to focus on functionality that complements your existing file manager rather than replaces it.',
         ],
     },
@@ -146,7 +146,7 @@ export function FeatureRequestNotice({
                                 <p className={PARAGRAPH}>
                                     <strong className={STRONG}>
                                         Our goal is to do a focused set of things well, rather than
-                                        turn Rclone UI into an all-in-one management platform.
+                                        turn Z-Cloud into an all-in-one management platform.
                                     </strong>
                                 </p>
                                 <p className={PARAGRAPH}>
@@ -157,9 +157,8 @@ export function FeatureRequestNotice({
                                 </p>
                                 <p className={PARAGRAPH}>
                                     If your needs extend beyond the project's scope, you're welcome
-                                    to fork and customize Rclone UI. Its open-source nature and
-                                    simple architecture are intended to make that process
-                                    accessible.
+                                    to fork and customize Z-Cloud. Its open-source nature and simple
+                                    architecture are intended to make that process accessible.
                                 </p>
                             </section>
                         </ModalBody>

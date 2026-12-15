@@ -31,9 +31,9 @@ func screens() []screen {
 		// i18n: Search words for the launcher's Notifications row, separated by commas. Add any word that people would type to find it.
 		words: i18n.M("notifications, alerts, webhooks, email"),
 	}, {
-		row: engine.Result{ID: "nav:mobileRemoteControl", Key: "nav:mobileRemoteControl", Subtitle: i18n.T("Use rclone from your phone."), Icon: icons.Mobile, Score: 25,
+		row: engine.Result{ID: "nav:mobileRemoteControl", Key: "nav:mobileRemoteControl", Subtitle: i18n.T("Use Z-Cloud from your phone."), Icon: icons.Mobile, Score: 25,
 			Actions: []engine.Action{open("open", "MobileRemoteControl", "/mobileRemoteControl", icons.Mobile)}},
-		// i18n: The screen that lets a phone use Rclone UI: the Mobile & Remote Control window, by its short name.
+		// i18n: The screen that lets a phone use Z-Cloud: the Mobile & Remote Control window, by its short name.
 		title: i18n.M("Remote Control"),
 		// i18n: Search words for the launcher's Remote Control row, separated by commas. Add any word that people would type to find it.
 		words: i18n.M("remote control, mobile, phone, tunnel, qr"),
@@ -80,13 +80,13 @@ func screens() []screen {
 		// i18n: Search words for the launcher's Schedules row, separated by commas. Add any word that people would type to find it.
 		words: i18n.M("schedules, schedule, cron, every day, nightly, backup, timer"),
 	}, {
-		row: engine.Result{ID: "nav:guides", Key: "nav:guides", Subtitle: i18n.T("Learn more about what you can do with Rclone UI."), Icon: icons.Guides, Score: 29,
+		row: engine.Result{ID: "nav:guides", Key: "nav:guides", Subtitle: i18n.T("Learn more about what you can do with Z-Cloud."), Icon: icons.Guides, Score: 29,
 			Actions: []engine.Action{open("open", "Guides", "/guides", icons.Guides)}},
 		title: i18n.M("Guides"),
 		// i18n: Search words for the launcher's Guides row, separated by commas. Add any word that people would type to find it.
 		words: i18n.M("guides, help, how to, learn, tutorial, docs, getting started"),
 	}, {
-		row: engine.Result{ID: "nav:automounts", Key: "nav:automounts", Subtitle: i18n.T("Mount a remote each time Rclone UI starts."), Icon: icons.Automounts, Score: 27,
+		row: engine.Result{ID: "nav:automounts", Key: "nav:automounts", Subtitle: i18n.T("Mount a remote each time Z-Cloud starts."), Icon: icons.Automounts, Score: 27,
 			Actions: []engine.Action{open("open", "Automounts", "/automounts", icons.Automounts)}},
 		title: i18n.M("Automounts"),
 		// i18n: Search words for the launcher's Automounts row, separated by commas. Add any word that people would type to find it.

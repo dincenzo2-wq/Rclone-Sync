@@ -1,11 +1,11 @@
 {
   "discord": {
     "body": {
-      "username": "Rclone UI",
+      "username": "Z-Cloud",
       "embeds": [
         {
-          "title": "Rclone UI crashed",
-          "description": "Rclone UI quit unexpectedly 2 times in a row and was started again. signal: killed",
+          "title": "Z-Cloud crashed",
+          "description": "Z-Cloud quit unexpectedly 2 times in a row and was started again. signal: killed",
           "color": 15158332,
           "timestamp": "2026-01-02T03:04:05.678Z"
         }
@@ -17,8 +17,8 @@
     "url": "https://discord.com/api/webhooks/1234567890/AbC-dEf_123"
   },
   "email": {
-    "subject": "Rclone UI crashed",
-    "text": "Rclone UI quit unexpectedly 2 times in a row and was started again. signal: killed\n\n— Rclone UI v1.2.3",
+    "subject": "Z-Cloud crashed",
+    "text": "Z-Cloud quit unexpectedly 2 times in a row and was started again. signal: killed\n\n— Z-Cloud v1.2.3",
     "to": [
       "ops@example.com",
       "alice@example.com"
@@ -26,7 +26,7 @@
   },
   "slack": {
     "body": {
-      "text": "*Rclone UI crashed*\nRclone UI quit unexpectedly 2 times in a row and was started again. signal: killed"
+      "text": "*Z-Cloud crashed*\nZ-Cloud quit unexpectedly 2 times in a row and was started again. signal: killed"
     },
     "headers": {
       "Content-Type": "application/json"
@@ -38,7 +38,7 @@
       "chat_id": "-1001234567890",
       "message_thread_id": "7",
       "parse_mode": "HTML",
-      "text": "<b>Rclone UI crashed</b>\nRclone UI quit unexpectedly 2 times in a row and was started again. signal: killed"
+      "text": "<b>Z-Cloud crashed</b>\nZ-Cloud quit unexpectedly 2 times in a row and was started again. signal: killed"
     },
     "headers": {
       "Content-Type": "application/json"
@@ -50,10 +50,10 @@
       "source": "rclone-ui",
       "version": "1.2.3",
       "event": "app.crashed",
-      "label": "Rclone UI crashed",
+      "label": "Z-Cloud crashed",
       "severity": "error",
-      "title": "Rclone UI crashed",
-      "body": "Rclone UI quit unexpectedly 2 times in a row and was started again. signal: killed",
+      "title": "Z-Cloud crashed",
+      "body": "Z-Cloud quit unexpectedly 2 times in a row and was started again. signal: killed",
       "timestamp": "2026-01-02T03:04:05.678Z",
       "data": {
         "crashes": 2,

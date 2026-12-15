@@ -92,7 +92,7 @@ export function Start({ catalog }: { catalog: Catalog }) {
         <div className="mx-auto max-w-6xl px-5 pt-8 pb-24 md:px-10">
             <header className="flex items-center justify-between">
                 <p className="font-semibold text-[15px] tracking-tight">
-                    Rclone UI <span className="font-normal text-graphite">Translate</span>
+                    Z-Cloud <span className="font-normal text-graphite">Translate</span>
                 </p>
                 <a href={GUIDE} target="_blank" rel="noreferrer" className={buttons.ghost}>
                     Translation guide
@@ -101,7 +101,7 @@ export function Start({ catalog }: { catalog: Catalog }) {
 
             <section className="mt-16 md:mt-24">
                 <h1 className="max-w-3xl text-balance font-semibold text-[clamp(2rem,5vw,3.4rem)] leading-[1.05] tracking-[-0.03em]">
-                    Rclone UI (in your language)
+                    Z-Cloud (in your language)
                 </h1>
                 <p className="mt-4 max-w-xl text-lg text-graphite leading-relaxed">
                     Compare, Translate, and Download the result. Open a PR when you&rsquo;re ready!
@@ -268,7 +268,7 @@ export function Start({ catalog }: { catalog: Catalog }) {
                                 Cancel, Open.
                             </li>
                             <li>
-                                Keep names as they are (Rclone UI, rclone, Google Drive), and keep
+                                Keep names as they are (Z-Cloud, rclone, Google Drive), and keep
                                 every{' '}
                                 <span className="rounded bg-plum-soft px-1 font-mono text-[13px] text-plum">
                                     {'{value}'}

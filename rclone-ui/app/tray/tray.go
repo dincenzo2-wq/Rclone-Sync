@@ -125,9 +125,9 @@ func New(app *application.App, actions Actions, linuxMint bool) *Tray {
 	if runtime.GOOS == "linux" {
 		// On Linux, panels show the label as the first line of the tooltip. Wails names an item without
 		// a label "Wails". The tooltip's text would be a second line that repeats the name.
-		t.st.SetLabel("Rclone UI")
+		t.st.SetLabel("Z-Cloud")
 	} else {
-		t.st.SetTooltip("Rclone UI")
+		t.st.SetTooltip("Z-Cloud")
 	}
 	t.applyIcon()
 	t.cur = t.menu()

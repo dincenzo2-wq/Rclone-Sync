@@ -30,8 +30,8 @@ export default function Licenses() {
         <footer className="flex flex-col items-center gap-2 px-6 text-center">
             <p className="max-w-lg text-xs leading-relaxed text-default-500 text-balance">
                 <Trans>
-                    Rclone UI is open source under the Apache License 2.0, and is built on rclone
-                    and other open source software, each under its own license.
+                    Z-Cloud is open source under the Apache License 2.0, and is built on rclone and
+                    other open source software, each under its own license.
                 </Trans>
             </p>
             {platform() === 'windows' ? <WinFspNotice /> : null}

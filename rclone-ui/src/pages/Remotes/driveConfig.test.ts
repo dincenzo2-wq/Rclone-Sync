@@ -10,9 +10,9 @@ import {
 describe('detectDriveMode', () => {
     test('defaults to my_drive when no special options are set', () => {
         expect(detectDriveMode({})).toBe('my_drive')
-        expect(detectDriveMode({ shared_with_me: 'false', team_drive: '', root_folder_id: '' })).toBe(
-            'my_drive'
-        )
+        expect(
+            detectDriveMode({ shared_with_me: 'false', team_drive: '', root_folder_id: '' })
+        ).toBe('my_drive')
     })
 
     test('detects shared_with_me', () => {
@@ -81,11 +81,9 @@ describe('applyDriveMode', () => {
 
     test('switching to team_drive clears shared_with_me and root_folder_id', () => {
         expect(
-            applyDriveMode(
-                { shared_with_me: 'true', root_folder_id: '1B456' },
-                'team_drive',
-                { teamDriveId: '0A999' }
-            )
+            applyDriveMode({ shared_with_me: 'true', root_folder_id: '1B456' }, 'team_drive', {
+                teamDriveId: '0A999',
+            })
         ).toEqual({
             team_drive: '0A999',
             shared_with_me: 'false',

@@ -174,7 +174,7 @@ func checkReload(typed map[string]any) error {
 		return errs.Field("partial_suffix", "partial_suffix can be at most 16 characters")
 	}
 	if interactive, _ := typed["interactive"].(bool); interactive {
-		return errs.Field("interactive", "interactive can’t be used here: Rclone UI has no terminal to ask in")
+		return errs.Field("interactive", "interactive can’t be used here: Z-Cloud has no terminal to ask in")
 	}
 	return nil
 }

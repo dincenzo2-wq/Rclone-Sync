@@ -1,7 +1,7 @@
 {
   "discord": {
     "body": {
-      "username": "Rclone UI",
+      "username": "Z-Cloud",
       "embeds": [
         {
           "title": "Transfer completed",
@@ -18,7 +18,7 @@
   },
   "email": {
     "subject": "Transfer completed",
-    "text": "Nightly photos: sync of /Users/me/Photos to gdrive:Photos\n\n— Rclone UI v1.2.3",
+    "text": "Nightly photos: sync of /Users/me/Photos to gdrive:Photos\n\n— Z-Cloud v1.2.3",
     "to": [
       "ops@example.com",
       "alice@example.com"

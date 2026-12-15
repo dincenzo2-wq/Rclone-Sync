@@ -58,9 +58,9 @@ func TestMessages(t *testing.T) {
 			"Transfer failed", "Nightly: purge of a:old — boom"},
 		{Job{Operation: "copy", Destination: "d:"}, NotificationEventJobCompleted, "Transfer completed", "copy to d:"},
 		{Job{Operation: "copy"}, NotificationEventJobCompleted, "Transfer completed", "copy"},
-		{Crashed{Crashes: 1}, NotificationEventAppCrashed, "Rclone UI crashed", "Rclone UI quit unexpectedly and was started again."},
-		{Crashed{Crashes: 3, Error: "signal: killed"}, NotificationEventAppCrashed, "Rclone UI crashed",
-			"Rclone UI quit unexpectedly 3 times in a row and was started again. signal: killed"},
+		{Crashed{Crashes: 1}, NotificationEventAppCrashed, "Z-Cloud crashed", "Z-Cloud quit unexpectedly and was started again."},
+		{Crashed{Crashes: 3, Error: "signal: killed"}, NotificationEventAppCrashed, "Z-Cloud crashed",
+			"Z-Cloud quit unexpectedly 3 times in a row and was started again. signal: killed"},
 		{MountFailed{Source: "a:", Destination: "/mnt/a", Skipped: true}, NotificationEventMountFailed, "Automount skipped",
 			"a: is not reachable (network or sign-in problem) — not mounting to avoid an empty folder at /mnt/a"},
 	} {

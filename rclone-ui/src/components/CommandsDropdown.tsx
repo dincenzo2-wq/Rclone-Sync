@@ -142,9 +142,9 @@ export default function CommandsDropdown({
                                           startContent={
                                               <BookOpenIcon className="size-5 text-default-500" />
                                           }
-                                          description={t`The command's page on rclone.org`}
+                                          description={t`The command's page in the documentation`}
                                       >
-                                          <Trans>Rclone docs</Trans>
+                                          <Trans>Docs</Trans>
                                       </DropdownItem>,
                                   ]
                                 : []),

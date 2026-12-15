@@ -24,7 +24,7 @@ func newLinker() (*Linker, error) {
 	}
 	l := &Linker{exe: exe, link: filepath.Join(filepath.Dir(exe), "bin"), path: newTerminalPath, userPath: userEnvPath{}}
 	if _, err := os.Stat(filepath.Join(l.link, "rclone.exe")); err != nil {
-		l.unsupported = i18n.M(`This copy of Rclone UI has no bin\rclone.exe next to it. The installer and the portable zip bring that rclone command.`)
+		l.unsupported = i18n.M(`This copy of Z-Cloud has no bin\rclone.exe next to it. The installer and the portable zip bring that command.`)
 	}
 	return l, nil
 }

@@ -19,14 +19,14 @@ func printPairing(url, user, pass string) {
 	b, _ := json.Marshal(Pairing{URL: url, User: user, Pass: pass})
 	terminal.Start()
 	var out strings.Builder
-	out.WriteString("\nRclone UI remote tunnel\n\n")
+	out.WriteString("\nZ-Cloud remote tunnel\n\n")
 	out.WriteString("  URL   " + url + "\n")
 	out.WriteString("  User  " + user + "\n")
 	out.WriteString("  Pass  " + pass + "\n\n")
 	if code, err := qr.Encode(string(b), qr.M); err == nil {
 		out.WriteString(qrBlocks(code.Size, code.Black))
 	}
-	out.WriteString("\nScan the code in the Rclone UI mobile app. Anyone with these can use every\n")
+	out.WriteString("\nScan the code in the Z-Cloud mobile app. Anyone with these can use every\n")
 	out.WriteString("remote in this config. Press Ctrl-C to stop.\n\n")
 	terminal.WriteString(out.String())
 }

@@ -71,8 +71,8 @@ func TestUpdateFlags(t *testing.T) {
 	if cmd.Name() != "update" || len(cmd.Aliases) != 0 {
 		t.Errorf("the command is %q, aliases %v", cmd.Name(), cmd.Aliases)
 	}
-	if !strings.Contains(cmd.Long, "Rclone UI") {
-		t.Error("the help isn't Rclone UI's")
+	if !strings.Contains(cmd.Long, "Z-Cloud") {
+		t.Error("the help isn't Z-Cloud's")
 	}
 }
 
@@ -84,10 +84,10 @@ func TestUpdateVersionRefused(t *testing.T) {
 		code    int
 		said    string
 	}{
-		{"3.7.5", exitError, "Rclone UI 3.7.5: no such release"},
-		{"4.0", exitUsage, `"4.0" is not an Rclone UI version`},
-		{"../../latest/download/x", exitUsage, "is not an Rclone UI version"},
-		{"4.0.0/../../3.7.5", exitUsage, "is not an Rclone UI version"},
+		{"3.7.5", exitError, "Z-Cloud 3.7.5: no such release"},
+		{"4.0", exitUsage, `"4.0" is not an Z-Cloud version`},
+		{"../../latest/download/x", exitUsage, "is not an Z-Cloud version"},
+		{"4.0.0/../../3.7.5", exitUsage, "is not an Z-Cloud version"},
 	} {
 		out.Reset()
 		errOut.Reset()
@@ -111,7 +111,7 @@ func TestUpdateBeforeTheFirstStableRelease(t *testing.T) {
 	if code := c.run(t, "--check"); code != 0 {
 		t.Fatalf("--check: %d %q", code, errOut)
 	}
-	for _, want := range []string{"yours:  Rclone UI 4.0.0-beta.1", "latest: no stable release of Rclone UI yet", "beta:   Rclone UI 4.0.0-beta.2"} {
+	for _, want := range []string{"yours:  Z-Cloud 4.0.0-beta.1", "latest: no stable release of Z-Cloud yet", "beta:   Z-Cloud 4.0.0-beta.2"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("--check lacks %q:\n%s", want, out)
 		}
@@ -120,7 +120,7 @@ func TestUpdateBeforeTheFirstStableRelease(t *testing.T) {
 		t.Errorf("--check failed: %q", errOut)
 	}
 	errOut.Reset()
-	if code := c.run(t, "--check", "--stable"); code != exitError || !strings.Contains(errOut.String(), "Error: no stable release of Rclone UI yet") {
+	if code := c.run(t, "--check", "--stable"); code != exitError || !strings.Contains(errOut.String(), "Error: no stable release of Z-Cloud yet") {
 		t.Errorf("--check --stable: %d %q", code, errOut)
 	}
 }
@@ -145,7 +145,7 @@ func TestSelfUpdateOnlySays(t *testing.T) {
 	if errOut.Len() != 0 || f.downloads.Load() != 0 {
 		t.Errorf("selfupdate did more: %q, %d downloads", errOut, f.downloads.Load())
 	}
-	for _, want := range []string{"rcui update", "rclone update"} {
+	for _, want := range []string{"rcui update", "update command"} {
 		if !strings.Contains(selfUpdateNote, want) {
 			t.Errorf("the note doesn't name %s", want)
 		}
@@ -162,11 +162,11 @@ func TestUpdateCheck(t *testing.T) {
 		t.Fatalf("--check = %d", code)
 	}
 	for _, want := range []string{
-		"yours:  Rclone UI 4.0.1 (rclone ",
-		"latest: Rclone UI 4.0.2 (rclone v1.76.2)",
+		"yours:  Z-Cloud 4.0.1 (engine ",
+		"latest: Z-Cloud 4.0.2 (engine v1.76.2)",
 		"(released 2026-10-01)",
 		"upgrade: rclone update\n",
-		"beta:   Rclone UI 4.1.0-beta.1 (rclone v1.77.0)",
+		"beta:   Z-Cloud 4.1.0-beta.1 (engine v1.77.0)",
 		"upgrade: rclone update --beta",
 	} {
 		if !strings.Contains(out.String(), want) {
@@ -182,7 +182,7 @@ func TestUpdateCheck(t *testing.T) {
 	if code := c.run(t, "--check", "--version", "4.0.0"); code != 0 {
 		t.Fatalf("--check --version = %d", code)
 	}
-	if !strings.Contains(out.String(), "Without --check this would install Rclone UI 4.0.0 (rclone v1.75.1) at ") {
+	if !strings.Contains(out.String(), "Without --check this would install Z-Cloud 4.0.0 (engine v1.75.1) at ") {
 		t.Errorf("--check --version said %q", out)
 	}
 }
@@ -200,7 +200,7 @@ func TestUpdateOutput(t *testing.T) {
 	if b, err := os.ReadFile(dst); err != nil || !bytes.Equal(b, content) {
 		t.Errorf("--output wrote %d bytes, %v", len(b), err)
 	}
-	if !strings.Contains(out.String(), "Downloaded Rclone UI 4.0.2 (rclone v1.76.2) at "+dst) {
+	if !strings.Contains(out.String(), "Downloaded Z-Cloud 4.0.2 (engine v1.76.2) at "+dst) {
 		t.Errorf("--output said %q", out)
 	}
 }
@@ -235,8 +235,8 @@ func TestUpdateHandsOffToTheApp(t *testing.T) {
 		channel Channel
 		said    string
 	}{
-		{[]string{"--beta"}, "4.1.0-beta.1", "beta", "Rclone UI is running; it will ask you to confirm the update to 4.1.0-beta.1 (rclone v1.77.0), then restart.\n"},
-		{nil, "4.0.2", "stable", "Rclone UI is running; it will ask you to confirm the update to 4.0.2 (rclone v1.76.2), then restart.\n"},
+		{[]string{"--beta"}, "4.1.0-beta.1", "beta", "Z-Cloud is running; it will ask you to confirm the update to 4.1.0-beta.1 (engine v1.77.0), then restart.\n"},
+		{nil, "4.0.2", "stable", "Z-Cloud is running; it will ask you to confirm the update to 4.0.2 (engine v1.76.2), then restart.\n"},
 	} {
 		out.Reset()
 		if code := c.run(t, h.flags...); code != 0 {
@@ -279,7 +279,7 @@ func TestUpdatePortable(t *testing.T) {
 	if code := c.run(t, "--check"); code != 0 {
 		t.Fatalf("--check = %d", code)
 	}
-	for _, want := range []string{"yours:  Rclone UI 4.0.1 (rclone ", ") (portable)\n", "upgrade: " + page + "\n"} {
+	for _, want := range []string{"yours:  Z-Cloud 4.0.1 (engine ", ") (portable)\n", "upgrade: " + page + "\n"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("--check output lacks %q:\n%s", want, out)
 		}
@@ -298,7 +298,7 @@ func TestUpdatePortable(t *testing.T) {
 	if code := c.run(t); code != exitError {
 		t.Errorf("update = %d, want %d", code, exitError)
 	}
-	for _, want := range []string{PortableNote, "Rclone UI 4.0.2 (rclone v1.76.2) is on its release page: " + page} {
+	for _, want := range []string{PortableNote, "Z-Cloud 4.0.2 (engine v1.76.2) is on its release page: " + page} {
 		if !strings.Contains(errOut.String(), want) {
 			t.Errorf("update lacks %q:\n%s", want, errOut)
 		}
@@ -348,7 +348,7 @@ func TestInstallCommands(t *testing.T) {
 	if err := root.Execute(); err != nil {
 		t.Fatal(err)
 	}
-	if versionRan || !strings.Contains(out.String(), "latest: Rclone UI 4.0.2 (rclone v1.76.2)") {
+	if versionRan || !strings.Contains(out.String(), "latest: Z-Cloud 4.0.2 (engine v1.76.2)") {
 		t.Errorf("version --check: rclone's ran %v, output %q", versionRan, out)
 	}
 	// cobra keeps flag values between runs, so reset --check.
@@ -360,17 +360,17 @@ func TestInstallCommands(t *testing.T) {
 	if !versionRan || versionChecked {
 		t.Error("version alone isn't rclone's")
 	}
-	if !strings.Contains(versionCmd.Flags().Lookup("check").Usage, "Rclone UI") {
-		t.Error("version --check's help isn't Rclone UI's")
+	if !strings.Contains(versionCmd.Flags().Lookup("check").Usage, "Z-Cloud") {
+		t.Error("version --check's help isn't Z-Cloud's")
 	}
 }
 
 func TestInvokedAs(t *testing.T) {
 	for in, want := range map[string]string{
 		"/usr/local/bin/rclone":                              "rclone",
-		`C:\Program Files\Rclone UI\rcui.exe`:                "rcui",
-		"/Applications/Rclone UI.app/Contents/MacOS/rcui":    "rcui",
-		`C:\Users\me\AppData\Local\Rclone UI\bin\RCLONE.EXE`: "RCLONE",
+		`C:\Program Files\Z-Cloud\rcui.exe`:                "rcui",
+		"/Applications/Z-Cloud.app/Contents/MacOS/rcui":    "rcui",
+		`C:\Users\me\AppData\Local\Z-Cloud\bin\RCLONE.EXE`: "RCLONE",
 	} {
 		// filepath.Base only splits on the host OS's separator.
 		if runtime.GOOS != "windows" && strings.Contains(in, `\`) {

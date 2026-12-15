@@ -317,7 +317,7 @@ export function Editor({
                         className="flex items-center gap-2 rounded-md font-semibold text-[15px] tracking-tight outline-offset-2 focus-visible:outline-2 focus-visible:outline-cobalt"
                     >
                         <Icon name="back" className="size-4 text-faint" />
-                        Rclone UI <span className="font-normal text-graphite">Translate</span>
+                        Z-Cloud <span className="font-normal text-graphite">Translate</span>
                     </a>
                     <button
                         type="button"

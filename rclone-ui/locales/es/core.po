@@ -294,12 +294,12 @@ msgid "%s can't be set for one transfer, because rclone sets it once: for the wh
 msgstr "%s no se puede configurar para una sola transferencia, porque rclone solo la fija una vez: para toda la app o cuando abre un remoto por primera vez."
 
 #: core/operations/flags.go
-msgid "%s cannot be used here: Rclone UI runs and watches the mount itself"
-msgstr "%s no se puede usar aquí: Rclone UI ya ejecuta y supervisa el montaje por su cuenta"
+msgid "%s cannot be used here: Z-Cloud runs and watches the mount itself"
+msgstr ""
 
 #: core/operations/flags.go
-msgid "%s cannot be used here: Rclone UI runs and watches the serve itself"
-msgstr "%s no se puede usar aquí: Rclone UI ya ejecuta y supervisa el servidor por su cuenta"
+msgid "%s cannot be used here: Z-Cloud runs and watches the serve itself"
+msgstr ""
 
 #: app/launcher/engine/providers/running.go
 #: app/trayrunning.go
@@ -358,16 +358,16 @@ msgid "%s is a root: everything in it goes straight into %s, so it can’t be co
 msgstr "%s es una raíz: todo su contenido va directamente a %s, así que no se puede combinar con otros orígenes."
 
 #: core/mounts/mounts.go
-msgid "%s is already a mount of Rclone UI."
-msgstr "Rclone UI ya tiene un montaje en %s."
+msgid "%s is already a mount of Z-Cloud."
+msgstr ""
 
 #: core/mounts/mounts.go
-msgid "%s is already mounted on a drive Rclone UI picked. Stop that mount first, or choose a drive letter for this one."
-msgstr "%s ya está montado en una unidad que eligió Rclone UI. Detén primero ese montaje o elige una letra de unidad para este."
+msgid "%s is already mounted on a drive Z-Cloud picked. Stop that mount first, or choose a drive letter for this one."
+msgstr ""
 
 #: core/mounts/mounts.go
-msgid "%s is inside %s, a mount of Rclone UI. Choose a folder outside it."
-msgstr "%s está dentro de %s, un montaje de Rclone UI. Elige una carpeta que esté fuera."
+msgid "%s is inside %s, a mount of Z-Cloud. Choose a folder outside it."
+msgstr ""
 
 #: core/operations/options.go
 msgid "%s is not one of the options rclone takes here."
@@ -387,8 +387,8 @@ msgid "%s is running already."
 msgstr "%s ya se está ejecutando."
 
 #: core/operations/flags.go
-msgid "%s is set by Rclone UI for every mount and serve"
-msgstr "Rclone UI fija %s en todos los montajes y servidores"
+msgid "%s is set by Z-Cloud for every mount and serve"
+msgstr ""
 
 #: core/operations/builders.go
 msgid "%s is the root of a remote. Choose the folders inside it."
@@ -468,8 +468,8 @@ msgid "%s, %s"
 msgstr "%s, %s"
 
 #: core/mounts/mounts.go
-msgid "%s, a mount of Rclone UI, is inside %s. Stop that mount first, or choose another folder."
-msgstr "%s, un montaje de Rclone UI, está dentro de %s. Detén primero ese montaje o elige otra carpeta."
+msgid "%s, a mount of Z-Cloud, is inside %s. Stop that mount first, or choose another folder."
+msgstr ""
 
 #. The first refused item of a batch rename, then how many more were refused.
 #: core/files/service.go
@@ -502,8 +502,8 @@ msgid "%w (and the previous shortcut could not be restored: %v)"
 msgstr "%w (y tampoco se pudo restaurar el atajo anterior: %v)"
 
 #: app/update/feed.go
-msgid "%w: the update feed is in format %d, and this Rclone UI reads format %d. Download the latest release from %s"
-msgstr "%w: la fuente de actualizaciones usa el formato %d y esta versión de Rclone UI lee el formato %d. Descarga la última versión desde %s"
+msgid "%w: the update feed is in format %d, and this Z-Cloud reads format %d. Download the latest release from %s"
+msgstr ""
 
 #. Why a transfer failed. The value is the file's error.
 #: core/transfers/failure.go
@@ -598,8 +598,8 @@ msgid "A name may contain letters, digits, spaces and _ - . + @, and cannot star
 msgstr "Un nombre puede contener letras, números, espacios y _ - . + @, y no puede empezar por - ni por un espacio, ni terminar con un espacio."
 
 #: core/notifications/catalog.go
-msgid "A new version of Rclone UI is available"
-msgstr "Hay una nueva versión de Rclone UI"
+msgid "A new version of Z-Cloud is available"
+msgstr ""
 
 #: core/notifications/targets.go
 msgid "A notification's provider cannot change."
@@ -659,8 +659,8 @@ msgid "A serve doesn't use this option."
 msgstr "Un servidor no usa esta opción."
 
 #: core/serves/serves.go
-msgid "A serve of Rclone UI listens on %s already."
-msgstr "Ya hay un servidor de Rclone UI escuchando en %s."
+msgid "A serve of Z-Cloud listens on %s already."
+msgstr ""
 
 #: core/notifications/catalog.go
 msgid "A serve stopped unexpectedly"
@@ -774,17 +774,17 @@ msgstr "Ya hay una notificación por correo configurada para estas direcciones."
 
 #. %[1]s is the path of the command, and %[2]s where its broken link points.
 #: app/pathlink/link_unix.go
-msgid "An rclone that isn't Rclone UI's is already at %[1]s (a link to %[2]s, which no longer exists). Rclone UI leaves it as it is: remove it first to use Rclone UI's."
-msgstr "Ya hay en %[1]s un rclone que no es el de Rclone UI (un enlace a %[2]s, que ya no existe). Rclone UI lo deja como está: elimínalo primero si quieres usar el de Rclone UI."
+msgid "Another program that isn't Z-Cloud's is already at %[1]s (a link to %[2]s, which no longer exists). Z-Cloud leaves it as it is: remove it first to use Z-Cloud's."
+msgstr ""
 
 #: app/pathlink/link_unix.go
-msgid "An rclone that isn't Rclone UI's is already at %s. Rclone UI leaves it as it is: remove it first to use Rclone UI's."
-msgstr "Ya hay en %s un rclone que no es el de Rclone UI. Rclone UI lo deja como está: elimínalo primero si quieres usar el de Rclone UI."
+msgid "Another program that isn't Z-Cloud's is already at %s. Z-Cloud leaves it as it is: remove it first to use Z-Cloud's."
+msgstr ""
 
-#. %s is the path of another rclone program.
+#. %s is the path of another program on PATH.
 #: app/pathlink/linker.go
-msgid "Another rclone, at %s, comes first on your PATH: `rclone` in a terminal runs that one."
-msgstr "Hay otro rclone en %s que va antes en tu PATH: al escribir `rclone` en una terminal, se ejecuta ese."
+msgid "Another program, at %s, comes first on your PATH: the command in a terminal runs that one."
+msgstr ""
 
 #. A group of the launcher's rows: the app's own screens.
 #: app/launcher/engine/types.go
@@ -1038,6 +1038,10 @@ msgstr "Limpieza de %s iniciada."
 msgid "Close"
 msgstr "Cerrar"
 
+#: core/mounts/mounts.go
+msgid "Cloud Files isn't supported on this computer: %s"
+msgstr ""
+
 #. The app's two-pane file manager.
 #: app/launcher/engine/providers/navigation.go
 #: app/windows/titles.go
@@ -1174,8 +1178,8 @@ msgid "Copy to %s"
 msgstr "Copiar a %s"
 
 #: app/launcher/engine/providers/operations.go
-msgid "Copy, Sync, Move, Bisync, and other rclone operations."
-msgstr "Copiar, Sincronizar, Mover, Bisync y otras operaciones de rclone."
+msgid "Copy, Sync, Move, Bisync, and other operations."
+msgstr ""
 
 #. An operation of a template, then why it can't take one of the template's options.
 #: core/templates/service.go
@@ -1204,8 +1208,8 @@ msgid "Create a new remote."
 msgstr "Crea un remoto nuevo."
 
 #: app/app.go
-msgid "Cross-platform GUI for rclone & S3"
-msgstr "Interfaz gráfica multiplataforma para rclone y S3"
+msgid "Cross-platform GUI for cloud storage & S3"
+msgstr ""
 
 #. The Edit menu's item that cuts the selection.
 #: app/menus/menus.go
@@ -1367,8 +1371,8 @@ msgid "Enter the from address, as in rclone-ui@example.com."
 msgstr "Escribe la dirección del remitente, por ejemplo rclone-ui@example.com."
 
 #: app/configunlock.go
-msgid "Enter the password of your rclone config."
-msgstr "Escribe la contraseña de tu configuración de rclone."
+msgid "Enter the password of your Z-Cloud config."
+msgstr ""
 
 #: core/filen/filen.go
 msgid "Enter your Filen email and password above, then press Generate."
@@ -1563,7 +1567,7 @@ msgstr "Historial (%d en curso)"
 msgid "Include rules are not supported with multiple sources"
 msgstr "Las reglas de inclusión no se admiten con varios orígenes"
 
-#. The body of the notification that Rclone UI quit unexpectedly: it is running again.
+#. The body of the notification that Z-Cloud quit unexpectedly: it is running again.
 #: app/core.go
 msgid "It was started again."
 msgstr "Se volvió a abrir."
@@ -1586,8 +1590,8 @@ msgid "Launcher"
 msgstr "Lanzador"
 
 #: app/launcher/engine/providers/navigation.go
-msgid "Learn more about what you can do with Rclone UI."
-msgstr "Descubre qué puedes hacer con Rclone UI."
+msgid "Learn more about what you can do with Z-Cloud."
+msgstr ""
 
 #: app/launcher/launcher.go
 msgid "Loading…"
@@ -1604,8 +1608,8 @@ msgstr "Se eliminaron muchos archivos en %s, así que Bisync se detuvo. Si fue a
 
 #. %[1]s is the error from WebView2, and %[2]s the path of the app's log file.
 #: app/webview2_windows.go
-msgid "Microsoft Edge WebView2, which Rclone UI draws its windows with, failed to start, so Rclone UI will quit.\n\n%[1]s\n\nThe log has the details: %[2]s"
-msgstr "Microsoft Edge WebView2, con el que Rclone UI muestra sus ventanas, no pudo iniciarse, así que Rclone UI se cerrará.\n\n%[1]s\n\nEn el registro tienes los detalles: %[2]s"
+msgid "Microsoft Edge WebView2, which Z-Cloud draws its windows with, failed to start, so Z-Cloud will quit.\n\n%[1]s\n\nThe log has the details: %[2]s"
+msgstr ""
 
 #: app/menus/menus.go
 msgid "Minimize"
@@ -1639,8 +1643,8 @@ msgid "Mount %s at %s"
 msgstr "Montaje de %s en %s"
 
 #: app/launcher/engine/providers/navigation.go
-msgid "Mount a remote each time Rclone UI starts."
-msgstr "Monta un remoto cada vez que se inicia Rclone UI."
+msgid "Mount a remote each time Z-Cloud starts."
+msgstr ""
 
 #: app/launcher/engine/providers/operations.go
 msgid "Mount a remote to the local filesystem with VFS options."
@@ -1654,8 +1658,8 @@ msgid "Mount failed"
 msgstr "Error en el montaje"
 
 #: app/launcher/engine/providers/remotes.go
-msgid "Mount it each time Rclone UI starts."
-msgstr "Se monta cada vez que se abre Rclone UI."
+msgid "Mount it each time Z-Cloud starts."
+msgstr ""
 
 #. The state of a mount that is ready.
 #: app/launcher/engine/providers/running.go
@@ -1764,7 +1768,7 @@ msgstr "Nuevo montaje automático"
 msgid "New Remote"
 msgstr "Nuevo remoto"
 
-#. %s is a remote's name. An automount mounts it each time Rclone UI starts.
+#. %s is a remote's name. An automount mounts it each time Z-Cloud starts.
 #: app/launcher/engine/providers/remotes.go
 msgid "New automount for %s"
 msgstr "Nuevo montaje automático de %s"
@@ -1786,10 +1790,10 @@ msgstr "No queda ninguna letra de unidad libre para el montaje."
 msgid "No folders were deleted, because other files failed to transfer. (%s)"
 msgstr "No se eliminó ninguna carpeta porque otros archivos no se pudieron transferir. (%s)"
 
-#. %[1]s is where Rclone UI runs from, and %[2]s the page of its releases.
+#. %[1]s is where Z-Cloud runs from, and %[2]s the page of its releases.
 #: app/update/update.go
 msgid "No installer put %[1]s there, so it can't update itself. Download the latest release from %[2]s."
-msgstr "Ningún instalador puso Rclone UI en %[1]s, así que no puede actualizarse solo. Descarga la última versión desde %[2]s."
+msgstr "Ningún instalador puso Z-Cloud en %[1]s, así que no puede actualizarse solo. Descarga la última versión desde %[2]s."
 
 #: app/update/update.go
 msgid "No installer put this copy there, so it can't update itself. Download the latest release from %s."
@@ -1885,8 +1889,8 @@ msgid "Only an operation page's form has a command."
 msgstr "Solo el formulario de la ventana de una operación tiene un comando."
 
 #: core/catalog/command.go
-msgid "Only rclone's command line reads it."
-msgstr "Solo se usa en la línea de comandos de rclone."
+msgid "Only the command line reads it."
+msgstr ""
 
 #: core/transfers/service.go
 msgid "Only the failed items of a transfer that has ended can be retried"
@@ -2007,8 +2011,8 @@ msgstr "Ábrelo en Commander."
 
 #. The description of the launcher's shortcut, which the desktop shows in its keyboard settings.
 #: app/launcher/shortcut_linux.go
-msgid "Open the Rclone UI launcher"
-msgstr "Abrir el lanzador de Rclone UI"
+msgid "Open the Z-Cloud launcher"
+msgstr ""
 
 #: core/mounts/cloudfiles_windows.go
 msgid "OpenCfDrive.Service.exe was not found next to the app."
@@ -2163,143 +2167,6 @@ msgstr "Salir de %s"
 msgid "Quit the application."
 msgstr "Cierra la aplicación."
 
-#: core/notifications/payloads.go
-msgid "Rclone UI %s is available (this is %s)."
-msgstr "Ya está disponible Rclone UI %s. Tienes la versión %s."
-
-#: app/webview2_windows.go
-msgid "Rclone UI Can't Show Its Windows"
-msgstr "Rclone UI no puede mostrar sus ventanas"
-
-#: app/core.go
-msgid "Rclone UI Can't Start"
-msgstr "Rclone UI no puede iniciarse"
-
-#: app/webview2_windows.go
-msgid "Rclone UI Needs WebView2"
-msgstr "Rclone UI necesita WebView2"
-
-#: app/updateflow.go
-msgid "Rclone UI could not check for the update: %s\n\nPlease try again, or tap \"Download\" to download the update manually."
-msgstr "Rclone UI no pudo buscar la actualización: %s\n\nVuelve a intentarlo o pulsa “Descargar” para descargarla manualmente."
-
-#: app/updateflow.go
-msgid "Rclone UI could not download the update: %s\n\nPlease try again, or tap \"Download\" to download the update manually."
-msgstr "Rclone UI no pudo descargar la actualización: %s\n\nVuelve a intentarlo o pulsa “Descargar” para descargarla manualmente."
-
-#: app/updateflow.go
-msgid "Rclone UI could not install the update: %s\n\nPlease try again, or tap \"Download\" to download the update manually."
-msgstr "Rclone UI no pudo instalar la actualización: %s\n\nVuelve a intentarlo o pulsa “Descargar” para descargarla manualmente."
-
-#: app/core.go
-msgid "Rclone UI could not start again: %v. Start it yourself."
-msgstr "Rclone UI no pudo volver a abrirse: %v. Ábrelo manualmente."
-
-#. A notification event, and the title of its notification.
-#: core/notifications/catalog.go
-#: core/notifications/payloads.go
-msgid "Rclone UI crashed"
-msgstr "Rclone UI dejó de funcionar"
-
-#: app/pathlink/link_other.go
-msgid "Rclone UI doesn't add rclone to PATH on this system."
-msgstr "En este sistema, Rclone UI no añade rclone al PATH."
-
-#: app/webview2_windows.go
-msgid "Rclone UI draws its windows with Microsoft Edge WebView2, which isn't installed on this computer.\n\nDownload and install WebView2, then open Rclone UI again."
-msgstr "Rclone UI muestra sus ventanas con Microsoft Edge WebView2, que no está instalado en este equipo.\n\nDescarga e instala WebView2 y vuelve a abrir Rclone UI."
-
-#: core/mounts/support.go
-msgid "Rclone UI has no WinFsp installer here. Download it from %s."
-msgstr "Esta copia de Rclone UI no incluye el instalador de WinFsp. Descárgalo desde %s."
-
-#: app/updateflow.go
-msgid "Rclone UI is up to date."
-msgstr "Rclone UI está actualizado."
-
-#. Followed by a list of the permissions that the Flatpak needs.
-#: app/app.go
-msgid "Rclone UI needs:"
-msgstr "Rclone UI necesita:"
-
-#. Followed by a list of the permissions that the Flatpak needs, after an update that needs more.
-#: app/app.go
-msgid "Rclone UI now also needs:"
-msgstr "Ahora Rclone UI también necesita:"
-
-#: app/core.go
-msgid "Rclone UI quit unexpectedly"
-msgstr "Rclone UI se cerró inesperadamente"
-
-#: core/notifications/payloads.go
-msgid "Rclone UI quit unexpectedly %d time in a row and was started again."
-msgid_plural "Rclone UI quit unexpectedly %d times in a row and was started again."
-msgstr[0] "Rclone UI se cerró inesperadamente %d vez seguida y se volvió a abrir."
-msgstr[1] "Rclone UI se cerró inesperadamente %d veces seguidas y se volvió a abrir."
-
-#. The last value is the error that the app's previous run ended with.
-#: core/notifications/payloads.go
-msgid "Rclone UI quit unexpectedly %d time in a row and was started again. %s"
-msgid_plural "Rclone UI quit unexpectedly %d times in a row and was started again. %s"
-msgstr[0] "Rclone UI se cerró inesperadamente %d vez seguida y se volvió a abrir. %s"
-msgstr[1] "Rclone UI se cerró inesperadamente %d veces seguidas y se volvió a abrir. %s"
-
-#: core/notifications/payloads.go
-msgid "Rclone UI quit unexpectedly and was started again."
-msgstr "Rclone UI se cerró inesperadamente y se volvió a abrir."
-
-#. The value is the error that the app's previous run ended with.
-#: core/notifications/payloads.go
-msgid "Rclone UI quit unexpectedly and was started again. %s"
-msgstr "Rclone UI se cerró inesperadamente y se volvió a abrir. %s"
-
-#: app/update/installtype_darwin.go
-msgid "Rclone UI runs from a read-only volume (its disk image?): copy it to Applications and open it from there to update it."
-msgstr "Rclone UI se está ejecutando desde un volumen de solo lectura (¿su imagen de disco?): cópialo a Aplicaciones y ábrelo desde allí para poder actualizarlo."
-
-#: app/pathlink/link_linux.go
-msgid "Rclone UI runs in a Flatpak sandbox, which a terminal can't run it from. `flatpak run --command=rcui %s <rclone arguments>` runs its rclone."
-msgstr "Rclone UI funciona dentro del entorno aislado de Flatpak, así que una terminal no puede ejecutarlo directamente. Para usar su rclone, escribe `flatpak run --command=rcui %s <argumentos de rclone>`."
-
-#. The text of macOS's administrator prompt, which asks for the password.
-#: app/pathlink/link_unix.go
-msgid "Rclone UI wants to add rclone to your PATH."
-msgstr "Rclone UI quiere añadir rclone a tu PATH."
-
-#. The text of macOS's administrator prompt, which asks for the password.
-#: app/update/install_darwin.go
-msgid "Rclone UI wants to install an update."
-msgstr "Rclone UI quiere instalar una actualización."
-
-#. The text of macOS's administrator prompt, which asks for the password.
-#: app/pathlink/link_unix.go
-msgid "Rclone UI wants to remove rclone from your PATH."
-msgstr "Rclone UI quiere quitar rclone de tu PATH."
-
-#. The running version, then the older one that a link asked for, such as 4.0.1.
-#: app/updateflow.go
-msgid "Rclone UI was asked to change from version %s to %s, an older version."
-msgstr "Se pidió a Rclone UI que cambiara de la versión %s a la %s, una versión anterior."
-
-#. The running version, which a link asked to install again.
-#: app/updateflow.go
-msgid "Rclone UI was asked to install version %s again."
-msgstr "Se pidió a Rclone UI que volviera a instalar la versión %s."
-
-#. The running version, then the newer one that a link asked for, such as 4.0.2.
-#: app/updateflow.go
-msgid "Rclone UI was asked to update from version %s to %s."
-msgstr "Se pidió a Rclone UI que se actualizara de la versión %s a la %s."
-
-#. %q is what an update link asked for, which isn't a version.
-#: app/updateflow.go
-msgid "Rclone UI was asked to update to %q, but that is not an Rclone UI version, like 4.0.2."
-msgstr "Se pidió a Rclone UI que se actualizara a %q, pero no es una versión de Rclone UI, como 4.0.2."
-
-#: app/update/update.go
-msgid "Rclone UI was installed from Flathub: update it through your software manager (or `flatpak update %s`)."
-msgstr "Rclone UI se instaló desde Flathub: actualízalo desde tu gestor de software (o con `flatpak update %s`)."
-
 #. rclone's own reason follows, in English.
 #: core/location/location.go
 msgid "Rclone cannot read this path: %s."
@@ -2317,15 +2184,11 @@ msgstr "Rclone no tiene ningún backend llamado %s."
 msgid "Rclone has no such backend: %s"
 msgstr "Rclone no tiene ese backend: %s"
 
-#: core/catalog/command.go
-msgid "Rclone has no such flag."
-msgstr "Rclone no tiene esa opción."
-
 #: app/menus/menus.go
 msgid "Redo"
 msgstr "Rehacer"
 
-#. The screen that lets a phone use Rclone UI: the Mobile & Remote Control window, by its short name.
+#. The screen that lets a phone use Z-Cloud: the Mobile & Remote Control window, by its short name.
 #: app/launcher/engine/providers/navigation.go
 msgid "Remote Control"
 msgstr "Control remoto"
@@ -2352,8 +2215,8 @@ msgid "Restart"
 msgstr "Reiniciar"
 
 #: app/app.go
-msgid "Restart Rclone UI afterwards."
-msgstr "Después, vuelve a abrir Rclone UI."
+msgid "Restart Z-Cloud afterwards."
+msgstr ""
 
 #: app/trayrunning.go
 msgid "Resume Sync"
@@ -2392,8 +2255,8 @@ msgid "Running"
 msgstr "En curso"
 
 #: core/services.go
-msgid "Runs again when Rclone UI starts."
-msgstr "Se vuelve a ejecutar cuando se abre Rclone UI."
+msgid "Runs again when Z-Cloud starts."
+msgstr ""
 
 #: core/notifications/smtp.go
 msgid "SMTP is not set up. Save the mail server in the Notifications window first."
@@ -2862,8 +2725,8 @@ msgid "The %s option %s is not valid JSON: %v"
 msgstr "En %s, la opción %s no es un JSON válido: %v"
 
 #: core/mounts/support.go
-msgid "The Flatpak can't mount: install Rclone UI's deb, rpm or AppImage to mount remotes."
-msgstr "La versión Flatpak no puede montar: para montar remotos, instala Rclone UI en formato deb, rpm o AppImage."
+msgid "The Flatpak can't mount: install Z-Cloud's deb, rpm or AppImage to mount remotes."
+msgstr ""
 
 #: core/notifications/validate.go
 msgid "The URL must use http:// or https://"
@@ -2901,6 +2764,11 @@ msgstr "El montaje automático de %s:%s ya usa este punto de montaje."
 #: core/remotes/session.go
 msgid "The changes were saved, but the rename failed: %w"
 msgstr "Se guardaron los cambios, pero no se pudo renombrar: %w"
+
+#. %s is the path of another program on PATH.
+#: app/pathlink/linker.go
+msgid "The command in a terminal now runs Z-Cloud, not the one at %s."
+msgstr ""
 
 #. The value is pflag's English reason, such as "flag needs an argument: --transfers".
 #: core/catalog/command.go
@@ -3087,8 +2955,8 @@ msgid "This computer cannot mount: %s"
 msgstr "Este equipo no puede montar: %s"
 
 #: app/pathlink/link_windows.go
-msgid "This copy of Rclone UI has no bin\\rclone.exe next to it. The installer and the portable zip bring that rclone command."
-msgstr "Esta copia de Rclone UI no tiene bin\\rclone.exe a su lado. El instalador y el zip portable incluyen ese comando rclone."
+msgid "This copy of Z-Cloud has no bin\\rclone.exe next to it. The installer and the portable zip bring that command."
+msgstr ""
 
 #: core/notifications/validate.go
 msgid "This doesn't look like a Discord webhook URL. Expected https://discord.com/api/webhooks/…"
@@ -3108,17 +2976,17 @@ msgid "This host is not Windows, so %[1]s: would be read as a remote called %[1]
 msgstr "Este equipo no usa Windows, así que %[1]s: se leería como un remoto llamado %[1]s. Usa una ruta que empiece por /."
 
 #: app/update/update.go
-msgid "This is a portable copy of Rclone UI, which doesn't update itself. Download the new release's portable zip, and replace rcui.exe, winfsp.msi and the bin folder with the ones in it. Your data folder and rclone.conf stay as they are."
-msgstr "Esta es una copia portable de Rclone UI, que no se actualiza sola. Descarga el zip portable de la nueva versión y reemplaza rcui.exe, winfsp.msi y la carpeta bin por los que trae. Tu carpeta de datos y rclone.conf se quedan como están."
+msgid "This is a portable copy of Z-Cloud, which doesn't update itself. Download the new release's portable zip, and replace rcui.exe, winfsp.msi and the bin folder with the ones in it. Your data folder and rclone.conf stay as they are."
+msgstr ""
 
 #. The value is the name of the notification target that the test goes to.
 #: core/notifications/payloads.go
-msgid "This is a test notification from Rclone UI for \"%s\"."
-msgstr "Esta es una notificación de prueba de Rclone UI para “%s”."
+msgid "This is a test notification from Z-Cloud for \"%s\"."
+msgstr ""
 
 #: core/notifications/payloads.go
-msgid "This is a test notification from Rclone UI."
-msgstr "Esta es una notificación de prueba de Rclone UI."
+msgid "This is a test notification from Z-Cloud."
+msgstr ""
 
 #: core/location/location.go
 msgid "This is not a full path. Use one that starts with /."
@@ -3372,13 +3240,13 @@ msgstr "Las actualizaciones no están disponibles en esta compilación."
 msgid "Use 5 fields, or @hourly, @daily, @weekly or @monthly."
 msgstr "Usa 5 campos, o @hourly, @daily, @weekly o @monthly."
 
+#: app/launcher/engine/providers/navigation.go
+msgid "Use Z-Cloud from your phone."
+msgstr ""
+
 #: core/settings/bwlimit.go
 msgid "Use a speed such as 10M (10 MiB/s), or an upload and a download speed such as 10M:2M."
 msgstr "Usa una velocidad como 10M (10 MiB/s), o una de subida y otra de descarga, como 10M:2M."
-
-#: app/launcher/engine/providers/navigation.go
-msgid "Use rclone from your phone."
-msgstr "Usa rclone desde el teléfono."
 
 #. A notification event, and the title of its notification.
 #. A watcher's failure: its name, and the error.
@@ -3408,29 +3276,29 @@ msgid "Where to? Type a remote or a folder"
 msgstr "¿Adónde? Escribe un remoto o una carpeta"
 
 #: app/quit.go
-msgid "While Rclone UI is closed, your %d schedule won't run. It starts again when you open it."
-msgid_plural "While Rclone UI is closed, your %d schedules won't run. They start again when you open it."
-msgstr[0] "Mientras Rclone UI esté cerrado, tu tarea programada no se ejecutará. Se reanudará cuando lo vuelvas a abrir."
-msgstr[1] "Mientras Rclone UI esté cerrado, tus %d tareas programadas no se ejecutarán. Se reanudarán cuando lo vuelvas a abrir."
+msgid "While Z-Cloud is closed, your %d schedule won't run. It starts again when you open it."
+msgid_plural "While Z-Cloud is closed, your %d schedules won't run. They start again when you open it."
+msgstr[0] ""
+msgstr[1] ""
 
 #: app/quit.go
-msgid "While Rclone UI is closed, your %d watcher won't run. It starts again when you open it."
-msgid_plural "While Rclone UI is closed, your %d watchers won't run. They start again when you open it."
-msgstr[0] "Mientras Rclone UI esté cerrado, tu observador no funcionará. Se reanudará cuando lo vuelvas a abrir."
-msgstr[1] "Mientras Rclone UI esté cerrado, tus %d observadores no funcionarán. Se reanudarán cuando lo vuelvas a abrir."
+msgid "While Z-Cloud is closed, your %d watcher won't run. It starts again when you open it."
+msgid_plural "While Z-Cloud is closed, your %d watchers won't run. They start again when you open it."
+msgstr[0] ""
+msgstr[1] ""
 
 #. The quit dialog's last line, when watchers and schedules won't run: "your watcher and 2 schedules", "your 2 watchers and 1 schedule".
 #: app/quit.go
-msgid "While Rclone UI is closed, your %s and %s won't run. They start again when you open it."
-msgstr "Mientras Rclone UI esté cerrado, %s y %s no se ejecutarán. Se reanudarán cuando lo vuelvas a abrir."
+msgid "While Z-Cloud is closed, your %s and %s won't run. They start again when you open it."
+msgstr ""
 
 #: app/quit.go
-msgid "While Rclone UI is closed, your schedule won't run. It starts again when you open it."
-msgstr "Mientras Rclone UI esté cerrado, tu tarea programada no se ejecutará. Se reanudará cuando lo vuelvas a abrir."
+msgid "While Z-Cloud is closed, your schedule won't run. It starts again when you open it."
+msgstr ""
 
 #: app/quit.go
-msgid "While Rclone UI is closed, your watcher won't run. It starts again when you open it."
-msgstr "Mientras Rclone UI esté cerrado, tu observador no funcionará. Se reanudará cuando lo vuelvas a abrir."
+msgid "While Z-Cloud is closed, your watcher won't run. It starts again when you open it."
+msgstr ""
 
 #: core/mounts/support.go
 msgid "WinFsp is not installed."
@@ -3456,12 +3324,12 @@ msgstr ""
 
 #. %s is the new version, such as 4.0.2.
 #: app/updateflow.go
-msgid "You are running an outdated version of Rclone UI. Please update to the latest version (%s)."
-msgstr "Estás usando una versión antigua de Rclone UI. Actualiza a la última versión (%s)."
+msgid "You are running an outdated version of Z-Cloud. Please update to the latest version (%s)."
+msgstr ""
 
 #: app/app.go
-msgid "You are running the flatpak version of Rclone UI, which is sandboxed."
-msgstr "Estás usando la versión Flatpak de Rclone UI, que se ejecuta en un entorno aislado."
+msgid "You are running the flatpak version of Z-Cloud, which is sandboxed."
+msgstr ""
 
 #: core/rclone/errors.go
 msgid "You don't have permission to do that. (%s)"
@@ -3474,6 +3342,147 @@ msgstr "Tienes un proxy configurado, pero no se pudo conectar. ¿Quieres continu
 #: app/launcher/engine/providers/navigation.go
 msgid "Your running and past transfers."
 msgstr "Tus transferencias en curso y anteriores."
+
+#: core/notifications/payloads.go
+msgid "Z-Cloud %s is available (this is %s)."
+msgstr ""
+
+#: app/webview2_windows.go
+msgid "Z-Cloud Can't Show Its Windows"
+msgstr ""
+
+#: app/core.go
+msgid "Z-Cloud Can't Start"
+msgstr ""
+
+#: app/webview2_windows.go
+msgid "Z-Cloud Needs WebView2"
+msgstr ""
+
+#: app/updateflow.go
+msgid "Z-Cloud could not check for the update: %s\n\nPlease try again, or tap \"Download\" to download the update manually."
+msgstr ""
+
+#: app/updateflow.go
+msgid "Z-Cloud could not download the update: %s\n\nPlease try again, or tap \"Download\" to download the update manually."
+msgstr ""
+
+#: app/updateflow.go
+msgid "Z-Cloud could not install the update: %s\n\nPlease try again, or tap \"Download\" to download the update manually."
+msgstr ""
+
+#: app/core.go
+msgid "Z-Cloud could not start again: %v. Start it yourself."
+msgstr ""
+
+#. A notification event, and the title of its notification.
+#: core/notifications/catalog.go
+#: core/notifications/payloads.go
+msgid "Z-Cloud crashed"
+msgstr ""
+
+#: app/pathlink/link_other.go
+msgid "Z-Cloud doesn't add its command to PATH on this system."
+msgstr ""
+
+#: app/webview2_windows.go
+msgid "Z-Cloud draws its windows with Microsoft Edge WebView2, which isn't installed on this computer.\n\nDownload and install WebView2, then open Z-Cloud again."
+msgstr ""
+
+#: core/mounts/support.go
+msgid "Z-Cloud has no WinFsp installer here. Download it from %s."
+msgstr ""
+
+#: core/catalog/command.go
+msgid "Z-Cloud has no such flag."
+msgstr ""
+
+#: app/updateflow.go
+msgid "Z-Cloud is up to date."
+msgstr ""
+
+#. Followed by a list of the permissions that the Flatpak needs.
+#: app/app.go
+msgid "Z-Cloud needs:"
+msgstr ""
+
+#. Followed by a list of the permissions that the Flatpak needs, after an update that needs more.
+#: app/app.go
+msgid "Z-Cloud now also needs:"
+msgstr ""
+
+#: app/core.go
+msgid "Z-Cloud quit unexpectedly"
+msgstr ""
+
+#: core/notifications/payloads.go
+msgid "Z-Cloud quit unexpectedly %d time in a row and was started again."
+msgid_plural "Z-Cloud quit unexpectedly %d times in a row and was started again."
+msgstr[0] ""
+msgstr[1] ""
+
+#. The last value is the error that the app's previous run ended with.
+#: core/notifications/payloads.go
+msgid "Z-Cloud quit unexpectedly %d time in a row and was started again. %s"
+msgid_plural "Z-Cloud quit unexpectedly %d times in a row and was started again. %s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: core/notifications/payloads.go
+msgid "Z-Cloud quit unexpectedly and was started again."
+msgstr ""
+
+#. The value is the error that the app's previous run ended with.
+#: core/notifications/payloads.go
+msgid "Z-Cloud quit unexpectedly and was started again. %s"
+msgstr ""
+
+#: app/update/installtype_darwin.go
+msgid "Z-Cloud runs from a read-only volume (its disk image?): copy it to Applications and open it from there to update it."
+msgstr ""
+
+#: app/pathlink/link_linux.go
+msgid "Z-Cloud runs in a Flatpak sandbox, which a terminal can't run it from. `flatpak run --command=rcui %s <arguments>` runs it."
+msgstr ""
+
+#. The text of macOS's administrator prompt, which asks for the password.
+#: app/pathlink/link_unix.go
+msgid "Z-Cloud wants to add its command to your PATH."
+msgstr ""
+
+#. The text of macOS's administrator prompt, which asks for the password.
+#: app/update/install_darwin.go
+msgid "Z-Cloud wants to install an update."
+msgstr ""
+
+#. The text of macOS's administrator prompt, which asks for the password.
+#: app/pathlink/link_unix.go
+msgid "Z-Cloud wants to remove its command from your PATH."
+msgstr ""
+
+#. The running version, then the older one that a link asked for, such as 4.0.1.
+#: app/updateflow.go
+msgid "Z-Cloud was asked to change from version %s to %s, an older version."
+msgstr ""
+
+#. The running version, which a link asked to install again.
+#: app/updateflow.go
+msgid "Z-Cloud was asked to install version %s again."
+msgstr ""
+
+#. The running version, then the newer one that a link asked for, such as 4.0.2.
+#: app/updateflow.go
+msgid "Z-Cloud was asked to update from version %s to %s."
+msgstr ""
+
+#. %q is what an update link asked for, which isn't a version.
+#: app/updateflow.go
+msgid "Z-Cloud was asked to update to %q, but that is not an Z-Cloud version, like 4.0.2."
+msgstr ""
+
+#: app/update/update.go
+msgid "Z-Cloud was installed from Flathub: update it through your software manager (or `flatpak update %s`)."
+msgstr ""
 
 #. The Window menu's item that resizes the window to fit its content, as macOS names it.
 #: app/menus/menus.go
@@ -3489,11 +3498,6 @@ msgstr "_Cancelar"
 #: app/interaction/prompt_linux.go
 msgid "_OK"
 msgstr "_Aceptar"
-
-#. %s is the path of another rclone program.
-#: app/pathlink/linker.go
-msgid "`rclone` in a terminal now runs Rclone UI's rclone, not the one at %s."
-msgstr "Ahora, al escribir `rclone` en una terminal, se ejecuta el rclone de Rclone UI, no el de %s."
 
 #: core/favorites/service.go
 msgid "a favourite needs a path"
@@ -3540,7 +3544,7 @@ msgid_plural "at least %d files failed. The first error: %s"
 msgstr[0] "al menos %d archivo con error: %s"
 msgstr[1] "al menos %d archivos con error. El primer error: %s"
 
-#. Words that, typed in the launcher, list every remote to mount when Rclone UI starts, separated by commas.
+#. Words that, typed in the launcher, list every remote to mount when Z-Cloud starts, separated by commas.
 #: app/launcher/engine/providers/remotes.go
 msgid "auto, automount, startup"
 msgstr "automático, automatico, arranque"
@@ -3716,8 +3720,8 @@ msgid "history, transfers, jobs, tasks"
 msgstr "historial, transferencias, trabajos, tareas"
 
 #: core/operations/options.go
-msgid "interactive can’t be used here: Rclone UI has no terminal to ask in"
-msgstr "interactive no se puede usar aquí: Rclone UI no tiene una terminal en la que preguntar"
+msgid "interactive can’t be used here: Z-Cloud has no terminal to ask in"
+msgstr ""
 
 #: core/remotes/session.go
 msgid "internal error: %v"
@@ -3775,12 +3779,12 @@ msgid "line %d: it holds a NUL character, which a config can't hold"
 msgstr "línea %d: contiene un carácter NUL, que no puede haber en una configuración"
 
 #: app/pathlink/link_darwin.go
-msgid "macOS runs this Rclone UI from a temporary copy: move it to Applications and open it from there first."
-msgstr "macOS ejecuta Rclone UI desde una copia temporal: primero muévelo a Aplicaciones y ábrelo desde allí."
+msgid "macOS runs this Z-Cloud from a temporary copy: move it to Applications and open it from there first."
+msgstr ""
 
 #: app/update/installtype_darwin.go
-msgid "macOS runs this Rclone UI from a temporary copy: move it to Applications and open it from there to update it."
-msgstr "macOS ejecuta Rclone UI desde una copia temporal: muévelo a Aplicaciones y ábrelo desde allí para poder actualizarlo."
+msgid "macOS runs this Z-Cloud from a temporary copy: move it to Applications and open it from there to update it."
+msgstr ""
 
 #: core/browse/api.go
 #: core/media/api.go
@@ -3841,20 +3845,20 @@ msgid "no key"
 msgstr "falta la tecla"
 
 #: app/update/feed.go
-msgid "no stable or beta release of Rclone UI yet"
-msgstr "todavía no hay ninguna versión estable ni beta de Rclone UI"
+msgid "no stable or beta release of Z-Cloud yet"
+msgstr ""
 
 #: app/update/feed.go
-msgid "no stable release of Rclone UI yet"
-msgstr "todavía no hay ninguna versión estable de Rclone UI"
+msgid "no stable release of Z-Cloud yet"
+msgstr ""
 
 #: app/update/update.go
 msgid "no such release"
 msgstr "esa versión no existe"
 
 #: app/update/update.go
-msgid "not an Rclone UI version, like 4.0.2"
-msgstr "no es una versión de Rclone UI, como 4.0.2"
+msgid "not an Z-Cloud version, like 4.0.2"
+msgstr ""
 
 #. Why rclone's last save of the config file failed.
 #: core/config/service.go
@@ -4056,8 +4060,8 @@ msgid "the download isn't a %s artifact"
 msgstr "la descarga no es un paquete %s válido"
 
 #: app/update/feed.go
-msgid "the feed of Rclone UI %s describes %s"
-msgstr "la fuente de actualizaciones de Rclone UI %s describe la versión %s"
+msgid "the feed of Z-Cloud %s describes %s"
+msgstr ""
 
 #: app/update/update.go
 msgid "the release has no download for this platform"
@@ -4120,8 +4124,8 @@ msgid "the update isn't an app bundle: %w"
 msgstr "la actualización no es un paquete de aplicación: %w"
 
 #: app/update/update.go
-msgid "this copy of Rclone UI can't update itself"
-msgstr "esta copia de Rclone UI no puede actualizarse sola"
+msgid "this copy of Z-Cloud can't update itself"
+msgstr ""
 
 #. Path1 and Path2 are rclone's names for the two folders of a bisync. "force" is the bisync option of that name.
 #: core/operations/bisyncerr.go

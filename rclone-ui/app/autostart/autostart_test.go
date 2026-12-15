@@ -8,7 +8,7 @@ import (
 
 func TestPortableIdentifier(t *testing.T) {
 	root := t.TempDir()
-	a := portableIdentifier(filepath.Join(root, "Rclone UI"))
+	a := portableIdentifier(filepath.Join(root, "Z-Cloud"))
 	b := portableIdentifier(filepath.Join(root, "Other copy"))
 	if a == b || a == Identifier || !strings.HasPrefix(a, Identifier+".portable-") {
 		t.Fatalf("names %q and %q", a, b)

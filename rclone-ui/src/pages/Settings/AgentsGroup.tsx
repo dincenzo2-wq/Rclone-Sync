@@ -32,14 +32,14 @@ function urlAt(port: number): string {
 }
 
 function claudeCommand(url: string, token: string): string {
-    return `claude mcp add --transport http --scope user rclone-ui ${url} --header "Authorization: Bearer ${token}"`
+    return `claude mcp add --transport http --scope user z-cloud ${url} --header "Authorization: Bearer ${token}"`
 }
 
 function commandConfig(command: string): string {
     return [
         '{',
         '  "mcpServers": {',
-        '    "rclone-ui": {',
+        '    "z-cloud": {',
         `      "command": ${JSON.stringify(command)},`,
         '      "args": ["mcp"]',
         '    }',
@@ -63,7 +63,7 @@ export default function AgentsGroup() {
     return (
         <SettingsGroup id="agents" {...SECTIONS.agents}>
             <SwitchRow
-                title={t`Let AI agents use Rclone UI`}
+                title={t`Let AI agents use Z-Cloud`}
                 description={t`An agent that you connect can browse your remotes, start and stop transfers, mounts and serves, and delete files, as you can in the windows. Only apps on this computer can connect, and your agent's app can ask you before each change.`}
                 isSelected={on}
                 isDisabled={!settings}
@@ -251,7 +251,7 @@ function ConnectRow({
                 >
                     <Tab key="claude-code" title="Claude Code">
                         <Setup
-                            lead={t`Run this in a terminal. It adds Rclone UI to your agent, in all your projects.`}
+                            lead={t`Run this in a terminal. It adds Z-Cloud to your agent, in all your projects.`}
                         >
                             <CodeBox
                                 text={claudeCommand(url, token)}
@@ -270,7 +270,7 @@ function ConnectRow({
                     >
                         <Setup
                             lead={t`For Claude Desktop, Cursor and other apps that start a command. Add this to the app's MCP configuration, then restart the app.`}
-                            note={t`It needs no token. The app runs Rclone UI on this computer, as you. If Rclone UI isn't running, it starts by itself.`}
+                            note={t`It needs no token. The app runs Z-Cloud on this computer, as you. If Z-Cloud isn't running, it starts by itself.`}
                         >
                             <CodeBox
                                 text={commandConfig(command)}

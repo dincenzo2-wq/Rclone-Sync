@@ -25,7 +25,7 @@ export const DRIVE_SCOPES = [
     {
         value: 'drive.file',
         label: 'Chỉ file do ứng dụng tạo',
-        hint: 'Giới hạn trong các file tạo bởi Rclone',
+        hint: 'Giới hạn trong các file tạo bởi Z-Cloud',
     },
     {
         value: 'drive.appfolder',
@@ -42,7 +42,12 @@ export const DRIVE_SCOPES = [
 export function detectDriveMode(values: RemoteValues | undefined): DriveMode {
     if (!values) return 'my_drive'
     if (String(values.team_drive ?? '').trim()) return 'team_drive'
-    if (String(values.shared_with_me ?? '').trim().toLowerCase() === 'true') return 'shared_with_me'
+    if (
+        String(values.shared_with_me ?? '')
+            .trim()
+            .toLowerCase() === 'true'
+    )
+        return 'shared_with_me'
     if (String(values.root_folder_id ?? '').trim()) return 'shared_folder'
     return 'my_drive'
 }

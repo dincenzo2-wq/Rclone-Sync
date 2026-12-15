@@ -46,9 +46,9 @@ export default function BandwidthRow() {
             titleId={inputId}
             description={t({
                 message:
-                    'How fast rclone may upload and download, for every transfer, mount and serve together. Use 10M for 10 MiB/s, or 10M:2M to upload at up to 10 MiB/s and download at up to 2 MiB/s. It applies at once.',
+                    'How fast Z-Cloud may upload and download, for every transfer, mount and serve together. Use 10M for 10 MiB/s, or 10M:2M to upload at up to 10 MiB/s and download at up to 2 MiB/s. It applies at once.',
                 comment:
-                    "10M and 10M:2M are values in rclone's syntax, and MiB/s is its unit: keep them as they are.",
+                    "10M and 10M:2M are values in Z-Cloud's syntax, and MiB/s is its unit: keep them as they are.",
             })}
         >
             <div className="flex flex-row flex-wrap items-start gap-2">

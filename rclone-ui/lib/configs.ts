@@ -43,7 +43,7 @@ export async function promptPassword(
  * true when the config was unlocked.
  */
 export async function unlockConfig(): Promise<boolean> {
-    const question = t`Your rclone config is encrypted. Enter the password to access it.`
+    const question = t`Your Z-Cloud config is encrypted. Enter the password to access it.`
     let refusal = ''
     while (true) {
         const password = await promptPassword(refusal ? `${refusal}\n\n${question}` : question, {

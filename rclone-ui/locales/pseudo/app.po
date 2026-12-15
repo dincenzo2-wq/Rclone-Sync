@@ -601,7 +601,7 @@ msgid "**Disk Usage** in the bottom bar shows what takes up space on a whole rem
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "**Hide from Dock**, in the Appearance group of Settings, keeps Rclone UI in the menu bar only."
+msgid "**Hide from Dock**, in the Appearance group of Settings, keeps Z-Cloud in the menu bar only."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
@@ -697,7 +697,7 @@ msgid "a link"
 msgstr ""
 
 #: src/pages/downloadSites.ts
-msgid "A link to a file or a page on {sites}. Rclone UI detects the content behind it and downloads the video, audio or image."
+msgid "A link to a file or a page on {sites}. Z-Cloud detects the content behind it and downloads the video, audio or image."
 msgstr ""
 
 #: src/pages/downloadSites.ts
@@ -705,7 +705,7 @@ msgid "A link to a file."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "A mount you start here stops when Rclone UI quits. To mount every time it starts, use an automount."
+msgid "A mount you start here stops when Z-Cloud quits. To mount every time it starts, use an automount."
 msgstr ""
 
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
@@ -785,7 +785,7 @@ msgid "A schedule runs a copy, sync or other operation at set times, for example
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
-msgid "A schedule runs it at the times you pick, for as long as Rclone UI is open. A time missed while it was closed runs once when it opens again."
+msgid "A schedule runs it at the times you pick, for as long as Z-Cloud is open. A time missed while it was closed runs once when it opens again."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
@@ -817,15 +817,15 @@ msgid "A webhook URL is required"
 msgstr ""
 
 #: src/pages/Settings/StartupGroup.tsx
-msgid "A welcome window with the launcher's shortcut, each time Rclone UI starts."
-msgstr ""
-
-#: src/pages/Settings/AboutHeader.tsx
-msgid "About Rclone UI"
+msgid "A welcome window with the launcher's shortcut, each time Z-Cloud starts."
 msgstr ""
 
 #: src/pages/Wizard/StepInfo.tsx
 msgid "About this step"
+msgstr ""
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "About Z-Cloud"
 msgstr ""
 
 #: src/pages/Notifications/TargetRow.tsx
@@ -899,10 +899,6 @@ msgstr ""
 msgid "Add host"
 msgstr ""
 
-#: src/pages/Settings/RcloneGroup.tsx
-msgid "Add rclone to PATH"
-msgstr ""
-
 #: src/components/MetadataMapper.tsx
 msgid "Add rule"
 msgstr ""
@@ -922,6 +918,10 @@ msgstr ""
 
 #: src/components/navigator/BatchRenameDrawer.tsx
 msgid "Add text"
+msgstr ""
+
+#: src/pages/Settings/RcloneGroup.tsx
+msgid "Add the command to PATH"
 msgstr ""
 
 #: src/components/operation/TemplatesDropdown.tsx
@@ -1041,15 +1041,15 @@ msgid "An agent that you connect can browse your remotes, start and stop transfe
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "An AI agent, such as Claude Code or Cursor, can use Rclone UI over MCP: it browses your remotes, and starts the same copies, syncs and mounts that you start in the windows. It is off until you turn it on, and only apps on this computer can connect."
+msgid "An AI agent, such as Claude Code or Cursor, can use Z-Cloud over MCP: it browses your remotes, and starts the same copies, syncs and mounts that you start in the windows. It is off until you turn it on, and only apps on this computer can connect."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "An app that starts a command needs no token, and starts Rclone UI if it isn't running."
+msgid "An app that starts a command needs no token, and starts Z-Cloud if it isn't running."
 msgstr ""
 
 #: src/pages/Automounts/index.tsx
-msgid "An automount mounts a folder of a remote each time Rclone UI starts. A remote can have several, each at its own mount point."
+msgid "An automount mounts a folder of a remote each time Z-Cloud starts. A remote can have several, each at its own mount point."
 msgstr ""
 
 #: src/pages/Automounts/AutomountDrawer.tsx
@@ -1070,11 +1070,11 @@ msgid "Anonymous ID"
 msgstr ""
 
 #: src/pages/Settings/PrivacyGroup.tsx
-msgid "Anonymous, and used only to improve Rclone UI."
+msgid "Anonymous, and used only to improve Z-Cloud."
 msgstr ""
 
 #: lib/reconnect.ts
-msgid "Another app is using the port rclone signs in on ({address}). Close it, then try again."
+msgid "Another app is using the port Z-Cloud signs in on ({address}). Close it, then try again."
 msgstr ""
 
 #. The last item in a list of choices: lets the user type a value that the list lacks.
@@ -1227,7 +1227,7 @@ msgid "Automounts"
 msgstr ""
 
 #: src/components/StartAtLoginNotice.tsx
-msgid "Automounts mount when Rclone UI starts. Start it when you log in, so that they mount after you restart your computer."
+msgid "Automounts mount when Z-Cloud starts. Start it when you log in, so that they mount after you restart your computer."
 msgstr ""
 
 #. Button: goes to the parent folder.
@@ -1286,7 +1286,7 @@ msgid "Batch rename works in a folder, not in Favorites."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "Before anything that deletes or overwrites files, Rclone UI asks the agent to preview it and tell you what would change. Your agent's app can also ask you before each change."
+msgid "Before anything that deletes or overwrites files, Z-Cloud asks the agent to preview it and tell you what would change. Your agent's app can also ask you before each change."
 msgstr ""
 
 #: src/pages/Settings/useUpdates.tsx
@@ -1315,7 +1315,7 @@ msgid "Bisync {first} and {second}"
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
-msgid "Bisync in the rclone docs"
+msgid "Bisync in the docs"
 msgstr ""
 
 #: src/pages/Bisync.tsx
@@ -1552,7 +1552,7 @@ msgid "Choose the **Events** to hear about, such as **Transfer failed**, then pr
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "Choose the **Mount point**, then press **Add automount**. It mounts the next time Rclone UI starts."
+msgid "Choose the **Mount point**, then press **Add automount**. It mounts the next time Z-Cloud starts."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
@@ -1854,7 +1854,7 @@ msgid "Copy debug info"
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
-msgid "Copy in the rclone docs"
+msgid "Copy in the docs"
 msgstr ""
 
 #: lib/reconnect.ts
@@ -1976,10 +1976,6 @@ msgstr ""
 msgid "Couldn't delete the launcher history: {reason}"
 msgstr ""
 
-#: src/pages/Templates/TemplateDrawer.tsx
-msgid "Couldn't load rclone's options"
-msgstr ""
-
 #: src/components/list/ListWindow.tsx
 msgid "Couldn't load the automounts"
 msgstr ""
@@ -1998,6 +1994,10 @@ msgstr ""
 
 #: src/pages/Notifications/index.tsx
 msgid "Couldn't load the notifications"
+msgstr ""
+
+#: src/pages/Templates/TemplateDrawer.tsx
+msgid "Couldn't load the options"
 msgstr ""
 
 #: src/components/list/ListWindow.tsx
@@ -2213,7 +2213,7 @@ msgid "Delete history"
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
-msgid "Delete in the rclone docs"
+msgid "Delete in the docs"
 msgstr ""
 
 #: src/components/operation/confirmations.ts
@@ -2409,6 +2409,10 @@ msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "dock"
+msgstr ""
+
+#: src/components/CommandsDropdown.tsx
+msgid "Docs"
 msgstr ""
 
 #: src/components/navigator/FileIcon.tsx
@@ -2663,7 +2667,7 @@ msgid "Each side suggests the fields its service knows. Some services need a set
 msgstr ""
 
 #: src/pages/Automounts/index.tsx
-msgid "Each time Rclone UI starts, it mounts there."
+msgid "Each time Z-Cloud starts, it mounts there."
 msgstr ""
 
 #: src/pages/Automounts/AutomountRow.tsx
@@ -2807,7 +2811,7 @@ msgid "Ended"
 msgstr ""
 
 #: src/pages/Remotes/Config/ConfigPanel.tsx
-msgid "Enter a command that prints the config's password (rclone's --password-command)."
+msgid "Enter a command that prints the config's password (--password-command)."
 msgstr ""
 
 #: src/pages/Download.tsx
@@ -3268,11 +3272,11 @@ msgid "Find your way around"
 msgstr ""
 
 #: lib/reconnect.ts
-msgid "Finish signing in in your browser. Rclone is waiting for it."
+msgid "Finish signing in in your browser. Z-Cloud is waiting for it."
 msgstr ""
 
 #: lib/reconnect.ts
-msgid "Finish signing in to \"{what}\" in your browser. Rclone is waiting for it."
+msgid "Finish signing in to \"{what}\" in your browser. Z-Cloud is waiting for it."
 msgstr ""
 
 #. The transfers that finished.
@@ -3593,7 +3597,7 @@ msgstr ""
 msgid "Go to parent folder"
 msgstr ""
 
-#. Button: opens rclone's guide to making your own client ID.
+#. Button: opens the guide to making your own client ID.
 #: src/pages/Remotes/RemoteField.tsx
 msgid "Guide"
 msgstr ""
@@ -3682,12 +3686,12 @@ msgid "Hover its row and press the share button."
 msgstr ""
 
 #: src/pages/Settings/sections.tsx
-msgid "How fast rclone may transfer, and the proxy that it goes through."
+msgid "How fast transfers may go, and the proxy that they go through."
 msgstr ""
 
-#. 10M and 10M:2M are values in rclone's syntax, and MiB/s is its unit: keep them as they are.
+#. 10M and 10M:2M are values in Z-Cloud's syntax, and MiB/s is its unit: keep them as they are.
 #: src/pages/Settings/BandwidthRow.tsx
-msgid "How fast rclone may upload and download, for every transfer, mount and serve together. Use 10M for 10 MiB/s, or 10M:2M to upload at up to 10 MiB/s and download at up to 2 MiB/s. It applies at once."
+msgid "How fast Z-Cloud may upload and download, for every transfer, mount and serve together. Use 10M for 10 MiB/s, or 10M:2M to upload at up to 10 MiB/s and download at up to 2 MiB/s. It applies at once."
 msgstr ""
 
 #: src/components/operation/OptionsAccordion.tsx
@@ -3708,10 +3712,6 @@ msgstr ""
 
 #: src/pages/Wizard/flow.ts
 msgid "How much should go?"
-msgstr ""
-
-#: src/pages/Settings/sections.tsx
-msgid "How Rclone UI looks, and where it shows."
 msgstr ""
 
 #: src/components/operation/OptionsAccordion.tsx
@@ -3738,6 +3738,10 @@ msgstr ""
 msgid "How will others connect?"
 msgstr ""
 
+#: src/pages/Settings/sections.tsx
+msgid "How Z-Cloud looks, and where it shows."
+msgstr ""
+
 #. The form of a proxy URL. The words user, password, host and port may be translated. Keep http://, the colons and the @.
 #: src/pages/Settings/ProxyRows.tsx
 msgid "http://user:password@host:port"
@@ -3752,7 +3756,7 @@ msgid "If many files were deleted on one side, the watcher stops to make sure th
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "If the network or the sign-in is down when Rclone UI starts, it tries for about a minute, then skips the mount and tells you. That way an empty folder never takes the place of your files."
+msgid "If the network or the sign-in is down when Z-Cloud starts, it tries for about a minute, then skips the mount and tells you. That way an empty folder never takes the place of your files."
 msgstr ""
 
 #: src/components/schedule/form.ts
@@ -3820,16 +3824,16 @@ msgstr ""
 msgid "Install"
 msgstr ""
 
-#: src/pages/Guides/guides.ts
-msgid "Install Rclone UI on your phone from the App Store or Google Play."
-msgstr ""
-
 #: src/pages/Mount/running.tsx
 msgid "Install WinFsp"
 msgstr ""
 
 #: lib/mounts.ts
 msgid "Install WinFsp?"
+msgstr ""
+
+#: src/pages/Guides/guides.ts
+msgid "Install Z-Cloud on your phone from the App Store or Google Play."
 msgstr ""
 
 #: src/pages/Mount/running.tsx
@@ -3883,16 +3887,16 @@ msgid "It is the contents of the folders that are matched, not the folders thems
 msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
-msgid "It needs no token. The app runs Rclone UI on this computer, as you. If Rclone UI isn't running, it starts by itself."
+msgid "It needs no token. The app runs Z-Cloud on this computer, as you. If Z-Cloud isn't running, it starts by itself."
 msgstr ""
 
 #: src/pages/MobileRemoteControl/index.tsx
-msgid "It prints the QR code in the terminal and runs until you press Ctrl-C. It serves rclone's default config; add --config to pick another."
+msgid "It prints the QR code in the terminal and runs until you press Ctrl-C. It serves Z-Cloud's default config; add --config to pick another."
 msgstr ""
 
 #: src/components/schedule/ScheduleDrawer.tsx
 #: src/pages/Wizard/flow.ts
-msgid "It runs at set times while Rclone UI is open or in the background."
+msgid "It runs at set times while Z-Cloud is open or in the background."
 msgstr ""
 
 #: src/pages/Schedules/index.tsx
@@ -3900,7 +3904,7 @@ msgid "It runs at those times. Each run shows in History."
 msgstr ""
 
 #: src/components/operation/CommandModal.tsx
-msgid "It uses the rclone on your PATH. Settings for the whole app, such as the bandwidth limit, are left out."
+msgid "It uses the Z-Cloud command on your PATH. Settings for the whole app, such as the bandwidth limit, are left out."
 msgstr ""
 
 #: src/pages/Settings/PrivacyGroup.tsx
@@ -3982,12 +3986,8 @@ msgstr ""
 msgid "Keep original files"
 msgstr ""
 
-#: src/pages/Settings/AppearanceGroup.tsx
-msgid "Keep Rclone UI in the menu bar only. Turn this off to show its icon in the Dock and the app switcher."
-msgstr ""
-
 #: src/pages/Guides/guides.ts
-msgid "Keep schedules, watchers and automounts going: start Rclone UI when you log in."
+msgid "Keep schedules, watchers and automounts going: start Z-Cloud when you log in."
 msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
@@ -4008,6 +4008,10 @@ msgstr ""
 
 #: src/pages/Wizard/flow.ts
 msgid "Keep two places the same."
+msgstr ""
+
+#: src/pages/Settings/AppearanceGroup.tsx
+msgid "Keep Z-Cloud in the menu bar only. Turn this off to show its icon in the Dock and the app switcher."
 msgstr ""
 
 #: src/pages/Bisync.tsx
@@ -4105,11 +4109,11 @@ msgid "less than a minute ago"
 msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
-msgid "Let AI agents use Rclone UI"
+msgid "Let AI agents use Z-Cloud"
 msgstr ""
 
 #: src/pages/Settings/sections.tsx
-msgid "Let an AI agent, such as Claude or ChatGPT, use Rclone UI for you."
+msgid "Let an AI agent, such as Claude or ChatGPT, use Z-Cloud for you."
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
@@ -4125,7 +4129,7 @@ msgid "Light"
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "Like schedules, watchers run only while Rclone UI is running or in the background. Turn on **Start at login** to keep them going."
+msgid "Like schedules, watchers run only while Z-Cloud is running or in the background. Turn on **Start at login** to keep them going."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
@@ -4228,7 +4232,7 @@ msgid "macOS needs nothing extra to mount."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "macOS needs nothing extra. Rclone UI mounts through the system’s own NFS client."
+msgid "macOS needs nothing extra. Z-Cloud mounts through the system’s own NFS client."
 msgstr ""
 
 #: src/pages/Notifications/index.tsx
@@ -4253,11 +4257,11 @@ msgid "Makes the destination match the source. Files are copied to the destinati
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "Manage rclone on this computer with the Rclone UI app on your phone."
+msgid "Manage your schedules"
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "Manage your schedules"
+msgid "Manage your storage on this computer with the Z-Cloud app on your phone."
 msgstr ""
 
 #: src/pages/Watchers/status.ts
@@ -4333,7 +4337,7 @@ msgid "Metadata"
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
-msgid "Metadata in the rclone docs"
+msgid "Metadata in the docs"
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
@@ -4415,7 +4419,7 @@ msgid "Mount {source} now"
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "Mount a remote each time Rclone UI starts, at the same place every time."
+msgid "Mount a remote each time Z-Cloud starts, at the same place every time."
 msgstr ""
 
 #: src/pages/Mount/running.tsx
@@ -4438,7 +4442,7 @@ msgid "Mount at startup"
 msgstr ""
 
 #: src/pages/Automounts/AutomountDrawer.tsx
-msgid "Mount each time Rclone UI starts"
+msgid "Mount each time Z-Cloud starts"
 msgstr ""
 
 #: src/pages/Mount/index.tsx
@@ -4446,7 +4450,7 @@ msgid "Mount Error"
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
-msgid "Mount in the rclone docs"
+msgid "Mount in the docs"
 msgstr ""
 
 #: src/pages/Guides/guides.ts
@@ -4504,7 +4508,7 @@ msgid "Mounts"
 msgstr ""
 
 #: src/pages/Automounts/AutomountDrawer.tsx
-msgid "Mounts a folder of a remote each time Rclone UI starts."
+msgid "Mounts a folder of a remote each time Z-Cloud starts."
 msgstr ""
 
 #. {notice} is WinFsp's legal notice and {link} is the address of its repository. Both must stay in the sentence, as they are.
@@ -4513,11 +4517,11 @@ msgid "Mounts use {notice}, {link}."
 msgstr ""
 
 #: src/pages/Automounts/AutomountRow.tsx
-msgid "Mounts when Rclone UI starts"
+msgid "Mounts when Z-Cloud starts"
 msgstr ""
 
 #: src/pages/Settings/StartupGroup.tsx
-msgid "Mounts, serves and transfers that are running when you log out, restart or shut down start again the next time Rclone UI opens."
+msgid "Mounts, serves and transfers that are running when you log out, restart or shut down start again the next time Z-Cloud opens."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
@@ -4544,7 +4548,7 @@ msgid "Move {what} to {place}"
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
-msgid "Move in the rclone docs"
+msgid "Move in the docs"
 msgstr ""
 
 #: src/pages/Commander/OperationDialog.tsx
@@ -5336,10 +5340,6 @@ msgstr ""
 msgid "Open Purge with these settings"
 msgstr ""
 
-#: src/pages/Settings/StartupGroup.tsx
-msgid "Open Rclone UI when you log in to this computer."
-msgstr ""
-
 #: src/pages/Guides/guides.ts
 msgid "Open Remote Control"
 msgstr ""
@@ -5380,7 +5380,7 @@ msgid "Open Settings"
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "Open Settings, and turn on **Let AI agents use Rclone UI** in the Agents group."
+msgid "Open Settings, and turn on **Let AI agents use Z-Cloud** in the Agents group."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
@@ -5490,6 +5490,10 @@ msgstr ""
 msgid "Open your bot in Telegram and tap Start (or send it any message). Telegram won't let a bot message you until you do."
 msgstr ""
 
+#: src/pages/Settings/StartupGroup.tsx
+msgid "Open Z-Cloud when you log in to this computer."
+msgstr ""
+
 #: src/pages/Settings/HelpGroup.tsx
 msgid "Opens a GitHub issue with your debug info and recent logs."
 msgstr ""
@@ -5594,20 +5598,20 @@ msgstr ""
 msgid "Paste"
 msgstr ""
 
+#: src/pages/Templates/TemplateDrawer.tsx
+msgid "Paste a command to use it as a starting point."
+msgstr ""
+
+#: src/pages/Templates/index.tsx
+msgid "Paste a command, or fill in the paths and options."
+msgstr ""
+
 #: src/pages/Guides/guides.ts
 msgid "Paste a link and it offers to download it. When you have just copied a link or a path, the launcher suggests it before you type anything."
 msgstr ""
 
 #: src/pages/Download.tsx
 msgid "Paste a link to a file, or to a page with a video, an image or audio on it. A preview shows here before you download."
-msgstr ""
-
-#: src/pages/Templates/TemplateDrawer.tsx
-msgid "Paste an rclone command to use it as a starting point."
-msgstr ""
-
-#: src/pages/Templates/index.tsx
-msgid "Paste an rclone command, or fill in the paths and options."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
@@ -6016,7 +6020,7 @@ msgid "Purge {what}"
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
-msgid "Purge in the rclone docs"
+msgid "Purge in the docs"
 msgstr ""
 
 #: src/pages/Purge.tsx
@@ -6051,94 +6055,8 @@ msgstr ""
 msgid "Quitting"
 msgstr ""
 
-#. A kind of file in the save dialog: an rclone config file.
-#: src/pages/Remotes/Config/ConfigPanel.tsx
-msgid "Rclone config"
-msgstr ""
-
-#: src/pages/Remotes/index.tsx
-msgid "Rclone could not read the config file."
-msgstr ""
-
-#: src/components/CommandsDropdown.tsx
-msgid "Rclone docs"
-msgstr ""
-
-#: src/pages/Startup.tsx
-msgid "Rclone is initializing…"
-msgstr ""
-
-#: src/components/MetadataMapper.tsx
-msgid "Rclone runs this once per file and folder:"
-msgstr ""
-
-#: src/routes.ts
-msgid "Rclone Sync Studio"
-msgstr ""
-
-#: src/pages/Settings/ProxyRows.tsx
-msgid "Rclone UI and rclone connect through this server. It's tested before it's saved, and Rclone UI restarts to apply it."
-msgstr ""
-
-#: src/pages/Settings/ProxyRows.tsx
-msgid "Rclone UI and rclone reach these hosts directly. A change restarts Rclone UI."
-msgstr ""
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Rclone UI couldn't change the launcher's shortcut. {reason}"
-msgstr ""
-
-#: src/components/StartAtLoginNotice.tsx
-#: src/pages/Settings/StartupGroup.tsx
-msgid "Rclone UI couldn't change whether it starts at login. {reason}"
-msgstr ""
-
-#: src/pages/Settings/ProxyRows.tsx
-msgid "Rclone UI couldn't connect through this proxy. Save it anyway?"
-msgstr ""
-
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Rclone UI couldn't find its logs folder."
-msgstr ""
-
-#: src/pages/MobileRemoteControl/index.tsx
-msgid "Rclone UI for iPhone and Android connects to this computer, so you can use rclone from your phone."
-msgstr ""
-
-#: src/pages/Settings/Licenses.tsx
-msgid "Rclone UI is open source under the Apache License 2.0, and is built on rclone and other open source software, each under its own license."
-msgstr ""
-
-#: src/pages/Guides/guides.ts
-msgid "Rclone UI keeps running when you close its windows. Its icon stays in the menu bar or the system tray, where you can open Rclone UI, follow running transfers, and open or stop mounts and serves."
-msgstr ""
-
-#: lib/mounts.ts
-msgid "Rclone UI mounts remotes as drives with WinFsp, which this computer doesn't have yet. Download it and install it, then start the mount again."
-msgstr ""
-
-#: lib/mounts.ts
-msgid "Rclone UI mounts remotes as drives with WinFsp, which this computer doesn't have yet. Install it now? Windows will ask for administrator rights."
-msgstr ""
-
-#: src/pages/Settings/ProxyRows.tsx
-msgid "Rclone UI now connects through the proxy."
-msgstr ""
-
-#: src/pages/MobileRemoteControl/index.tsx
-msgid "Rclone UI opens a private Cloudflare tunnel to rclone on this computer, with a new user and password each time."
-msgstr ""
-
-#: src/pages/Guides/guides.ts
-msgid "Rclone UI shows failures on the desktop in any case. Notifications reach you anywhere else, such as on your phone."
-msgstr ""
-
 #: src/components/operation/CommandModal.tsx
 msgid "rclone-sdk is a typed client for rclone's API, in TypeScript and Rust."
-msgstr ""
-
-#: src/pages/Remotes/Config/ConfigDrawer.tsx
-msgid "Rclone's own config file, which the rclone command in your terminal uses too."
 msgstr ""
 
 #: lib/mounts.ts
@@ -6258,7 +6176,7 @@ msgid "Remotes"
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "Remotes are saved in rclone’s own config file, which the rclone command in your terminal uses too. **Config file**, at the top of the window, can encrypt it with a password."
+msgid "Remotes are saved in Z-Cloud's own config file, which the command in your terminal uses too. **Config file**, at the top of the window, can encrypt it with a password."
 msgstr ""
 
 #. Button: forgets the config's saved password.
@@ -6783,12 +6701,12 @@ msgstr ""
 msgid "Run Template"
 msgstr ""
 
-#: src/pages/Settings/RcloneGroup.tsx
-msgid "Run the rclone command from any terminal."
+#: src/pages/Settings/AgentsGroup.tsx
+msgid "Run this in a terminal. It adds Z-Cloud to your agent, in all your projects."
 msgstr ""
 
-#: src/pages/Settings/AgentsGroup.tsx
-msgid "Run this in a terminal. It adds Rclone UI to your agent, in all your projects."
+#: src/pages/Settings/RcloneGroup.tsx
+msgid "Run Z-Cloud's command from any terminal."
 msgstr ""
 
 #: src/pages/Schedules/ScheduleRow.tsx
@@ -6963,7 +6881,7 @@ msgid "Scan again"
 msgstr ""
 
 #: src/pages/MobileRemoteControl/index.tsx
-msgid "Scan it with Rclone UI on your phone to connect."
+msgid "Scan it with Z-Cloud on your phone to connect."
 msgstr ""
 
 #: src/pages/MobileRemoteControl/index.tsx
@@ -7069,11 +6987,11 @@ msgid "Schedules"
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "Schedules run only while Rclone UI is running, even with its windows closed. A time missed while it was closed runs once, a minute after it starts again."
+msgid "Schedules run only while Z-Cloud is running, even with its windows closed. A time missed while it was closed runs once, a minute after it starts again."
 msgstr ""
 
 #: src/components/StartAtLoginNotice.tsx
-msgid "Schedules run while Rclone UI is running, even with no windows open. Start it when you log in, so that they run after you restart your computer."
+msgid "Schedules run while Z-Cloud is running, even with no windows open. Start it when you log in, so that they run after you restart your computer."
 msgstr ""
 
 #. Section title: a program for rclone-sdk.
@@ -7142,7 +7060,7 @@ msgid "See what it did"
 msgstr ""
 
 #: src/pages/Settings/HelpGroup.tsx
-msgid "See what Rclone UI and rclone recorded as they ran."
+msgid "See what Z-Cloud recorded as it ran."
 msgstr ""
 
 #: src/pages/History/HistoryList.tsx
@@ -7331,11 +7249,11 @@ msgid "Serving now"
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
-msgid "Serving over {protocol} in the rclone docs"
+msgid "Serving over {protocol} in the docs"
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
-msgid "Serving over the network in the rclone docs"
+msgid "Serving over the network in the docs"
 msgstr ""
 
 #. A kind of metadata rule, which sets a field.
@@ -7356,7 +7274,7 @@ msgid "Set the **Mount point** to a drive letter like `M:`, or leave it empty to
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "Set the **Mount point** to an empty folder. Rclone UI suggests one, and creates the folder if it doesn't exist."
+msgid "Set the **Mount point** to an empty folder. Z-Cloud suggests one, and creates the folder if it doesn't exist."
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
@@ -7438,7 +7356,7 @@ msgid "Shift"
 msgstr ""
 
 #: src/pages/Guides/index.tsx
-msgid "Short guides to what Rclone UI can do. Their buttons open the windows they talk about."
+msgid "Short guides to what Z-Cloud can do. Their buttons open the windows they talk about."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
@@ -7645,7 +7563,7 @@ msgid "Start from a command"
 msgstr ""
 
 #: src/pages/Templates/TemplateDrawer.tsx
-msgid "Start from an rclone command, or fill in the fields."
+msgid "Start from a command, or fill in the fields."
 msgstr ""
 
 #: src/components/operation/useOperationSubmission.tsx
@@ -7875,7 +7793,7 @@ msgid "Sync and Bisync work on the contents. Syncing `~/Desktop/Trip` to `gdrive
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
-msgid "Sync in the rclone docs"
+msgid "Sync in the docs"
 msgstr ""
 
 #: src/pages/Watchers/WatcherRow.tsx
@@ -8049,7 +7967,7 @@ msgid "The cog at the bottom left opens the panel settings. There you choose whe
 msgstr ""
 
 #: src/components/CommandsDropdown.tsx
-msgid "The command's page on rclone.org"
+msgid "The command's page in the documentation"
 msgstr ""
 
 #: src/pages/Remotes/Config/ConfigPanel.tsx
@@ -8076,6 +7994,10 @@ msgstr ""
 msgid "The dry run has started. Check the result in History."
 msgstr ""
 
+#: src/pages/Settings/sections.tsx
+msgid "The engine that Z-Cloud runs, in your terminal too."
+msgstr ""
+
 #: src/pages/Download.tsx
 msgid "The file behind this link could not be found"
 msgstr ""
@@ -8097,7 +8019,7 @@ msgid "The file is larger than the limit for previews ({max})."
 msgstr ""
 
 #: src/pages/Remotes/Config/ConfigDrawer.tsx
-msgid "The file isn't there yet. Rclone makes it when a remote is added."
+msgid "The file isn't there yet. Z-Cloud makes it when a remote is added."
 msgstr ""
 
 #: src/pages/Mount/index.tsx
@@ -8117,7 +8039,7 @@ msgid "The filter options aren't valid JSON"
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "The first bisync of two folders sets a baseline: Rclone UI asks before it does, and nothing is deleted then."
+msgid "The first bisync of two folders sets a baseline: Z-Cloud asks before it does, and nothing is deleted then."
 msgstr ""
 
 #: src/pages/Watchers/index.tsx
@@ -8157,7 +8079,7 @@ msgid "The folders stay, emptied."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "The gallery has ready-made templates. You can also paste an rclone command under **Start from a command** when you add a template."
+msgid "The gallery has ready-made templates. You can also paste a command under **Start from a command** when you add a template."
 msgstr ""
 
 #: src/pages/Settings/AppearanceGroup.tsx
@@ -8173,7 +8095,7 @@ msgid "The launcher history was deleted."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "The launcher is the fastest way around Rclone UI. It opens over whatever you are doing, and closes again when you pick something."
+msgid "The launcher is the fastest way around Z-Cloud. It opens over whatever you are doing, and closes again when you pick something."
 msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
@@ -8197,7 +8119,7 @@ msgid "The local path to mount the remote to"
 msgstr ""
 
 #: src/pages/Notifications/SmtpDrawer.tsx
-msgid "The mail server Rclone UI sends email notifications through"
+msgid "The mail server Z-Cloud sends email notifications through"
 msgstr ""
 
 #: src/components/operation/optionGroups.ts
@@ -8266,11 +8188,7 @@ msgid "The port is a number from 1024 to 65535."
 msgstr ""
 
 #: src/pages/Settings/ProxyRows.tsx
-msgid "The proxy is saved. It applies the next time Rclone UI starts."
-msgstr ""
-
-#: src/pages/Settings/sections.tsx
-msgid "The rclone that Rclone UI runs, in your terminal too."
+msgid "The proxy is saved. It applies the next time Z-Cloud starts."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
@@ -8310,7 +8228,7 @@ msgid "The retry could not start."
 msgstr ""
 
 #: src/pages/MobileRemoteControl/index.tsx
-msgid "The same tunnel, without Rclone UI."
+msgid "The same tunnel, without Z-Cloud."
 msgstr ""
 
 #: src/components/navigator/DiskUsageDrawer.tsx
@@ -8335,7 +8253,7 @@ msgid "The Schedules window lists them with their next run and their last result
 msgstr ""
 
 #: src/pages/Settings/sections.tsx
-msgid "The search that opens from any app, to start anything in Rclone UI."
+msgid "The search that opens from any app, to start anything in Z-Cloud."
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
@@ -8445,7 +8363,7 @@ msgid "The tunnel is off. Press Tap to enable, at the top, to start it."
 msgstr ""
 
 #: src/pages/MobileRemoteControl/index.tsx
-msgid "The tunnel stopped, and Rclone UI is starting it again…"
+msgid "The tunnel stopped, and Z-Cloud is starting it again…"
 msgstr ""
 
 #: src/components/operation/optionGroups.ts
@@ -8481,7 +8399,7 @@ msgid "There is no remote called {name}."
 msgstr ""
 
 #: src/components/operation/CommandModal.tsx
-msgid "They use the rclone on your PATH. Settings for the whole app, such as the bandwidth limit, are left out."
+msgid "They use the Z-Cloud command on your PATH. Settings for the whole app, such as the bandwidth limit, are left out."
 msgstr ""
 
 #: src/pages/Settings/Licenses.tsx
@@ -8509,7 +8427,7 @@ msgid "This computer cannot mount."
 msgstr ""
 
 #: src/pages/Settings/useUpdates.tsx
-msgid "This copy of Rclone UI can't update itself."
+msgid "This copy of Z-Cloud can't update itself."
 msgstr ""
 
 #: src/components/operation/CommandModal.tsx
@@ -8770,7 +8688,7 @@ msgid "Turn off the automount of {source}"
 msgstr ""
 
 #: src/pages/MobileRemoteControl/index.tsx
-msgid "Turn on “Add rclone to PATH” in Settings to run it as <0>rclone tunnel</0>."
+msgid "Turn on “Add the command to PATH” in Settings to run it as <0>rclone tunnel</0>."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
@@ -8978,13 +8896,13 @@ msgstr ""
 msgid "Use it from your phone"
 msgstr ""
 
-#: src/pages/MobileRemoteControl/index.tsx
-msgid "Use rclone from your phone, through a private tunnel to this computer."
-msgstr ""
-
 #. {keys} is the launcher's keyboard shortcut, shown as key caps.
 #: src/pages/Startup.tsx
 msgid "Use the <0>{keys}</0> shortcut to open the Launcher!"
+msgstr ""
+
+#: src/pages/MobileRemoteControl/index.tsx
+msgid "Use Z-Cloud from your phone, through a private tunnel to this computer."
 msgstr ""
 
 #: src/pages/MobileRemoteControl/index.tsx
@@ -9082,7 +9000,7 @@ msgid "Watchers"
 msgstr ""
 
 #: src/components/StartAtLoginNotice.tsx
-msgid "Watchers run while Rclone UI is running, even with windows closed. Start it when you log in, so that they run after you restart your computer."
+msgid "Watchers run while Z-Cloud is running, even with windows closed. Start it when you log in, so that they run after you restart your computer."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
@@ -9122,7 +9040,7 @@ msgid "What happens to the originals?"
 msgstr ""
 
 #: src/pages/Settings/sections.tsx
-msgid "What happens when you log in, and when Rclone UI starts."
+msgid "What happens when you log in, and when Z-Cloud starts."
 msgstr ""
 
 #: src/pages/Settings/PrivacyGroup.tsx
@@ -9139,10 +9057,6 @@ msgstr ""
 
 #: src/pages/Templates/TemplateDrawer.tsx
 msgid "What it runs as"
-msgstr ""
-
-#: src/pages/Settings/sections.tsx
-msgid "What Rclone UI shares about how it is used, and what it never does."
 msgstr ""
 
 #: src/components/schedule/ScheduleDrawer.tsx
@@ -9170,7 +9084,7 @@ msgid "What the people you mail will see it come from"
 msgstr ""
 
 #: src/pages/MobileRemoteControl/index.tsx
-msgid "What the phone starts (transfers, mounts, serves) runs in the tunnel's own Rclone. It isn't listed here, and it ends when the tunnel does."
+msgid "What the phone starts (transfers, mounts, serves) runs in the tunnel's own Z-Cloud engine. It isn't listed here, and it ends when the tunnel does."
 msgstr ""
 
 #: src/pages/Notifications/index.tsx
@@ -9182,11 +9096,15 @@ msgid "What you pick runs as one new transfer, with the same settings."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "What you start from the phone runs in the session’s own rclone. It doesn’t show in this app, and it ends when the session does."
+msgid "What you start from the phone runs in the session's own Z-Cloud engine. It doesn't show in this app, and it ends when the session does."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "What your computer needs"
+msgstr ""
+
+#: src/pages/Settings/sections.tsx
+msgid "What Z-Cloud shares about how it is used, and what it never does."
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
@@ -9205,7 +9123,7 @@ msgid "When a remote can’t be reached"
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "When a sign-in expires, Rclone UI asks you to reconnect. You can also choose **Reconnect** in the card’s menu at any time."
+msgid "When a sign-in expires, Z-Cloud asks you to reconnect. You can also choose **Reconnect** in the card’s menu at any time."
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
@@ -9221,7 +9139,7 @@ msgid "When the same file changed on both sides, both versions are kept as renam
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "When you quit, Rclone UI stops its transfers, mounts and serves, and says which schedules and watchers stop with it. Automounts come back at the next start."
+msgid "When you quit, Z-Cloud stops its transfers, mounts and serves, and says which schedules and watchers stop with it. Automounts come back at the next start."
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
@@ -9322,7 +9240,7 @@ msgid "Window not opened"
 msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "Windows needs WinFsp. The Rclone UI installer adds it when you install as an administrator, and the Mount page offers to install it when it is missing."
+msgid "Windows needs WinFsp. The Z-Cloud installer adds it when you install as an administrator, and the Mount page offers to install it when it is missing."
 msgstr ""
 
 #: lib/mounts.ts
@@ -9398,7 +9316,89 @@ msgid "Your plan"
 msgstr ""
 
 #: lib/configs.ts
-msgid "Your rclone config is encrypted. Enter the password to access it."
+msgid "Your Z-Cloud config is encrypted. Enter the password to access it."
+msgstr ""
+
+#: src/routes.ts
+msgid "Z-Cloud"
+msgstr ""
+
+#. A kind of file in the save dialog: a Z-Cloud config file.
+#: src/pages/Remotes/Config/ConfigPanel.tsx
+msgid "Z-Cloud config"
+msgstr ""
+
+#: src/pages/Settings/ProxyRows.tsx
+msgid "Z-Cloud connects through this server. It's tested before it's saved, and Z-Cloud restarts to apply it."
+msgstr ""
+
+#: src/pages/Remotes/index.tsx
+msgid "Z-Cloud could not read the config file."
+msgstr ""
+
+#: src/pages/Settings/LauncherGroup.tsx
+msgid "Z-Cloud couldn't change the launcher's shortcut. {reason}"
+msgstr ""
+
+#: src/components/StartAtLoginNotice.tsx
+#: src/pages/Settings/StartupGroup.tsx
+msgid "Z-Cloud couldn't change whether it starts at login. {reason}"
+msgstr ""
+
+#: src/pages/Settings/ProxyRows.tsx
+msgid "Z-Cloud couldn't connect through this proxy. Save it anyway?"
+msgstr ""
+
+#: src/pages/Settings/HelpGroup.tsx
+msgid "Z-Cloud couldn't find its logs folder."
+msgstr ""
+
+#: src/pages/MobileRemoteControl/index.tsx
+msgid "Z-Cloud for iPhone and Android connects to this computer, so you can control it from your phone."
+msgstr ""
+
+#: src/pages/Startup.tsx
+msgid "Z-Cloud is initializing…"
+msgstr ""
+
+#: src/pages/Settings/Licenses.tsx
+msgid "Z-Cloud is open source under the Apache License 2.0, and is built on rclone and other open source software, each under its own license."
+msgstr ""
+
+#: src/pages/Guides/guides.ts
+msgid "Z-Cloud keeps running when you close its windows. Its icon stays in the menu bar or the system tray, where you can open Z-Cloud, follow running transfers, and open or stop mounts and serves."
+msgstr ""
+
+#: lib/mounts.ts
+msgid "Z-Cloud mounts remotes as drives with WinFsp, which this computer doesn't have yet. Download it and install it, then start the mount again."
+msgstr ""
+
+#: lib/mounts.ts
+msgid "Z-Cloud mounts remotes as drives with WinFsp, which this computer doesn't have yet. Install it now? Windows will ask for administrator rights."
+msgstr ""
+
+#: src/pages/Settings/ProxyRows.tsx
+msgid "Z-Cloud now connects through the proxy."
+msgstr ""
+
+#: src/pages/MobileRemoteControl/index.tsx
+msgid "Z-Cloud opens a private Cloudflare tunnel to the Z-Cloud engine on this computer, with a new user and password each time."
+msgstr ""
+
+#: src/pages/Settings/ProxyRows.tsx
+msgid "Z-Cloud reaches these hosts directly. A change restarts Z-Cloud."
+msgstr ""
+
+#: src/components/MetadataMapper.tsx
+msgid "Z-Cloud runs this once per file and folder:"
+msgstr ""
+
+#: src/pages/Guides/guides.ts
+msgid "Z-Cloud shows failures on the desktop in any case. Notifications reach you anywhere else, such as on your phone."
+msgstr ""
+
+#: src/pages/Remotes/Config/ConfigDrawer.tsx
+msgid "Z-Cloud's own config file, which the command in your terminal uses too."
 msgstr ""
 
 #: src/components/navigator/preview/PdfPreview.tsx

@@ -603,8 +603,8 @@ msgid "**Disk Usage** in the bottom bar shows what takes up space on a whole rem
 msgstr "底部栏的 **空间占用** 会列出整个远程存储或磁盘上占用空间的内容，从大到小排列。选择两个已打开面板中的一个，扫描过程中结果会陆续出现。"
 
 #: src/pages/Guides/guides.ts
-msgid "**Hide from Dock**, in the Appearance group of Settings, keeps Rclone UI in the menu bar only."
-msgstr "设置中“外观”下的**从程序坞中隐藏**可让 Rclone UI 只显示在菜单栏中。"
+msgid "**Hide from Dock**, in the Appearance group of Settings, keeps Z-Cloud in the menu bar only."
+msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "**Mount now** mounts it once the remote is back."
@@ -699,16 +699,16 @@ msgid "a link"
 msgstr "某个链接"
 
 #: src/pages/downloadSites.ts
-msgid "A link to a file or a page on {sites}. Rclone UI detects the content behind it and downloads the video, audio or image."
-msgstr "文件链接，或 {sites} 上的网页链接。Rclone UI 会识别链接背后的内容，并下载其中的视频、音频或图片。"
+msgid "A link to a file or a page on {sites}. Z-Cloud detects the content behind it and downloads the video, audio or image."
+msgstr ""
 
 #: src/pages/downloadSites.ts
 msgid "A link to a file."
 msgstr "文件链接。"
 
 #: src/pages/Guides/guides.ts
-msgid "A mount you start here stops when Rclone UI quits. To mount every time it starts, use an automount."
-msgstr "在这里启动的挂载会在 Rclone UI 退出时停止。要在每次启动时都挂载，请使用自动挂载。"
+msgid "A mount you start here stops when Z-Cloud quits. To mount every time it starts, use an automount."
+msgstr ""
 
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
 msgid "A name for this channel, and the webhook URL from the channel's settings."
@@ -787,8 +787,8 @@ msgid "A schedule runs a copy, sync or other operation at set times, for example
 msgstr "定时任务会在设定的时间运行复制、同步或其他操作，例如每天晚上。"
 
 #: src/pages/Wizard/flow.ts
-msgid "A schedule runs it at the times you pick, for as long as Rclone UI is open. A time missed while it was closed runs once when it opens again."
-msgstr "定时任务会在你选择的时间运行，前提是 Rclone UI 处于打开状态。如果在关闭期间错过了某次运行，会在再次打开时补运行一次。"
+msgid "A schedule runs it at the times you pick, for as long as Z-Cloud is open. A time missed while it was closed runs once when it opens again."
+msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "A sentence at the top fills in as you answer, so you can check the plan in plain words before you start."
@@ -819,16 +819,16 @@ msgid "A webhook URL is required"
 msgstr "请填写 Webhook URL"
 
 #: src/pages/Settings/StartupGroup.tsx
-msgid "A welcome window with the launcher's shortcut, each time Rclone UI starts."
-msgstr "每次启动 Rclone UI 时，显示一个带有启动器快捷键的欢迎窗口。"
-
-#: src/pages/Settings/AboutHeader.tsx
-msgid "About Rclone UI"
-msgstr "关于 Rclone UI"
+msgid "A welcome window with the launcher's shortcut, each time Z-Cloud starts."
+msgstr ""
 
 #: src/pages/Wizard/StepInfo.tsx
 msgid "About this step"
 msgstr "关于此步骤"
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "About Z-Cloud"
+msgstr ""
 
 #: src/pages/Notifications/TargetRow.tsx
 #: src/pages/Schedules/ScheduleRow.tsx
@@ -901,10 +901,6 @@ msgstr "添加邮件通知"
 msgid "Add host"
 msgstr "添加主机"
 
-#: src/pages/Settings/RcloneGroup.tsx
-msgid "Add rclone to PATH"
-msgstr "将 rclone 添加到 PATH"
-
 #: src/components/MetadataMapper.tsx
 msgid "Add rule"
 msgstr "添加规则"
@@ -925,6 +921,10 @@ msgstr "添加模板"
 #: src/components/navigator/BatchRenameDrawer.tsx
 msgid "Add text"
 msgstr "添加文本"
+
+#: src/pages/Settings/RcloneGroup.tsx
+msgid "Add the command to PATH"
+msgstr ""
 
 #: src/components/operation/TemplatesDropdown.tsx
 msgid "Add to Existing"
@@ -1043,16 +1043,16 @@ msgid "An agent that you connect can browse your remotes, start and stop transfe
 msgstr "你连接的智能体可以浏览远程存储，开始和停止传输、挂载和服务，以及删除文件，就像你在窗口里操作一样。只有这台电脑上的应用可以连接，而且智能体所在的应用可以在每次更改前征求你的同意。"
 
 #: src/pages/Guides/guides.ts
-msgid "An AI agent, such as Claude Code or Cursor, can use Rclone UI over MCP: it browses your remotes, and starts the same copies, syncs and mounts that you start in the windows. It is off until you turn it on, and only apps on this computer can connect."
-msgstr "Claude Code、Cursor 等 AI 智能体可以通过 MCP 使用 Rclone UI：浏览你的远程存储，开始和你在窗口里一样的复制、同步和挂载。这项功能默认关闭，开启后也只有这台电脑上的应用可以连接。"
+msgid "An AI agent, such as Claude Code or Cursor, can use Z-Cloud over MCP: it browses your remotes, and starts the same copies, syncs and mounts that you start in the windows. It is off until you turn it on, and only apps on this computer can connect."
+msgstr ""
 
 #: src/pages/Guides/guides.ts
-msgid "An app that starts a command needs no token, and starts Rclone UI if it isn't running."
-msgstr "通过运行命令连接的应用不需要令牌，如果 Rclone UI 没有运行，还会自动启动它。"
+msgid "An app that starts a command needs no token, and starts Z-Cloud if it isn't running."
+msgstr ""
 
 #: src/pages/Automounts/index.tsx
-msgid "An automount mounts a folder of a remote each time Rclone UI starts. A remote can have several, each at its own mount point."
-msgstr "自动挂载会在每次 Rclone UI 启动时挂载远程存储中的一个文件夹。一个远程存储可以有多个自动挂载，各自使用自己的挂载点。"
+msgid "An automount mounts a folder of a remote each time Z-Cloud starts. A remote can have several, each at its own mount point."
+msgstr ""
 
 #: src/pages/Automounts/AutomountDrawer.tsx
 #: src/pages/Mount/index.tsx
@@ -1072,12 +1072,12 @@ msgid "Anonymous ID"
 msgstr "匿名 ID"
 
 #: src/pages/Settings/PrivacyGroup.tsx
-msgid "Anonymous, and used only to improve Rclone UI."
-msgstr "数据是匿名的，只用于改进 Rclone UI。"
+msgid "Anonymous, and used only to improve Z-Cloud."
+msgstr ""
 
 #: lib/reconnect.ts
-msgid "Another app is using the port rclone signs in on ({address}). Close it, then try again."
-msgstr "另一个应用正在占用 rclone 用于登录的端口（{address}）。请关闭该应用后重试。"
+msgid "Another app is using the port Z-Cloud signs in on ({address}). Close it, then try again."
+msgstr ""
 
 #. The last item in a list of choices: lets the user type a value that the list lacks.
 #: src/components/DialogHost.tsx
@@ -1229,8 +1229,8 @@ msgid "Automounts"
 msgstr "自动挂载"
 
 #: src/components/StartAtLoginNotice.tsx
-msgid "Automounts mount when Rclone UI starts. Start it when you log in, so that they mount after you restart your computer."
-msgstr "自动挂载会在 Rclone UI 启动时进行。将 Rclone UI 设为登录时启动，重启电脑后它们也会自动挂载。"
+msgid "Automounts mount when Z-Cloud starts. Start it when you log in, so that they mount after you restart your computer."
+msgstr ""
 
 #. Button: goes to the parent folder.
 #. Button: the previous step.
@@ -1288,8 +1288,8 @@ msgid "Batch rename works in a folder, not in Favorites."
 msgstr "批量重命名只能在文件夹中使用，不能在收藏中使用。"
 
 #: src/pages/Guides/guides.ts
-msgid "Before anything that deletes or overwrites files, Rclone UI asks the agent to preview it and tell you what would change. Your agent's app can also ask you before each change."
-msgstr "在删除或覆盖文件之前，Rclone UI 会要求智能体先预览，并告诉你会有哪些变化。智能体所在的应用也可以在每次更改前征求你的同意。"
+msgid "Before anything that deletes or overwrites files, Z-Cloud asks the agent to preview it and tell you what would change. Your agent's app can also ask you before each change."
+msgstr ""
 
 #: src/pages/Settings/useUpdates.tsx
 msgid "Beta releases"
@@ -1317,8 +1317,8 @@ msgid "Bisync {first} and {second}"
 msgstr "双向同步 {first} 和 {second}"
 
 #: src/pages/Wizard/flow.ts
-msgid "Bisync in the rclone docs"
-msgstr "rclone 文档：双向同步"
+msgid "Bisync in the docs"
+msgstr ""
 
 #: src/pages/Bisync.tsx
 msgid "Bisync started"
@@ -1554,8 +1554,8 @@ msgid "Choose the **Events** to hear about, such as **Transfer failed**, then pr
 msgstr "选择要接收的**事件**，比如**传输失败**，然后点击**发送测试**，确认消息能收到。"
 
 #: src/pages/Guides/guides.ts
-msgid "Choose the **Mount point**, then press **Add automount**. It mounts the next time Rclone UI starts."
-msgstr "选择**挂载点**，然后点击**添加自动挂载**。下次 Rclone UI 启动时就会挂载。"
+msgid "Choose the **Mount point**, then press **Add automount**. It mounts the next time Z-Cloud starts."
+msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "Choose the **Remote**, and a **Folder** in it, or leave the folder empty for the whole remote."
@@ -1856,8 +1856,8 @@ msgid "Copy debug info"
 msgstr "复制调试信息"
 
 #: src/pages/Wizard/flow.ts
-msgid "Copy in the rclone docs"
-msgstr "rclone 文档：复制"
+msgid "Copy in the docs"
+msgstr ""
 
 #: lib/reconnect.ts
 msgid "Copy link"
@@ -1978,10 +1978,6 @@ msgstr "无法检查远程存储"
 msgid "Couldn't delete the launcher history: {reason}"
 msgstr "无法删除启动器历史记录：{reason}"
 
-#: src/pages/Templates/TemplateDrawer.tsx
-msgid "Couldn't load rclone's options"
-msgstr "无法加载 rclone 的选项"
-
 #: src/components/list/ListWindow.tsx
 msgid "Couldn't load the automounts"
 msgstr "无法加载自动挂载"
@@ -2001,6 +1997,10 @@ msgstr "无法加载挂载列表"
 #: src/pages/Notifications/index.tsx
 msgid "Couldn't load the notifications"
 msgstr "无法加载通知"
+
+#: src/pages/Templates/TemplateDrawer.tsx
+msgid "Couldn't load the options"
+msgstr ""
 
 #: src/components/list/ListWindow.tsx
 msgid "Couldn't load the schedules"
@@ -2215,8 +2215,8 @@ msgid "Delete history"
 msgstr "删除历史记录"
 
 #: src/pages/Wizard/flow.ts
-msgid "Delete in the rclone docs"
-msgstr "rclone 文档：删除"
+msgid "Delete in the docs"
+msgstr ""
 
 #: src/components/operation/confirmations.ts
 msgid "Delete Matching Files"
@@ -2412,6 +2412,10 @@ msgstr "对结果执行更多操作"
 #: src/pages/Guides/guides.ts
 msgid "dock"
 msgstr "程序坞"
+
+#: src/components/CommandsDropdown.tsx
+msgid "Docs"
+msgstr ""
 
 #: src/components/navigator/FileIcon.tsx
 msgctxt "file type"
@@ -2665,8 +2669,8 @@ msgid "Each side suggests the fields its service knows. Some services need a set
 msgstr "两侧会分别建议各自服务支持的字段。有些服务需要先开启自己的某项设置才能写入字段，面板中会注明。"
 
 #: src/pages/Automounts/index.tsx
-msgid "Each time Rclone UI starts, it mounts there."
-msgstr "每次 Rclone UI 启动时，都会挂载到那里。"
+msgid "Each time Z-Cloud starts, it mounts there."
+msgstr ""
 
 #: src/pages/Automounts/AutomountRow.tsx
 #: src/pages/Notifications/TargetRow.tsx
@@ -2809,8 +2813,8 @@ msgid "Ended"
 msgstr "已结束"
 
 #: src/pages/Remotes/Config/ConfigPanel.tsx
-msgid "Enter a command that prints the config's password (rclone's --password-command)."
-msgstr "输入一条会输出配置密码的命令（rclone 的 --password-command）。"
+msgid "Enter a command that prints the config's password (--password-command)."
+msgstr ""
 
 #: src/pages/Download.tsx
 msgid "Enter a filename and extension"
@@ -3270,12 +3274,12 @@ msgid "Find your way around"
 msgstr "浏览与导航"
 
 #: lib/reconnect.ts
-msgid "Finish signing in in your browser. Rclone is waiting for it."
-msgstr "请在浏览器中完成登录。Rclone 正在等待。"
+msgid "Finish signing in in your browser. Z-Cloud is waiting for it."
+msgstr ""
 
 #: lib/reconnect.ts
-msgid "Finish signing in to \"{what}\" in your browser. Rclone is waiting for it."
-msgstr "请在浏览器中完成“{what}”的登录。Rclone 正在等待。"
+msgid "Finish signing in to \"{what}\" in your browser. Z-Cloud is waiting for it."
+msgstr ""
 
 #. The transfers that finished.
 #: src/pages/History/shown.ts
@@ -3595,7 +3599,7 @@ msgstr "跳转到行"
 msgid "Go to parent folder"
 msgstr "转到上级文件夹"
 
-#. Button: opens rclone's guide to making your own client ID.
+#. Button: opens the guide to making your own client ID.
 #: src/pages/Remotes/RemoteField.tsx
 msgid "Guide"
 msgstr "指南"
@@ -3684,13 +3688,13 @@ msgid "Hover its row and press the share button."
 msgstr "把指针悬停在它所在的行上，然后点击共享按钮。"
 
 #: src/pages/Settings/sections.tsx
-msgid "How fast rclone may transfer, and the proxy that it goes through."
-msgstr "rclone 的传输速度，以及它使用的代理。"
+msgid "How fast transfers may go, and the proxy that they go through."
+msgstr ""
 
-#. 10M and 10M:2M are values in rclone's syntax, and MiB/s is its unit: keep them as they are.
+#. 10M and 10M:2M are values in Z-Cloud's syntax, and MiB/s is its unit: keep them as they are.
 #: src/pages/Settings/BandwidthRow.tsx
-msgid "How fast rclone may upload and download, for every transfer, mount and serve together. Use 10M for 10 MiB/s, or 10M:2M to upload at up to 10 MiB/s and download at up to 2 MiB/s. It applies at once."
-msgstr "rclone 上传和下载的最高速度，由所有传输、挂载和服务共用。填 10M 表示 10 MiB/s；填 10M:2M 表示上传最高 10 MiB/s、下载最高 2 MiB/s。立即生效。"
+msgid "How fast Z-Cloud may upload and download, for every transfer, mount and serve together. Use 10M for 10 MiB/s, or 10M:2M to upload at up to 10 MiB/s and download at up to 2 MiB/s. It applies at once."
+msgstr ""
 
 #: src/components/operation/OptionsAccordion.tsx
 msgid "How files are compared and copied"
@@ -3711,10 +3715,6 @@ msgstr "工作原理"
 #: src/pages/Wizard/flow.ts
 msgid "How much should go?"
 msgstr "要删除多少？"
-
-#: src/pages/Settings/sections.tsx
-msgid "How Rclone UI looks, and where it shows."
-msgstr "Rclone UI 的外观和显示位置。"
 
 #: src/components/operation/OptionsAccordion.tsx
 msgid "How the drive appears and behaves"
@@ -3740,6 +3740,10 @@ msgstr "如何创建 Webhook"
 msgid "How will others connect?"
 msgstr "其他人如何连接？"
 
+#: src/pages/Settings/sections.tsx
+msgid "How Z-Cloud looks, and where it shows."
+msgstr ""
+
 #. The form of a proxy URL. The words user, password, host and port may be translated. Keep http://, the colons and the @.
 #: src/pages/Settings/ProxyRows.tsx
 msgid "http://user:password@host:port"
@@ -3754,8 +3758,8 @@ msgid "If many files were deleted on one side, the watcher stops to make sure th
 msgstr "如果一边删除了大量文件，监视器会暂停，确认这是否是你的本意。之后你可以在另一个文件夹中也删除这些文件，或把它们恢复。"
 
 #: src/pages/Guides/guides.ts
-msgid "If the network or the sign-in is down when Rclone UI starts, it tries for about a minute, then skips the mount and tells you. That way an empty folder never takes the place of your files."
-msgstr "如果 Rclone UI 启动时网络不通或登录失效，它会尝试大约一分钟，然后跳过这个挂载并通知你。这样，空文件夹就不会顶替你的文件出现。"
+msgid "If the network or the sign-in is down when Z-Cloud starts, it tries for about a minute, then skips the mount and tells you. That way an empty folder never takes the place of your files."
+msgstr ""
 
 #: src/components/schedule/form.ts
 msgid "If the two folders were never bisynced together, the first run merges them. Files missing on one side are copied over, and where both have a file, the newer one is kept."
@@ -3822,10 +3826,6 @@ msgstr "正在启动…"
 msgid "Install"
 msgstr "安装"
 
-#: src/pages/Guides/guides.ts
-msgid "Install Rclone UI on your phone from the App Store or Google Play."
-msgstr "从 App Store 或 Google Play 在手机上安装 Rclone UI。"
-
 #: src/pages/Mount/running.tsx
 msgid "Install WinFsp"
 msgstr "安装 WinFsp"
@@ -3833,6 +3833,10 @@ msgstr "安装 WinFsp"
 #: lib/mounts.ts
 msgid "Install WinFsp?"
 msgstr "安装 WinFsp？"
+
+#: src/pages/Guides/guides.ts
+msgid "Install Z-Cloud on your phone from the App Store or Google Play."
+msgstr ""
 
 #: src/pages/Mount/running.tsx
 msgid "Installing WinFsp…"
@@ -3885,25 +3889,25 @@ msgid "It is the contents of the folders that are matched, not the folders thems
 msgstr "同步的是文件夹中的内容，而不是文件夹本身，并且两个位置不能相互重叠。如果出错，不会删除任何内容。"
 
 #: src/pages/Settings/AgentsGroup.tsx
-msgid "It needs no token. The app runs Rclone UI on this computer, as you. If Rclone UI isn't running, it starts by itself."
-msgstr "不需要令牌。应用会以你的身份在这台电脑上运行 Rclone UI。如果 Rclone UI 没有运行，它会自动启动。"
+msgid "It needs no token. The app runs Z-Cloud on this computer, as you. If Z-Cloud isn't running, it starts by itself."
+msgstr ""
 
 #: src/pages/MobileRemoteControl/index.tsx
-msgid "It prints the QR code in the terminal and runs until you press Ctrl-C. It serves rclone's default config; add --config to pick another."
-msgstr "它会在终端中显示二维码，并一直运行，直到你按下 Ctrl-C。它使用 rclone 的默认配置；添加 --config 可以改用其他配置。"
+msgid "It prints the QR code in the terminal and runs until you press Ctrl-C. It serves Z-Cloud's default config; add --config to pick another."
+msgstr ""
 
 #: src/components/schedule/ScheduleDrawer.tsx
 #: src/pages/Wizard/flow.ts
-msgid "It runs at set times while Rclone UI is open or in the background."
-msgstr "在 Rclone UI 打开或在后台运行期间，按设定的时间运行。"
+msgid "It runs at set times while Z-Cloud is open or in the background."
+msgstr ""
 
 #: src/pages/Schedules/index.tsx
 msgid "It runs at those times. Each run shows in History."
 msgstr "它会在这些时间运行，每次运行都会显示在历史记录中。"
 
 #: src/components/operation/CommandModal.tsx
-msgid "It uses the rclone on your PATH. Settings for the whole app, such as the bandwidth limit, are left out."
-msgstr "使用 PATH 中的 rclone。不包含整个应用的设置，例如带宽限制。"
+msgid "It uses the Z-Cloud command on your PATH. Settings for the whole app, such as the bandwidth limit, are left out."
+msgstr ""
 
 #: src/pages/Settings/PrivacyGroup.tsx
 msgid "It was built without a key for the data, so the switch has no effect here."
@@ -3973,7 +3977,7 @@ msgstr "保留"
 
 #: src/pages/Guides/guides.ts
 msgid "Keep it running"
-msgstr "让 Rclone UI 保持运行"
+msgstr "让 Z-Cloud 保持运行"
 
 #: src/pages/Guides/guides.ts
 msgid "Keep it working"
@@ -3984,13 +3988,9 @@ msgstr "维护远程存储"
 msgid "Keep original files"
 msgstr "保留原文件"
 
-#: src/pages/Settings/AppearanceGroup.tsx
-msgid "Keep Rclone UI in the menu bar only. Turn this off to show its icon in the Dock and the app switcher."
-msgstr "Rclone UI 只显示在菜单栏中。关闭此项后，它的图标会出现在程序坞和应用切换器中。"
-
 #: src/pages/Guides/guides.ts
-msgid "Keep schedules, watchers and automounts going: start Rclone UI when you log in."
-msgstr "让定时任务、监视器和自动挂载持续运行：登录时自动启动 Rclone UI。"
+msgid "Keep schedules, watchers and automounts going: start Z-Cloud when you log in."
+msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Keep the launcher open"
@@ -4011,6 +4011,10 @@ msgstr "要保存这些设置供下次使用吗？"
 #: src/pages/Wizard/flow.ts
 msgid "Keep two places the same."
 msgstr "让两个位置保持一致。"
+
+#: src/pages/Settings/AppearanceGroup.tsx
+msgid "Keep Z-Cloud in the menu bar only. Turn this off to show its icon in the Dock and the app switcher."
+msgstr ""
 
 #: src/pages/Bisync.tsx
 msgid "Keeps the working files, to look into a problem."
@@ -4107,12 +4111,12 @@ msgid "less than a minute ago"
 msgstr "不到 1 分钟前"
 
 #: src/pages/Settings/AgentsGroup.tsx
-msgid "Let AI agents use Rclone UI"
-msgstr "允许 AI 智能体使用 Rclone UI"
+msgid "Let AI agents use Z-Cloud"
+msgstr ""
 
 #: src/pages/Settings/sections.tsx
-msgid "Let an AI agent, such as Claude or ChatGPT, use Rclone UI for you."
-msgstr "让 Claude 或 ChatGPT 等 AI 智能体替你使用 Rclone UI。"
+msgid "Let an AI agent, such as Claude or ChatGPT, use Z-Cloud for you."
+msgstr ""
 
 #: src/pages/Wizard/flow.ts
 msgid "Let other apps and devices reach a folder."
@@ -4127,8 +4131,8 @@ msgid "Light"
 msgstr "浅色"
 
 #: src/pages/Guides/guides.ts
-msgid "Like schedules, watchers run only while Rclone UI is running or in the background. Turn on **Start at login** to keep them going."
-msgstr "和定时任务一样，监视器只在 Rclone UI 运行或在后台运行时工作。开启**登录时启动**，让它们持续运行。"
+msgid "Like schedules, watchers run only while Z-Cloud is running or in the background. Turn on **Start at login** to keep them going."
+msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "link"
@@ -4230,8 +4234,8 @@ msgid "macOS needs nothing extra to mount."
 msgstr "在 macOS 上挂载无需额外安装。"
 
 #: src/pages/Guides/guides.ts
-msgid "macOS needs nothing extra. Rclone UI mounts through the system’s own NFS client."
-msgstr "macOS 无需额外安装。Rclone UI 通过系统自带的 NFS 客户端挂载。"
+msgid "macOS needs nothing extra. Z-Cloud mounts through the system’s own NFS client."
+msgstr ""
 
 #: src/pages/Notifications/index.tsx
 #: src/pages/Notifications/SmtpDrawer.tsx
@@ -4255,12 +4259,12 @@ msgid "Makes the destination match the source. Files are copied to the destinati
 msgstr "让目标与源保持一致。文件会复制到目标，源中没有的文件会从目标中删除。"
 
 #: src/pages/Guides/guides.ts
-msgid "Manage rclone on this computer with the Rclone UI app on your phone."
-msgstr "用手机上的 Rclone UI 应用管理这台电脑上的 rclone。"
-
-#: src/pages/Guides/guides.ts
 msgid "Manage your schedules"
 msgstr "管理定时任务"
+
+#: src/pages/Guides/guides.ts
+msgid "Manage your storage on this computer with the Z-Cloud app on your phone."
+msgstr ""
 
 #: src/pages/Watchers/status.ts
 msgid "Many files were deleted in {lost} since the last sync, so the watcher stopped to make sure that was intended."
@@ -4335,8 +4339,8 @@ msgid "Metadata"
 msgstr "元数据"
 
 #: src/pages/Wizard/flow.ts
-msgid "Metadata in the rclone docs"
-msgstr "rclone 文档：元数据"
+msgid "Metadata in the docs"
+msgstr ""
 
 #: src/pages/Wizard/flow.ts
 msgid "Metadata included."
@@ -4417,8 +4421,8 @@ msgid "Mount {source} now"
 msgstr "立即挂载 {source}"
 
 #: src/pages/Guides/guides.ts
-msgid "Mount a remote each time Rclone UI starts, at the same place every time."
-msgstr "每次 Rclone UI 启动时自动挂载远程存储，并且始终挂载到同一位置。"
+msgid "Mount a remote each time Z-Cloud starts, at the same place every time."
+msgstr ""
 
 #: src/pages/Mount/running.tsx
 msgid "Mount again"
@@ -4440,16 +4444,16 @@ msgid "Mount at startup"
 msgstr "启动时自动挂载"
 
 #: src/pages/Automounts/AutomountDrawer.tsx
-msgid "Mount each time Rclone UI starts"
-msgstr "每次 Rclone UI 启动时挂载"
+msgid "Mount each time Z-Cloud starts"
+msgstr ""
 
 #: src/pages/Mount/index.tsx
 msgid "Mount Error"
 msgstr "挂载出错"
 
 #: src/pages/Wizard/flow.ts
-msgid "Mount in the rclone docs"
-msgstr "rclone 文档：挂载"
+msgid "Mount in the docs"
+msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "Mount it"
@@ -4506,8 +4510,8 @@ msgid "Mounts"
 msgstr "挂载"
 
 #: src/pages/Automounts/AutomountDrawer.tsx
-msgid "Mounts a folder of a remote each time Rclone UI starts."
-msgstr "每次 Rclone UI 启动时，挂载远程存储中的一个文件夹。"
+msgid "Mounts a folder of a remote each time Z-Cloud starts."
+msgstr ""
 
 #. {notice} is WinFsp's legal notice and {link} is the address of its repository. Both must stay in the sentence, as they are.
 #: src/pages/Settings/Licenses.tsx
@@ -4515,12 +4519,12 @@ msgid "Mounts use {notice}, {link}."
 msgstr "挂载功能使用了 {notice}，{link}。"
 
 #: src/pages/Automounts/AutomountRow.tsx
-msgid "Mounts when Rclone UI starts"
-msgstr "Rclone UI 启动时挂载"
+msgid "Mounts when Z-Cloud starts"
+msgstr ""
 
 #: src/pages/Settings/StartupGroup.tsx
-msgid "Mounts, serves and transfers that are running when you log out, restart or shut down start again the next time Rclone UI opens."
-msgstr "注销、重启或关机时仍在运行的挂载、服务和传输，会在下次打开 Rclone UI 时重新开始。"
+msgid "Mounts, serves and transfers that are running when you log out, restart or shut down start again the next time Z-Cloud opens."
+msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "move"
@@ -4546,8 +4550,8 @@ msgid "Move {what} to {place}"
 msgstr "将 {what} 移动到 {place}"
 
 #: src/pages/Wizard/flow.ts
-msgid "Move in the rclone docs"
-msgstr "rclone 文档：移动"
+msgid "Move in the docs"
+msgstr ""
 
 #: src/pages/Commander/OperationDialog.tsx
 msgid "Move operation failed"
@@ -5338,10 +5342,6 @@ msgstr "打开“清除”并保存模板"
 msgid "Open Purge with these settings"
 msgstr "用这些设置打开“清除”"
 
-#: src/pages/Settings/StartupGroup.tsx
-msgid "Open Rclone UI when you log in to this computer."
-msgstr "登录这台电脑时自动打开 Rclone UI。"
-
 #: src/pages/Guides/guides.ts
 msgid "Open Remote Control"
 msgstr "打开“远程控制”"
@@ -5382,8 +5382,8 @@ msgid "Open Settings"
 msgstr "打开设置"
 
 #: src/pages/Guides/guides.ts
-msgid "Open Settings, and turn on **Let AI agents use Rclone UI** in the Agents group."
-msgstr "打开设置，在“智能体”部分开启**允许 AI 智能体使用 Rclone UI**。"
+msgid "Open Settings, and turn on **Let AI agents use Z-Cloud** in the Agents group."
+msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "Open Settings, and turn on **Start at login** in the Startup group."
@@ -5492,6 +5492,10 @@ msgstr "打开“监视器”，点击**新建监视器**。"
 msgid "Open your bot in Telegram and tap Start (or send it any message). Telegram won't let a bot message you until you do."
 msgstr "在 Telegram 中打开你的机器人，点击“开始”（或随便给它发一条消息）。在此之前，Telegram 不允许机器人给你发消息。"
 
+#: src/pages/Settings/StartupGroup.tsx
+msgid "Open Z-Cloud when you log in to this computer."
+msgstr ""
+
 #: src/pages/Settings/HelpGroup.tsx
 msgid "Opens a GitHub issue with your debug info and recent logs."
 msgstr "在 GitHub 上提交 Issue，并附上调试信息和最近的日志。"
@@ -5596,6 +5600,14 @@ msgstr "密码…"
 msgid "Paste"
 msgstr "粘贴"
 
+#: src/pages/Templates/TemplateDrawer.tsx
+msgid "Paste a command to use it as a starting point."
+msgstr ""
+
+#: src/pages/Templates/index.tsx
+msgid "Paste a command, or fill in the paths and options."
+msgstr ""
+
 #: src/pages/Guides/guides.ts
 msgid "Paste a link and it offers to download it. When you have just copied a link or a path, the launcher suggests it before you type anything."
 msgstr "粘贴链接，启动器就会提供下载。如果你刚复制了链接或路径，不用输入，启动器就会先推荐它。"
@@ -5603,14 +5615,6 @@ msgstr "粘贴链接，启动器就会提供下载。如果你刚复制了链接
 #: src/pages/Download.tsx
 msgid "Paste a link to a file, or to a page with a video, an image or audio on it. A preview shows here before you download."
 msgstr "粘贴文件链接，或包含视频、图片或音频的网页链接。下载前，这里会显示预览。"
-
-#: src/pages/Templates/TemplateDrawer.tsx
-msgid "Paste an rclone command to use it as a starting point."
-msgstr "粘贴一条 rclone 命令，以它作为起点。"
-
-#: src/pages/Templates/index.tsx
-msgid "Paste an rclone command, or fill in the paths and options."
-msgstr "粘贴一条 rclone 命令，或填写路径和选项。"
 
 #: src/pages/Guides/guides.ts
 msgid "Paste its webhook URL. For Telegram, paste the **Bot token** from BotFather and your **Chat ID**. For email, enter the addresses to send to."
@@ -6018,8 +6022,8 @@ msgid "Purge {what}"
 msgstr "清除 {what}"
 
 #: src/pages/Wizard/flow.ts
-msgid "Purge in the rclone docs"
-msgstr "rclone 文档：清除"
+msgid "Purge in the docs"
+msgstr ""
 
 #: src/pages/Purge.tsx
 msgid "Purge started"
@@ -6053,95 +6057,9 @@ msgstr "退出"
 msgid "Quitting"
 msgstr "退出时"
 
-#. A kind of file in the save dialog: an rclone config file.
-#: src/pages/Remotes/Config/ConfigPanel.tsx
-msgid "Rclone config"
-msgstr "Rclone 配置"
-
-#: src/pages/Remotes/index.tsx
-msgid "Rclone could not read the config file."
-msgstr "Rclone 无法读取配置文件。"
-
-#: src/components/CommandsDropdown.tsx
-msgid "Rclone docs"
-msgstr "rclone 文档"
-
-#: src/pages/Startup.tsx
-msgid "Rclone is initializing…"
-msgstr "正在启动 rclone…"
-
-#: src/components/MetadataMapper.tsx
-msgid "Rclone runs this once per file and folder:"
-msgstr "Rclone 会对每个文件和文件夹运行一次："
-
-#: src/routes.ts
-msgid "Rclone Sync Studio"
-msgstr ""
-
-#: src/pages/Settings/ProxyRows.tsx
-msgid "Rclone UI and rclone connect through this server. It's tested before it's saved, and Rclone UI restarts to apply it."
-msgstr "Rclone UI 和 rclone 会通过此服务器连接。保存前会先测试，Rclone UI 会重启以应用设置。"
-
-#: src/pages/Settings/ProxyRows.tsx
-msgid "Rclone UI and rclone reach these hosts directly. A change restarts Rclone UI."
-msgstr "Rclone UI 和 rclone 会直接连接这些主机。更改后 Rclone UI 会重启。"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Rclone UI couldn't change the launcher's shortcut. {reason}"
-msgstr "Rclone UI 无法更改启动器的快捷键。{reason}"
-
-#: src/components/StartAtLoginNotice.tsx
-#: src/pages/Settings/StartupGroup.tsx
-msgid "Rclone UI couldn't change whether it starts at login. {reason}"
-msgstr "Rclone UI 无法更改“登录时启动”设置。{reason}"
-
-#: src/pages/Settings/ProxyRows.tsx
-msgid "Rclone UI couldn't connect through this proxy. Save it anyway?"
-msgstr "Rclone UI 无法通过此代理连接。仍要保存吗？"
-
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Rclone UI couldn't find its logs folder."
-msgstr "Rclone UI 找不到日志文件夹。"
-
-#: src/pages/MobileRemoteControl/index.tsx
-msgid "Rclone UI for iPhone and Android connects to this computer, so you can use rclone from your phone."
-msgstr "iPhone 和 Android 版 Rclone UI 会连接到这台电脑，让你在手机上使用 rclone。"
-
-#: src/pages/Settings/Licenses.tsx
-msgid "Rclone UI is open source under the Apache License 2.0, and is built on rclone and other open source software, each under its own license."
-msgstr "Rclone UI 是开源软件，采用 Apache License 2.0 许可证，基于 rclone 和其他开源软件构建，这些软件各自采用自己的许可证。"
-
-#: src/pages/Guides/guides.ts
-msgid "Rclone UI keeps running when you close its windows. Its icon stays in the menu bar or the system tray, where you can open Rclone UI, follow running transfers, and open or stop mounts and serves."
-msgstr "关闭窗口后，Rclone UI 仍会继续运行。它的图标会留在菜单栏或系统托盘中，你可以从那里打开 Rclone UI、查看正在进行的传输，以及打开或停止挂载和服务。"
-
-#: lib/mounts.ts
-msgid "Rclone UI mounts remotes as drives with WinFsp, which this computer doesn't have yet. Download it and install it, then start the mount again."
-msgstr "Rclone UI 通过 WinFsp 把远程存储挂载为磁盘，但这台电脑还没有安装它。请下载并安装，然后重新开始挂载。"
-
-#: lib/mounts.ts
-msgid "Rclone UI mounts remotes as drives with WinFsp, which this computer doesn't have yet. Install it now? Windows will ask for administrator rights."
-msgstr "Rclone UI 通过 WinFsp 把远程存储挂载为磁盘，但这台电脑还没有安装它。现在安装吗？Windows 会请求管理员权限。"
-
-#: src/pages/Settings/ProxyRows.tsx
-msgid "Rclone UI now connects through the proxy."
-msgstr "Rclone UI 现在通过代理连接。"
-
-#: src/pages/MobileRemoteControl/index.tsx
-msgid "Rclone UI opens a private Cloudflare tunnel to rclone on this computer, with a new user and password each time."
-msgstr "Rclone UI 会打开一条通往这台电脑上 rclone 的私有 Cloudflare 隧道，每次都使用新的用户名和密码。"
-
-#: src/pages/Guides/guides.ts
-msgid "Rclone UI shows failures on the desktop in any case. Notifications reach you anywhere else, such as on your phone."
-msgstr "无论如何，Rclone UI 都会在桌面上提示失败。通知则能把消息送到其他地方，比如你的手机。"
-
 #: src/components/operation/CommandModal.tsx
 msgid "rclone-sdk is a typed client for rclone's API, in TypeScript and Rust."
 msgstr "rclone-sdk 是 rclone API 的类型化客户端，提供 TypeScript 和 Rust 版本。"
-
-#: src/pages/Remotes/Config/ConfigDrawer.tsx
-msgid "Rclone's own config file, which the rclone command in your terminal uses too."
-msgstr "Rclone 自己的配置文件，终端里的 rclone 命令也使用它。"
 
 #: lib/mounts.ts
 msgid "Read how"
@@ -6262,8 +6180,8 @@ msgid "Remotes"
 msgstr "远程存储"
 
 #: src/pages/Guides/guides.ts
-msgid "Remotes are saved in rclone’s own config file, which the rclone command in your terminal uses too. **Config file**, at the top of the window, can encrypt it with a password."
-msgstr "远程存储保存在 rclone 自己的配置文件中，终端里的 rclone 命令也使用这个文件。窗口顶部的**配置文件**可以用密码给它加密。"
+msgid "Remotes are saved in Z-Cloud's own config file, which the command in your terminal uses too. **Config file**, at the top of the window, can encrypt it with a password."
+msgstr ""
 
 #. Button: forgets the config's saved password.
 #. Menu item: takes the option out of the group.
@@ -6787,13 +6705,13 @@ msgstr "运行操作"
 msgid "Run Template"
 msgstr "运行模板"
 
-#: src/pages/Settings/RcloneGroup.tsx
-msgid "Run the rclone command from any terminal."
-msgstr "在任意终端中运行 rclone 命令。"
-
 #: src/pages/Settings/AgentsGroup.tsx
-msgid "Run this in a terminal. It adds Rclone UI to your agent, in all your projects."
-msgstr "在终端中运行这条命令，即可在所有项目中把 Rclone UI 添加到你的智能体。"
+msgid "Run this in a terminal. It adds Z-Cloud to your agent, in all your projects."
+msgstr ""
+
+#: src/pages/Settings/RcloneGroup.tsx
+msgid "Run Z-Cloud's command from any terminal."
+msgstr ""
 
 #: src/pages/Schedules/ScheduleRow.tsx
 #: src/pages/Schedules/status.ts
@@ -6967,8 +6885,8 @@ msgid "Scan again"
 msgstr "再次扫描"
 
 #: src/pages/MobileRemoteControl/index.tsx
-msgid "Scan it with Rclone UI on your phone to connect."
-msgstr "用手机上的 Rclone UI 扫描即可连接。"
+msgid "Scan it with Z-Cloud on your phone to connect."
+msgstr ""
 
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "Scan the QR code"
@@ -7073,12 +6991,12 @@ msgid "Schedules"
 msgstr "定时任务"
 
 #: src/pages/Guides/guides.ts
-msgid "Schedules run only while Rclone UI is running, even with its windows closed. A time missed while it was closed runs once, a minute after it starts again."
-msgstr "定时任务只在 Rclone UI 运行时执行，关闭窗口不受影响。如果在 Rclone UI 退出期间错过了某次运行，它会在下次启动一分钟后补运行一次。"
+msgid "Schedules run only while Z-Cloud is running, even with its windows closed. A time missed while it was closed runs once, a minute after it starts again."
+msgstr ""
 
 #: src/components/StartAtLoginNotice.tsx
-msgid "Schedules run while Rclone UI is running, even with no windows open. Start it when you log in, so that they run after you restart your computer."
-msgstr "只要 Rclone UI 在运行，即使没有打开任何窗口，定时任务也会执行。将 Rclone UI 设为登录时启动，重启电脑后定时任务也能继续执行。"
+msgid "Schedules run while Z-Cloud is running, even with no windows open. Start it when you log in, so that they run after you restart your computer."
+msgstr ""
 
 #. Section title: a program for rclone-sdk.
 #: src/components/operation/CommandModal.tsx
@@ -7146,8 +7064,8 @@ msgid "See what it did"
 msgstr "查看它做了什么"
 
 #: src/pages/Settings/HelpGroup.tsx
-msgid "See what Rclone UI and rclone recorded as they ran."
-msgstr "查看 Rclone UI 和 rclone 运行时记录的内容。"
+msgid "See what Z-Cloud recorded as it ran."
+msgstr ""
 
 #: src/pages/History/HistoryList.tsx
 msgid "See your transfers with their progress and result."
@@ -7335,12 +7253,12 @@ msgid "Serving now"
 msgstr "运行中的服务"
 
 #: src/pages/Wizard/flow.ts
-msgid "Serving over {protocol} in the rclone docs"
-msgstr "rclone 文档：通过 {protocol} 提供服务"
+msgid "Serving over {protocol} in the docs"
+msgstr ""
 
 #: src/pages/Wizard/flow.ts
-msgid "Serving over the network in the rclone docs"
-msgstr "rclone 文档：通过网络提供服务"
+msgid "Serving over the network in the docs"
+msgstr ""
 
 #. A kind of metadata rule, which sets a field.
 #: src/components/MetadataMapper.tsx
@@ -7360,8 +7278,8 @@ msgid "Set the **Mount point** to a drive letter like `M:`, or leave it empty to
 msgstr "将**挂载点**设为盘符（如 `M:`），或留空以使用下一个可用的盘符。"
 
 #: src/pages/Guides/guides.ts
-msgid "Set the **Mount point** to an empty folder. Rclone UI suggests one, and creates the folder if it doesn't exist."
-msgstr "将**挂载点**设为一个空文件夹。Rclone UI 会推荐一个，文件夹不存在时会自动创建。"
+msgid "Set the **Mount point** to an empty folder. Z-Cloud suggests one, and creates the folder if it doesn't exist."
+msgstr ""
 
 #: src/pages/Wizard/flow.ts
 msgid "Set the address and port to listen on before you start."
@@ -7442,8 +7360,8 @@ msgid "Shift"
 msgstr "Shift"
 
 #: src/pages/Guides/index.tsx
-msgid "Short guides to what Rclone UI can do. Their buttons open the windows they talk about."
-msgstr "简短的指南，介绍 Rclone UI 能做什么。指南中的按钮会打开对应的窗口。"
+msgid "Short guides to what Z-Cloud can do. Their buttons open the windows they talk about."
+msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "shortcut"
@@ -7649,8 +7567,8 @@ msgid "Start from a command"
 msgstr "从命令开始"
 
 #: src/pages/Templates/TemplateDrawer.tsx
-msgid "Start from an rclone command, or fill in the fields."
-msgstr "从一条 rclone 命令开始，或直接填写各项。"
+msgid "Start from a command, or fill in the fields."
+msgstr ""
 
 #: src/components/operation/useOperationSubmission.tsx
 msgid "Start mount"
@@ -7879,8 +7797,8 @@ msgid "Sync and Bisync work on the contents. Syncing `~/Desktop/Trip` to `gdrive
 msgstr "“同步”和“双向同步”处理的是文件夹里的内容。把 `~/Desktop/Trip` 同步到 `gdrive:Photos/Trip`，会让 `gdrive:Photos/Trip` 与它保持一致。"
 
 #: src/pages/Wizard/flow.ts
-msgid "Sync in the rclone docs"
-msgstr "rclone 文档：同步"
+msgid "Sync in the docs"
+msgstr ""
 
 #: src/pages/Watchers/WatcherRow.tsx
 msgid "Sync now"
@@ -8055,8 +7973,8 @@ msgid "The cog at the bottom left opens the panel settings. There you choose whe
 msgstr "左下角的齿轮图标会打开面板设置。你可以在那里选择这台电脑上的文件夹是否显示大小，以及侧边栏显示哪些磁盘和文件夹。"
 
 #: src/components/CommandsDropdown.tsx
-msgid "The command's page on rclone.org"
-msgstr "此命令在 rclone.org 上的页面"
+msgid "The command's page in the documentation"
+msgstr ""
 
 #: src/pages/Remotes/Config/ConfigPanel.tsx
 msgid "The config couldn't be loaded"
@@ -8082,6 +8000,10 @@ msgstr "远程存储（或其中的某个文件夹）会像磁盘一样出现在
 msgid "The dry run has started. Check the result in History."
 msgstr "试运行已开始。请在历史记录中查看结果。"
 
+#: src/pages/Settings/sections.tsx
+msgid "The engine that Z-Cloud runs, in your terminal too."
+msgstr ""
+
 #: src/pages/Download.tsx
 msgid "The file behind this link could not be found"
 msgstr "找不到此链接对应的文件"
@@ -8103,8 +8025,8 @@ msgid "The file is larger than the limit for previews ({max})."
 msgstr "文件超过了预览的大小上限（{max}）。"
 
 #: src/pages/Remotes/Config/ConfigDrawer.tsx
-msgid "The file isn't there yet. Rclone makes it when a remote is added."
-msgstr "文件还不存在。添加远程存储时，rclone 会创建它。"
+msgid "The file isn't there yet. Z-Cloud makes it when a remote is added."
+msgstr ""
 
 #: src/pages/Mount/index.tsx
 msgid "The files are now available to any app."
@@ -8123,8 +8045,8 @@ msgid "The filter options aren't valid JSON"
 msgstr "筛选条件不是有效的 JSON"
 
 #: src/pages/Guides/guides.ts
-msgid "The first bisync of two folders sets a baseline: Rclone UI asks before it does, and nothing is deleted then."
-msgstr "两个文件夹第一次双向同步时会建立基线：Rclone UI 会先征求你的同意，而且这一次不会删除任何内容。"
+msgid "The first bisync of two folders sets a baseline: Z-Cloud asks before it does, and nothing is deleted then."
+msgstr ""
 
 #: src/pages/Watchers/index.tsx
 msgid "The first sync merges them. Nothing is deleted."
@@ -8163,8 +8085,8 @@ msgid "The folders stay, emptied."
 msgstr "文件夹会保留，但会被清空。"
 
 #: src/pages/Guides/guides.ts
-msgid "The gallery has ready-made templates. You can also paste an rclone command under **Start from a command** when you add a template."
-msgstr "模板库里有现成的模板。添加模板时，也可以在**从命令开始**中粘贴一条 rclone 命令。"
+msgid "The gallery has ready-made templates. You can also paste a command under **Start from a command** when you add a template."
+msgstr ""
 
 #: src/pages/Settings/AppearanceGroup.tsx
 msgid "The language for the app and notifications."
@@ -8179,8 +8101,8 @@ msgid "The launcher history was deleted."
 msgstr "启动器历史记录已删除。"
 
 #: src/pages/Guides/guides.ts
-msgid "The launcher is the fastest way around Rclone UI. It opens over whatever you are doing, and closes again when you pick something."
-msgstr "启动器是使用 Rclone UI 最快的方式。它会在你正在做的事情上方打开，选好后就会自动关闭。"
+msgid "The launcher is the fastest way around Z-Cloud. It opens over whatever you are doing, and closes again when you pick something."
+msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "The launcher now opens with {shortcut}."
@@ -8203,8 +8125,8 @@ msgid "The local path to mount the remote to"
 msgstr "挂载远程存储的本地路径"
 
 #: src/pages/Notifications/SmtpDrawer.tsx
-msgid "The mail server Rclone UI sends email notifications through"
-msgstr "Rclone UI 发送邮件通知所用的邮件服务器"
+msgid "The mail server Z-Cloud sends email notifications through"
+msgstr ""
 
 #: src/components/operation/optionGroups.ts
 msgid "The metadata options aren't valid JSON"
@@ -8272,12 +8194,8 @@ msgid "The port is a number from 1024 to 65535."
 msgstr "端口必须是 1024 到 65535 之间的数字。"
 
 #: src/pages/Settings/ProxyRows.tsx
-msgid "The proxy is saved. It applies the next time Rclone UI starts."
-msgstr "代理已保存，下次启动 Rclone UI 时生效。"
-
-#: src/pages/Settings/sections.tsx
-msgid "The rclone that Rclone UI runs, in your terminal too."
-msgstr "Rclone UI 使用的 rclone，也能在终端中使用。"
+msgid "The proxy is saved. It applies the next time Z-Cloud starts."
+msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "The remote’s name is how you write paths on it: `gdrive:Photos/2024` is the folder Photos/2024 on the remote gdrive."
@@ -8316,8 +8234,8 @@ msgid "The retry could not start."
 msgstr "无法开始重试。"
 
 #: src/pages/MobileRemoteControl/index.tsx
-msgid "The same tunnel, without Rclone UI."
-msgstr "同样的隧道，无需 Rclone UI。"
+msgid "The same tunnel, without Z-Cloud."
+msgstr ""
 
 #: src/components/navigator/DiskUsageDrawer.tsx
 msgid "The scan stopped at {most} folders. The totals show what it found until then."
@@ -8341,8 +8259,8 @@ msgid "The Schedules window lists them with their next run and their last result
 msgstr "“定时任务”窗口会列出所有定时任务，以及它们的下次运行时间和上次结果。开关可以暂停任务，播放按钮（**立即运行**）可以马上运行。"
 
 #: src/pages/Settings/sections.tsx
-msgid "The search that opens from any app, to start anything in Rclone UI."
-msgstr "在任意应用中都能呼出的搜索，用来启动 Rclone UI 中的任何操作。"
+msgid "The search that opens from any app, to start anything in Z-Cloud."
+msgstr ""
 
 #: src/pages/Wizard/flow.ts
 msgid "The second place becomes a copy of the first. Files only in the second place are deleted."
@@ -8451,8 +8369,8 @@ msgid "The tunnel is off. Press Tap to enable, at the top, to start it."
 msgstr "隧道已关闭。点击顶部的“点击开启”即可启动。"
 
 #: src/pages/MobileRemoteControl/index.tsx
-msgid "The tunnel stopped, and Rclone UI is starting it again…"
-msgstr "隧道已停止，Rclone UI 正在重新启动它…"
+msgid "The tunnel stopped, and Z-Cloud is starting it again…"
+msgstr ""
 
 #: src/components/operation/optionGroups.ts
 msgid "The VFS options aren't valid JSON"
@@ -8487,8 +8405,8 @@ msgid "There is no remote called {name}."
 msgstr "没有名为 {name} 的远程存储。"
 
 #: src/components/operation/CommandModal.tsx
-msgid "They use the rclone on your PATH. Settings for the whole app, such as the bandwidth limit, are left out."
-msgstr "这些命令使用 PATH 中的 rclone。不包含整个应用的设置，例如带宽限制。"
+msgid "They use the Z-Cloud command on your PATH. Settings for the whole app, such as the bandwidth limit, are left out."
+msgstr ""
 
 #: src/pages/Settings/Licenses.tsx
 msgid "Third-party licenses"
@@ -8515,8 +8433,8 @@ msgid "This computer cannot mount."
 msgstr "这台电脑无法挂载。"
 
 #: src/pages/Settings/useUpdates.tsx
-msgid "This copy of Rclone UI can't update itself."
-msgstr "当前安装的 Rclone UI 无法自行更新。"
+msgid "This copy of Z-Cloud can't update itself."
+msgstr ""
 
 #: src/components/operation/CommandModal.tsx
 msgid "This copy, to run from the terminal or a script"
@@ -8776,8 +8694,8 @@ msgid "Turn off the automount of {source}"
 msgstr "关闭 {source} 的自动挂载"
 
 #: src/pages/MobileRemoteControl/index.tsx
-msgid "Turn on “Add rclone to PATH” in Settings to run it as <0>rclone tunnel</0>."
-msgstr "在“设置”中开启“将 rclone 添加到 PATH”，即可用 <0>rclone tunnel</0> 运行。"
+msgid "Turn on “Add the command to PATH” in Settings to run it as <0>rclone tunnel</0>."
+msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "Turn on **Start at login** so that schedules run after you restart your computer. The Schedules window offers it."
@@ -8984,14 +8902,14 @@ msgstr "通过 AI 智能体使用"
 msgid "Use it from your phone"
 msgstr "在手机上使用"
 
-#: src/pages/MobileRemoteControl/index.tsx
-msgid "Use rclone from your phone, through a private tunnel to this computer."
-msgstr "通过连接到这台电脑的私有隧道，在手机上使用 rclone。"
-
 #. {keys} is the launcher's keyboard shortcut, shown as key caps.
 #: src/pages/Startup.tsx
 msgid "Use the <0>{keys}</0> shortcut to open the Launcher!"
 msgstr "用快捷键 <0>{keys}</0> 打开启动器！"
+
+#: src/pages/MobileRemoteControl/index.tsx
+msgid "Use Z-Cloud from your phone, through a private tunnel to this computer."
+msgstr ""
 
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "User"
@@ -9088,8 +9006,8 @@ msgid "Watchers"
 msgstr "监视器"
 
 #: src/components/StartAtLoginNotice.tsx
-msgid "Watchers run while Rclone UI is running, even with windows closed. Start it when you log in, so that they run after you restart your computer."
-msgstr "只要 Rclone UI 在运行，即使窗口都已关闭，监视器也会工作。将 Rclone UI 设为登录时启动，重启电脑后监视器也能继续工作。"
+msgid "Watchers run while Z-Cloud is running, even with windows closed. Start it when you log in, so that they run after you restart your computer."
+msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "web"
@@ -9128,8 +9046,8 @@ msgid "What happens to the originals?"
 msgstr "原文件怎么处理？"
 
 #: src/pages/Settings/sections.tsx
-msgid "What happens when you log in, and when Rclone UI starts."
-msgstr "登录时以及 Rclone UI 启动时的行为。"
+msgid "What happens when you log in, and when Z-Cloud starts."
+msgstr ""
 
 #: src/pages/Settings/PrivacyGroup.tsx
 msgid "What is never shared"
@@ -9146,10 +9064,6 @@ msgstr "它能做什么"
 #: src/pages/Templates/TemplateDrawer.tsx
 msgid "What it runs as"
 msgstr "以哪种操作运行"
-
-#: src/pages/Settings/sections.tsx
-msgid "What Rclone UI shares about how it is used, and what it never does."
-msgstr "Rclone UI 会共享哪些使用情况，以及绝不共享什么。"
 
 #: src/components/schedule/ScheduleDrawer.tsx
 msgid "What runs"
@@ -9176,8 +9090,8 @@ msgid "What the people you mail will see it come from"
 msgstr "收件人看到的发件人"
 
 #: src/pages/MobileRemoteControl/index.tsx
-msgid "What the phone starts (transfers, mounts, serves) runs in the tunnel's own Rclone. It isn't listed here, and it ends when the tunnel does."
-msgstr "从手机启动的任务（传输、挂载、服务）在隧道自己的 rclone 中运行。不会在这里列出，并会随隧道关闭而结束。"
+msgid "What the phone starts (transfers, mounts, serves) runs in the tunnel's own Z-Cloud engine. It isn't listed here, and it ends when the tunnel does."
+msgstr ""
 
 #: src/pages/Notifications/index.tsx
 msgid "What they tell you about"
@@ -9188,12 +9102,16 @@ msgid "What you pick runs as one new transfer, with the same settings."
 msgstr "你选择的内容会作为一个新传输运行，并使用相同的设置。"
 
 #: src/pages/Guides/guides.ts
-msgid "What you start from the phone runs in the session’s own rclone. It doesn’t show in this app, and it ends when the session does."
-msgstr "从手机启动的操作在会话专用的 rclone 中运行。它不会显示在这个应用中，并且会随会话一起结束。"
+msgid "What you start from the phone runs in the session's own Z-Cloud engine. It doesn't show in this app, and it ends when the session does."
+msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "What your computer needs"
 msgstr "系统要求"
+
+#: src/pages/Settings/sections.tsx
+msgid "What Z-Cloud shares about how it is used, and what it never does."
+msgstr ""
 
 #: src/pages/Wizard/flow.ts
 msgid "Whatever the destination can hold (permissions, owners, labels, etc.)."
@@ -9211,8 +9129,8 @@ msgid "When a remote can’t be reached"
 msgstr "远程存储无法访问时"
 
 #: src/pages/Guides/guides.ts
-msgid "When a sign-in expires, Rclone UI asks you to reconnect. You can also choose **Reconnect** in the card’s menu at any time."
-msgstr "登录过期时，Rclone UI 会提示你重新连接。你也可以随时在卡片菜单中选择**重新连接**。"
+msgid "When a sign-in expires, Z-Cloud asks you to reconnect. You can also choose **Reconnect** in the card’s menu at any time."
+msgstr ""
 
 #: src/pages/Wizard/flow.ts
 msgid "When should it run?"
@@ -9227,8 +9145,8 @@ msgid "When the same file changed on both sides, both versions are kept as renam
 msgstr "如果同一个文件在两侧都有更改，两个版本都会以重命名的副本保留。首次运行需要完整比较两个位置，“双向同步”页面会提示你这样做。"
 
 #: src/pages/Guides/guides.ts
-msgid "When you quit, Rclone UI stops its transfers, mounts and serves, and says which schedules and watchers stop with it. Automounts come back at the next start."
-msgstr "退出时，Rclone UI 会停止所有传输、挂载和服务，并告诉你哪些定时任务和监视器会随之停止。下次启动时，自动挂载会恢复。"
+msgid "When you quit, Z-Cloud stops its transfers, mounts and serves, and says which schedules and watchers stop with it. Automounts come back at the next start."
+msgstr ""
 
 #: src/pages/Wizard/flow.ts
 msgid "Where are the files now?"
@@ -9328,8 +9246,8 @@ msgid "Window not opened"
 msgstr "无法打开窗口"
 
 #: src/pages/Guides/guides.ts
-msgid "Windows needs WinFsp. The Rclone UI installer adds it when you install as an administrator, and the Mount page offers to install it when it is missing."
-msgstr "Windows 需要 WinFsp。以管理员身份安装时，Rclone UI 安装程序会一并安装它；如果缺少，“挂载”页面也会提示你安装。"
+msgid "Windows needs WinFsp. The Z-Cloud installer adds it when you install as an administrator, and the Mount page offers to install it when it is missing."
+msgstr ""
 
 #: lib/mounts.ts
 msgid "WinFsp Installed"
@@ -9404,8 +9322,90 @@ msgid "Your plan"
 msgstr "你的计划"
 
 #: lib/configs.ts
-msgid "Your rclone config is encrypted. Enter the password to access it."
-msgstr "你的 rclone 配置已加密。输入密码即可访问。"
+msgid "Your Z-Cloud config is encrypted. Enter the password to access it."
+msgstr ""
+
+#: src/routes.ts
+msgid "Z-Cloud"
+msgstr ""
+
+#. A kind of file in the save dialog: a Z-Cloud config file.
+#: src/pages/Remotes/Config/ConfigPanel.tsx
+msgid "Z-Cloud config"
+msgstr ""
+
+#: src/pages/Settings/ProxyRows.tsx
+msgid "Z-Cloud connects through this server. It's tested before it's saved, and Z-Cloud restarts to apply it."
+msgstr ""
+
+#: src/pages/Remotes/index.tsx
+msgid "Z-Cloud could not read the config file."
+msgstr ""
+
+#: src/pages/Settings/LauncherGroup.tsx
+msgid "Z-Cloud couldn't change the launcher's shortcut. {reason}"
+msgstr ""
+
+#: src/components/StartAtLoginNotice.tsx
+#: src/pages/Settings/StartupGroup.tsx
+msgid "Z-Cloud couldn't change whether it starts at login. {reason}"
+msgstr ""
+
+#: src/pages/Settings/ProxyRows.tsx
+msgid "Z-Cloud couldn't connect through this proxy. Save it anyway?"
+msgstr ""
+
+#: src/pages/Settings/HelpGroup.tsx
+msgid "Z-Cloud couldn't find its logs folder."
+msgstr ""
+
+#: src/pages/MobileRemoteControl/index.tsx
+msgid "Z-Cloud for iPhone and Android connects to this computer, so you can control it from your phone."
+msgstr ""
+
+#: src/pages/Startup.tsx
+msgid "Z-Cloud is initializing…"
+msgstr ""
+
+#: src/pages/Settings/Licenses.tsx
+msgid "Z-Cloud is open source under the Apache License 2.0, and is built on rclone and other open source software, each under its own license."
+msgstr ""
+
+#: src/pages/Guides/guides.ts
+msgid "Z-Cloud keeps running when you close its windows. Its icon stays in the menu bar or the system tray, where you can open Z-Cloud, follow running transfers, and open or stop mounts and serves."
+msgstr ""
+
+#: lib/mounts.ts
+msgid "Z-Cloud mounts remotes as drives with WinFsp, which this computer doesn't have yet. Download it and install it, then start the mount again."
+msgstr ""
+
+#: lib/mounts.ts
+msgid "Z-Cloud mounts remotes as drives with WinFsp, which this computer doesn't have yet. Install it now? Windows will ask for administrator rights."
+msgstr ""
+
+#: src/pages/Settings/ProxyRows.tsx
+msgid "Z-Cloud now connects through the proxy."
+msgstr ""
+
+#: src/pages/MobileRemoteControl/index.tsx
+msgid "Z-Cloud opens a private Cloudflare tunnel to the Z-Cloud engine on this computer, with a new user and password each time."
+msgstr ""
+
+#: src/pages/Settings/ProxyRows.tsx
+msgid "Z-Cloud reaches these hosts directly. A change restarts Z-Cloud."
+msgstr ""
+
+#: src/components/MetadataMapper.tsx
+msgid "Z-Cloud runs this once per file and folder:"
+msgstr ""
+
+#: src/pages/Guides/guides.ts
+msgid "Z-Cloud shows failures on the desktop in any case. Notifications reach you anywhere else, such as on your phone."
+msgstr ""
+
+#: src/pages/Remotes/Config/ConfigDrawer.tsx
+msgid "Z-Cloud's own config file, which the command in your terminal uses too."
+msgstr ""
 
 #: src/components/navigator/preview/PdfPreview.tsx
 msgid "Zoom in"

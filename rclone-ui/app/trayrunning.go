@@ -234,7 +234,7 @@ func (u *ui) runningAction(name string, a runningAction) {
 		}()
 		if err != nil {
 			u.log.Error("tray action", "item", name, "error", err)
-			interaction.Message(interaction.Error, "Rclone UI", rclone.ErrorOf(err).Localized().Message)
+			interaction.Message(interaction.Error, "Z-Cloud", rclone.ErrorOf(err).Localized().Message)
 		}
 	}()
 }

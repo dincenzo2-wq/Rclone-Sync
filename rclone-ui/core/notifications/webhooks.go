@@ -122,7 +122,7 @@ func buildRequest(provider NotificationProvider, target string, m message, versi
 		body = struct {
 			Username string  `json:"username"`
 			Embeds   []embed `json:"embeds"`
-		}{"Rclone UI", []embed{{clip(m.title, discordTitleMax), clip(m.body, discordDescriptionMax),
+		}{"Z-Cloud", []embed{{clip(m.title, discordTitleMax), clip(m.body, discordDescriptionMax),
 			discordColor(m.meta.Severity), timestamp(m.at)}}}
 	case NotificationProviderTelegram:
 		u, err := url.Parse(target)

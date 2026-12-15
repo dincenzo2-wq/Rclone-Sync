@@ -145,5 +145,5 @@ jobs:
           # channel offers it. The tag goes on the commit built: without --target, gh would make
           # it from the default branch's head.
           gh release create "v$VERSION" --prerelease --latest=false --title "v$VERSION" \
-            --notes "Rclone UI v$VERSION, a beta built from $GITHUB_SHA." \
+            --notes "Z-Cloud v$VERSION, a beta built from $GITHUB_SHA." \
             --target "$GITHUB_SHA" dist/*

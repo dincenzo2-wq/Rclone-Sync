@@ -22,7 +22,7 @@ const (
 	CacheDir   = "cache"
 )
 
-var ErrLocked = errors.New("the data directory is in use by another copy of Rclone UI")
+var ErrLocked = errors.New("the data directory is in use by another copy of Z-Cloud")
 
 // Default returns the OS local data directory joined with Identifier. That is
 // ~/Library/Application Support on macOS, $XDG_DATA_HOME (or ~/.local/share) on Linux, and

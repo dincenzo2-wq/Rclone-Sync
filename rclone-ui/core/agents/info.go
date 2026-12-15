@@ -36,8 +36,8 @@ type nothing struct{}
 func (s *Server) infoTools() {
 	add(s, &mcp.Tool{
 		Name:        "about",
-		Description: "Rclone UI's and rclone's versions, this computer's OS, and whether it can mount remotes as drives.",
-		Annotations: reads("About Rclone UI"),
+		Description: "Z-Cloud's and rclone's versions, this computer's OS, and whether it can mount remotes as drives.",
+		Annotations: reads("About Z-Cloud"),
 	}, func(ctx context.Context, _ nothing) (about, error) {
 		info, err := s.o.APIs.App.Info(ctx)
 		if err != nil {

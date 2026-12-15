@@ -12,8 +12,8 @@ import (
 
 func newLinker() (*Linker, error) {
 	if platform.IsFlatpak() {
-		return &Linker{path: envPath, unsupported: i18n.M("Rclone UI runs in a Flatpak sandbox, which a terminal can't run it from. "+
-			"`flatpak run --command=rcui %s <rclone arguments>` runs its rclone.", platform.FlatpakAppID),
+		return &Linker{path: envPath, unsupported: i18n.M("Z-Cloud runs in a Flatpak sandbox, which a terminal can't run it from. "+
+			"`flatpak run --command=rcui %s <arguments>` runs it.", platform.FlatpakAppID),
 			command: "flatpak run --command=rcui " + platform.FlatpakAppID}, nil
 	}
 	data, err := datadir.Default()

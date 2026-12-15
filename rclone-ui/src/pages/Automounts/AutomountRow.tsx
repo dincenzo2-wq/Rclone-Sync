@@ -79,7 +79,7 @@ export default function AutomountRow({
                     {a.remoteMissing
                         ? t`Not in your remotes`
                         : a.enabled
-                          ? t`Mounts when Rclone UI starts`
+                          ? t`Mounts when Z-Cloud starts`
                           : t({ message: 'Off', context: 'state of an automount' })}
                 </span>
             )}
@@ -98,7 +98,10 @@ export default function AutomountRow({
                 )}
             />
             <div className="flex flex-col flex-1 min-w-0 gap-0.5">
-                <span className="flex items-center gap-2 leading-snug truncate text-[15px]" title={source}>
+                <span
+                    className="flex items-center gap-2 leading-snug truncate text-[15px]"
+                    title={source}
+                >
                     <span className="truncate">
                         <span className={cn('font-semibold', !a.enabled && 'text-default-500')}>
                             {a.remote}

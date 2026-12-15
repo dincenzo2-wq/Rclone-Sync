@@ -177,9 +177,9 @@ jobs:
           }
           expect 'go/tags:.*noselfupdate' version
           # build.sh sets the version through -ldflags -X, which Go ignores when the path is wrong.
-          expect "^yours: *Rclone UI [0-9]" update --check
+          expect "^yours: *Z-Cloud [0-9]" update --check
           expect "^latest: " update --check
-          expect "Rclone UI" update --help
+          expect "Z-Cloud" update --help
 
       - name: Package
         # Signed in a release only. Each OS gets its own secrets and no other's: secrets can't
@@ -213,7 +213,7 @@ jobs:
           rm -rf "$dir"
           mkdir -p "$dir"
           "$(cygpath -S)/tar.exe" -xf "${zips[0]}" -C "$dir"
-          root="$dir/Rclone UI"
+          root="$dir/Z-Cloud"
           for f in rcui.exe bin/rclone.exe winfsp.msi README.txt LICENSE.txt THIRD_PARTY_NOTICES.txt; do
             [ -f "$root/$f" ] || { echo "::error::the portable zip has no $f"; exit 1; }
           done

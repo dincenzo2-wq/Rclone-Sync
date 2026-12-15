@@ -93,9 +93,7 @@ export function RemotesSummary({
                                 <span className="text-default-500">{formatSize(p.used)}</span>
                             </li>
                         ))}
-                        {rest > 0 && (
-                            <li className="text-default-500">và {rest} tài khoản khác</li>
-                        )}
+                        {rest > 0 && <li className="text-default-500">và {rest} tài khoản khác</li>}
                         {silent > 0 && (
                             <li className="text-default-400 ms-auto">
                                 {silent} tài khoản không báo dung lượng

@@ -75,7 +75,7 @@ export default function AboutHeader() {
 
     return (
         <Panel className="isolate scroll-mt-5">
-            <section id="about" aria-label={t`About Rclone UI`}>
+            <section id="about" aria-label={t`About Z-Cloud`}>
                 <div
                     aria-hidden={true}
                     className="absolute inset-0 overflow-hidden rounded-2xl -z-10"
@@ -92,11 +92,11 @@ export default function AboutHeader() {
 
                     <div className="flex flex-col flex-1 min-w-48 gap-2">
                         <h1 className="text-[26px] font-semibold leading-none tracking-tight font-rounded">
-                            Rclone UI
+                            Z-Cloud
                         </h1>
                         <dl className="flex flex-row flex-wrap gap-x-5 gap-y-1.5 min-h-9">
                             <Fact label={t`Version`} value={v?.ui} />
-                            <Fact label="rclone" value={v?.rclone} />
+                            <Fact label="Engine" value={v?.rclone} />
                             <Fact
                                 label={
                                     system ||

@@ -41,12 +41,12 @@ function PathLinkRow() {
 
     return (
         <SwitchRow
-            title={t`Add rclone to PATH`}
+            title={t`Add the command to PATH`}
             description={
                 <>
                     {status && !status.supported
                         ? status.reason
-                        : t`Run the rclone command from any terminal.`}
+                        : t`Run Z-Cloud's command from any terminal.`}
                     {status?.warning && (
                         <span className="block mt-1 text-warning">{status.warning}</span>
                     )}

@@ -17,7 +17,7 @@ export default function PrivacyGroup() {
                 description={
                     refused
                         ? t`Off, because DO_NOT_TRACK is set on this computer.`
-                        : t`Anonymous, and used only to improve Rclone UI.`
+                        : t`Anonymous, and used only to improve Z-Cloud.`
                 }
                 isSelected={!!choice?.enabled && !refused}
                 isDisabled={refused}

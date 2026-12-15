@@ -186,7 +186,7 @@ export default function SmtpDrawer({ isOpen, onClose }: { isOpen: boolean; onClo
                                         comment:
                                             'Title of the part of the form about the mail server.',
                                     })}
-                                    description={t`The mail server Rclone UI sends email notifications through`}
+                                    description={t`The mail server Z-Cloud sends email notifications through`}
                                 >
                                     <Input
                                         label={t`Host`}
@@ -283,7 +283,7 @@ export default function SmtpDrawer({ isOpen, onClose }: { isOpen: boolean; onClo
                                         label={t`From address`}
                                         labelPlacement="outside-left"
                                         size="sm"
-                                        placeholder="rclone-ui@example.com"
+                                        placeholder="z-cloud@example.com"
                                         value={draft.fromAddress}
                                         onValueChange={set('fromAddress')}
                                         isInvalid={!!refused.fromAddress}
@@ -298,7 +298,7 @@ export default function SmtpDrawer({ isOpen, onClose }: { isOpen: boolean; onClo
                                         label={t`From name`}
                                         labelPlacement="outside-left"
                                         size="sm"
-                                        placeholder="Rclone UI"
+                                        placeholder="Z-Cloud"
                                         value={draft.fromName}
                                         onValueChange={set('fromName')}
                                         classNames={rowField()}

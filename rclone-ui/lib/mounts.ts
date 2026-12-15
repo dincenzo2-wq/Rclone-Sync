@@ -334,7 +334,7 @@ export async function explainMountSupport(): Promise<boolean> {
     if (platform() === 'windows') {
         if (support.canInstall) {
             const wantsInstall = await ask(
-                t`Rclone UI mounts remotes as drives with WinFsp, which this computer doesn't have yet. Install it now? Windows will ask for administrator rights.`,
+                t`Z-Cloud mounts remotes as drives with WinFsp, which this computer doesn't have yet. Install it now? Windows will ask for administrator rights.`,
                 {
                     title: t`Install WinFsp?`,
                     kind: 'warning',
@@ -346,7 +346,7 @@ export async function explainMountSupport(): Promise<boolean> {
             return true
         }
         const wantsDownload = await ask(
-            t`Rclone UI mounts remotes as drives with WinFsp, which this computer doesn't have yet. Download it and install it, then start the mount again.`,
+            t`Z-Cloud mounts remotes as drives with WinFsp, which this computer doesn't have yet. Download it and install it, then start the mount again.`,
             {
                 title: t`WinFsp Not Installed`,
                 kind: 'warning',

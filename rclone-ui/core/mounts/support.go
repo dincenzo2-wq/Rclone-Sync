@@ -46,7 +46,7 @@ func (s Support) localized() Support {
 
 // The sandbox has no fusermount3, and no way to mount a folder that the host can see.
 var flatpakSupport = cannotMount(
-	i18n.M("The Flatpak can't mount: install Rclone UI's deb, rpm or AppImage to mount remotes."),
+	i18n.M("The Flatpak can't mount: install Z-Cloud's deb, rpm or AppImage to mount remotes."),
 	"https://github.com/dincenzo2-wq/Rclone-Sync/releases")
 
 const WinFspInstaller = "winfsp.msi"
@@ -125,7 +125,7 @@ func (s *Service) InstallWinFsp(context.Context) error {
 	}
 	msi := s.winFspInstaller()
 	if msi == "" {
-		return errs.Unsupported("winfsp", "Rclone UI has no WinFsp installer here. Download it from %s.", winFspDownloads)
+		return errs.Unsupported("winfsp", "Z-Cloud has no WinFsp installer here. Download it from %s.", winFspDownloads)
 	}
 	err := installMSI(msi)
 	s.changed(bus.MountsChangedData{})

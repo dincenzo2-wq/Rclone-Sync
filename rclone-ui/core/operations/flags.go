@@ -51,11 +51,11 @@ func childRefusal(name string, why childReason) error {
 	case appWide:
 		return errs.Field(name, "%s applies to the whole app and can't be set for a single mount or serve", name)
 	case watchedMount:
-		return errs.Field(name, "%s cannot be used here: Rclone UI runs and watches the mount itself", name)
+		return errs.Field(name, "%s cannot be used here: Z-Cloud runs and watches the mount itself", name)
 	case watchedServe:
-		return errs.Field(name, "%s cannot be used here: Rclone UI runs and watches the serve itself", name)
+		return errs.Field(name, "%s cannot be used here: Z-Cloud runs and watches the serve itself", name)
 	}
-	return errs.Field(name, "%s is set by Rclone UI for every mount and serve", name)
+	return errs.Field(name, "%s is set by Z-Cloud for every mount and serve", name)
 }
 
 func flagsOf(group string, o options, blocks []string, exe string) ([]string, error) {

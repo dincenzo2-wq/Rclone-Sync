@@ -63,7 +63,7 @@ func (u *ui) coreFailed(err error) {
 	u.coreDown()
 	u.showStartup()
 	u.updates.startUp()
-	title := i18n.T("Rclone UI Can't Start")
+	title := i18n.T("Z-Cloud Can't Start")
 	switch failedChoice(err) {
 	case showDataFolder:
 		if interaction.Ask(interaction.Error, title, i18n.Localize(err), i18n.T("Show Data Folder"), i18n.T("Quit")) {
@@ -105,12 +105,12 @@ func (u *ui) coreReady() {
 }
 
 func (u *ui) crashNotice(interrupted int) {
-	// i18n: The body of the notification that Rclone UI quit unexpectedly: it is running again.
+	// i18n: The body of the notification that Z-Cloud quit unexpectedly: it is running again.
 	body := i18n.T("It was started again.")
 	if interrupted > 0 {
 		body = i18n.N("%d transfer was interrupted.", "%d transfers were interrupted.", interrupted, interrupted)
 	}
-	u.notifier.show(toast{title: i18n.T("Rclone UI quit unexpectedly"), body: body, route: "/history"})
+	u.notifier.show(toast{title: i18n.T("Z-Cloud quit unexpectedly"), body: body, route: "/history"})
 }
 
 func (u *ui) stopCore(ctx context.Context, restart bool) {
@@ -186,7 +186,7 @@ func (u *ui) relaunch(open string) {
 	cmd.SysProcAttr = platform.DetachedProcess()
 	if err := cmd.Start(); err != nil {
 		u.log.Error("could not start the app again", "error", err)
-		interaction.Message(interaction.Error, "Rclone UI", i18n.T("Rclone UI could not start again: %v. Start it yourself.", err))
+		interaction.Message(interaction.Error, "Z-Cloud", i18n.T("Z-Cloud could not start again: %v. Start it yourself.", err))
 	} else {
 		_ = cmd.Process.Release()
 	}

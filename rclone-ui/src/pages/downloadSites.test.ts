@@ -32,16 +32,16 @@ describe('sitesDescription', () => {
                 'Spotify',
             ])
         ).toBe(
-            'A link to a file or a page on Instagram, TikTok, Facebook, X (Twitter), and 2 more. Rclone UI detects the content behind it and downloads the video, audio or image.'
+            'A link to a file or a page on Instagram, TikTok, Facebook, X (Twitter), and 2 more. Z-Cloud detects the content behind it and downloads the video, audio or image.'
         )
     })
 
     it('names a few sites in full', () => {
         expect(sitesDescription(['YouTube', 'SoundCloud'])).toBe(
-            'A link to a file or a page on YouTube and SoundCloud. Rclone UI detects the content behind it and downloads the video, audio or image.'
+            'A link to a file or a page on YouTube and SoundCloud. Z-Cloud detects the content behind it and downloads the video, audio or image.'
         )
         expect(sitesDescription(['YouTube'])).toBe(
-            'A link to a file or a page on YouTube. Rclone UI detects the content behind it and downloads the video, audio or image.'
+            'A link to a file or a page on YouTube. Z-Cloud detects the content behind it and downloads the video, audio or image.'
         )
     })
 

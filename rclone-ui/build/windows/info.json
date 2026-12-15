@@ -6,10 +6,10 @@
         "0409": {
             "ProductVersion": "@VERSION@",
             "FileVersion": "@VERSION@",
-            "CompanyName": "Rclone",
-            "FileDescription": "Rclone UI",
-            "LegalCopyright": "© Rclone",
-            "ProductName": "Rclone UI",
+            "CompanyName": "Z-Cloud",
+            "FileDescription": "Z-Cloud",
+            "LegalCopyright": "© Z-Cloud",
+            "ProductName": "Z-Cloud",
             "OriginalFilename": "rcui.exe"
         }
     }

@@ -90,7 +90,7 @@ export default function RemoteEditDrawer({
                                 icon={PlugSimpleIcon}
                                 tone={WINDOWS.remotes.tone}
                                 title="Không tìm thấy tài khoản"
-                                description={`Rclone không có tài khoản nào tên "${remoteName}". Có thể tài khoản đã bị đổi tên hoặc xóa.`}
+                                description={`Z-Cloud không có tài khoản nào tên "${remoteName}". Có thể tài khoản đã bị đổi tên hoặc xóa.`}
                                 actions={
                                     <Button
                                         variant="flat"
@@ -357,11 +357,7 @@ function EditForm({
                     color="primary"
                     className={toneButton(WINDOWS.remotes.tone)}
                     isLoading={updateRemoteMutation.isPending}
-                    isDisabled={
-                        missingCredentials.length > 0 ||
-                        !!nameProblem ||
-                        !edited
-                    }
+                    isDisabled={missingCredentials.length > 0 || !!nameProblem || !edited}
                     data-focus-visible="false"
                     onPress={() => updateRemoteMutation.mutate()}
                 >

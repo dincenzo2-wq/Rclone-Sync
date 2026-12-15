@@ -62,11 +62,11 @@ function signInText(copied: boolean, what?: string): string {
     if (!what) {
         return copied
             ? t`Link copied. Paste it into a browser to finish signing in.`
-            : t`Finish signing in in your browser. Rclone is waiting for it.`
+            : t`Finish signing in in your browser. Z-Cloud is waiting for it.`
     }
     return copied
         ? t`Link copied. Paste it into a browser to finish signing in to "${what}".`
-        : t`Finish signing in to "${what}" in your browser. Rclone is waiting for it.`
+        : t`Finish signing in to "${what}" in your browser. Z-Cloud is waiting for it.`
 }
 
 async function answerQuestion(step: ConfigStep): Promise<boolean> {
@@ -96,7 +96,7 @@ async function answerQuestion(step: ConfigStep): Promise<boolean> {
 export function sessionFailure(step: ConfigStep, fallback: string): string {
     const address = step.busy
     if (address) {
-        return t`Another app is using the port rclone signs in on (${address}). Close it, then try again.`
+        return t`Another app is using the port Z-Cloud signs in on (${address}). Close it, then try again.`
     }
     return step.error || fallback
 }

@@ -119,9 +119,9 @@ func TestParseCommand(t *testing.T) {
 }
 
 func TestParseCommandMapper(t *testing.T) {
-	const exe = "/opt/Rclone UI/rcui"
+	const exe = "/opt/Z-Cloud/rcui"
 	s := New(exe)
-	out, err := s.ParseCommand(`rclone copy a: b: --metadata --metadata-mapper '"/opt/Rclone UI/rcui" metadata-map --map "a b=c"'`)
+	out, err := s.ParseCommand(`rclone copy a: b: --metadata --metadata-mapper '"/opt/Z-Cloud/rcui" metadata-map --map "a b=c"'`)
 	if err != nil {
 		t.Fatal(err)
 	}

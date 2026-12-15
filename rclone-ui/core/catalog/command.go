@@ -17,13 +17,13 @@ import (
 )
 
 var (
-	reasonUnknown = i18n.M("Rclone has no such flag.")
+	reasonUnknown = i18n.M("Z-Cloud has no such flag.")
 	// i18n: The flag is one of a storage backend's options, such as --drive-chunk-size.
 	reasonBackend = i18n.M("A backend's option: set it on the remote.")
 	// i18n: The flag is one of the app's settings, such as --bwlimit, which applies to every run.
 	reasonSettings = i18n.M("Applies to the whole app, not to a single operation.")
 	reasonNoGroup  = i18n.M("No page sets this option.")
-	reasonCLI      = i18n.M("Only rclone's command line reads it.")
+	reasonCLI      = i18n.M("Only the command line reads it.")
 )
 
 var ErrCommand = errors.New("The command line cannot be read")

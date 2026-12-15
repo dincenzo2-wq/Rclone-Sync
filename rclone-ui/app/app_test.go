@@ -46,7 +46,7 @@ func TestUniqueID(t *testing.T) {
 			t.Fatalf("%q isn't a D-Bus name", a)
 		}
 	}
-	portable := filepath.Join(scratch, "Rclone UI", "data")
+	portable := filepath.Join(scratch, "Z-Cloud", "data")
 	if got := uniqueID(portable, ""); !strings.HasPrefix(got, "org.rclone.ui.d") {
 		t.Errorf("a portable copy: %q", got)
 	}
@@ -66,14 +66,14 @@ func TestFlatpakNeeds(t *testing.T) {
 		m    platform.Missing
 		want string
 	}{
-		{platform.Missing{Disk: true}, "Rclone UI needs:\n\n• Disk access to manage your files" + one},
-		{platform.Missing{Disk: true, Autostart: true}, "Rclone UI needs:\n\n• Disk access to manage your files\n• Access to your autostart folder, to start when you log in" + many},
-		{platform.Missing{Disk: true, Autostart: true, GNOME: true}, "Rclone UI needs:\n\n• Disk access to manage your files\n• Access to your autostart folder, to start when you log in\n" +
+		{platform.Missing{Disk: true}, "Z-Cloud needs:\n\n• Disk access to manage your files" + one},
+		{platform.Missing{Disk: true, Autostart: true}, "Z-Cloud needs:\n\n• Disk access to manage your files\n• Access to your autostart folder, to start when you log in" + many},
+		{platform.Missing{Disk: true, Autostart: true, GNOME: true}, "Z-Cloud needs:\n\n• Disk access to manage your files\n• Access to your autostart folder, to start when you log in\n" +
 			"• Access to GNOME's extensions to place the Launcher" + many},
-		{platform.Missing{GNOME: true}, "Rclone UI now also needs:\n\n• Access to GNOME's extensions to place the Launcher" + one},
-		{platform.Missing{Autostart: true}, "Rclone UI now also needs:\n\n• Access to your autostart folder, to start when you log in" + one},
-		{platform.Missing{SessionBus: true}, "Rclone UI now also needs:\n\n• Access to the session bus, for the tray icon" + one},
-		{platform.Missing{Disk: true, Autostart: true, GNOME: true, SessionBus: true}, "Rclone UI needs:\n\n• Disk access to manage your files\n• Access to your autostart folder, to start when you log in\n" +
+		{platform.Missing{GNOME: true}, "Z-Cloud now also needs:\n\n• Access to GNOME's extensions to place the Launcher" + one},
+		{platform.Missing{Autostart: true}, "Z-Cloud now also needs:\n\n• Access to your autostart folder, to start when you log in" + one},
+		{platform.Missing{SessionBus: true}, "Z-Cloud now also needs:\n\n• Access to the session bus, for the tray icon" + one},
+		{platform.Missing{Disk: true, Autostart: true, GNOME: true, SessionBus: true}, "Z-Cloud needs:\n\n• Disk access to manage your files\n• Access to your autostart folder, to start when you log in\n" +
 			"• Access to GNOME's extensions to place the Launcher\n• Access to the session bus, for the tray icon" + many},
 	} {
 		if got := flatpakNeeds(c.m); got != c.want {

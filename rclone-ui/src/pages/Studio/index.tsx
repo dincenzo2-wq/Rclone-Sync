@@ -4,17 +4,17 @@ import {
     Cloud as CloudIcon,
     DownloadBracket as DownloadBracketIcon,
     ExclamationTriangle as ExclamationTriangleIcon,
-    Folder as FolderIcon,
     FolderConnection as FolderConnectionIcon,
+    Folder as FolderIcon,
     Gear as GearIcon,
     HardDrive as HardDriveIcon,
     Inbox as InboxIcon,
     Layout1 as Layout1Icon,
+    Page as PageIcon,
     Pause as PauseIcon,
     Pen as PenIcon,
     Play as PlayIcon,
     Plus as PlusIcon,
-    Page as PageIcon,
     Search as SearchIcon,
     Trash as TrashIcon,
 } from '@zappicon/react'
@@ -47,8 +47,8 @@ import { sourceOf } from '../Automounts/source'
 import { canMountNow, statusOf as mountStatusOf } from '../Automounts/status'
 import Commander from '../Commander'
 import HistoryList from '../History/HistoryList'
-import { firstLine, statusOf as watcherStatusOf } from '../Watchers/status'
 import { parseOAuthClientJson } from '../Remotes/oauthClientJson'
+import { firstLine, statusOf as watcherStatusOf } from '../Watchers/status'
 import {
     deleteWatcher,
     forceWatcher,
@@ -94,7 +94,10 @@ export default function Studio() {
             const start = dragStartRef.current
             if (!start) return
             const maxH = Math.max(320, Math.floor(window.innerHeight * 0.78))
-            const next = Math.max(DOCK_MIN_HEIGHT, Math.min(maxH, start.height + (start.y - e.clientY)))
+            const next = Math.max(
+                DOCK_MIN_HEIGHT,
+                Math.min(maxH, start.height + (start.y - e.clientY))
+            )
             setDockHeight(next)
         }
         const onUp = () => {
@@ -173,7 +176,7 @@ export default function Studio() {
                         ? Math.min(100, Math.round(((st.done ?? 0) / st.total) * 100))
                         : null
                 setUpdatePct(pct)
-                setUpdatePhase(pct !== null ? `Đang tải ${pct}%…` : 'Đang tải…')
+                setUpdatePhase(pct === null ? 'Đang tải…' : `Đang tải ${pct}%…`)
             } else if (st.phase === 'installing') {
                 setUpdatePct(100)
                 setUpdatePhase('Đang cài đặt ngầm…')
@@ -227,17 +230,10 @@ export default function Studio() {
     }
     const { transfers: activeTransfers } = useActiveTransfers()
     const activeTasksCount = cfTransfers.active.length + activeTransfers.length
-    const activeMounts = useMemo(
-        () => runningMounts.filter((m) => !m.paused),
-        [runningMounts]
-    )
-    const activeWatchers = useMemo(
-        () => watchers.filter((w) => !w.paused),
-        [watchers]
-    )
+    const activeMounts = useMemo(() => runningMounts.filter((m) => !m.paused), [runningMounts])
+    const activeWatchers = useMemo(() => watchers.filter((w) => !w.paused), [watchers])
     const hasSyncTargets = runningMounts.length > 0 || watchers.length > 0
-    const allSyncPaused =
-        hasSyncTargets && activeMounts.length === 0 && activeWatchers.length === 0
+    const allSyncPaused = hasSyncTargets && activeMounts.length === 0 && activeWatchers.length === 0
     const pausedMountsCount = useMemo(
         () => runningMounts.filter((m) => m.paused).length,
         [runningMounts]
@@ -388,14 +384,14 @@ export default function Studio() {
 
     return (
         <div className="flex w-screen h-screen text-foreground select-none overflow-hidden">
-            {/* Sidebar — native Rclone UI translucent/surface moodboard */}
+            {/* Sidebar — native Z-Cloud translucent/surface moodboard */}
             <aside className="flex flex-col w-64 shrink-0 border-r border-default-200/60 dark:border-white/[0.07] bg-content1/60 dark:bg-[#161616]/80 px-3 py-4 justify-between">
                 <div className="flex flex-col gap-5">
                     <div className="flex items-center gap-3 px-2">
                         <IconTile icon={FolderConnectionIcon} tone="blue" size="lg" />
                         <div className="min-w-0">
                             <div className="text-sm font-semibold tracking-tight truncate">
-                                Rclone UI
+                                Z-Cloud
                             </div>
                             <div className="text-xs text-default-500 truncate">
                                 Sync Studio • Local ↔ Cloud
@@ -505,9 +501,11 @@ export default function Studio() {
                                     value={search}
                                     onValueChange={setSearch}
                                     placeholder="Tìm kiếm..."
-                                    startContent={<SearchIcon className="size-4 text-default-400" />}
+                                    startContent={
+                                        <SearchIcon className="size-4 text-default-400" />
+                                    }
                                     className="w-56"
-                                    isClearable
+                                    isClearable={true}
                                     onClear={() => setSearch('')}
                                 />
                             )}
@@ -622,7 +620,7 @@ export default function Studio() {
                         tab === 'commander' ? 'overflow-hidden pb-4' : 'overflow-y-auto pb-7'
                     )}
                 >
-                    {tab === 'commander' && <Commander embedded />}
+                    {tab === 'commander' && <Commander embedded={true} />}
                     {tab === 'sync' && (
                         <div className="flex flex-col gap-3">
                             {filteredWatchers.length === 0 ? (
@@ -640,8 +638,8 @@ export default function Studio() {
                                     </h2>
                                     <p className="text-small text-default-500 max-w-md mt-1.5 mb-4">
                                         Tạo một cặp đồng bộ để giữ thư mục trên ổ F:\ (hoặc C:\)
-                                        luôn khớp 2 chiều với Google Drive / Dropbox — tắt app hay mất
-                                        mạng vẫn còn nguyên file thật trên máy.
+                                        luôn khớp 2 chiều với Google Drive / Dropbox — tắt app hay
+                                        mất mạng vẫn còn nguyên file thật trên máy.
                                     </p>
                                     <Button
                                         color="primary"
@@ -727,20 +725,21 @@ export default function Studio() {
                                                         Đồng bộ ngay
                                                     </Button>
                                                     <Tooltip
-                                                        content={
-                                                            w.paused ? 'Tiếp tục' : 'Tạm dừng'
-                                                        }
+                                                        content={w.paused ? 'Tiếp tục' : 'Tạm dừng'}
                                                     >
                                                         <Button
                                                             size="sm"
                                                             variant="flat"
-                                                            isIconOnly
+                                                            isIconOnly={true}
                                                             aria-label={
                                                                 w.paused ? 'Tiếp tục' : 'Tạm dừng'
                                                             }
                                                             onPress={() =>
                                                                 runAction(w.id, () =>
-                                                                    setWatcherPaused(w.id, !w.paused)
+                                                                    setWatcherPaused(
+                                                                        w.id,
+                                                                        !w.paused
+                                                                    )
                                                                 )
                                                             }
                                                         >
@@ -756,9 +755,11 @@ export default function Studio() {
                                                             <Button
                                                                 size="sm"
                                                                 variant="flat"
-                                                                isIconOnly
+                                                                isIconOnly={true}
                                                                 aria-label="Mở thư mục trên máy"
-                                                                onPress={() => revealPath(localSide)}
+                                                                onPress={() =>
+                                                                    revealPath(localSide)
+                                                                }
                                                             >
                                                                 <FolderIcon className="size-3.5" />
                                                             </Button>
@@ -768,7 +769,7 @@ export default function Studio() {
                                                         <Button
                                                             size="sm"
                                                             variant="flat"
-                                                            isIconOnly
+                                                            isIconOnly={true}
                                                             aria-label="Chỉnh sửa"
                                                             onPress={() => openWindow('/watchers')}
                                                         >
@@ -780,7 +781,7 @@ export default function Studio() {
                                                             size="sm"
                                                             variant="flat"
                                                             color="danger"
-                                                            isIconOnly
+                                                            isIconOnly={true}
                                                             aria-label="Xóa cặp đồng bộ"
                                                             onPress={async () => {
                                                                 const ok = await ask(
@@ -895,12 +896,20 @@ export default function Studio() {
                                                             {m.source} → {m.mountPoint}
                                                         </span>
                                                         {m.cloudFiles && (
-                                                            <Chip size="sm" variant="flat" color="primary">
+                                                            <Chip
+                                                                size="sm"
+                                                                variant="flat"
+                                                                color="primary"
+                                                            >
                                                                 Cloud Files
                                                             </Chip>
                                                         )}
                                                         {m.paused && (
-                                                            <Chip size="sm" variant="flat" color="warning">
+                                                            <Chip
+                                                                size="sm"
+                                                                variant="flat"
+                                                                color="warning"
+                                                            >
                                                                 Tạm dừng
                                                             </Chip>
                                                         )}
@@ -916,7 +925,9 @@ export default function Studio() {
                                                 <Button
                                                     size="sm"
                                                     variant="flat"
-                                                    startContent={<FolderIcon className="size-3.5" />}
+                                                    startContent={
+                                                        <FolderIcon className="size-3.5" />
+                                                    }
                                                     onPress={() => revealPath(m.mountPoint)}
                                                 >
                                                     Mở ổ đĩa
@@ -958,9 +969,7 @@ export default function Studio() {
                                                     color="danger"
                                                     variant="flat"
                                                     isLoading={busyId === m.id}
-                                                    isDisabled={
-                                                        busyId !== null && busyId !== m.id
-                                                    }
+                                                    isDisabled={busyId !== null && busyId !== m.id}
                                                     onPress={() =>
                                                         runAction(
                                                             m.id,
@@ -993,8 +1002,8 @@ export default function Studio() {
                                             Chưa có cấu hình ổ đĩa ảo nào
                                         </div>
                                         <p className="text-small text-default-500 mt-1 mb-4">
-                                            Bấm "Thêm ổ đĩa ảo" để gắn Google Drive / Dropbox thành ổ
-                                            Z:\ hoặc M:\ (chọn VFS Cache Mode = full).
+                                            Bấm "Thêm ổ đĩa ảo" để gắn Google Drive / Dropbox thành
+                                            ổ Z:\ hoặc M:\ (chọn VFS Cache Mode = full).
                                         </p>
                                         <Button
                                             color="primary"
@@ -1027,7 +1036,11 @@ export default function Studio() {
                                                                 {sourceOf(a)} → {a.mountPoint}
                                                             </span>
                                                             {a.options?.cloudFiles && (
-                                                                <Chip size="sm" variant="flat" color="primary">
+                                                                <Chip
+                                                                    size="sm"
+                                                                    variant="flat"
+                                                                    color="primary"
+                                                                >
                                                                     Cloud Files
                                                                 </Chip>
                                                             )}
@@ -1075,7 +1088,7 @@ export default function Studio() {
                                                     <Button
                                                         size="sm"
                                                         variant="flat"
-                                                        isIconOnly
+                                                        isIconOnly={true}
                                                         aria-label="Sửa ổ đĩa"
                                                         onPress={() => openWindow('/automounts')}
                                                     >
@@ -1085,7 +1098,7 @@ export default function Studio() {
                                                         size="sm"
                                                         variant="flat"
                                                         color="danger"
-                                                        isIconOnly
+                                                        isIconOnly={true}
                                                         aria-label="Xóa cấu hình ổ"
                                                         onPress={async () => {
                                                             const ok = await ask(
@@ -1295,7 +1308,7 @@ export default function Studio() {
                     {dockOpen && (
                         <div className="flex-1 min-h-0 overflow-y-auto px-5 py-3">
                             <TaskManager
-                                compact
+                                compact={true}
                                 search={search}
                                 hasCloudFiles={hasRunningMounts}
                                 onOpenHistory={(id) => openWindow(`/history?id=${id}`)}

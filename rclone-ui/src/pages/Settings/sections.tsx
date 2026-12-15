@@ -27,31 +27,31 @@ export interface Section {
 export const SECTIONS = {
     appearance: {
         title: t`Appearance`,
-        description: t`How Rclone UI looks, and where it shows.`,
+        description: t`How Z-Cloud looks, and where it shows.`,
         icon: SunIcon,
         tone: 'violet',
     },
     startup: {
         title: t`Startup`,
-        description: t`What happens when you log in, and when Rclone UI starts.`,
+        description: t`What happens when you log in, and when Z-Cloud starts.`,
         icon: PowerOffIcon,
         tone: 'green',
     },
     launcher: {
         title: t`Launcher`,
-        description: t`The search that opens from any app, to start anything in Rclone UI.`,
+        description: t`The search that opens from any app, to start anything in Z-Cloud.`,
         icon: SearchIcon,
         tone: 'blue',
     },
     network: {
         title: t`Network`,
-        description: t`How fast rclone may transfer, and the proxy that it goes through.`,
+        description: t`How fast transfers may go, and the proxy that they go through.`,
         icon: GlobeSimpleIcon,
         tone: 'indigo',
     },
     rclone: {
-        title: 'Rclone',
-        description: t`The rclone that Rclone UI runs, in your terminal too.`,
+        title: 'Engine',
+        description: t`The engine that Z-Cloud runs, in your terminal too.`,
         icon: RcloneMark,
         tone: 'sky',
     },
@@ -61,13 +61,13 @@ export const SECTIONS = {
             comment:
                 'A group of Settings: the AI agents, such as Claude or ChatGPT, that may use the app.',
         }),
-        description: t`Let an AI agent, such as Claude or ChatGPT, use Rclone UI for you.`,
+        description: t`Let an AI agent, such as Claude or ChatGPT, use Z-Cloud for you.`,
         icon: SparklesAiIcon,
         tone: 'fuchsia',
     },
     privacy: {
         title: t`Privacy`,
-        description: t`What Rclone UI shares about how it is used, and what it never does.`,
+        description: t`What Z-Cloud shares about how it is used, and what it never does.`,
         icon: ShieldIcon,
         tone: 'cyan',
     },

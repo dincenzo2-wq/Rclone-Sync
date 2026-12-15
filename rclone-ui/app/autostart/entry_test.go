@@ -11,7 +11,7 @@ func TestAppImageEntry(t *testing.T) {
 	config := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", config)
 	file := filepath.Join(config, "autostart", "org.rclone.ui.desktop")
-	img := "/home/me/My Apps/Rclone UI 100%.AppImage"
+	img := "/home/me/My Apps/Z-Cloud 100%.AppImage"
 	e, err := appImageEntry(img)
 	if err != nil {
 		t.Fatal(err)
@@ -37,7 +37,7 @@ func TestAppImageEntry(t *testing.T) {
 		t.Fatal(err)
 	}
 	contents := string(b)
-	if !strings.Contains(contents, "\nExec=\"/home/me/My Apps/Rclone UI 100%%.AppImage\"\n") {
+	if !strings.Contains(contents, "\nExec=\"/home/me/My Apps/Z-Cloud 100%%.AppImage\"\n") {
 		t.Errorf("the entry is\n%s", contents)
 	}
 	for _, off := range [][2]string{

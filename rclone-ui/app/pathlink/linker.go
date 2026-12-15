@@ -51,11 +51,11 @@ func warning(linkDir string, onPath bool, user string, userFirst bool) string {
 		// i18n: %s is a folder. A login shell is a terminal session that reads the user's profile.
 		return i18n.T("%s isn't on your PATH yet: add it, or open a new login shell.", linkDir)
 	case user != "" && userFirst:
-		// i18n: %s is the path of another rclone program.
-		return i18n.T("Another rclone, at %s, comes first on your PATH: `rclone` in a terminal runs that one.", user)
+		// i18n: %s is the path of another program on PATH.
+		return i18n.T("Another program, at %s, comes first on your PATH: the command in a terminal runs that one.", user)
 	case user != "":
-		// i18n: %s is the path of another rclone program.
-		return i18n.T("`rclone` in a terminal now runs Rclone UI's rclone, not the one at %s.", user)
+		// i18n: %s is the path of another program on PATH.
+		return i18n.T("The command in a terminal now runs Z-Cloud, not the one at %s.", user)
 	}
 	return ""
 }

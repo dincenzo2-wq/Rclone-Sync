@@ -1,4 +1,4 @@
-Third-party software in Rclone UI
+Third-party software in Z-Cloud
 =================================
 
 Rclone UI is licensed under the Apache License 2.0, printed at the end of this file. It includes

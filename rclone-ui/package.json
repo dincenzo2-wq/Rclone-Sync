@@ -1,9 +1,9 @@
 {
     "name": "rclone-ui",
     "version": "4.0.0",
-    "description": "The GUI for rclone & s3",
+    "description": "Z-Cloud, the GUI for cloud storage",
     "author": {
-        "name": "Rclone UI",
+        "name": "Z-Cloud",
         "url": "https://github.com/rclone/rclone-ui"
     },
     "type": "module",

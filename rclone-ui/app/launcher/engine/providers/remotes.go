@@ -16,7 +16,7 @@ var (
 	browseWords = i18n.M("browse, explore, open, view, files")
 	// i18n: Words that, typed in the launcher, list every remote to edit, separated by commas.
 	editWords = i18n.M("edit, change, update")
-	// i18n: Words that, typed in the launcher, list every remote to mount when Rclone UI starts, separated by commas.
+	// i18n: Words that, typed in the launcher, list every remote to mount when Z-Cloud starts, separated by commas.
 	autoMountWords = i18n.M("auto, automount, startup")
 )
 
@@ -130,12 +130,12 @@ func editResult(name string, d *engine.Data) engine.Result {
 }
 
 func autoMountResult(name string, d *engine.Data) engine.Result {
-	// i18n: %s is a remote's name. An automount mounts it each time Rclone UI starts.
+	// i18n: %s is a remote's name. An automount mounts it each time Z-Cloud starts.
 	title := i18n.M("New automount for %s", name)
 	// i18n: Search words for the launcher's row that adds an automount of a remote, separated by commas. Add any word that people would type to find it.
 	words := i18n.M("mount, auto, automount, startup")
 	return engine.Result{ID: "remote:automount:" + name, Key: historyKey("automount", name),
-		Subtitle: i18n.T("Mount it each time Rclone UI starts."), Icon: icons.Automounts, Score: 140,
+		Subtitle: i18n.T("Mount it each time Z-Cloud starts."), Icon: icons.Automounts, Score: 140,
 		Actions: []engine.Action{newAutomount(name + ":")},
 	}.Say(title, words)
 }

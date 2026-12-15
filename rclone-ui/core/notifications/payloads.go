@@ -197,20 +197,20 @@ type Crashed struct {
 }
 
 func (c Crashed) Message(NotificationEvent) (string, string) {
-	title := i18n.T("Rclone UI crashed")
+	title := i18n.T("Z-Cloud crashed")
 	switch {
 	case c.Crashes > 1 && c.Error != "":
 		// i18n: The last value is the error that the app's previous run ended with.
-		return title, i18n.N("Rclone UI quit unexpectedly %d time in a row and was started again. %s",
-			"Rclone UI quit unexpectedly %d times in a row and was started again. %s", c.Crashes, c.Crashes, c.Error)
+		return title, i18n.N("Z-Cloud quit unexpectedly %d time in a row and was started again. %s",
+			"Z-Cloud quit unexpectedly %d times in a row and was started again. %s", c.Crashes, c.Crashes, c.Error)
 	case c.Crashes > 1:
-		return title, i18n.N("Rclone UI quit unexpectedly %d time in a row and was started again.",
-			"Rclone UI quit unexpectedly %d times in a row and was started again.", c.Crashes, c.Crashes)
+		return title, i18n.N("Z-Cloud quit unexpectedly %d time in a row and was started again.",
+			"Z-Cloud quit unexpectedly %d times in a row and was started again.", c.Crashes, c.Crashes)
 	case c.Error != "":
 		// i18n: The value is the error that the app's previous run ended with.
-		return title, i18n.T("Rclone UI quit unexpectedly and was started again. %s", c.Error)
+		return title, i18n.T("Z-Cloud quit unexpectedly and was started again. %s", c.Error)
 	}
-	return title, i18n.T("Rclone UI quit unexpectedly and was started again.")
+	return title, i18n.T("Z-Cloud quit unexpectedly and was started again.")
 }
 
 type UpdateAvailable struct {
@@ -221,14 +221,14 @@ type UpdateAvailable struct {
 
 func (u UpdateAvailable) Message(NotificationEvent) (string, string) {
 	// i18n: The values are the new version and the version that runs now.
-	return i18n.T("Update available"), i18n.T("Rclone UI %s is available (this is %s).", u.Version, u.Current)
+	return i18n.T("Update available"), i18n.T("Z-Cloud %s is available (this is %s).", u.Version, u.Current)
 }
 
 func testMessage(name string) (string, string) {
 	title := testEvent.label.Local()
 	if name = strings.TrimSpace(name); name != "" {
 		// i18n: The value is the name of the notification target that the test goes to.
-		return title, i18n.T("This is a test notification from Rclone UI for \"%s\".", name)
+		return title, i18n.T("This is a test notification from Z-Cloud for \"%s\".", name)
 	}
-	return title, i18n.T("This is a test notification from Rclone UI.")
+	return title, i18n.T("This is a test notification from Z-Cloud.")
 }

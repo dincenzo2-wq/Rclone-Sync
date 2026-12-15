@@ -69,10 +69,10 @@ ${logsQuery.data?.join('\n') ?? ''}
                 icon={FolderIcon}
                 tone="blue"
                 title={t`Open the logs folder`}
-                description={t`See what Rclone UI and rclone recorded as they ran.`}
+                description={t`See what Z-Cloud recorded as it ran.`}
                 onPress={async () => {
                     if (!logsFile) {
-                        await message(t`Rclone UI couldn't find its logs folder.`, {
+                        await message(t`Z-Cloud couldn't find its logs folder.`, {
                             title: t`Logs`,
                             kind: 'warning',
                         })

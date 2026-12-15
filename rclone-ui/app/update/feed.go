@@ -104,7 +104,7 @@ func Describe(appVersion, rcloneVersion string) string {
 	if rcloneVersion == "" {
 		return appVersion
 	}
-	return appVersion + " (rclone " + rcloneVersion + ")"
+	return appVersion + " (engine " + rcloneVersion + ")"
 }
 
 // CompareVersions compares two release versions and returns -1, 0 or 1. A leading "v" is
@@ -147,7 +147,7 @@ func (e *Engine) Check(ctx context.Context) (*Release, error) {
 		return nil, feedTimedOut(ctx, err)
 	}
 	if e.opts.Version != "" && compareVersions(f.Release.Version, e.opts.Version) != 0 {
-		return nil, errs.Errorf("the feed of Rclone UI %s describes %s", e.opts.Version, f.Release.Version)
+		return nil, errs.Errorf("the feed of Z-Cloud %s describes %s", e.opts.Version, f.Release.Version)
 	}
 	return e.release(f, kind)
 }
@@ -156,7 +156,7 @@ func (e *Engine) feed(ctx context.Context) (*Feed, error) {
 	if e.opts.Version != "" {
 		f, err := e.fetch(ctx, e.releaseFeedURL(e.opts.Version))
 		if errors.Is(err, ErrNoRelease) {
-			return nil, fmt.Errorf("Rclone UI %s: %w", e.opts.Version, ErrNoRelease)
+			return nil, fmt.Errorf("Z-Cloud %s: %w", e.opts.Version, ErrNoRelease)
 		}
 		return f, err
 	}
@@ -170,9 +170,9 @@ func (e noReleaseYet) Unwrap() error { return ErrNoRelease }
 
 func (e noReleaseYet) Text() i18n.Text {
 	if e.beta {
-		return i18n.M("no stable or beta release of Rclone UI yet")
+		return i18n.M("no stable or beta release of Z-Cloud yet")
 	}
-	return i18n.M("no stable release of Rclone UI yet")
+	return i18n.M("no stable release of Z-Cloud yet")
 }
 
 func (e *Engine) latest(ctx context.Context, ch Channel) (*Feed, error) {
@@ -257,7 +257,7 @@ func (e *Engine) newestBeta(ctx context.Context) (*Feed, error) {
 		return nil, err
 	}
 	if compareVersions(f.Release.Version, newest) != 0 {
-		return nil, errs.Errorf("the feed of Rclone UI %s describes %s", newest, f.Release.Version)
+		return nil, errs.Errorf("the feed of Z-Cloud %s describes %s", newest, f.Release.Version)
 	}
 	return f, nil
 }
@@ -287,7 +287,7 @@ func (e *Engine) fetch(ctx context.Context, url string) (*Feed, error) {
 		return nil, errs.Errorf("the update feed isn't valid (%s): %w", url, err)
 	}
 	if f.Format != FeedFormat {
-		return nil, errs.Errorf("%w: the update feed is in format %d, and this Rclone UI reads format %d. Download the latest release from %s",
+		return nil, errs.Errorf("%w: the update feed is in format %d, and this Z-Cloud reads format %d. Download the latest release from %s",
 			ErrFeedFormat, f.Format, FeedFormat, ReleasesList)
 	}
 	v := strings.TrimPrefix(strings.TrimSpace(f.Release.Version), "v")
@@ -314,7 +314,7 @@ func (e *Engine) release(f *Feed, kind Kind) (*Release, error) {
 	key := FileKey(runtime.GOOS, runtime.GOARCH, kind)
 	p, ok := f.Files[key]
 	if !ok || p.URL == "" {
-		return nil, fmt.Errorf("Rclone UI %s, %s: %w", f.Release.Version, key, ErrNoArtifact)
+		return nil, fmt.Errorf("Z-Cloud %s, %s: %w", f.Release.Version, key, ErrNoArtifact)
 	}
 	r.Key, r.URL = key, p.URL
 	return r, nil

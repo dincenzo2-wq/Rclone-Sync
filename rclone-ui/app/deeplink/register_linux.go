@@ -33,7 +33,7 @@ func Register(exe string) error {
 	entry := strings.Join([]string{
 		"[Desktop Entry]",
 		"Type=Application",
-		"Name=Rclone UI",
+		"Name=Z-Cloud",
 		"Exec=" + QuoteExec(exe) + " %u",
 		"Terminal=false",
 		"NoDisplay=true",

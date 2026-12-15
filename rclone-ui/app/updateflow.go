@@ -244,7 +244,7 @@ func (f *updateFlow) notifyUpdate(rel *UpdateRelease) {
 		return
 	}
 	f.u.notifier.show(toast{
-		title:     "Có bản cập nhật mới: Rclone UI v" + rel.Version,
+		title:     "Có bản cập nhật mới: Z-Cloud v" + rel.Version,
 		body:      "Bấm vào đây để mở Cài đặt và cập nhật ngay.",
 		route:     "/settings",
 		toastOnly: true,
@@ -270,7 +270,7 @@ func (f *updateFlow) atStart(ctx context.Context) {
 		cancel = i18n.T("Exit")
 	}
 	// i18n: %s is the new version, such as 4.0.2.
-	msg := i18n.T("You are running an outdated version of Rclone UI. Please update to the latest version (%s).", rel.Version)
+	msg := i18n.T("You are running an outdated version of Z-Cloud. Please update to the latest version (%s).", rel.Version)
 	avail := f.available()
 	// i18n: The button that installs an update.
 	button := i18n.T("Update")
@@ -314,7 +314,7 @@ func (f *updateFlow) requested(ctx context.Context, req UpdateRequest) {
 	if err := update.CheckVersion(req.Version); err != nil {
 		f.u.log.Warn("refused a requested update", "version", req.Version, "error", err)
 		// i18n: %q is what an update link asked for, which isn't a version.
-		msg := i18n.T("Rclone UI was asked to update to %q, but that is not an Rclone UI version, like 4.0.2.", req.Version)
+		msg := i18n.T("Z-Cloud was asked to update to %q, but that is not an Z-Cloud version, like 4.0.2.", req.Version)
 		f.state(UpdateState{Phase: "error", Version: req.Version, Error: msg})
 		interaction.Message(interaction.Warning, i18n.T("Update Refused"), msg)
 		return
@@ -343,13 +343,13 @@ func linkQuestion(rel *UpdateRelease) (title, msg string) {
 	switch {
 	case update.CompareVersions(rel.Version, rel.Current) < 0:
 		// i18n: The running version, then the older one that a link asked for, such as 4.0.1.
-		msg = i18n.T("Rclone UI was asked to change from version %s to %s, an older version.", rel.Current, rel.Version)
+		msg = i18n.T("Z-Cloud was asked to change from version %s to %s, an older version.", rel.Current, rel.Version)
 	case rel.Version == rel.Current:
 		// i18n: The running version, which a link asked to install again.
-		msg = i18n.T("Rclone UI was asked to install version %s again.", rel.Version)
+		msg = i18n.T("Z-Cloud was asked to install version %s again.", rel.Version)
 	default:
 		// i18n: The running version, then the newer one that a link asked for, such as 4.0.2.
-		msg = i18n.T("Rclone UI was asked to update from version %s to %s.", rel.Current, rel.Version)
+		msg = i18n.T("Z-Cloud was asked to update from version %s to %s.", rel.Current, rel.Version)
 	}
 	// i18n: Follows the request that an update link made.
 	msg += "\n\n" + i18n.T("Choose Update only if you asked for this, for example with the rcui update command.")
@@ -447,11 +447,11 @@ func (s updateStep) String() string {
 func (s updateStep) failure(err error) string {
 	switch s {
 	case stepCheck:
-		return i18n.T("Rclone UI could not check for the update: %s\n\nPlease try again, or tap \"Download\" to download the update manually.", err)
+		return i18n.T("Z-Cloud could not check for the update: %s\n\nPlease try again, or tap \"Download\" to download the update manually.", err)
 	case stepDownload:
-		return i18n.T("Rclone UI could not download the update: %s\n\nPlease try again, or tap \"Download\" to download the update manually.", err)
+		return i18n.T("Z-Cloud could not download the update: %s\n\nPlease try again, or tap \"Download\" to download the update manually.", err)
 	}
-	return i18n.T("Rclone UI could not install the update: %s\n\nPlease try again, or tap \"Download\" to download the update manually.", err)
+	return i18n.T("Z-Cloud could not install the update: %s\n\nPlease try again, or tap \"Download\" to download the update manually.", err)
 }
 
 func (f *updateFlow) fail(version string, step updateStep, err error) {
@@ -500,7 +500,7 @@ func (s *UpdateService) Install(ctx context.Context) error {
 			return errs.Failed(err)
 		}
 		if o == nil {
-			return errs.New("Rclone UI is up to date.")
+			return errs.New("Z-Cloud is up to date.")
 		}
 	}
 	go f.install(context.Background(), o)

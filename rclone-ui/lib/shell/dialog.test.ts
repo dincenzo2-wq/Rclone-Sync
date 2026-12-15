@@ -26,7 +26,7 @@ describe('dialogs', () => {
         const second = ask('two?', { title: 'Two', okLabel: 'Delete', cancelLabel: 'Keep it' })
         expect(queue.map((r) => r.message)).toEqual(['one', 'two?'])
         expect(queue[0]).toMatchObject({
-            title: 'Rclone UI',
+            title: 'Z-Cloud',
             kind: 'info',
             buttons: { ok: 'OK' },
         })

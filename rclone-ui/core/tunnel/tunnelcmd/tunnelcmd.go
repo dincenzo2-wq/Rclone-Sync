@@ -28,9 +28,9 @@ const startWait = 90 * time.Second
 func Install(root *cobra.Command, edge Edge) {
 	root.AddCommand(&cobra.Command{
 		Use:   "tunnel",
-		Short: "Pair the Rclone UI mobile app: rclone's rc on a public address.",
-		Long: `Runs rclone's remote control server on a public trycloudflare.com address,
-behind a Cloudflare quick tunnel, for the Rclone UI mobile app. It prints the
+		Short: "Pair the Z-Cloud mobile app: a public address for this computer.",
+		Long: `Runs Z-Cloud's remote control server on a public trycloudflare.com address,
+behind a Cloudflare quick tunnel, for the Z-Cloud mobile app. It prints the
 address, a user and a password, and a QR code with all three to scan in the
 app. It runs until you stop it (Ctrl-C).
 

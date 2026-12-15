@@ -32,6 +32,8 @@ describe('parseOAuthClientJson', () => {
     it('rejects invalid JSON or missing client_id', () => {
         expect(() => parseOAuthClientJson('{bad')).toThrow()
         expect(() => parseOAuthClientJson('{}')).toThrow()
-        expect(() => parseOAuthClientJson(JSON.stringify({ installed: { client_secret: 'x' } }))).toThrow()
+        expect(() =>
+            parseOAuthClientJson(JSON.stringify({ installed: { client_secret: 'x' } }))
+        ).toThrow()
     })
 })

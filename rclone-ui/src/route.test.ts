@@ -64,7 +64,7 @@ describe('routeTitle', () => {
         expect(routeTitle('/bisync?initialSource=a')).toBe('Bisync')
         expect(routeTitle('/history?id=1')).toBe('History')
         expect(routeTitle('/wizard')).toBe('Run')
-        expect(routeTitle('/startup')).toBe('Rclone UI')
+        expect(routeTitle('/startup')).toBe('Z-Cloud')
     })
 })
 

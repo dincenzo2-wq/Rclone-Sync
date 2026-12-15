@@ -45,7 +45,7 @@ export const ROUTES = {
     startup: { page: () => import('./pages/Startup'), frame: 'bare' },
     studio: {
         page: () => import('./pages/Studio'),
-        look: { title: t`Rclone Sync Studio`, icon: FolderConnectionIcon, tone: 'blue' },
+        look: { title: t`Z-Cloud`, icon: FolderConnectionIcon, tone: 'blue' },
     },
     settings: {
         page: () => import('./pages/Settings'),

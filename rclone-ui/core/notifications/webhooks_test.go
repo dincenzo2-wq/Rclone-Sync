@@ -162,7 +162,7 @@ func TestPayloadShapes(t *testing.T) {
 	if r, b := decode(NotificationProviderSlack, "https://hooks.slack.com/services/T/B/x"); b["text"] != "*A &lt;b&gt;*\nB &amp; C" || r.event != "" {
 		t.Errorf("slack: %v %q", b, r.event)
 	}
-	if _, b := decode(NotificationProviderDiscord, "https://discord.com/api/webhooks/1/x"); b["username"] != "Rclone UI" ||
+	if _, b := decode(NotificationProviderDiscord, "https://discord.com/api/webhooks/1/x"); b["username"] != "Z-Cloud" ||
 		b["embeds"].([]any)[0].(map[string]any)["color"] != float64(0xe74c3c) {
 		t.Errorf("discord: %v", b)
 	}

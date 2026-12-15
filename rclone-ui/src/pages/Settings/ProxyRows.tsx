@@ -9,7 +9,7 @@ import { ask, message, relaunch } from '../../../lib/shell'
 import { SettingRow } from './SettingsGroup'
 
 /**
- * A change restarts the app, because rclone reads the proxy only when it starts.
+ * A change restarts the app, because Z-Cloud reads the proxy only when it starts.
  */
 export default function ProxyRows() {
     const urlId = useId()
@@ -62,8 +62,8 @@ export default function ProxyRows() {
             return true
         }
         const notice = applied
-            ? t`Rclone UI now connects through the proxy.`
-            : t`The proxy is saved. It applies the next time Rclone UI starts.`
+            ? t`Z-Cloud now connects through the proxy.`
+            : t`The proxy is saved. It applies the next time Z-Cloud starts.`
         await message(notice, { title: t`Proxy saved`, kind: 'info' })
         return true
     }
@@ -108,7 +108,7 @@ export default function ProxyRows() {
             try {
                 await testProxy(url)
             } catch (error) {
-                const question = t`Rclone UI couldn't connect through this proxy. Save it anyway?`
+                const question = t`Z-Cloud couldn't connect through this proxy. Save it anyway?`
                 const saveAnyway = await ask(`${question}\n\n${formatErrorMessage(error)}`, {
                     title: t`Proxy test failed`,
                     kind: 'warning',
@@ -133,7 +133,7 @@ export default function ProxyRows() {
                 stacked={true}
                 title={t`Proxy server`}
                 titleId={urlId}
-                description={t`Rclone UI and rclone connect through this server. It's tested before it's saved, and Rclone UI restarts to apply it.`}
+                description={t`Z-Cloud connects through this server. It's tested before it's saved, and Z-Cloud restarts to apply it.`}
             >
                 <div className="flex flex-row flex-wrap items-start gap-2">
                     <Input
@@ -197,7 +197,7 @@ export default function ProxyRows() {
                     description={
                         hostsDisabled
                             ? t`Enter a proxy server first. Then add the hosts to reach directly.`
-                            : t`Rclone UI and rclone reach these hosts directly. A change restarts Rclone UI.`
+                            : t`Z-Cloud reaches these hosts directly. A change restarts Z-Cloud.`
                     }
                 >
                     <div className="flex flex-col gap-3">

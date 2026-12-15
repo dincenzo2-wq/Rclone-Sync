@@ -31,7 +31,15 @@ import { StatusDot } from '../../components/look/Status'
 import { ToneProgress } from '../../components/look/ToneProgress'
 import { toastSuccess, toastWarning } from '../../components/toast'
 
-type TaskFilter = 'all' | 'upload' | 'download' | 'delete' | 'offline' | 'issues' | 'recent' | 'logs'
+type TaskFilter =
+    | 'all'
+    | 'upload'
+    | 'download'
+    | 'delete'
+    | 'offline'
+    | 'issues'
+    | 'recent'
+    | 'logs'
 
 function baseName(path: string): string {
     const clean = path.replace(/\\/g, '/')
@@ -174,7 +182,11 @@ export default function TaskManager({
     const filteredCfActive = useMemo(() => {
         return cf.active.filter((item) => {
             if (item.path.startsWith('[Đang ')) return false
-            if (!matchesQuery(`${item.path} ${item.mountPoint} ${item.source} ${item.problem ?? ''}`)) {
+            if (
+                !matchesQuery(
+                    `${item.path} ${item.mountPoint} ${item.source} ${item.problem ?? ''}`
+                )
+            ) {
                 return false
             }
             if (filter === 'upload') return item.kind === 'Upload' && item.state !== 'Waiting'
@@ -212,7 +224,11 @@ export default function TaskManager({
         if (filter === 'logs' || filter === 'offline') return []
         return cf.recent.filter((item) => {
             if (item.path.startsWith('[Đang ')) return false
-            if (!matchesQuery(`${item.path} ${item.mountPoint} ${item.source} ${item.problem ?? ''}`)) {
+            if (
+                !matchesQuery(
+                    `${item.path} ${item.mountPoint} ${item.source} ${item.problem ?? ''}`
+                )
+            ) {
                 return false
             }
             if (filter === 'upload') return item.kind === 'Upload'
@@ -287,9 +303,7 @@ export default function TaskManager({
         try {
             const res = await unpinOffline(pin.path)
             await offlineQuery.refetch()
-            toastSuccess(
-                `Đã chuyển Chỉ Online: ${res.name} (giải phóng ${formatBytes(res.bytes)})`
-            )
+            toastSuccess(`Đã chuyển Chỉ Online: ${res.name} (giải phóng ${formatBytes(res.bytes)})`)
         } catch (err) {
             toastWarning(err instanceof Error ? err.message : 'Không thể giải phóng Cache')
         } finally {
@@ -374,7 +388,7 @@ export default function TaskManager({
                     <Tab key="recent" title="Gần đây" />
                     <Tab
                         key="logs"
-                        title={logErrorCount > 0 ? `Log rclone (${logErrorCount})` : 'Log rclone'}
+                        title={logErrorCount > 0 ? `Log Z-Cloud (${logErrorCount})` : 'Log Z-Cloud'}
                     />
                 </Tabs>
             </div>
@@ -401,7 +415,7 @@ export default function TaskManager({
                             <FolderIcon className="size-4 shrink-0 text-default-400" />
                             <span>
                                 Chưa có file/thư mục nào được ghim Offline. Chuột phải vào file hoặc
-                                thư mục trên ổ WinFsp → Rclone UI → Giữ Offline (Tải vào Cache).
+                                thư mục trên ổ WinFsp → Z-Cloud → Giữ Offline (Tải vào Cache).
                             </span>
                         </Panel>
                     ) : (
@@ -440,9 +454,7 @@ export default function TaskManager({
                                                     {pin.path}
                                                 </span>
                                                 {pin.source && (
-                                                    <span className="shrink-0">
-                                                        · {pin.source}
-                                                    </span>
+                                                    <span className="shrink-0">· {pin.source}</span>
                                                 )}
                                                 {pin.pinnedAt && (
                                                     <span className="shrink-0">
@@ -485,7 +497,7 @@ export default function TaskManager({
                 <section className="flex flex-col gap-2.5">
                     <div className="flex items-center justify-between gap-2">
                         <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
-                            Log lỗi &amp; cảnh báo từ rclone ({filteredLogs.length})
+                            Log lỗi &amp; cảnh báo từ Z-Cloud ({filteredLogs.length})
                         </h2>
                         {filteredLogs[0]?.file && (
                             <Button
@@ -502,7 +514,7 @@ export default function TaskManager({
                     {filteredLogs.length === 0 ? (
                         <Panel className="flex items-center gap-3 px-4 py-6 text-small text-default-500">
                             <ArrowsRotateIcon className="size-4 shrink-0 text-default-400" />
-                            <span>Chưa ghi nhận lỗi hoặc cảnh báo nào từ rclone.</span>
+                            <span>Chưa ghi nhận lỗi hoặc cảnh báo nào từ Z-Cloud.</span>
                         </Panel>
                     ) : (
                         <div className={cn(SURFACE, 'flex flex-col divide-y divide-divider')}>
@@ -550,12 +562,11 @@ export default function TaskManager({
                             const isPaused = pi.state === 'paused'
                             const isDone = pi.state === 'done'
                             const totalWork = pi.foldersIndexed + pi.foldersPending
-                            const pct =
-                                isDone
-                                    ? 100
-                                    : totalWork > 0
-                                      ? Math.min(99, Math.round((pi.foldersIndexed / totalWork) * 100))
-                                      : 0
+                            const pct = isDone
+                                ? 100
+                                : totalWork > 0
+                                  ? Math.min(99, Math.round((pi.foldersIndexed / totalWork) * 100))
+                                  : 0
                             return (
                                 <div key={pi.mountId} className="flex flex-col gap-2 px-4 py-3">
                                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -598,7 +609,11 @@ export default function TaskManager({
                                                                 : 'Chờ index'}
                                                     </Chip>
                                                     {(pi.errorsCount ?? 0) > 0 && (
-                                                        <Chip size="sm" variant="flat" color="danger">
+                                                        <Chip
+                                                            size="sm"
+                                                            variant="flat"
+                                                            color="danger"
+                                                        >
                                                             {pi.errorsCount} thư mục lỗi
                                                         </Chip>
                                                     )}
@@ -631,7 +646,8 @@ export default function TaskManager({
                                     {pi.failedFolders && pi.failedFolders.length > 0 && (
                                         <details className="rounded-lg border border-danger/25 bg-danger/5 px-3 py-2 text-xs">
                                             <summary className="cursor-pointer font-medium text-danger select-none">
-                                                Xem {pi.failedFolders.length} thư mục bị lỗi khi index
+                                                Xem {pi.failedFolders.length} thư mục bị lỗi khi
+                                                index
                                                 {(pi.errorsCount ?? 0) > pi.failedFolders.length
                                                     ? ` (tổng ${pi.errorsCount} lỗi)`
                                                     : ''}
@@ -667,16 +683,7 @@ export default function TaskManager({
                         Đang chạy ({filteredCfActive.length + filteredRcloneActive.length})
                     </h2>
 
-                    {!hasActive ? (
-                        <Panel className="flex items-center gap-3 px-4 py-6 text-small text-default-500">
-                            <ArrowsRotateIcon className="size-4 shrink-0 text-default-400" />
-                            <span>
-                                {hasCloudFiles
-                                    ? 'Hiện không có tệp nào đang tải lên hoặc tải xuống.'
-                                    : 'Chưa có tác vụ đồng bộ nào đang chạy.'}
-                            </span>
-                        </Panel>
-                    ) : (
+                    {hasActive ? (
                         <div className={cn(SURFACE, 'flex flex-col divide-y divide-divider')}>
                             {filteredCfActive.map((item) => (
                                 <CloudFilesTaskRow
@@ -697,6 +704,15 @@ export default function TaskManager({
                                 />
                             ))}
                         </div>
+                    ) : (
+                        <Panel className="flex items-center gap-3 px-4 py-6 text-small text-default-500">
+                            <ArrowsRotateIcon className="size-4 shrink-0 text-default-400" />
+                            <span>
+                                {hasCloudFiles
+                                    ? 'Hiện không có tệp nào đang tải lên hoặc tải xuống.'
+                                    : 'Chưa có tác vụ đồng bộ nào đang chạy.'}
+                            </span>
+                        </Panel>
                     )}
                 </section>
             )}
@@ -757,48 +773,50 @@ export default function TaskManager({
                                     ? formatDuration((endMs - startMs) / 1000)
                                     : ''
                             return (
-                            <div
-                                key={t.id}
-                                className="flex items-center justify-between gap-3 px-4 py-2.5"
-                            >
-                                <div className="flex items-center gap-3 min-w-0">
-                                    <StatusDot
-                                        kind={
-                                            t.state === 'failed'
-                                                ? 'danger'
-                                                : t.state === 'stopped'
-                                                  ? 'warning'
-                                                  : 'success'
-                                        }
-                                    />
-                                    <div className="min-w-0">
-                                        <div className="flex items-center gap-2 text-small font-medium truncate">
-                                            <Chip size="sm" variant="flat">
-                                                {operationLabel(t.operation)}
-                                            </Chip>
-                                            <span className="truncate font-mono text-xs">
-                                                {t.sources.join(', ')} → {t.destination}
-                                            </span>
-                                        </div>
-                                        <div className="text-xs text-default-500 mt-0.5 tabular-nums">
-                                            {startClock && endClock
-                                                ? `${startClock} → ${endClock}${dur ? ` (${dur})` : ''}`
-                                                : t.endedAt
-                                                  ? formatDate(t.endedAt)
-                                                  : ''}
-                                            {t.stats?.bytes ? ` · ${formatBytes(t.stats.bytes)}` : ''}
-                                            {t.error ? ` · ${t.error}` : ''}
+                                <div
+                                    key={t.id}
+                                    className="flex items-center justify-between gap-3 px-4 py-2.5"
+                                >
+                                    <div className="flex items-center gap-3 min-w-0">
+                                        <StatusDot
+                                            kind={
+                                                t.state === 'failed'
+                                                    ? 'danger'
+                                                    : t.state === 'stopped'
+                                                      ? 'warning'
+                                                      : 'success'
+                                            }
+                                        />
+                                        <div className="min-w-0">
+                                            <div className="flex items-center gap-2 text-small font-medium truncate">
+                                                <Chip size="sm" variant="flat">
+                                                    {operationLabel(t.operation)}
+                                                </Chip>
+                                                <span className="truncate font-mono text-xs">
+                                                    {t.sources.join(', ')} → {t.destination}
+                                                </span>
+                                            </div>
+                                            <div className="text-xs text-default-500 mt-0.5 tabular-nums">
+                                                {startClock && endClock
+                                                    ? `${startClock} → ${endClock}${dur ? ` (${dur})` : ''}`
+                                                    : t.endedAt
+                                                      ? formatDate(t.endedAt)
+                                                      : ''}
+                                                {t.stats?.bytes
+                                                    ? ` · ${formatBytes(t.stats.bytes)}`
+                                                    : ''}
+                                                {t.error ? ` · ${t.error}` : ''}
+                                            </div>
                                         </div>
                                     </div>
+                                    <Button
+                                        size="sm"
+                                        variant="flat"
+                                        onPress={() => onOpenHistory(t.id)}
+                                    >
+                                        Chi tiết
+                                    </Button>
                                 </div>
-                                <Button
-                                    size="sm"
-                                    variant="flat"
-                                    onPress={() => onOpenHistory(t.id)}
-                                >
-                                    Chi tiết
-                                </Button>
-                            </div>
                             )
                         })}
                     </div>
@@ -847,7 +865,9 @@ function CloudFilesTaskRow({ item, now }: { item: Mounts.CloudFilesTransfer; now
                     <div className="min-w-0">
                         <div className="flex items-center gap-2 min-w-0">
                             <span className="text-small font-medium truncate">
-                                {isScan ? baseName(displayPath) || displayPath : baseName(displayPath)}
+                                {isScan
+                                    ? baseName(displayPath) || displayPath
+                                    : baseName(displayPath)}
                             </span>
                             <Chip
                                 size="sm"
@@ -932,11 +952,11 @@ function CloudFilesTaskRow({ item, now }: { item: Mounts.CloudFilesTransfer; now
                         ) : (
                             <>
                                 <div className="font-medium">
-                                    {pct !== null
-                                        ? `${pct}%`
-                                        : isActive
-                                          ? 'Đang xử lý'
-                                          : formatBytes(item.size)}
+                                    {pct === null
+                                        ? isActive
+                                            ? 'Đang xử lý'
+                                            : formatBytes(item.size)
+                                        : `${pct}%`}
                                 </div>
                                 <div className="text-default-500">
                                     {item.bytes != null && item.size > 0
@@ -952,7 +972,7 @@ function CloudFilesTaskRow({ item, now }: { item: Mounts.CloudFilesTransfer; now
                     <Button
                         size="sm"
                         variant="flat"
-                        isIconOnly
+                        isIconOnly={true}
                         aria-label="Mở thư mục"
                         onPress={() => {
                             const target = joinLocalPath(item.mountPoint, item.path)

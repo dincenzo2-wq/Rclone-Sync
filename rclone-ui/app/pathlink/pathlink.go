@@ -32,8 +32,8 @@ type State struct {
 }
 
 var (
-	ErrUnsupported = errors.New("adding rclone to PATH isn't possible here")
-	ErrForeign     = errors.New("an rclone that isn't Rclone UI's is already there")
+	ErrUnsupported = errors.New("adding the command to PATH isn't possible here")
+	ErrForeign     = errors.New("a command that isn't Z-Cloud's is already there")
 )
 
 type refusal struct{ shown, kind error }

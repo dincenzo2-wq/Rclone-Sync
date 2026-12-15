@@ -22,9 +22,9 @@ func detectInstall() (InstallType, string, i18n.Text) {
 	bundle := exe[:i+len(".app")]
 	switch {
 	case strings.Contains(bundle, "/AppTranslocation/"):
-		return TypeApp, bundle, i18n.M("macOS runs this Rclone UI from a temporary copy: move it to Applications and open it from there to update it.")
+		return TypeApp, bundle, i18n.M("macOS runs this Z-Cloud from a temporary copy: move it to Applications and open it from there to update it.")
 	case readOnlyVolume(filepath.Dir(bundle)):
-		return TypeApp, bundle, i18n.M("Rclone UI runs from a read-only volume (its disk image?): copy it to Applications and open it from there to update it.")
+		return TypeApp, bundle, i18n.M("Z-Cloud runs from a read-only volume (its disk image?): copy it to Applications and open it from there to update it.")
 	}
 	return TypeApp, bundle, i18n.Text{}
 }

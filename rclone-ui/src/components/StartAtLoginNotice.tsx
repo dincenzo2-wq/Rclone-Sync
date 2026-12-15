@@ -10,9 +10,9 @@ import { IconTile } from './look/IconTile'
 import { SURFACE } from './look/Panel'
 
 const TEXT = {
-    Watchers: t`Watchers run while Rclone UI is running, even with windows closed. Start it when you log in, so that they run after you restart your computer.`,
-    Schedules: t`Schedules run while Rclone UI is running, even with no windows open. Start it when you log in, so that they run after you restart your computer.`,
-    Automounts: t`Automounts mount when Rclone UI starts. Start it when you log in, so that they mount after you restart your computer.`,
+    Watchers: t`Watchers run while Z-Cloud is running, even with windows closed. Start it when you log in, so that they run after you restart your computer.`,
+    Schedules: t`Schedules run while Z-Cloud is running, even with no windows open. Start it when you log in, so that they run after you restart your computer.`,
+    Automounts: t`Automounts mount when Z-Cloud starts. Start it when you log in, so that they mount after you restart your computer.`,
 }
 
 export default function StartAtLoginNotice({ what }: { what: keyof typeof TEXT }) {
@@ -22,7 +22,7 @@ export default function StartAtLoginNotice({ what }: { what: keyof typeof TEXT }
         mutationFn: () => autostart.set(true),
         onError: async (error) => {
             const reason = formatErrorMessage(error)
-            await message(t`Rclone UI couldn't change whether it starts at login. ${reason}`, {
+            await message(t`Z-Cloud couldn't change whether it starts at login. ${reason}`, {
                 title: t`Start at login`,
                 kind: 'error',
             })

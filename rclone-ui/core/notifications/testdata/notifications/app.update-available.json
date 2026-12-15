@@ -1,11 +1,11 @@
 {
   "discord": {
     "body": {
-      "username": "Rclone UI",
+      "username": "Z-Cloud",
       "embeds": [
         {
           "title": "Update available",
-          "description": "Rclone UI 3.1.0 is available (this is 3.0.2).",
+          "description": "Z-Cloud 3.1.0 is available (this is 3.0.2).",
           "color": 3447003,
           "timestamp": "2026-01-02T03:04:05.678Z"
         }
@@ -18,7 +18,7 @@
   },
   "email": {
     "subject": "Update available",
-    "text": "Rclone UI 3.1.0 is available (this is 3.0.2).\n\n— Rclone UI v1.2.3",
+    "text": "Z-Cloud 3.1.0 is available (this is 3.0.2).\n\n— Z-Cloud v1.2.3",
     "to": [
       "ops@example.com",
       "alice@example.com"
@@ -26,7 +26,7 @@
   },
   "slack": {
     "body": {
-      "text": "*Update available*\nRclone UI 3.1.0 is available (this is 3.0.2)."
+      "text": "*Update available*\nZ-Cloud 3.1.0 is available (this is 3.0.2)."
     },
     "headers": {
       "Content-Type": "application/json"
@@ -38,7 +38,7 @@
       "chat_id": "-1001234567890",
       "message_thread_id": "7",
       "parse_mode": "HTML",
-      "text": "<b>Update available</b>\nRclone UI 3.1.0 is available (this is 3.0.2)."
+      "text": "<b>Update available</b>\nZ-Cloud 3.1.0 is available (this is 3.0.2)."
     },
     "headers": {
       "Content-Type": "application/json"
@@ -53,7 +53,7 @@
       "label": "Update available",
       "severity": "info",
       "title": "Update available",
-      "body": "Rclone UI 3.1.0 is available (this is 3.0.2).",
+      "body": "Z-Cloud 3.1.0 is available (this is 3.0.2).",
       "timestamp": "2026-01-02T03:04:05.678Z",
       "data": {
         "version": "3.1.0",

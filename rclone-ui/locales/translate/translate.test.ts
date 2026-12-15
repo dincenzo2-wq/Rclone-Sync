@@ -75,9 +75,9 @@ describe('files', () => {
         const names = JSON.parse(
             new TextDecoder().decode(files['locales/languages.json'])
         ) as object
-        expect(Object.keys(names)).toEqual(['en', 'es', 'fr', 'zh-CN'])
+        expect(Object.keys(names)).toEqual(['en', 'es', 'fr', 'vi', 'zh-CN'])
         expect(new TextDecoder().decode(files['TRANSLATION.md'])).toContain(
-            '# Rclone UI in Français (fr)'
+            '# Z-Cloud in Français (fr)'
         )
         expect(files['locales/fr/rclone.json']).toBeUndefined()
         const core = parsePo(new TextDecoder().decode(files['locales/fr/core.po']))
@@ -85,12 +85,13 @@ describe('files', () => {
     })
 
     it('reads a single app.po', () => {
-        const opened = readFiles(catalog, [
-            { name: 'app.po', data: strToU8(file('locales/zh-CN/app.po')) },
-        ])
+        const text = file('locales/zh-CN/app.po')
+        const opened = readFiles(catalog, [{ name: 'app.po', data: strToU8(text) }])
         expect(opened.tag).toBe('zh-CN')
         const app = catalog.rows.filter((r) => r.kind === 'app')
-        expect(Object.keys(opened.values).length).toBe(app.length)
+        // A text that is not translated yet is left out, so every translated one has to be read.
+        const translated = parsePo(text).entries.filter((e) => e.strs.some((s) => s !== '')).length
+        expect(Object.keys(opened.values).length).toBe(Math.min(app.length, translated))
     })
 })
 

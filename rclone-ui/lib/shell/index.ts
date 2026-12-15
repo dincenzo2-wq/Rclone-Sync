@@ -198,7 +198,7 @@ export function message(text: string, o: MessageOptions = {}): Promise<string> {
     return request<string>(
         (resolve) => ({
             type: 'message',
-            title: o.title ?? 'Rclone UI',
+            title: o.title ?? 'Z-Cloud',
             message: text,
             kind: o.kind ?? 'info',
             buttons: { ok, cancel, extra },
@@ -219,7 +219,7 @@ export function ask(text: string, o: AskOptions = {}): Promise<boolean> {
     return request<boolean>(
         (resolve) => ({
             type: 'message',
-            title: o.title ?? 'Rclone UI',
+            title: o.title ?? 'Z-Cloud',
             message: text,
             kind: o.kind ?? 'info',
             buttons: { ok, cancel: o.cancelLabel || t`Cancel` },

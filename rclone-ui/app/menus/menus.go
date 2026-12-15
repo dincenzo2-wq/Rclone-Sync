@@ -12,7 +12,7 @@ import (
 	"github.com/rclone/rclone-ui/core/i18n"
 )
 
-const appName = "Rclone UI"
+const appName = "Z-Cloud"
 
 func Set(app *application.App) {
 	if runtime.GOOS != "darwin" {

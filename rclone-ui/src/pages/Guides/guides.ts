@@ -39,7 +39,7 @@ export const GUIDES: Guide[] = [
             {
                 title: t`Open it and type`,
                 text: [
-                    t`The launcher is the fastest way around Rclone UI. It opens over whatever you are doing, and closes again when you pick something.`,
+                    t`The launcher is the fastest way around Z-Cloud. It opens over whatever you are doing, and closes again when you pick something.`,
                 ],
                 steps: [
                     {
@@ -120,11 +120,11 @@ export const GUIDES: Guide[] = [
                 title: t`Keep it working`,
                 text: [
                     t`Each card shows whether the remote is **Connected**, and its free and used space when the service reports them.`,
-                    t`When a sign-in expires, Rclone UI asks you to reconnect. You can also choose **Reconnect** in the card’s menu at any time.`,
+                    t`When a sign-in expires, Z-Cloud asks you to reconnect. You can also choose **Reconnect** in the card’s menu at any time.`,
                     t`To rename a remote, change its **Name** in its editor. Its favorites, templates and mount settings follow.`,
                 ],
                 tips: [
-                    t`Remotes are saved in rclone’s own config file, which the rclone command in your terminal uses too. **Config file**, at the top of the window, can encrypt it with a password.`,
+                    t`Remotes are saved in Z-Cloud's own config file, which the command in your terminal uses too. **Config file**, at the top of the window, can encrypt it with a password.`,
                 ],
             },
         ],
@@ -222,7 +222,7 @@ export const GUIDES: Guide[] = [
                     },
                 ],
                 tips: [
-                    t`The first bisync of two folders sets a baseline: Rclone UI asks before it does, and nothing is deleted then.`,
+                    t`The first bisync of two folders sets a baseline: Z-Cloud asks before it does, and nothing is deleted then.`,
                 ],
             },
         ],
@@ -437,7 +437,7 @@ export const GUIDES: Guide[] = [
                     t`In the Templates window, a template with paths has a **Run** button, and the clock button schedules it.`,
                 ],
                 tips: [
-                    t`The gallery has ready-made templates. You can also paste an rclone command under **Start from a command** when you add a template.`,
+                    t`The gallery has ready-made templates. You can also paste a command under **Start from a command** when you add a template.`,
                 ],
             },
         ],
@@ -484,7 +484,7 @@ export const GUIDES: Guide[] = [
             {
                 title: t`Keep it running`,
                 text: [
-                    t`Schedules run only while Rclone UI is running, even with its windows closed. A time missed while it was closed runs once, a minute after it starts again.`,
+                    t`Schedules run only while Z-Cloud is running, even with its windows closed. A time missed while it was closed runs once, a minute after it starts again.`,
                     t`If a run is still going when the next one is due, that time is skipped.`,
                 ],
                 tips: [
@@ -528,7 +528,7 @@ export const GUIDES: Guide[] = [
                     t`If many files were deleted on one side, the watcher stops to make sure that was intended. You can then delete them in the other folder too, or bring them back.`,
                 ],
                 tips: [
-                    t`Like schedules, watchers run only while Rclone UI is running or in the background. Turn on **Start at login** to keep them going.`,
+                    t`Like schedules, watchers run only while Z-Cloud is running or in the background. Turn on **Start at login** to keep them going.`,
                 ],
             },
         ],
@@ -538,7 +538,7 @@ export const GUIDES: Guide[] = [
         id: 'background',
         category: 'automate',
         title: t`Run in the background`,
-        summary: t`Keep schedules, watchers and automounts going: start Rclone UI when you log in.`,
+        summary: t`Keep schedules, watchers and automounts going: start Z-Cloud when you log in.`,
         icon: PowerIcon,
         open: { label: t`Open Settings`, route: '/settings' },
         keywords: {
@@ -555,20 +555,20 @@ export const GUIDES: Guide[] = [
                     },
                 ],
                 text: [
-                    t`Rclone UI keeps running when you close its windows. Its icon stays in the menu bar or the system tray, where you can open Rclone UI, follow running transfers, and open or stop mounts and serves.`,
+                    t`Z-Cloud keeps running when you close its windows. Its icon stays in the menu bar or the system tray, where you can open Z-Cloud, follow running transfers, and open or stop mounts and serves.`,
                 ],
             },
             {
                 title: t`Hide it from the Dock`,
                 os: ['macos'],
                 text: [
-                    t`**Hide from Dock**, in the Appearance group of Settings, keeps Rclone UI in the menu bar only.`,
+                    t`**Hide from Dock**, in the Appearance group of Settings, keeps Z-Cloud in the menu bar only.`,
                 ],
             },
             {
                 title: t`Quitting`,
                 text: [
-                    t`When you quit, Rclone UI stops its transfers, mounts and serves, and says which schedules and watchers stop with it. Automounts come back at the next start.`,
+                    t`When you quit, Z-Cloud stops its transfers, mounts and serves, and says which schedules and watchers stop with it. Automounts come back at the next start.`,
                 ],
             },
         ],
@@ -601,14 +601,14 @@ export const GUIDES: Guide[] = [
             {
                 title: t`What it does`,
                 text: [
-                    t`An AI agent, such as Claude Code or Cursor, can use Rclone UI over MCP: it browses your remotes, and starts the same copies, syncs and mounts that you start in the windows. It is off until you turn it on, and only apps on this computer can connect.`,
+                    t`An AI agent, such as Claude Code or Cursor, can use Z-Cloud over MCP: it browses your remotes, and starts the same copies, syncs and mounts that you start in the windows. It is off until you turn it on, and only apps on this computer can connect.`,
                 ],
             },
             {
                 title: t`Turn it on and connect`,
                 steps: [
                     {
-                        text: t`Open Settings, and turn on **Let AI agents use Rclone UI** in the Agents group.`,
+                        text: t`Open Settings, and turn on **Let AI agents use Z-Cloud** in the Agents group.`,
                         action: { label: t`Open Settings`, route: '/settings?section=agents' },
                     },
                     {
@@ -619,14 +619,14 @@ export const GUIDES: Guide[] = [
                     },
                 ],
                 tips: [
-                    t`An app that starts a command needs no token, and starts Rclone UI if it isn't running.`,
+                    t`An app that starts a command needs no token, and starts Z-Cloud if it isn't running.`,
                 ],
             },
             {
                 title: t`Ask it`,
                 text: [
                     t`Ask in your own words, for example: “Copy last month's photos from gdrive to my backup drive, and show me what would be deleted first.”`,
-                    t`Before anything that deletes or overwrites files, Rclone UI asks the agent to preview it and tell you what would change. Your agent's app can also ask you before each change.`,
+                    t`Before anything that deletes or overwrites files, Z-Cloud asks the agent to preview it and tell you what would change. Your agent's app can also ask you before each change.`,
                 ],
             },
             {
@@ -665,7 +665,7 @@ export const GUIDES: Guide[] = [
                         action: { label: t`Open Mount`, route: '/mount' },
                     },
                     {
-                        text: t`Set the **Mount point** to an empty folder. Rclone UI suggests one, and creates the folder if it doesn't exist.`,
+                        text: t`Set the **Mount point** to an empty folder. Z-Cloud suggests one, and creates the folder if it doesn't exist.`,
                         os: ['macos', 'linux'],
                     },
                     {
@@ -681,7 +681,7 @@ export const GUIDES: Guide[] = [
             {
                 title: t`What your computer needs`,
                 text: [
-                    t`Windows needs WinFsp. The Rclone UI installer adds it when you install as an administrator, and the Mount page offers to install it when it is missing.`,
+                    t`Windows needs WinFsp. The Z-Cloud installer adds it when you install as an administrator, and the Mount page offers to install it when it is missing.`,
                     // WinFsp's notice, which its license asks for, stays as it is in every language.
                     'WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos: `https://github.com/winfsp/winfsp`',
                 ],
@@ -690,7 +690,7 @@ export const GUIDES: Guide[] = [
             {
                 title: t`What your computer needs`,
                 text: [
-                    t`macOS needs nothing extra. Rclone UI mounts through the system’s own NFS client.`,
+                    t`macOS needs nothing extra. Z-Cloud mounts through the system’s own NFS client.`,
                 ],
                 os: ['macos'],
             },
@@ -703,7 +703,7 @@ export const GUIDES: Guide[] = [
                 title: t`Unmount`,
                 text: [
                     t`Running mounts are listed on the Mount page, in the menu bar or tray icon’s menu under **Mounts**, and at the top of the launcher. Each has **Open** and **Unmount**.`,
-                    t`A mount you start here stops when Rclone UI quits. To mount every time it starts, use an automount.`,
+                    t`A mount you start here stops when Z-Cloud quits. To mount every time it starts, use an automount.`,
                 ],
             },
         ],
@@ -713,7 +713,7 @@ export const GUIDES: Guide[] = [
         id: 'automounts',
         category: 'drives',
         title: t`Mount at startup`,
-        summary: t`Mount a remote each time Rclone UI starts, at the same place every time.`,
+        summary: t`Mount a remote each time Z-Cloud starts, at the same place every time.`,
         icon: PlayCircleIcon,
         open: { label: t`Open Automounts`, route: '/automounts' },
         keywords: {
@@ -732,7 +732,7 @@ export const GUIDES: Guide[] = [
                         text: t`Choose the **Remote**, and a **Folder** in it, or leave the folder empty for the whole remote.`,
                     },
                     {
-                        text: t`Choose the **Mount point**, then press **Add automount**. It mounts the next time Rclone UI starts.`,
+                        text: t`Choose the **Mount point**, then press **Add automount**. It mounts the next time Z-Cloud starts.`,
                     },
                     {
                         text: t`To mount it now, press **Mount now**, the play button on its row.`,
@@ -746,7 +746,7 @@ export const GUIDES: Guide[] = [
             {
                 title: t`When a remote can’t be reached`,
                 text: [
-                    t`If the network or the sign-in is down when Rclone UI starts, it tries for about a minute, then skips the mount and tells you. That way an empty folder never takes the place of your files.`,
+                    t`If the network or the sign-in is down when Z-Cloud starts, it tries for about a minute, then skips the mount and tells you. That way an empty folder never takes the place of your files.`,
                     t`**Mount now** mounts it once the remote is back.`,
                 ],
                 tips: [
@@ -830,7 +830,7 @@ export const GUIDES: Guide[] = [
                 ],
                 tips: [
                     t`Email goes out through your own mail server. Set it up first with the envelope button, **Mail server**, at the top right.`,
-                    t`Rclone UI shows failures on the desktop in any case. Notifications reach you anywhere else, such as on your phone.`,
+                    t`Z-Cloud shows failures on the desktop in any case. Notifications reach you anywhere else, such as on your phone.`,
                 ],
             },
         ],
@@ -840,7 +840,7 @@ export const GUIDES: Guide[] = [
         id: 'mobileRemoteControl',
         category: 'app',
         title: t`Use it from your phone`,
-        summary: t`Manage rclone on this computer with the Rclone UI app on your phone.`,
+        summary: t`Manage your storage on this computer with the Z-Cloud app on your phone.`,
         icon: MobileIcon,
         open: { label: t`Open Remote Control`, route: '/mobileRemoteControl' },
         keywords: {
@@ -852,7 +852,7 @@ export const GUIDES: Guide[] = [
                 title: t`Connect your phone`,
                 steps: [
                     {
-                        text: t`Install Rclone UI on your phone from the App Store or Google Play.`,
+                        text: t`Install Z-Cloud on your phone from the App Store or Google Play.`,
                     },
                     {
                         text: t`Open Remote Control here and press **Tap to enable**.`,
@@ -863,7 +863,7 @@ export const GUIDES: Guide[] = [
                     },
                 ],
                 tips: [
-                    t`What you start from the phone runs in the session’s own rclone. It doesn’t show in this app, and it ends when the session does.`,
+                    t`What you start from the phone runs in the session's own Z-Cloud engine. It doesn't show in this app, and it ends when the session does.`,
                 ],
             },
         ],

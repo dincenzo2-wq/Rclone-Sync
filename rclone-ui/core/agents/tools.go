@@ -11,7 +11,7 @@ import (
 	"github.com/rclone/rclone-ui/core/transfers"
 )
 
-const instructions = `Rclone UI manages files on cloud storage with rclone. Each storage the user has connected is a "remote".
+const instructions = `Z-Cloud manages files on cloud storage with rclone. Each storage the user has connected is a "remote".
 
 Paths: a remote path is "name:path/inside" ("gdrive:Photos/2024", or "gdrive:" for its root). A local path is absolute ("/Users/me/Documents", "C:\Users\me\Documents"). Call list_remotes first to learn the remotes' names.
 

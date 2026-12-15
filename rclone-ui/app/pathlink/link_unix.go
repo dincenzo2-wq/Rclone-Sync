@@ -77,12 +77,12 @@ func (l *Linker) Enable() (State, error) {
 }
 
 func foreign(link string) error {
-	shown := errs.Errorf("An rclone that isn't Rclone UI's is already at %s. Rclone UI leaves it as it is: remove it first to use Rclone UI's.", link)
+	shown := errs.Errorf("Another program that isn't Z-Cloud's is already at %s. Z-Cloud leaves it as it is: remove it first to use Z-Cloud's.", link)
 	if target, err := os.Readlink(link); err == nil {
 		if _, err := os.Stat(link); errors.Is(err, fs.ErrNotExist) {
 			// i18n: %[1]s is the path of the command, and %[2]s where its broken link points.
-			shown = errs.Errorf("An rclone that isn't Rclone UI's is already at %[1]s (a link to %[2]s, which no longer exists). "+
-				"Rclone UI leaves it as it is: remove it first to use Rclone UI's.", link, target)
+			shown = errs.Errorf("Another program that isn't Z-Cloud's is already at %[1]s (a link to %[2]s, which no longer exists). "+
+				"Z-Cloud leaves it as it is: remove it first to use Z-Cloud's.", link, target)
 		}
 	}
 	return refusal{shown, ErrForeign}
@@ -99,7 +99,7 @@ func (l *Linker) Disable() (State, error) {
 		if errors.Is(err, fs.ErrPermission) && l.asAdmin != nil {
 			q := shQuote(l.link)
 			// i18n: The text of macOS's administrator prompt, which asks for the password.
-			err = l.asAdmin("if [ -L "+q+" ]; then rm -f "+q+"; fi", i18n.T("Rclone UI wants to remove rclone from your PATH."))
+			err = l.asAdmin("if [ -L "+q+" ]; then rm -f "+q+"; fi", i18n.T("Z-Cloud wants to remove its command from your PATH."))
 		}
 		if err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return l.Status(), err
@@ -155,7 +155,7 @@ func (l *Linker) makeLink() error {
 	}
 	return l.asAdmin(fmt.Sprintf("mkdir -p %s && ln -sfn %s %s", shQuote(dir), shQuote(l.pointer), shQuote(l.link)),
 		// i18n: The text of macOS's administrator prompt, which asks for the password.
-		i18n.T("Rclone UI wants to add rclone to your PATH."))
+		i18n.T("Z-Cloud wants to add its command to your PATH."))
 }
 
 func (l *Linker) userRclone(dirs []string) (string, int) {

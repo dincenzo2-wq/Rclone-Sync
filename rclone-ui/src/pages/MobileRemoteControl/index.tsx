@@ -122,7 +122,7 @@ export default function MobileRemoteControl() {
         <SettingsWindow
             look={LOOK}
             title={t`Remote Control`}
-            description={t`Use rclone from your phone, through a private tunnel to this computer.`}
+            description={t`Use Z-Cloud from your phone, through a private tunnel to this computer.`}
             actions={
                 <>
                     <TunnelStatus phase={phase} />
@@ -176,7 +176,7 @@ export default function MobileRemoteControl() {
                         n={1}
                         state={on || starting ? 'done' : 'current'}
                         title={t`Get the app`}
-                        description={t`Rclone UI for iPhone and Android connects to this computer, so you can use rclone from your phone.`}
+                        description={t`Z-Cloud for iPhone and Android connects to this computer, so you can control it from your phone.`}
                     >
                         <div className="flex flex-wrap gap-2.5">
                             <StoreButton store="apple" onPress={() => openUrl(APP_STORE)} />
@@ -188,7 +188,7 @@ export default function MobileRemoteControl() {
                         n={2}
                         state={on ? 'done' : phase === 'failed' ? 'failed' : 'current'}
                         title={t`Turn on the tunnel`}
-                        description={t`Rclone UI opens a private Cloudflare tunnel to rclone on this computer, with a new user and password each time.`}
+                        description={t`Z-Cloud opens a private Cloudflare tunnel to the Z-Cloud engine on this computer, with a new user and password each time.`}
                     >
                         <TunnelDetail
                             phase={phase}
@@ -205,7 +205,7 @@ export default function MobileRemoteControl() {
                         last={true}
                         state={on ? 'current' : 'upcoming'}
                         title={t`Scan the QR code`}
-                        description={t`Scan it with Rclone UI on your phone to connect.`}
+                        description={t`Scan it with Z-Cloud on your phone to connect.`}
                     >
                         {phase === 'loading' ? (
                             <Skeleton className="w-full h-24 rounded-2xl" />
@@ -230,8 +230,8 @@ export default function MobileRemoteControl() {
                                         <p className="px-1 text-xs leading-relaxed text-default-500 text-pretty">
                                             <Trans>
                                                 What the phone starts (transfers, mounts, serves)
-                                                runs in the tunnel's own Rclone. It isn't listed
-                                                here, and it ends when the tunnel does.
+                                                runs in the tunnel's own Z-Cloud engine. It isn't
+                                                listed here, and it ends when the tunnel does.
                                             </Trans>
                                         </p>
                                     </motion.div>
@@ -416,7 +416,7 @@ function TunnelDetail({
                 <ToneProgress tone="indigo" label={t`Starting the tunnel`} />
                 <p className="text-xs text-default-500">
                     {phase === 'restarting'
-                        ? t`The tunnel stopped, and Rclone UI is starting it again…`
+                        ? t`The tunnel stopped, and Z-Cloud is starting it again…`
                         : t`Starting the tunnel. This takes a few seconds…`}
                 </p>
                 {restartError && (
@@ -590,7 +590,7 @@ function Terminal({
                         <Trans>Run it in a terminal instead</Trans>
                     </span>
                     <span className="text-xs text-default-500">
-                        <Trans>The same tunnel, without Rclone UI.</Trans>
+                        <Trans>The same tunnel, without Z-Cloud.</Trans>
                     </span>
                 </span>
                 <AngleDownSmallIcon
@@ -629,15 +629,15 @@ function Terminal({
                             <p className="text-xs leading-relaxed text-default-500 text-pretty">
                                 <Trans>
                                     It prints the QR code in the terminal and runs until you press
-                                    Ctrl-C. It serves rclone's default config; add --config to pick
+                                    Ctrl-C. It serves Z-Cloud's default config; add --config to pick
                                     another.
                                 </Trans>
                                 {pathHint && (
                                     <>
                                         {' '}
                                         <Trans>
-                                            Turn on “Add rclone to PATH” in Settings to run it as{' '}
-                                            <code>rclone tunnel</code>.
+                                            Turn on “Add the command to PATH” in Settings to run it
+                                            as <code>rclone tunnel</code>.
                                         </Trans>
                                     </>
                                 )}

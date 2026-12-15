@@ -92,7 +92,7 @@ func swapBundle(fresh, bundle string) error {
 
 func swapBundleAsAdmin(fresh, bundle string) error {
 	// i18n: The text of macOS's administrator prompt, which asks for the password.
-	return runAsAdmin(adminSwapScript(fresh, bundle), i18n.T("Rclone UI wants to install an update."))
+	return runAsAdmin(adminSwapScript(fresh, bundle), i18n.T("Z-Cloud wants to install an update."))
 }
 
 func adminSwapScript(fresh, bundle string) string {

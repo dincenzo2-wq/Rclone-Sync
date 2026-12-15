@@ -61,7 +61,7 @@ func infoPlist(exe, version string) string {
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>Rclone UI</string>
+	<string>Z-Cloud</string>
 	<key>CFBundleURLTypes</key>
 	<array><dict><key>CFBundleExecutable</key><string>not this one</string></dict></array>
 	<key>CSResourcesFileMapped</key>
@@ -76,13 +76,13 @@ func infoPlist(exe, version string) string {
 
 func bundleEntries(exe, version string) []tarEntry {
 	return []tarEntry{
-		{name: "Rclone UI.app/", dir: true},
-		{name: "Rclone UI.app/Contents/", dir: true},
-		{name: "Rclone UI.app/Contents/Info.plist", body: infoPlist(exe, version)},
-		{name: "Rclone UI.app/Contents/MacOS/", dir: true},
-		{name: "Rclone UI.app/Contents/MacOS/" + exe, body: "#!/bin/sh\necho " + version + "\n", mode: 0o755},
-		{name: "Rclone UI.app/Contents/Resources/icon.icns", body: "icon"},
-		{name: "Rclone UI.app/Contents/Resources/current", link: "icon.icns"},
+		{name: "Z-Cloud.app/", dir: true},
+		{name: "Z-Cloud.app/Contents/", dir: true},
+		{name: "Z-Cloud.app/Contents/Info.plist", body: infoPlist(exe, version)},
+		{name: "Z-Cloud.app/Contents/MacOS/", dir: true},
+		{name: "Z-Cloud.app/Contents/MacOS/" + exe, body: "#!/bin/sh\necho " + version + "\n", mode: 0o755},
+		{name: "Z-Cloud.app/Contents/Resources/icon.icns", body: "icon"},
+		{name: "Z-Cloud.app/Contents/Resources/current", link: "icon.icns"},
 	}
 }
 
@@ -93,7 +93,7 @@ func TestUntarBundle(t *testing.T) {
 	dir := t.TempDir()
 	archive := filepath.Join(dir, "a.tar.gz")
 	writeTarGz(t, archive, bundleEntries("rcui", "4.0.2"))
-	dst := filepath.Join(dir, "out", "Rclone UI.app")
+	dst := filepath.Join(dir, "out", "Z-Cloud.app")
 	if err := untarBundle(archive, dst); err != nil {
 		t.Fatal(err)
 	}
@@ -118,16 +118,16 @@ func TestUntarBundleRefusesEscapes(t *testing.T) {
 		name  string
 		entry tarEntry
 	}{
-		{"dot-dot path", tarEntry{name: "Rclone UI.app/../../evil", body: "x"}},
+		{"dot-dot path", tarEntry{name: "Z-Cloud.app/../../evil", body: "x"}},
 		{"absolute path", tarEntry{name: "/etc/evil", body: "x"}},
-		{"absolute link", tarEntry{name: "Rclone UI.app/Contents/l", link: "/etc/passwd"}},
-		{"link out", tarEntry{name: "Rclone UI.app/Contents/l", link: "../../../../etc"}},
+		{"absolute link", tarEntry{name: "Z-Cloud.app/Contents/l", link: "/etc/passwd"}},
+		{"link out", tarEntry{name: "Z-Cloud.app/Contents/l", link: "../../../../etc"}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			dir := t.TempDir()
 			archive := filepath.Join(dir, "a.tar.gz")
 			writeTarGz(t, archive, append(bundleEntries("rcui", "4.0.2"), c.entry))
-			err := untarBundle(archive, filepath.Join(dir, "out", "Rclone UI.app"))
+			err := untarBundle(archive, filepath.Join(dir, "out", "Z-Cloud.app"))
 			if err == nil || !strings.Contains(err.Error(), "the update archive") {
 				t.Errorf("untarBundle = %v", err)
 			}
@@ -139,13 +139,13 @@ func TestUntarBundleRefusesLinkChains(t *testing.T) {
 	dir := t.TempDir()
 	archive := filepath.Join(dir, "a.tar.gz")
 	writeTarGz(t, archive, append(bundleEntries("rcui", "4.0.2"),
-		tarEntry{name: "Rclone UI.app/d/", dir: true},
-		tarEntry{name: "Rclone UI.app/d/up", link: ".."},
-		tarEntry{name: "Rclone UI.app/d/up/up2", link: ".."},
-		tarEntry{name: "Rclone UI.app/d/up/up2/evil", body: "x"},
+		tarEntry{name: "Z-Cloud.app/d/", dir: true},
+		tarEntry{name: "Z-Cloud.app/d/up", link: ".."},
+		tarEntry{name: "Z-Cloud.app/d/up/up2", link: ".."},
+		tarEntry{name: "Z-Cloud.app/d/up/up2/evil", body: "x"},
 	))
 	out := filepath.Join(dir, "out")
-	if err := untarBundle(archive, filepath.Join(out, "Rclone UI.app")); err == nil {
+	if err := untarBundle(archive, filepath.Join(out, "Z-Cloud.app")); err == nil {
 		t.Error("untarBundle unpacked through a chain of links")
 	}
 	if _, err := os.Stat(filepath.Join(out, "evil")); err == nil {
@@ -158,7 +158,7 @@ func TestBundleExecutableMissing(t *testing.T) {
 	archive := filepath.Join(dir, "a.tar.gz")
 	entries := bundleEntries("rcui", "4.0.2")
 	writeTarGz(t, archive, entries[:3])
-	dst := filepath.Join(dir, "Rclone UI.app")
+	dst := filepath.Join(dir, "Z-Cloud.app")
 	if err := untarBundle(archive, dst); err != nil {
 		t.Fatal(err)
 	}

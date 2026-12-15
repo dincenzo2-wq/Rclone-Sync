@@ -146,7 +146,7 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
     const why = (
         <p className="flex items-start gap-2 px-6 py-3.5 text-xs leading-relaxed text-default-500">
             <InfoCircleIcon className="size-4 shrink-0" />
-            {availability.why || t`This copy of Rclone UI can't update itself.`}
+            {availability.why || t`This copy of Z-Cloud can't update itself.`}
         </p>
     )
     if (!availability.ok && !availability.manual) {
@@ -209,7 +209,9 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
                         </div>
                         <ToneProgress
                             tone="green"
-                            value={flowState.phase === 'installing' ? undefined : (pct ?? undefined)}
+                            value={
+                                flowState.phase === 'installing' ? undefined : (pct ?? undefined)
+                            }
                             label="Tiến độ cập nhật"
                         />
                     </div>

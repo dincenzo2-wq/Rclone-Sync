@@ -113,7 +113,7 @@ export default function AppearanceGroup() {
             {platform() === 'macos' && (
                 <SwitchRow
                     title={t`Hide from Dock`}
-                    description={t`Keep Rclone UI in the menu bar only. Turn this off to show its icon in the Dock and the app switcher.`}
+                    description={t`Keep Z-Cloud in the menu bar only. Turn this off to show its icon in the Dock and the app switcher.`}
                     isSelected={!settings?.general?.showInDock}
                     onValueChange={(value) => saveSettings({ showInDock: !value })}
                 />

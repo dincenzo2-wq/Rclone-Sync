@@ -189,15 +189,15 @@ func keptMessage(watchers, schedules int) string {
 	case watchers == 0 && schedules == 0:
 		return ""
 	case schedules == 0 && watchers == 1:
-		return i18n.T("While Rclone UI is closed, your watcher won't run. It starts again when you open it.")
+		return i18n.T("While Z-Cloud is closed, your watcher won't run. It starts again when you open it.")
 	case schedules == 0:
-		return i18n.N("While Rclone UI is closed, your %d watcher won't run. It starts again when you open it.",
-			"While Rclone UI is closed, your %d watchers won't run. They start again when you open it.", watchers, watchers)
+		return i18n.N("While Z-Cloud is closed, your %d watcher won't run. It starts again when you open it.",
+			"While Z-Cloud is closed, your %d watchers won't run. They start again when you open it.", watchers, watchers)
 	case watchers == 0 && schedules == 1:
-		return i18n.T("While Rclone UI is closed, your schedule won't run. It starts again when you open it.")
+		return i18n.T("While Z-Cloud is closed, your schedule won't run. It starts again when you open it.")
 	case watchers == 0:
-		return i18n.N("While Rclone UI is closed, your %d schedule won't run. It starts again when you open it.",
-			"While Rclone UI is closed, your %d schedules won't run. They start again when you open it.", schedules, schedules)
+		return i18n.N("While Z-Cloud is closed, your %d schedule won't run. It starts again when you open it.",
+			"While Z-Cloud is closed, your %d schedules won't run. They start again when you open it.", schedules, schedules)
 	}
 	w := i18n.MN("%d watcher", "%d watchers", watchers, watchers)
 	if watchers == 1 {
@@ -206,7 +206,7 @@ func keptMessage(watchers, schedules int) string {
 	}
 	s := i18n.MN("%d schedule", "%d schedules", schedules, schedules)
 	// i18n: The quit dialog's last line, when watchers and schedules won't run: "your watcher and 2 schedules", "your 2 watchers and 1 schedule".
-	return i18n.T("While Rclone UI is closed, your %s and %s won't run. They start again when you open it.", w, s)
+	return i18n.T("While Z-Cloud is closed, your %s and %s won't run. They start again when you open it.", w, s)
 }
 
 func (u *ui) exit() {

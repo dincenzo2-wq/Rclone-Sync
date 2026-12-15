@@ -746,7 +746,7 @@ func TestWindowsDrive(t *testing.T) {
 	}
 	f.s.reg.Drop(next)
 	if _, err := f.s.Start(f.ctx, operations.MountArgs{Source: src, Destination: "*"}); !errs.Is(err) ||
-		!strings.Contains(err.Error(), "is already mounted on a drive Rclone UI picked") {
+		!strings.Contains(err.Error(), "is already mounted on a drive Z-Cloud picked") {
 		t.Fatalf("a second `*` mount of one source: %v", err)
 	}
 	if err := f.s.Stop(f.ctx, m.ID); err != nil {

@@ -217,7 +217,7 @@ func (f *fixture) saveSMTP(in SMTPInput) SMTPView {
 func smtpInput(port int, enc SMTPEncryption) SMTPInput {
 	return SMTPInput{
 		Host: "127.0.0.1", Port: port, Encryption: enc, Username: "postmaster", Password: "hunter2",
-		FromAddress: "rclone-ui@example.com", FromName: "Rclone UI",
+		FromAddress: "rclone-ui@example.com", FromName: "Z-Cloud",
 	}
 }
 
@@ -229,7 +229,7 @@ func TestSMTPSettingsRules(t *testing.T) {
 
 	v := f.saveSMTP(smtpInput(587, SMTPEncryptionStartTLS))
 	want := SMTPView{Host: "127.0.0.1", Port: 587, Encryption: SMTPEncryptionStartTLS, Username: "postmaster",
-		HasPassword: true, FromAddress: "rclone-ui@example.com", FromName: "Rclone UI"}
+		HasPassword: true, FromAddress: "rclone-ui@example.com", FromName: "Z-Cloud"}
 	if v != want {
 		t.Fatalf("view = %+v, want %+v", v, want)
 	}
@@ -346,9 +346,9 @@ func TestSMTPTestUsesTheSavedServer(t *testing.T) {
 		"MAIL FROM:<rclone-ui@example.com>",
 		"RCPT TO:<ops@example.com>",
 		"Subject: Test notification",
-		`From: "Rclone UI" <rclone-ui@example.com>`,
-		"This is a test notification from Rclone UI.",
-		"Rclone UI v1.2.3",
+		`From: "Z-Cloud" <rclone-ui@example.com>`,
+		"This is a test notification from Z-Cloud.",
+		"Z-Cloud v1.2.3",
 	} {
 		if !strings.Contains(sessions[0], want) {
 			t.Errorf("session lacks %q:\n%s", want, sessions[0])

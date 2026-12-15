@@ -149,7 +149,7 @@ func (s *Service) start(ctx context.Context, a operations.ServeArgs, id string) 
 	if err := s.reg.Reserve(c, id, func(others []*child) error {
 		for _, o := range others {
 			if addr, ok := clash(c.Own.listens(), o.Own.listens()); ok {
-				return errs.Errorf("A serve of Rclone UI listens on %s already.", addr)
+				return errs.Errorf("A serve of Z-Cloud listens on %s already.", addr)
 			}
 		}
 		return nil

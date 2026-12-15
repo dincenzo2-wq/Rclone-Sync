@@ -39,7 +39,7 @@ func Register(exe string) error {
 	return nil
 }
 
-// registerContextMenu adds a cascading "Rclone UI" submenu in Windows Explorer
+// registerContextMenu adds a cascading "Z-Cloud" submenu in Windows Explorer
 // for files, folders, and folder backgrounds so users can pin WinFsp files for
 // permanent offline cache or free up cache space (online-only).
 func registerContextMenu(exe string) error {
@@ -56,7 +56,7 @@ func registerContextMenu(exe string) error {
 		if err != nil {
 			return err
 		}
-		_ = menu.SetStringValue("MUIVerb", "Rclone UI")
+		_ = menu.SetStringValue("MUIVerb", "Z-Cloud")
 		_ = menu.SetStringValue("Icon", fmt.Sprintf(`"%s",0`, exe))
 		_ = menu.SetStringValue("SubCommands", "")
 		_ = menu.Close()

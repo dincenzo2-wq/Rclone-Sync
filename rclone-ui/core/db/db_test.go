@@ -181,7 +181,7 @@ func TestChangedSchemaIsRefusedAndTheFileUnchanged(t *testing.T) {
 			if !errors.Is(err, ErrSchemaChanged) {
 				t.Fatalf("Open = %v, want ErrSchemaChanged", err)
 			}
-			want := path + " was made with a different schema. Rclone UI 4 isn't released, so its database isn't migrated. Quit, delete the data folder " + dir + ", and start again."
+			want := path + " was made with a different schema. Z-Cloud 4 isn't released, so its database isn't migrated. Quit, delete the data folder " + dir + ", and start again."
 			if err.Error() != want {
 				t.Fatalf("message:\n%s\nwant:\n%s", err, want)
 			}

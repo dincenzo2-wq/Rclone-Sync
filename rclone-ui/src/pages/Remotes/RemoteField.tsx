@@ -266,9 +266,7 @@ export default function RemoteField({
                 )
             }}
         >
-            <Trans comment="Button: opens rclone's guide to making your own client ID.">
-                Guide
-            </Trans>
+            <Trans comment="Button: opens the guide to making your own client ID.">Guide</Trans>
         </Button>
     ) : option.password ? (
         <button

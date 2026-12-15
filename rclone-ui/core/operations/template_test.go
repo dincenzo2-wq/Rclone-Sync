@@ -152,8 +152,8 @@ func TestTemplateFlags(t *testing.T) {
 			t.Errorf("%s on %s: %q %v, want %q", c.options, c.goos, got, err, c.want)
 		}
 	}
-	got, err := TemplateFlags(flat(`{"metadata_mapper": ["metadata-map", "--map", "a=b"]}`), "/opt/Rclone UI/rcui", "linux")
-	if want := `--metadata-mapper='"/opt/Rclone UI/rcui" metadata-map --map a=b'`; err != nil || got != want {
+	got, err := TemplateFlags(flat(`{"metadata_mapper": ["metadata-map", "--map", "a=b"]}`), "/opt/Z-Cloud/rcui", "linux")
+	if want := `--metadata-mapper='"/opt/Z-Cloud/rcui" metadata-map --map a=b'`; err != nil || got != want {
 		t.Errorf("the mapper: %q %v, want %q", got, err, want)
 	}
 }

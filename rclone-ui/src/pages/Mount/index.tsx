@@ -63,9 +63,7 @@ export default function Mount() {
             : suggestedMountPoint(remote, home, windows)
         : undefined
     const mountPoint =
-        cloudFiles && windows
-            ? dest || suggestion
-            : mountPointOf(dest, suggestion, windows)
+        cloudFiles && windows ? dest || suggestion : mountPointOf(dest, suggestion, windows)
 
     const optionState = useOptionGroups({
         operation: 'mount',
@@ -296,7 +294,9 @@ export default function Mount() {
                                 Chế độ Windows Cloud Files (Giống Dropbox — OpenCfDrive)
                             </span>
                             <span className="text-xs text-default-500">
-                                Không cần WinFsp. Thư mục &amp; file đã tải offline vẫn còn nguyên trên ổ đĩa khi app tắt hoặc văng; chuột phải trong Explorer để giữ offline hoặc giải phóng dung lượng.
+                                Không cần WinFsp. Thư mục &amp; file đã tải offline vẫn còn nguyên
+                                trên ổ đĩa khi app tắt hoặc văng; chuột phải trong Explorer để giữ
+                                offline hoặc giải phóng dung lượng.
                             </span>
                         </div>
                         <Switch

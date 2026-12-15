@@ -42,9 +42,9 @@ func (u *ui) webView2Failed(cause error) {
 		u.log.Error("the WebView2 runtime isn't installed")
 		if interaction.ShowPlain(interaction.Dialog{
 			Kind:  interaction.Error,
-			Title: i18n.T("Rclone UI Needs WebView2"),
-			Message: i18n.T("Rclone UI draws its windows with Microsoft Edge WebView2, which isn't installed on this computer.\n\n" +
-				"Download and install WebView2, then open Rclone UI again."),
+			Title: i18n.T("Z-Cloud Needs WebView2"),
+			Message: i18n.T("Z-Cloud draws its windows with Microsoft Edge WebView2, which isn't installed on this computer.\n\n" +
+				"Download and install WebView2, then open Z-Cloud again."),
 			// i18n: A button in a plain Windows message box, which keeps its width: keep it short.
 			OK:     i18n.T("Download"),
 			Cancel: i18n.T("Quit"),
@@ -57,9 +57,9 @@ func (u *ui) webView2Failed(cause error) {
 	}
 	interaction.ShowPlain(interaction.Dialog{
 		Kind:  interaction.Error,
-		Title: i18n.T("Rclone UI Can't Show Its Windows"),
+		Title: i18n.T("Z-Cloud Can't Show Its Windows"),
 		// i18n: %[1]s is the error from WebView2, and %[2]s the path of the app's log file.
-		Message: i18n.T("Microsoft Edge WebView2, which Rclone UI draws its windows with, failed to start, so Rclone UI will quit.\n\n"+
+		Message: i18n.T("Microsoft Edge WebView2, which Z-Cloud draws its windows with, failed to start, so Z-Cloud will quit.\n\n"+
 			"%[1]s\n\nThe log has the details: %[2]s", cause, u.logs.Path()),
 	})
 }

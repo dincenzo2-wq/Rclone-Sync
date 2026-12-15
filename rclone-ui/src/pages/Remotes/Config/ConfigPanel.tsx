@@ -40,8 +40,8 @@ export default function ConfigPanel() {
                 filters: [
                     {
                         DisplayName: t({
-                            message: 'Rclone config',
-                            comment: 'A kind of file in the save dialog: an rclone config file.',
+                            message: 'Z-Cloud config',
+                            comment: 'A kind of file in the save dialog: a Z-Cloud config file.',
                         }),
                         Pattern: '*.conf',
                     },
@@ -100,7 +100,7 @@ export default function ConfigPanel() {
                 case 'save-password-command': {
                     const command = await prompt({
                         title: t`Password command`,
-                        message: t`Enter a command that prints the config's password (rclone's --password-command).`,
+                        message: t`Enter a command that prints the config's password (--password-command).`,
                         default: config.passwordCommand,
                     })
                     if (command === null) return

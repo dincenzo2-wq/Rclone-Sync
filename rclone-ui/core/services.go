@@ -395,7 +395,7 @@ func busyDetail(tr transfers.Transfer) string {
 	case transfers.Resumable(tr):
 		return i18n.T("Starts again after an update.")
 	case tr.Origin.Kind == transfers.OriginSchedule && tr.RetryOf == "":
-		return i18n.T("Runs again when Rclone UI starts.")
+		return i18n.T("Runs again when Z-Cloud starts.")
 	}
 	return ""
 }

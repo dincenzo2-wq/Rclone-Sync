@@ -1,9 +1,13 @@
 import { Button, cn } from '@heroui/react'
+import { AngleDownSmall as AngleDownSmallIcon, Page as PageIcon } from '@zappicon/react'
 import {
-    AngleDownSmall as AngleDownSmallIcon,
-    Page as PageIcon,
-} from '@zappicon/react'
-import { type ChangeEvent, type Dispatch, type SetStateAction, useMemo, useRef, useState } from 'react'
+    type ChangeEvent,
+    type Dispatch,
+    type SetStateAction,
+    useMemo,
+    useRef,
+    useState,
+} from 'react'
 import { type Option, useBackends, useProviderOptions } from '../../../lib/catalog'
 import { reportError } from '../../../lib/errors'
 import { formatNumber } from '../../../lib/format'

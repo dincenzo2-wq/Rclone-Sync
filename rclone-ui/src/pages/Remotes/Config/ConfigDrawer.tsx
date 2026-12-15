@@ -173,7 +173,7 @@ function EditForm({
                         ) : (
                             <p className="px-4 py-6 text-center rounded-2xl text-small text-default-500 bg-default-100/60">
                                 {config.status === ConfigStatus.StatusMissing
-                                    ? t`The file isn't there yet. Rclone makes it when a remote is added.`
+                                    ? t`The file isn't there yet. Z-Cloud makes it when a remote is added.`
                                     : t`Unlock the config to edit its text.`}
                             </p>
                         )}
@@ -203,7 +203,7 @@ function Header() {
         <SheetHeader
             tile={<IconTile icon={FileTextIcon} tone={WINDOWS.remotes.tone} size="xl" />}
             title={t`Config file`}
-            description={t`Rclone's own config file, which the rclone command in your terminal uses too.`}
+            description={t`Z-Cloud's own config file, which the command in your terminal uses too.`}
         />
     )
 }

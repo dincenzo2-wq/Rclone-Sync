@@ -76,7 +76,7 @@ func (e entry) write() error {
 	contents := strings.Join([]string{
 		"[Desktop Entry]",
 		"Type=Application",
-		"Name=Rclone UI",
+		"Name=Z-Cloud",
 		e.execLine(),
 		"X-GNOME-Autostart-enabled=true",
 		"Hidden=false",

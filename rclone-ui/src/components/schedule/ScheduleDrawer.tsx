@@ -162,8 +162,7 @@ export default function ScheduleDrawer({
                             </h2>
                             <p className="font-normal leading-snug text-small text-default-500">
                                 <Trans>
-                                    It runs at set times while Rclone UI is open or in the
-                                    background.
+                                    It runs at set times while Z-Cloud is open or in the background.
                                 </Trans>
                             </p>
                         </div>

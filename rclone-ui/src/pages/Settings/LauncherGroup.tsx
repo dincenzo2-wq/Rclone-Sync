@@ -61,7 +61,7 @@ export default function LauncherGroup() {
             console.error('[Launcher] Failed to update shortcut', error)
             setFeedback(t`The shortcut didn't change.`)
             const reason = formatErrorMessage(error, String(error))
-            await message(t`Rclone UI couldn't change the launcher's shortcut. ${reason}`, {
+            await message(t`Z-Cloud couldn't change the launcher's shortcut. ${reason}`, {
                 title: t`Launcher`,
                 kind: 'error',
             })

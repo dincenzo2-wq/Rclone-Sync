@@ -26,10 +26,10 @@ const (
 	exitUsage = 2
 )
 
-// Install adds `update` to rclone's root command. It updates Rclone UI, which includes its rclone.
+// Install adds `update` to rclone's root command. It updates Z-Cloud, which includes its rclone.
 // If the build includes rclone's own `selfupdate` (a build without -tags noselfupdate), it is
 // replaced by a note that points to `update`, because it would put official rclone in place of
-// rcui. `version --check` reads Rclone UI's feed.
+// rcui. `version --check` reads Z-Cloud's feed.
 func Install(root *cobra.Command) {
 	c := &cli{
 		out:        os.Stdout,
@@ -85,7 +85,7 @@ func (c *cli) updateCommand() *cobra.Command {
 	var f updateFlags
 	cmd := &cobra.Command{
 		Use:   "update",
-		Short: "Update Rclone UI, and the rclone it brings.",
+		Short: "Update Z-Cloud, and the engine it brings.",
 		Long:  strings.TrimSpace(updateHelp),
 		Args:  cobra.NoArgs,
 		Run: func(cmd *cobra.Command, _ []string) {
@@ -99,18 +99,18 @@ func (c *cli) updateCommand() *cobra.Command {
 	fl.StringVar(&f.output, "output", "", "Save the downloaded release at a given path (default: install it)")
 	fl.BoolVar(&f.stable, "stable", false, "Install the stable release (this is the default)")
 	fl.BoolVar(&f.beta, "beta", false, "Install the beta release")
-	fl.StringVar(&f.version, "version", "", "Install the given Rclone UI version (default: latest)")
+	fl.StringVar(&f.version, "version", "", "Install the given Z-Cloud version (default: latest)")
 	fl.StringVar(&f.pkg, "package", "", "Package format: zip|deb|rpm (default: zip, this install's own)")
 	return cmd
 }
 
-const selfUpdateNote = "rclone is part of Rclone UI here, so it is updated with the whole app: run `rcui update`, or `rclone update` through the rclone link on your PATH."
+const selfUpdateNote = "The engine is part of Z-Cloud here, so it is updated with the whole app: run `rcui update`, or the update command through the link on your PATH."
 
 func (c *cli) selfUpdateCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:                "selfupdate",
 		Aliases:            []string{"self-update"},
-		Short:              "rclone comes with Rclone UI: see update.",
+		Short:              "The engine comes with Z-Cloud: see update.",
 		Long:               selfUpdateNote,
 		DisableFlagParsing: true,
 		Run: func(*cobra.Command, []string) {
@@ -173,7 +173,7 @@ func (c *cli) update(ctx context.Context, f updateFlags) int {
 		if where == "" {
 			where = e.InstallLocation()
 		}
-		fmt.Fprintf(c.out, "Without --check this would install Rclone UI %s at %s\n", rel.Describe(), where)
+		fmt.Fprintf(c.out, "Without --check this would install Z-Cloud %s at %s\n", rel.Describe(), where)
 		return 0
 	}
 	if f.output != "" {
@@ -186,11 +186,11 @@ func (c *cli) update(ctx context.Context, f updateFlags) int {
 			art.Remove()
 			return c.fail(err)
 		}
-		fmt.Fprintf(c.out, "Downloaded Rclone UI %s at %s\n", rel.Describe(), dst)
+		fmt.Fprintf(c.out, "Downloaded Z-Cloud %s at %s\n", rel.Describe(), dst)
 		return 0
 	}
 	if rel.Same() {
-		fmt.Fprintf(c.out, "Rclone UI %s is up to date.\n", Describe(e.CurrentVersion(), version.Rclone()))
+		fmt.Fprintf(c.out, "Z-Cloud %s is up to date.\n", Describe(e.CurrentVersion(), version.Rclone()))
 		return 0
 	}
 	if portable {
@@ -200,7 +200,7 @@ func (c *cli) update(ctx context.Context, f updateFlags) int {
 
 	if c.appRunning() {
 		if err := c.handOff(ctx, rel.Version, ch); err == nil {
-			fmt.Fprintf(c.out, "Rclone UI is running; it will ask you to confirm the update to %s, then restart.\n", rel.Describe())
+			fmt.Fprintf(c.out, "Z-Cloud is running; it will ask you to confirm the update to %s, then restart.\n", rel.Describe())
 			return 0
 		}
 	}
@@ -221,7 +221,7 @@ func (c *cli) update(ctx context.Context, f updateFlags) int {
 	if !rel.Newer() {
 		note = " (an older release)"
 	}
-	fmt.Fprintf(c.out, "Updating Rclone UI %s → %s%s\n", e.CurrentVersion(), rel.Describe(), note)
+	fmt.Fprintf(c.out, "Updating Z-Cloud %s → %s%s\n", e.CurrentVersion(), rel.Describe(), note)
 	art, err := c.download(ctx, e, rel)
 	if err != nil {
 		return c.fail(err)
@@ -231,11 +231,11 @@ func (c *cli) update(ctx context.Context, f updateFlags) int {
 		return c.fail(err)
 	}
 	if art.Kind == KindNSIS {
-		fmt.Fprintf(c.out, "The Rclone UI %s installer is running; it finishes once this command exits.\n", rel.Version)
+		fmt.Fprintf(c.out, "The Z-Cloud %s installer is running; it finishes once this command exits.\n", rel.Version)
 		return 0
 	}
 	art.Remove()
-	fmt.Fprintf(c.out, "Updated Rclone UI from %s to %s.\n", e.CurrentVersion(), rel.Describe())
+	fmt.Fprintf(c.out, "Updated Z-Cloud from %s to %s.\n", e.CurrentVersion(), rel.Describe())
 	return 0
 }
 
@@ -267,7 +267,7 @@ func megabytes(n int64) string { return fmt.Sprintf("%.1f MB", float64(n)/1e6) }
 
 func (c *cli) downloadPage(w io.Writer, rel *Release) {
 	fmt.Fprintln(w, PortableNote)
-	fmt.Fprintf(w, "Rclone UI %s is on its release page: %s\n", rel.Describe(), ReleasePage(rel.Version))
+	fmt.Fprintf(w, "Z-Cloud %s is on its release page: %s\n", rel.Describe(), ReleasePage(rel.Version))
 }
 
 func (c *cli) printVersions(ctx context.Context) {
@@ -277,7 +277,7 @@ func (c *cli) printVersions(ctx context.Context) {
 	if e.InstallType() == TypePortable {
 		mark = " (portable)"
 	}
-	fmt.Fprintf(c.out, "%-8sRclone UI %s%s\n", "yours:", Describe(current, version.Rclone()), mark)
+	fmt.Fprintf(c.out, "%-8sZ-Cloud %s%s\n", "yours:", Describe(current, version.Rclone()), mark)
 	for _, ch := range []Channel{Stable, Beta} {
 		c.printLatest(ctx, e, ch, current)
 	}
@@ -299,14 +299,14 @@ func (c *cli) printLatest(ctx context.Context, e *Engine, ch Channel, current st
 		return
 	}
 	if err != nil {
-		fmt.Fprintf(c.errOut, "Failed to get the Rclone UI %s version: %v\n", label, feedTimedOut(ctx, err))
+		fmt.Fprintf(c.errOut, "Failed to get the Z-Cloud %s version: %v\n", label, feedTimedOut(ctx, err))
 		return
 	}
 	released := ""
 	if t, err := time.Parse(time.RFC3339, f.Release.Date); err == nil {
 		released = "(released " + t.Format("2006-01-02") + ")"
 	}
-	fmt.Fprintf(c.out, "%-8s%-40s %20s\n", label+":", "Rclone UI "+Describe(f.Release.Version, f.Rclone), released)
+	fmt.Fprintf(c.out, "%-8s%-40s %20s\n", label+":", "Z-Cloud "+Describe(f.Release.Version, f.Rclone), released)
 	switch {
 	case compareVersions(f.Release.Version, current) <= 0:
 	case e.InstallType() == TypePortable:
@@ -339,7 +339,7 @@ func (c *cli) wrapVersionCheck(root *cobra.Command) {
 			return nil
 		}
 		if f := cmd.Flags().Lookup("check"); f != nil {
-			f.Usage = "Check for a newer Rclone UI (it brings its rclone)"
+			f.Usage = "Check for a newer Z-Cloud (it brings its engine)"
 		}
 		if cmd.Annotations == nil {
 			cmd.Annotations = map[string]string{}

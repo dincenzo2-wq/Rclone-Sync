@@ -155,7 +155,7 @@ func TestUserRcloneOnPath(t *testing.T) {
 		t.Errorf("a user's rclone first: %+v", st)
 	}
 	f.pathDir = []string{filepath.Dir(f.l.link), other}
-	if st := f.l.Status(); !strings.Contains(st.Warning, "now runs Rclone UI's rclone") {
+	if st := f.l.Status(); !strings.Contains(st.Warning, "now runs Z-Cloud's rclone") {
 		t.Errorf("a user's rclone after: %+v", st)
 	}
 }
@@ -256,7 +256,7 @@ func TestCommand(t *testing.T) {
 		t.Errorf("a user's rclone first: %q", got)
 	}
 
-	if got := shCommand("/Applications/Rclone UI.app/Contents/MacOS/rcui", nil); got != `'/Applications/Rclone UI.app/Contents/MacOS/rcui'` {
+	if got := shCommand("/Applications/Z-Cloud.app/Contents/MacOS/rcui", nil); got != `'/Applications/Z-Cloud.app/Contents/MacOS/rcui'` {
 		t.Errorf("a path with a space: %q", got)
 	}
 }
@@ -274,7 +274,7 @@ func TestRefusalsReachThePageTranslated(t *testing.T) {
 		want string
 	}{
 		{foreign(link), ErrForeign, "[Áñ rçlóñé thát ísñ't Rçlóñé ÚÍ's ís álréádý át " + link},
-		{unsupported(i18n.M("Rclone UI doesn't add rclone to PATH on this system.")), ErrUnsupported, "[Rçlóñé ÚÍ dóésñ't ádd rçlóñé tó PÁTH óñ thís sýstém.]"},
+		{unsupported(i18n.M("Z-Cloud doesn't add rclone to PATH on this system.")), ErrUnsupported, "[Rçlóñé ÚÍ dóésñ't ádd rçlóñé tó PÁTH óñ thís sýstém.]"},
 	} {
 		if !errors.Is(c.err, c.kind) {
 			t.Errorf("%v is not %v", c.err, c.kind)

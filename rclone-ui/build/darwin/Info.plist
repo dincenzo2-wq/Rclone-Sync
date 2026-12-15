@@ -5,9 +5,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleName</key>
-	<string>Rclone UI</string>
+	<string>Z-Cloud</string>
 	<key>CFBundleDisplayName</key>
-	<string>Rclone UI</string>
+	<string>Z-Cloud</string>
 	<key>CFBundleExecutable</key>
 	<string>rcui</string>
 	<key>CFBundleIdentifier</key>
@@ -29,7 +29,7 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>© Rclone</string>
+	<string>© Z-Cloud</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<!-- The pages reach this machine's core on 127.0.0.1, and a remote host's core at the address

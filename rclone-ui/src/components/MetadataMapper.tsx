@@ -474,7 +474,7 @@ export default function MetadataMapper({
                     {commandLine !== '' && (
                         <div className="flex flex-col gap-1">
                             <p className="text-tiny text-foreground-500">
-                                <Trans>Rclone runs this once per file and folder:</Trans>
+                                <Trans>Z-Cloud runs this once per file and folder:</Trans>
                             </p>
                             <pre className="p-2 overflow-x-auto whitespace-pre-wrap break-all text-tiny rounded-small bg-content2 text-foreground-600">
                                 {quoteArgv([SHOWN_PROGRAM, ...commandLine])}

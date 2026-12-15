@@ -182,8 +182,8 @@ export function CommandModal({
                                 copyLabel={several ? t`Copy the commands` : t`Copy the command`}
                                 note={
                                     several
-                                        ? t`They use the rclone on your PATH. Settings for the whole app, such as the bandwidth limit, are left out.`
-                                        : t`It uses the rclone on your PATH. Settings for the whole app, such as the bandwidth limit, are left out.`
+                                        ? t`They use the Z-Cloud command on your PATH. Settings for the whole app, such as the bandwidth limit, are left out.`
+                                        : t`It uses the Z-Cloud command on your PATH. Settings for the whole app, such as the bandwidth limit, are left out.`
                                 }
                             >
                                 <div className={`flex flex-col p-1 text-[13px] ${CODE}`}>

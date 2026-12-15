@@ -424,7 +424,7 @@ export const WHENS: Choice<When>[] = [
     {
         key: 'schedule',
         title: t`On a schedule`,
-        description: t`It runs at set times while Rclone UI is open or in the background.`,
+        description: t`It runs at set times while Z-Cloud is open or in the background.`,
         icon: WINDOWS.schedules.icon,
         tone: WINDOWS.schedules.tone,
     },
@@ -759,7 +759,7 @@ const METADATA_INFO = {
 const WHEN_INFO = {
     once: [
         t`"Just once" means it runs when you start it, and that is all.`,
-        t`A schedule runs it at the times you pick, for as long as Rclone UI is open. A time missed while it was closed runs once when it opens again.`,
+        t`A schedule runs it at the times you pick, for as long as Z-Cloud is open. A time missed while it was closed runs once when it opens again.`,
     ],
     schedule: [
         t`The schedule is created on the operation page, where you can also give it a name. The Schedules window lists it with its next runs and History lists each run.`,
@@ -778,22 +778,22 @@ const KEEP_INFO = {
 }
 
 const DOCS_LABEL: Record<Exclude<Operation, 'serve' | 'download'>, string> = {
-    copy: t`Copy in the rclone docs`,
-    move: t`Move in the rclone docs`,
-    sync: t`Sync in the rclone docs`,
-    bisync: t`Bisync in the rclone docs`,
-    mount: t`Mount in the rclone docs`,
-    delete: t`Delete in the rclone docs`,
-    purge: t`Purge in the rclone docs`,
+    copy: t`Copy in the docs`,
+    move: t`Move in the docs`,
+    sync: t`Sync in the docs`,
+    bisync: t`Bisync in the docs`,
+    mount: t`Mount in the docs`,
+    delete: t`Delete in the docs`,
+    purge: t`Purge in the docs`,
 }
 
 function docsFor(operation: Operation, serveType: ServeType | undefined): Info['link'] {
     switch (operation) {
         case 'serve': {
             const url = `${DOCS}/commands/rclone_serve_${serveType ?? 'http'}/`
-            if (!serveType) return { label: t`Serving over the network in the rclone docs`, url }
+            if (!serveType) return { label: t`Serving over the network in the docs`, url }
             const protocol = SERVE_LABEL[serveType]
-            return { label: t`Serving over ${protocol} in the rclone docs`, url }
+            return { label: t`Serving over ${protocol} in the docs`, url }
         }
         case 'bisync':
             return { label: DOCS_LABEL.bisync, url: `${DOCS}/bisync/` }
@@ -838,7 +838,7 @@ export function infoFor(step: StepKey, answers: Answers, os: Platform): Info | u
         case 'metadata':
             return {
                 paragraphs: answers.metadata === 'map' ? METADATA_INFO.map : METADATA_INFO.default,
-                link: { label: t`Metadata in the rclone docs`, url: `${DOCS}/docs/#metadata` },
+                link: { label: t`Metadata in the docs`, url: `${DOCS}/docs/#metadata` },
             }
         case 'when':
             return {

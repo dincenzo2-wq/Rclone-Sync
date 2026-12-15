@@ -1,7 +1,7 @@
 {
   "discord": {
     "body": {
-      "username": "Rclone UI",
+      "username": "Z-Cloud",
       "embeds": [
         {
           "title": "Serve failed",
@@ -18,7 +18,7 @@
   },
   "email": {
     "subject": "Serve failed",
-    "text": "Failed to serve s3:bucket over webdav on 127.0.0.1:8080: exited with status 1\n\n— Rclone UI v1.2.3",
+    "text": "Failed to serve s3:bucket over webdav on 127.0.0.1:8080: exited with status 1\n\n— Z-Cloud v1.2.3",
     "to": [
       "ops@example.com",
       "alice@example.com"

@@ -9,7 +9,7 @@ import (
 	"github.com/rclone/rclone-ui/app/launcher/view"
 )
 
-const Title = "Rclone UI Launcher"
+const Title = "Z-Cloud Launcher"
 
 const (
 	EventRender = "launcher:render"

@@ -156,7 +156,7 @@ func (s *Service) TestSMTP(ctx context.Context, to string) (Outcome, error) {
 }
 
 func (s *Service) mailText(body string) string {
-	return fmt.Sprintf("%s\n\n— Rclone UI v%s", body, s.version)
+	return fmt.Sprintf("%s\n\n— Z-Cloud v%s", body, s.version)
 }
 
 func (s *Service) mail(ctx context.Context, c SMTP, to []string, subject, text string) error {

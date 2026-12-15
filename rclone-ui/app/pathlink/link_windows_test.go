@@ -19,7 +19,7 @@ func (m *memPath) set(v string) error   { m.value = v; return nil }
 func newWindowsLinker(t *testing.T, withShim bool) (*Linker, *memPath) {
 	t.Helper()
 	root := t.TempDir()
-	bin := filepath.Join(root, "Rclone UI", "bin")
+	bin := filepath.Join(root, "Z-Cloud", "bin")
 	if err := os.MkdirAll(bin, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -30,7 +30,7 @@ func newWindowsLinker(t *testing.T, withShim bool) (*Linker, *memPath) {
 	}
 	store := &memPath{value: `C:\Windows;C:\Tools`}
 	l := &Linker{
-		exe:      filepath.Join(root, "Rclone UI", "rcui.exe"),
+		exe:      filepath.Join(root, "Z-Cloud", "rcui.exe"),
 		link:     bin,
 		path:     func() []string { return filepath.SplitList(store.value) },
 		userPath: store,

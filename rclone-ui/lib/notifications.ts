@@ -111,7 +111,7 @@ const WEBHOOK: ProviderMeta = {
     addLabel: t`Add Webhook`,
     editLabel: t`Edit Webhook`,
     description: t`Post JSON to any endpoint`,
-    urlPlaceholder: 'https://example.com/hooks/rclone',
+    urlPlaceholder: 'https://example.com/hooks/z-cloud',
     accentClass: 'text-primary',
 }
 

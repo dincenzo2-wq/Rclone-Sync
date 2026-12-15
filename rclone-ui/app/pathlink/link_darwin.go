@@ -32,7 +32,7 @@ func newLinker() (*Linker, error) {
 		asAdmin: runAsAdmin,
 	}
 	if strings.Contains(exe, "/AppTranslocation/") {
-		l.unsupported = i18n.M("macOS runs this Rclone UI from a temporary copy: move it to Applications and open it from there first.")
+		l.unsupported = i18n.M("macOS runs this Z-Cloud from a temporary copy: move it to Applications and open it from there first.")
 	}
 	return l, nil
 }

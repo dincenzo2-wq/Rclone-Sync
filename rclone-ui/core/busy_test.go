@@ -15,9 +15,9 @@ func TestBusyDetail(t *testing.T) {
 	}{
 		{transfers.Transfer{State: transfers.StateRunning, Operation: "copy", Origin: page}, "Starts again after an update."},
 		{transfers.Transfer{State: transfers.StateRunning, Operation: "copy", Origin: schedule},
-			"Runs again when Rclone UI starts."},
+			"Runs again when Z-Cloud starts."},
 		{transfers.Transfer{State: transfers.StateRunning, Operation: "bisync", Origin: schedule},
-			"Runs again when Rclone UI starts."},
+			"Runs again when Z-Cloud starts."},
 		{transfers.Transfer{State: transfers.StateRunning, Operation: "copy", Origin: schedule, RetryOf: "t1"}, ""},
 		{transfers.Transfer{State: transfers.StateRunning, Operation: "bisync", Origin: page}, ""},
 		{transfers.Transfer{State: transfers.StateRunning, Operation: "bisync",

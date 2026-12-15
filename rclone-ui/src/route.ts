@@ -84,7 +84,7 @@ export function routeToFollow(
 }
 
 export function routeTitle(route: string): string {
-    return routeOf(route).def?.look?.title ?? 'Rclone UI'
+    return routeOf(route).def?.look?.title ?? 'Z-Cloud'
 }
 
 export function replaceQuestion(route: string): string {

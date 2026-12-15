@@ -201,7 +201,7 @@ func TestCheckStable(t *testing.T) {
 	if want := FileKey(runtime.GOOS, runtime.GOARCH, kind); rel.Key != want {
 		t.Errorf("key = %q, want %q", rel.Key, want)
 	}
-	if got := rel.Describe(); got != "4.0.2 (rclone v1.76.2)" {
+	if got := rel.Describe(); got != "4.0.2 (engine v1.76.2)" {
 		t.Errorf("Describe = %q", got)
 	}
 	if rel.PubDate.IsZero() {

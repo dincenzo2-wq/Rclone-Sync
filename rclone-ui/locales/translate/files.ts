@@ -80,7 +80,7 @@ function readme(b: Bundle) {
     const { tag, name } = b.translation
     const c = b.counts
     const lines = [
-        `# Rclone UI in ${name} (${tag})`,
+        `# Z-Cloud in ${name} (${tag})`,
         '',
         `Made on the translation site on ${new Date().toISOString().slice(0, 10)}, from the texts of ${b.catalog.built}.`,
         '',

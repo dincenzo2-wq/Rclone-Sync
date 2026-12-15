@@ -63,7 +63,7 @@ type Server struct {
 func New(o Options) *Server {
 	s := &Server{o: o}
 	s.mcp = mcp.NewServer(
-		&mcp.Implementation{Name: "rclone-ui", Title: "Rclone UI", Version: o.Version},
+		&mcp.Implementation{Name: "rclone-ui", Title: "Z-Cloud", Version: o.Version},
 		&mcp.ServerOptions{Instructions: instructions},
 	)
 	s.tools()
@@ -163,8 +163,8 @@ func guard(token string, next http.Handler) http.Handler {
 		}
 		got := []byte(strings.TrimSpace(r.Header.Get("Authorization")))
 		if subtle.ConstantTimeCompare(got, want) != 1 {
-			w.Header().Set("WWW-Authenticate", `Bearer realm="Rclone UI"`)
-			http.Error(w, "the token is missing or wrong: copy it from Rclone UI's Settings", http.StatusUnauthorized)
+			w.Header().Set("WWW-Authenticate", `Bearer realm="Z-Cloud"`)
+			http.Error(w, "the token is missing or wrong: copy it from Z-Cloud's Settings", http.StatusUnauthorized)
 			return
 		}
 		next.ServeHTTP(w, r)

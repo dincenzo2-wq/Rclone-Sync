@@ -107,7 +107,7 @@ export default function Startup() {
                     background: `radial-gradient(60% 70% at 50% 0%, rgb(${TONE_RGB[isError ? 'red' : 'blue']} / 0.18), transparent 75%)`,
                 }}
             />
-            <img src="/banner.png" alt="Rclone UI" className="relative w-full h-auto px-5 pt-5" />
+            <img src="/banner.png" alt="Z-Cloud" className="relative w-full h-auto px-5 pt-5" />
 
             <div className="relative flex flex-col items-center justify-center flex-1 gap-5 px-10 pb-8 text-center">
                 <div className="flex flex-col items-center justify-center gap-2 min-h-16">
@@ -197,7 +197,7 @@ export default function Startup() {
                                 className="flex items-center gap-2 text-sm text-default-500"
                             >
                                 <StatusDot kind="active" />
-                                <Trans>Rclone is initializing…</Trans>
+                                <Trans>Z-Cloud is initializing…</Trans>
                             </motion.p>
                         )}
                     </AnimatePresence>

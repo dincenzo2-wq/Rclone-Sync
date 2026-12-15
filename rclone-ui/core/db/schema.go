@@ -102,7 +102,7 @@ func (d *DB) checkSchema(ctx context.Context, tx *sql.Tx, hash string) error {
 	}
 	dir := filepath.Dir(d.Path)
 	return &reason{kind: ErrSchemaChanged, msg: fmt.Sprintf(
-		"%s was made with a different schema. Rclone UI 4 isn't released, so its database isn't migrated. Quit, delete the data folder %s, and start again.",
+		"%s was made with a different schema. Z-Cloud 4 isn't released, so its database isn't migrated. Quit, delete the data folder %s, and start again.",
 		d.Path, dir)}
 }
 

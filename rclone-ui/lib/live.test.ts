@@ -219,14 +219,14 @@ describe('followShellEvents', () => {
             running: false,
             url: '',
             error: '',
-            command: '/Applications/Rclone UI.app/Contents/MacOS/rclone-ui',
+            command: '/Applications/Z-Cloud.app/Contents/MacOS/rclone-ui',
         })
         emit('agents:changed', { running: true, url: 'http://127.0.0.1:5590/mcp', error: '' })
         expect(queryClient.getQueryData(shellKeys.agents)).toEqual({
             running: true,
             url: 'http://127.0.0.1:5590/mcp',
             error: '',
-            command: '/Applications/Rclone UI.app/Contents/MacOS/rclone-ui',
+            command: '/Applications/Z-Cloud.app/Contents/MacOS/rclone-ui',
         })
         stop()
     })

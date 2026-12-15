@@ -15,7 +15,7 @@ import (
 
 func TestInstallBundle(t *testing.T) {
 	apps := t.TempDir()
-	bundle := filepath.Join(apps, "Rclone UI.app")
+	bundle := filepath.Join(apps, "Z-Cloud.app")
 	old := filepath.Join(apps, "old.tar.gz")
 	writeTarGz(t, old, bundleEntries("rcui-previous", "4.0.1"))
 	if err := untarBundle(old, bundle); err != nil {
@@ -55,7 +55,7 @@ func TestInstallBundle(t *testing.T) {
 	}
 	entries, _ := os.ReadDir(apps)
 	for _, ent := range entries {
-		if ent.Name() != "Rclone UI.app" && ent.Name() != "old.tar.gz" {
+		if ent.Name() != "Z-Cloud.app" && ent.Name() != "old.tar.gz" {
 			t.Errorf("left behind: %s", ent.Name())
 		}
 	}
@@ -69,10 +69,10 @@ func TestInstallRefuses(t *testing.T) {
 	}{
 		{TypeUnmanaged, "", "No installer put"},
 		{TypeFlatpak, "", "Flathub"},
-		{TypeApp, "macOS runs this Rclone UI from a temporary copy", "temporary copy"},
+		{TypeApp, "macOS runs this Z-Cloud from a temporary copy", "temporary copy"},
 		{TypeNSIS, "", "a app download can't update a nsis install"},
 	} {
-		e := engineFor(Options{}, c.it, "/Applications/Rclone UI.app")
+		e := engineFor(Options{}, c.it, "/Applications/Z-Cloud.app")
 		e.blocked = i18n.M(c.blocked)
 		_, err := e.Install(context.Background(), &Artifact{Path: "/nonexistent", Kind: KindApp})
 		if err == nil || !strings.Contains(err.Error(), c.want) {
@@ -83,7 +83,7 @@ func TestInstallRefuses(t *testing.T) {
 
 func TestAdminSwapScript(t *testing.T) {
 	apps := t.TempDir()
-	bundle := filepath.Join(apps, "Rclone UI.app")
+	bundle := filepath.Join(apps, "Z-Cloud.app")
 	fresh := filepath.Join(t.TempDir(), "it's new.app")
 	write := func(dir, version string) {
 		t.Helper()

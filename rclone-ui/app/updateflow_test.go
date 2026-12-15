@@ -105,7 +105,7 @@ func TestUpdateTextIsTranslated(t *testing.T) {
 	i18n.SetLanguage(i18n.Pseudo)
 	t.Cleanup(func() { i18n.SetLanguage(i18n.English) })
 	got := stepDownload.failure(update.ErrNoArtifact)
-	if !strings.HasPrefix(got, "[Rçlóñé ÚÍ çóúld ñót dówñlóád thé úpdáté: [thé réléásé hás ñó dówñlóád fór thís plátfórm]") {
+	if !strings.HasPrefix(got, "[Z-Çlóúd çóúld ñót dówñlóád thé úpdáté: [thé réléásé hás ñó dówñlóád fór thís plátfórm]") {
 		t.Errorf("failure: %q", got)
 	}
 	if want := "the release has no download for this platform"; update.ErrNoArtifact.Error() != want {

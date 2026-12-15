@@ -227,7 +227,7 @@ func commandEnv() (env []string, cleanup func(), err error) {
 
 func refusal(name string) error {
 	if slices.Contains(refused, name) {
-		return fmt.Errorf("the tunnel does not run %s: update Rclone UI on the computer it runs on", name)
+		return fmt.Errorf("the tunnel does not run %s: update Z-Cloud on the computer it runs on", name)
 	}
-	return fmt.Errorf("the tunnel does not run %s: it starts Rclone UI itself, not an rclone command", name)
+	return fmt.Errorf("the tunnel does not run %s: it starts Z-Cloud itself, not an rclone command", name)
 }
