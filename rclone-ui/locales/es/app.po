@@ -1440,11 +1440,15 @@ msgid "Cache folder"
 msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
-msgid "Cache limit"
+msgid "Cache limit per drive"
 msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Cache mode"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Cached files you haven't opened for this long are deleted automatically to free up space. Files pinned offline are kept."
 msgstr ""
 
 #: src/components/operation/OptionsAccordion.tsx
@@ -2338,6 +2342,10 @@ msgstr "Eliminarlos también en {other}"
 #: src/pages/Watchers/status.ts
 msgid "Delete them in both folders too"
 msgstr "Eliminarlos en las dos carpetas"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Delete unused cache after"
+msgstr ""
 
 #: src/pages/Watchers/index.tsx
 msgid "Delete watcher"
@@ -3782,10 +3790,6 @@ msgstr "Cómo se comparan, copian y eliminan los archivos"
 msgid "How it works"
 msgstr "Cómo funciona"
 
-#: src/pages/Settings/MountCacheGroup.tsx
-msgid "How long a cached file stays after it was last used."
-msgstr ""
-
 #: src/pages/Wizard/flow.ts
 msgid "How much should go?"
 msgstr "¿Cuánto quieres eliminar?"
@@ -4023,10 +4027,6 @@ msgstr "Mantener {somewhere} y {somewhere} iguales."
 #: src/pages/Wizard/flow.ts
 msgid "Keep {source} and {destination} in sync."
 msgstr "Mantener {source} y {destination} sincronizados."
-
-#: src/pages/Settings/MountCacheGroup.tsx
-msgid "Keep cached files for"
-msgstr ""
 
 #: src/components/MetadataMapper.tsx
 msgid "Keep fields that no rule mentions"
@@ -5173,6 +5173,10 @@ msgstr "Desactivado, porque DO_NOT_TRACK está definido en este equipo."
 msgid "OK"
 msgstr "Aceptar"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Old cached files are cleaned up when one drive's cache reaches this size. Files pinned offline can go over this limit."
+msgstr ""
+
 #: src/components/navigator/DiskUsageDrawer.tsx
 msgid "Old versions and the trash aren’t counted, so this can be less than what the provider reports."
 msgstr "Las versiones antiguas y la papelera no se cuentan, así que puede salir menos de lo que indica el proveedor."
@@ -5217,6 +5221,10 @@ msgstr "en la línea"
 #: src/pages/Wizard/flow.ts
 msgid "On the schedule {cron}"
 msgstr "Según la programación {cron}"
+
+#: src/pages/Settings/sections.tsx
+msgid "One cache setup for every mounted drive. You can still give a single drive its own settings when needed."
+msgstr ""
 
 #: src/pages/Notifications/SmtpDrawer.tsx
 msgid "One message through the saved settings, to make sure they work"
@@ -8046,10 +8054,6 @@ msgstr "No se pudo guardar el montaje automático."
 msgid "The bisync options aren't valid JSON"
 msgstr "Las opciones de Bisync no son un JSON válido"
 
-#: src/pages/Settings/sections.tsx
-msgid "The cache that every mounted drive shares, so one folder and one limit cover them all."
-msgstr ""
-
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "The code appears here once the tunnel is on."
 msgstr "El código aparecerá aquí cuando el túnel esté activado."
@@ -8221,10 +8225,6 @@ msgstr ""
 #: src/components/operation/optionGroups.ts
 msgid "The metadata options aren't valid JSON"
 msgstr "Las opciones de metadatos no son un JSON válido"
-
-#: src/pages/Settings/MountCacheGroup.tsx
-msgid "The most disk space that each mounted drive's cache may use. Files pinned offline are kept in addition to this limit."
-msgstr ""
 
 #: src/pages/Mount/index.tsx
 #: src/pages/Mount/running.tsx
@@ -9140,7 +9140,7 @@ msgid "What do you want to do?"
 msgstr "¿Qué quieres hacer?"
 
 #: src/pages/Settings/MountCacheGroup.tsx
-msgid "What each mount caches, unless the drive sets its own. Offline pins need Full."
+msgid "What gets saved on disk for each drive. Offline pins need Full."
 msgstr ""
 
 #: src/pages/Wizard/index.tsx

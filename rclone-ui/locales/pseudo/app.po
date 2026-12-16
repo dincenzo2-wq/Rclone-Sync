@@ -1438,11 +1438,15 @@ msgid "Cache folder"
 msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
-msgid "Cache limit"
+msgid "Cache limit per drive"
 msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Cache mode"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Cached files you haven't opened for this long are deleted automatically to free up space. Files pinned offline are kept."
 msgstr ""
 
 #: src/components/operation/OptionsAccordion.tsx
@@ -2335,6 +2339,10 @@ msgstr ""
 
 #: src/pages/Watchers/status.ts
 msgid "Delete them in both folders too"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Delete unused cache after"
 msgstr ""
 
 #: src/pages/Watchers/index.tsx
@@ -3780,10 +3788,6 @@ msgstr ""
 msgid "How it works"
 msgstr ""
 
-#: src/pages/Settings/MountCacheGroup.tsx
-msgid "How long a cached file stays after it was last used."
-msgstr ""
-
 #: src/pages/Wizard/flow.ts
 msgid "How much should go?"
 msgstr ""
@@ -4020,10 +4024,6 @@ msgstr ""
 
 #: src/pages/Wizard/flow.ts
 msgid "Keep {source} and {destination} in sync."
-msgstr ""
-
-#: src/pages/Settings/MountCacheGroup.tsx
-msgid "Keep cached files for"
 msgstr ""
 
 #: src/components/MetadataMapper.tsx
@@ -5171,6 +5171,10 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Old cached files are cleaned up when one drive's cache reaches this size. Files pinned offline can go over this limit."
+msgstr ""
+
 #: src/components/navigator/DiskUsageDrawer.tsx
 msgid "Old versions and the trash aren’t counted, so this can be less than what the provider reports."
 msgstr ""
@@ -5214,6 +5218,10 @@ msgstr ""
 
 #: src/pages/Wizard/flow.ts
 msgid "On the schedule {cron}"
+msgstr ""
+
+#: src/pages/Settings/sections.tsx
+msgid "One cache setup for every mounted drive. You can still give a single drive its own settings when needed."
 msgstr ""
 
 #: src/pages/Notifications/SmtpDrawer.tsx
@@ -8040,10 +8048,6 @@ msgstr ""
 msgid "The bisync options aren't valid JSON"
 msgstr ""
 
-#: src/pages/Settings/sections.tsx
-msgid "The cache that every mounted drive shares, so one folder and one limit cover them all."
-msgstr ""
-
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "The code appears here once the tunnel is on."
 msgstr ""
@@ -8214,10 +8218,6 @@ msgstr ""
 
 #: src/components/operation/optionGroups.ts
 msgid "The metadata options aren't valid JSON"
-msgstr ""
-
-#: src/pages/Settings/MountCacheGroup.tsx
-msgid "The most disk space that each mounted drive's cache may use. Files pinned offline are kept in addition to this limit."
 msgstr ""
 
 #: src/pages/Mount/index.tsx
@@ -9134,7 +9134,7 @@ msgid "What do you want to do?"
 msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
-msgid "What each mount caches, unless the drive sets its own. Offline pins need Full."
+msgid "What gets saved on disk for each drive. Offline pins need Full."
 msgstr ""
 
 #: src/pages/Wizard/index.tsx

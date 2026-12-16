@@ -22,11 +22,11 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { useOperationDefaults } from '../../../lib/catalog'
 import type { Mounts, Operations } from '../../../lib/core/types'
 import { formatErrorMessage, refusedFields } from '../../../lib/errors'
-import { mountAutomount, saveAutomount, useDriveLetters } from '../../../lib/mounts'
 import { mountCacheDefaults } from '../../../lib/mountCache'
+import { mountAutomount, saveAutomount, useDriveLetters } from '../../../lib/mounts'
 import { pathProblem } from '../../../lib/paths'
 import { useRemoteNames } from '../../../lib/remotes'
-import { useSettings, type Settings } from '../../../lib/settings'
+import { type Settings, useSettings } from '../../../lib/settings'
 import { homeDir, platform } from '../../../lib/shell'
 import type { FlagValue } from '../../../types/rclone'
 import { drawerContentClass, SheetHeader } from '../../components/list/drawer'
@@ -34,8 +34,8 @@ import { toneButton } from '../../components/look/buttons'
 import { Panel } from '../../components/look/Panel'
 import { SectionTitle } from '../../components/look/SectionTitle'
 import { TIP } from '../../components/look/tip'
-import { CATEGORY_META, OptionsSection } from '../../components/operation/OptionsAccordion'
 import { mergeDefaults } from '../../components/operation/defaults'
+import { CATEGORY_META, OptionsSection } from '../../components/operation/OptionsAccordion'
 import { type GroupKey, OPTION_GROUPS } from '../../components/operation/optionGroups'
 import { useOptionGroups } from '../../components/operation/useOptionGroups'
 import { useOptionItems } from '../../components/operation/useOptionItems'
@@ -117,7 +117,7 @@ const PRESETS = [
     {
         id: 'stream',
         title: 'Chỉ xem an toàn (Chỉ đọc)',
-        desc: 'Bật Chỉ đọc để tránh lỡ tay xóa/sửa trên Cloud. Muốn không cache, chọn Tắt ở phần tùy chỉnh cache riêng.',
+        desc: 'Bật Chỉ đọc để tránh lỡ tay xóa/sửa trên Cloud. Muốn không lưu cache, bấm Tùy chỉnh cho ổ này rồi chọn Không lưu.',
         vfs: {
             dir_cache_time: '5m',
             read_only: true,
@@ -145,10 +145,10 @@ function hasOwnCache(automount: Mounts.AutomountRow | undefined): boolean {
 }
 
 const CACHE_MODE_TEXT: Record<string, string> = {
-    full: 'Đầy đủ (Full)',
-    writes: 'Chỉ ghi khi lưu (Writes)',
-    minimal: 'Tối thiểu (Minimal)',
-    off: 'Tắt (Stream, không cache)',
+    full: 'Đầy đủ',
+    writes: 'Chỉ lưu khi sửa',
+    minimal: 'Tối thiểu',
+    off: 'Không lưu',
 }
 
 const CACHE_SIZE_TEXT: Record<string, string> = {
@@ -162,7 +162,7 @@ const CACHE_SIZE_TEXT: Record<string, string> = {
 const CACHE_AGE_TEXT: Record<string, string> = {
     '1h': '1 giờ',
     '6h': '6 giờ',
-    '24h': '24 giờ (1 ngày)',
+    '24h': '24 giờ',
     '72h': '3 ngày',
     '168h': '7 ngày',
     '720h': '30 ngày',
@@ -178,13 +178,13 @@ const CACHE_SIZE_OPTIONS: [string, string][] = [
 ]
 
 const CACHE_AGE_OPTIONS: [string, string][] = [
-    ['1h', '1 giờ (Mặc định)'],
+    ['1h', '1 giờ'],
     ['6h', '6 giờ'],
     ['24h', '24 giờ (1 ngày)'],
     ['72h', '3 ngày'],
     ['168h', '7 ngày'],
     ['720h', '30 ngày'],
-    ['8760h', '1 năm (Giữ lâu dài)'],
+    ['8760h', '1 năm'],
 ]
 
 const CACHE_MIN_FREE_OPTIONS: [string, string][] = [
@@ -195,10 +195,7 @@ const CACHE_MIN_FREE_OPTIONS: [string, string][] = [
     ['50G', '50 GB'],
 ]
 
-function withCurrentChoice(
-    options: [string, string][],
-    current: string
-): [string, string][] {
+function withCurrentChoice(options: [string, string][], current: string): [string, string][] {
     return options.some(([key]) => key === current) ? options : [...options, [current, current]]
 }
 
@@ -293,7 +290,8 @@ function AutomountDrawerForm({
         optionState.edited ||
         JSON.stringify(form) !== JSON.stringify(initial) ||
         cloudFiles !== Boolean(automount?.options?.cloudFiles) ||
-        cacheDir !== (automount?.options?.cacheDir ?? '')
+        cacheDir !== (automount?.options?.cacheDir ?? '') ||
+        ownCache !== hasOwnCache(automount)
     const unsaved = useUnsavedChanges(isOpen && edited)
     useReportEdited(isOpen && edited)
     const requestClose = useCallback(async () => {
@@ -370,8 +368,7 @@ function AutomountDrawerForm({
         options.cloudFilesPinParallelism = cloudFiles && windows ? cfPinParallelism : undefined
         options.cloudFilesParallelUploads = cloudFiles && windows ? cfParallelUploads : undefined
         options.cloudFilesPollSeconds = cloudFiles && windows ? cfPollSeconds : undefined
-        options.cacheDir =
-            !cloudFiles && ownCache && cacheDir.trim() ? cacheDir.trim() : undefined
+        options.cacheDir = !cloudFiles && ownCache && cacheDir.trim() ? cacheDir.trim() : undefined
         save.mutate({
             id: automount?.id ?? '',
             remote: form.remote,
@@ -415,6 +412,11 @@ function AutomountDrawerForm({
     const selectedMaxSize = String(groups.vfs.options.vfs_cache_max_size ?? effectiveCacheSize)
     const selectedMaxAge = String(groups.vfs.options.vfs_cache_max_age ?? effectiveCacheAge)
     const selectedMinFree = String(groups.vfs.options.vfs_cache_min_free_space ?? 'off')
+    const sharedCacheSummary = [
+        CACHE_MODE_TEXT[effectiveCacheMode] ?? effectiveCacheMode,
+        CACHE_SIZE_TEXT[effectiveCacheSize] ?? effectiveCacheSize,
+        `Tự dọn sau ${CACHE_AGE_TEXT[effectiveCacheAge] ?? effectiveCacheAge}`,
+    ].join(' · ')
 
     return (
         <Drawer
@@ -932,7 +934,8 @@ function AutomountDrawerForm({
                                             const active =
                                                 Object.entries(preset.vfs).every(([key, value]) =>
                                                     key === 'read_only'
-                                                        ? Boolean(vfsOptions[key]) === Boolean(value)
+                                                        ? Boolean(vfsOptions[key]) ===
+                                                          Boolean(value)
                                                         : JSON.stringify(vfsOptions[key]) ===
                                                           JSON.stringify(value)
                                                 ) &&
@@ -999,107 +1002,59 @@ function AutomountDrawerForm({
                                     <div className="flex items-start justify-between gap-4">
                                         <div className="flex flex-col gap-0.5">
                                             <span className="font-medium text-small">
-                                                Bộ nhớ đệm (Cache)
+                                                Bộ nhớ đệm
                                             </span>
                                             <span className="text-xs text-default-500">
                                                 {ownCache
-                                                    ? 'Ổ này dùng thiết lập cache riêng, ghi đè Cài đặt → Gắn ổ.'
-                                                    : 'Ổ này kế thừa thiết lập chung trong Cài đặt → Gắn ổ.'}
+                                                    ? 'Đang dùng thiết lập riêng cho ổ này.'
+                                                    : 'Đang dùng thiết lập chung trong Cài đặt → Gắn ổ.'}
                                             </span>
                                         </div>
-                                        <div className="flex items-center gap-2 shrink-0 pt-0.5">
-                                            <span className="text-xs text-default-500">
-                                                Tùy chỉnh riêng
-                                            </span>
-                                            <Switch
-                                                aria-label="Tùy chỉnh cache riêng cho ổ này"
+                                        {ownCache ? (
+                                            <Button
                                                 size="sm"
-                                                isSelected={ownCache}
-                                                onValueChange={(on) => {
-                                                    setOwnCache(on)
-                                                    clearGroup('vfs')
-                                                    if (!on) resetCacheOverrides()
+                                                variant="light"
+                                                onPress={() => {
+                                                    setOwnCache(false)
+                                                    resetCacheOverrides()
                                                 }}
-                                                data-focus-visible="false"
-                                                classNames={{ wrapper: 'me-0' }}
-                                            />
-                                        </div>
+                                            >
+                                                Dùng thiết lập chung
+                                            </Button>
+                                        ) : (
+                                            <Button
+                                                size="sm"
+                                                variant="flat"
+                                                onPress={() => {
+                                                    setOwnCache(true)
+                                                    clearGroup('vfs')
+                                                }}
+                                            >
+                                                Tùy chỉnh cho ổ này
+                                            </Button>
+                                        )}
                                     </div>
 
-                                    {!ownCache ? (
-                                        <div className="flex flex-col gap-2 rounded-xl bg-default-100/60 dark:bg-white/[0.03] px-3.5 py-3 text-xs">
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2">
-                                                <div className="flex items-center justify-between gap-3">
-                                                    <span className="text-default-500">
-                                                        Chế độ
-                                                    </span>
-                                                    <span className="font-medium text-foreground">
-                                                        {CACHE_MODE_TEXT[effectiveCacheMode] ??
-                                                            effectiveCacheMode}
-                                                    </span>
-                                                </div>
-                                                <div className="flex items-center justify-between gap-3">
-                                                    <span className="text-default-500">
-                                                        Giới hạn
-                                                    </span>
-                                                    <span className="font-medium text-foreground">
-                                                        {CACHE_SIZE_TEXT[effectiveCacheSize] ??
-                                                            effectiveCacheSize}
-                                                    </span>
-                                                </div>
-                                                <div className="flex items-center justify-between gap-3">
-                                                    <span className="text-default-500">
-                                                        Giữ cache
-                                                    </span>
-                                                    <span className="font-medium text-foreground">
-                                                        {CACHE_AGE_TEXT[effectiveCacheAge] ??
-                                                            effectiveCacheAge}
-                                                    </span>
-                                                </div>
-                                                <div className="flex items-center justify-between gap-3">
-                                                    <span className="text-default-500">
-                                                        Thư mục
-                                                    </span>
-                                                    <span
-                                                        className="font-medium text-foreground truncate max-w-52"
-                                                        title={
-                                                            sharedCache.cacheDir || undefined
-                                                        }
-                                                    >
-                                                        {sharedCache.cacheDir ||
-                                                            'Mỗi ổ một thư mục riêng'}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                            {effectiveCacheMode !== 'full' && (
-                                                <p className="text-warning leading-relaxed">
-                                                    Ghim file để xem offline cần chế độ Đầy đủ
-                                                    (Full). Hãy đổi trong Cài đặt → Gắn ổ hoặc bật
-                                                    tùy chỉnh riêng.
-                                                </p>
-                                            )}
-                                        </div>
-                                    ) : (
+                                    {ownCache ? (
                                         <>
                                             <div className="flex items-center justify-between gap-4 pt-3 border-t border-default-200/60 dark:border-white/[0.06]">
                                                 <div className="flex flex-col gap-0.5">
                                                     <span className="font-medium text-small">
-                                                        Chế độ bộ nhớ đệm (Cache)
+                                                        Chế độ lưu cache
                                                     </span>
                                                     <span className="text-xs text-default-500">
-                                                        Chọn “Đầy đủ” nếu bạn cần mở video, ảnh
-                                                        hoặc sửa file mượt như ổ thật. Ghim offline
-                                                        cần chế độ này.
+                                                        Chọn “Đầy đủ” nếu bạn cần mở video, ảnh hoặc
+                                                        sửa file mượt như ổ thật. Ghim offline cần
+                                                        chế độ này.
                                                     </span>
                                                 </div>
                                                 <Select
-                                                    aria-label="Chế độ bộ nhớ đệm"
+                                                    aria-label="Chế độ lưu cache"
                                                     size="sm"
                                                     className="w-56 shrink-0"
                                                     selectedKeys={[
                                                         String(
-                                                            groups.vfs.options
-                                                                .vfs_cache_mode ??
+                                                            groups.vfs.options.vfs_cache_mode ??
                                                                 effectiveCacheMode
                                                         ),
                                                     ]}
@@ -1120,13 +1075,11 @@ function AutomountDrawerForm({
                                                         Đầy đủ (Khuyên dùng)
                                                     </SelectItem>
                                                     <SelectItem key="writes">
-                                                        Chỉ ghi khi lưu (Writes)
+                                                        Chỉ lưu khi sửa file
                                                     </SelectItem>
-                                                    <SelectItem key="minimal">
-                                                        Tối thiểu (Minimal)
-                                                    </SelectItem>
+                                                    <SelectItem key="minimal">Tối thiểu</SelectItem>
                                                     <SelectItem key="off">
-                                                        Tắt / Stream (Không cache)
+                                                        Không lưu (xem trực tiếp)
                                                     </SelectItem>
                                                 </Select>
                                             </div>
@@ -1134,16 +1087,16 @@ function AutomountDrawerForm({
                                             <div className="flex items-center justify-between gap-4 pt-3 border-t border-default-200/60 dark:border-white/[0.06]">
                                                 <div className="flex flex-col gap-0.5">
                                                     <span className="font-medium text-small">
-                                                        Giới hạn dung lượng Cache tối đa
+                                                        Giới hạn dung lượng cache
                                                     </span>
                                                     <span className="text-xs text-default-500">
-                                                        Đầy mức này sẽ tự dọn file cũ để tránh
-                                                        tràn ổ cứng. File ghim offline được giữ
-                                                        thêm ngoài giới hạn.
+                                                        Đầy mức này sẽ tự dọn file cũ để tránh tràn
+                                                        ổ cứng. File ghim offline được giữ thêm
+                                                        ngoài giới hạn.
                                                     </span>
                                                 </div>
                                                 <Select
-                                                    aria-label="Giới hạn dung lượng Cache"
+                                                    aria-label="Giới hạn dung lượng cache"
                                                     size="sm"
                                                     className="w-56 shrink-0"
                                                     selectedKeys={[selectedMaxSize]}
@@ -1164,9 +1117,7 @@ function AutomountDrawerForm({
                                                         CACHE_SIZE_OPTIONS,
                                                         selectedMaxSize
                                                     ).map(([key, label]) => (
-                                                        <SelectItem key={key}>
-                                                            {label}
-                                                        </SelectItem>
+                                                        <SelectItem key={key}>{label}</SelectItem>
                                                     ))}
                                                 </Select>
                                             </div>
@@ -1174,15 +1125,16 @@ function AutomountDrawerForm({
                                             <div className="flex items-center justify-between gap-4 pt-3 border-t border-default-200/60 dark:border-white/[0.06]">
                                                 <div className="flex flex-col gap-0.5">
                                                     <span className="font-medium text-small">
-                                                        Thời gian giữ Cache (tự giải phóng)
+                                                        Tự dọn cache cũ sau
                                                     </span>
                                                     <span className="text-xs text-default-500">
-                                                        File không mở lại sau thời gian này sẽ
-                                                        tự xóa khỏi ổ cứng.
+                                                        File không mở lại trong thời gian này sẽ tự
+                                                        bị xoá để giải phóng ổ cứng. File đã ghim
+                                                        offline không bị xoá.
                                                     </span>
                                                 </div>
                                                 <Select
-                                                    aria-label="Thời gian giữ Cache"
+                                                    aria-label="Tự dọn cache cũ sau"
                                                     size="sm"
                                                     className="w-56 shrink-0"
                                                     selectedKeys={[selectedMaxAge]}
@@ -1203,9 +1155,7 @@ function AutomountDrawerForm({
                                                         CACHE_AGE_OPTIONS,
                                                         selectedMaxAge
                                                     ).map(([key, label]) => (
-                                                        <SelectItem key={key}>
-                                                            {label}
-                                                        </SelectItem>
+                                                        <SelectItem key={key}>{label}</SelectItem>
                                                     ))}
                                                 </Select>
                                             </div>
@@ -1213,11 +1163,11 @@ function AutomountDrawerForm({
                                             <div className="flex items-center justify-between gap-4 pt-3 border-t border-default-200/60 dark:border-white/[0.06]">
                                                 <div className="flex flex-col gap-0.5">
                                                     <span className="font-medium text-small">
-                                                        Giữ trống tối thiểu trên ổ chứa Cache
+                                                        Giữ trống tối thiểu trên ổ chứa cache
                                                     </span>
                                                     <span className="text-xs text-default-500">
-                                                        Khi ổ cứng còn trống dưới mức này sẽ tự
-                                                        dọn cache cũ ngay.
+                                                        Khi ổ cứng còn trống dưới mức này sẽ tự dọn
+                                                        cache cũ ngay.
                                                     </span>
                                                 </div>
                                                 <Select
@@ -1242,9 +1192,7 @@ function AutomountDrawerForm({
                                                         CACHE_MIN_FREE_OPTIONS,
                                                         selectedMinFree
                                                     ).map(([key, label]) => (
-                                                        <SelectItem key={key}>
-                                                            {label}
-                                                        </SelectItem>
+                                                        <SelectItem key={key}>{label}</SelectItem>
                                                     ))}
                                                 </Select>
                                             </div>
@@ -1253,12 +1201,12 @@ function AutomountDrawerForm({
                                                 <div className="flex items-center justify-between gap-2">
                                                     <div className="flex flex-col gap-0.5">
                                                         <span className="font-medium text-small">
-                                                            Vị trí lưu bộ nhớ đệm (Cache)
+                                                            Thư mục lưu cache
                                                         </span>
                                                         <span className="text-xs text-default-500">
                                                             Để trống sẽ dùng thư mục cache chung
-                                                            trong Cài đặt. Nên chọn ổ SSD/HDD
-                                                            rộng hơn.
+                                                            trong Cài đặt. Nên chọn ổ SSD/HDD rộng
+                                                            hơn.
                                                         </span>
                                                     </div>
                                                     {cacheDir && (
@@ -1286,6 +1234,19 @@ function AutomountDrawerForm({
                                                 />
                                             </div>
                                         </>
+                                    ) : (
+                                        <div className="flex flex-col gap-2 rounded-xl bg-default-100/60 dark:bg-white/[0.03] px-3.5 py-3 text-xs">
+                                            <span className="font-medium text-foreground">
+                                                {sharedCacheSummary}
+                                            </span>
+                                            {effectiveCacheMode !== 'full' && (
+                                                <p className="text-warning leading-relaxed">
+                                                    Ghim file để xem offline cần chế độ Đầy đủ. Hãy
+                                                    đổi trong Cài đặt → Gắn ổ hoặc bấm “Tùy chỉnh
+                                                    cho ổ này”.
+                                                </p>
+                                            )}
+                                        </div>
                                     )}
                                 </Panel>
 

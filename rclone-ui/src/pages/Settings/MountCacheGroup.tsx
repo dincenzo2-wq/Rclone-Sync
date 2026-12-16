@@ -1,7 +1,7 @@
 import { Button, Select, SelectItem } from '@heroui/react'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { startTransition, useEffect, useId, useState, type Key } from 'react'
+import { type Key, startTransition, useEffect, useId, useState } from 'react'
 import { formatErrorMessage, refusedFields } from '../../../lib/errors'
 import { pathProblem } from '../../../lib/paths'
 import { saveSettings, updateSettings, useSettings } from '../../../lib/settings'
@@ -140,7 +140,7 @@ export default function MountCacheGroup() {
             <SettingRow
                 title={t`Cache mode`}
                 titleId={modeId}
-                description={t`What each mount caches, unless the drive sets its own. Offline pins need Full.`}
+                description={t`What gets saved on disk for each drive. Offline pins need Full.`}
             >
                 <Select
                     aria-labelledby={modeId}
@@ -162,9 +162,9 @@ export default function MountCacheGroup() {
             </SettingRow>
 
             <SettingRow
-                title={t`Cache limit`}
+                title={t`Cache limit per drive`}
                 titleId={sizeId}
-                description={t`The most disk space that each mounted drive's cache may use. Files pinned offline are kept in addition to this limit.`}
+                description={t`Old cached files are cleaned up when one drive's cache reaches this size. Files pinned offline can go over this limit.`}
             >
                 <Select
                     aria-labelledby={sizeId}
@@ -186,9 +186,9 @@ export default function MountCacheGroup() {
             </SettingRow>
 
             <SettingRow
-                title={t`Keep cached files for`}
+                title={t`Delete unused cache after`}
                 titleId={ageId}
-                description={t`How long a cached file stays after it was last used.`}
+                description={t`Cached files you haven't opened for this long are deleted automatically to free up space. Files pinned offline are kept.`}
             >
                 <Select
                     aria-labelledby={ageId}

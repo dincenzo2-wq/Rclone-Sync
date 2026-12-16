@@ -52,7 +52,7 @@ export const SECTIONS = {
     },
     mounts: {
         title: t`Mounts`,
-        description: t`The cache that every mounted drive shares, so one folder and one limit cover them all.`,
+        description: t`One cache setup for every mounted drive. You can still give a single drive its own settings when needed.`,
         icon: HardDriveIcon,
         tone: 'orange',
     },
