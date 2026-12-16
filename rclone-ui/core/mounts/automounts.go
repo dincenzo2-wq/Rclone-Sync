@@ -40,7 +40,7 @@ func (s *Service) Automounts(ctx context.Context) ([]AutomountRow, error) {
 	for i, a := range all {
 		out[i] = AutomountRow{Automount: a, RemoteMissing: !slices.Contains(names, a.Remote)}
 		args := a.args()
-		m, err := s.o.command(args, s.env(operations.PlaceholderNFSPort))
+		m, err := s.o.command(args, s.env(ctx, operations.PlaceholderNFSPort))
 		if err != nil {
 			continue
 		}
@@ -104,7 +104,7 @@ func (s *Service) SaveAutomount(ctx context.Context, a Automount) (Automount, er
 			}
 		}
 	}
-	if _, err := s.o.command(a.args(), s.env(operations.PlaceholderNFSPort)); err != nil {
+	if _, err := s.o.command(a.args(), s.env(ctx, operations.PlaceholderNFSPort)); err != nil {
 		return Automount{}, err
 	}
 	if a.Enabled {
@@ -319,6 +319,12 @@ func AutomountPoints(ctx context.Context, d *db.DB, goos string) ([]string, erro
 	return slices.Compact(out), nil
 }
 
+// automountKey names the cache folder of one automount source. A shared cache folder holds the
+// caches of several sources, so the folder alone doesn't say whose mount it is.
+func automountKey(folder, source string) string {
+	return filepath.Clean(folder) + "\x00" + source
+}
+
 func (s *Service) automountFolders(ctx context.Context) (folders map[string]bool, ok bool) {
 	all, err := readStored(ctx, s.o.DB)
 	if err != nil {
@@ -327,14 +333,15 @@ func (s *Service) automountFolders(ctx context.Context) (folders map[string]bool
 	}
 	folders = map[string]bool{}
 	for _, a := range enabled(all) {
-		if m, err := s.o.command(a.args(), s.env(operations.PlaceholderNFSPort)); err == nil {
-			folders[filepath.Clean(m.CacheDir)] = true
+		args := a.args()
+		if m, err := s.o.command(args, s.env(ctx, operations.PlaceholderNFSPort)); err == nil {
+			folders[automountKey(m.CacheDir, args.Source)] = true
 		}
 	}
 	return folders, true
 }
 
-func (s *Service) automountFolder(ctx context.Context, folder string) bool {
+func (s *Service) automountFolder(ctx context.Context, folder, source string) bool {
 	folders, ok := s.automountFolders(ctx)
-	return !ok || folders[filepath.Clean(folder)]
+	return !ok || folders[automountKey(folder, source)]
 }

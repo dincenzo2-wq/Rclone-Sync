@@ -10,6 +10,7 @@ export {
     Agents,
     Appearance,
     General,
+    Mounts,
     Patch,
     Proxy,
     Settings,

@@ -26,6 +26,7 @@ import (
 	"github.com/rclone/rclone-ui/core/media"
 	"github.com/rclone/rclone-ui/core/mounts"
 	"github.com/rclone/rclone-ui/core/notifications"
+	"github.com/rclone/rclone-ui/core/operations"
 	"github.com/rclone/rclone-ui/core/prefs"
 	"github.com/rclone/rclone-ui/core/rclone"
 	"github.com/rclone/rclone-ui/core/remotes"
@@ -121,6 +122,19 @@ func (c *Core) build() error {
 	c.mounts = mounts.New(mounts.Options{
 		DB: c.db, Bus: c.bus, Notifier: c.notifications, Children: sup, Configs: c.configs,
 		RemoteNames: c.store.GetSectionList, CacheRoot: cacheDir, Executable: c.exe,
+		MountCache: func(ctx context.Context) operations.MountCache {
+			st, err := c.settings.Get(ctx)
+			if err != nil {
+				logs.Logger(logs.CompApp, "settings").WarnContext(ctx, "reading the shared mount cache", "error", err)
+				return operations.MountCache{}
+			}
+			return operations.MountCache{
+				Dir:     st.Mounts.CacheDir,
+				Mode:    st.Mounts.CacheMode,
+				MaxSize: st.Mounts.CacheMaxSize,
+				MaxAge:  st.Mounts.CacheMaxAge,
+			}
+		},
 		PointChanged: func(mountPoint string) { lister.InvalidatePaths(mountPoint) },
 	})
 	c.serves = serves.New(serves.Options{

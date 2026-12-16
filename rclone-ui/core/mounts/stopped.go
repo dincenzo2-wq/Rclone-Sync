@@ -28,7 +28,7 @@ const maxMetaFile = 1 << 20
 func (s *Service) settle(ctx context.Context, c *child, queued int) {
 	n, known := s.keepWaiting(ctx, c.Log, waitingOf(c), queued)
 	folder := c.Own.folder
-	if !known || n > 0 || c.Own.automount || s.automountFolder(ctx, folder) || s.hasOfflinePinsForMount(c.Source, c.Own.mountPoint) || !cacheFolder(folder) {
+	if !known || n > 0 || c.Own.automount || s.automountFolder(ctx, folder, c.Source) || s.hasOfflinePinsForMount(c.Source, c.Own.mountPoint) || !cacheFolder(folder) {
 		return
 	}
 	if err := os.RemoveAll(folder); err != nil {

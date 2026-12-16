@@ -19,6 +19,7 @@ import (
 	"github.com/rclone/rclone-ui/core/errs"
 	"github.com/rclone/rclone-ui/core/i18n"
 	"github.com/rclone/rclone-ui/core/version"
+	"github.com/rclone/rclone/fs"
 )
 
 func invalid(refusal error) error {
@@ -181,6 +182,23 @@ func validate(st Settings) error {
 	}
 	if _, err := BwLimit(st.Transfers.BwLimit); err != nil {
 		return err
+	}
+	switch st.Mounts.CacheMode {
+	case "", "off", "minimal", "writes", "full":
+	default:
+		return invalid(errs.Field("mounts.cache_mode", "%q is not a cache mode", st.Mounts.CacheMode))
+	}
+	if v := strings.TrimSpace(st.Mounts.CacheMaxSize); v != "" && v != "off" {
+		var size fs.SizeSuffix
+		if err := size.Set(v); err != nil {
+			return invalid(errs.Field("mounts.cache_max_size", "%q is not a cache size", v))
+		}
+	}
+	if v := strings.TrimSpace(st.Mounts.CacheMaxAge); v != "" {
+		var age fs.Duration
+		if err := age.Set(v); err != nil {
+			return invalid(errs.Field("mounts.cache_max_age", "%q is not a duration", v))
+		}
 	}
 	if !i18n.Valid(st.General.Language) {
 		return invalid(errs.Field("general.language", "%q is not one of the app's languages", st.General.Language))

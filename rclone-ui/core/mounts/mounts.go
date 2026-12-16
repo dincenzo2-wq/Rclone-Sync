@@ -62,6 +62,8 @@ type Options struct {
 	Configs     children.Configs
 	RemoteNames func() []string
 	CacheRoot   string
+	// MountCache returns the cache defaults for every mount. Nil means none.
+	MountCache func(ctx context.Context) operations.MountCache
 	// Executable is the app's own executable ("" means os.Executable()).
 	Executable string
 	// PointChanged is called with a mount point whose mount started, failed, restarted or
@@ -212,7 +214,7 @@ func (s *Service) start(ctx context.Context, a operations.MountArgs, so startOpt
 		}
 		port = addr.Port
 	}
-	m, err := s.o.command(a, s.env(port))
+	m, err := s.o.command(a, s.env(ctx, port))
 	if err != nil {
 		return Mount{}, err
 	}
@@ -361,8 +363,15 @@ func (e notifiedError) Unwrap() error { return e.error }
 
 func notified(err error) bool { return errors.As(err, new(notifiedError)) }
 
-func (s *Service) env(nfsPort int) operations.MountEnv {
-	return operations.MountEnv{OS: s.o.goos, Exe: s.o.Executable, CacheRoot: s.o.CacheRoot, Config: s.o.Configs.Path(), NFSPort: nfsPort}
+func (s *Service) env(ctx context.Context, nfsPort int) operations.MountEnv {
+	var cache operations.MountCache
+	if s.o.MountCache != nil {
+		cache = s.o.MountCache(ctx)
+	}
+	return operations.MountEnv{
+		OS: s.o.goos, Exe: s.o.Executable, CacheRoot: s.o.CacheRoot, Cache: cache,
+		Config: s.o.Configs.Path(), NFSPort: nfsPort,
+	}
 }
 
 func (s *Service) reserve(c *child, id string) error {

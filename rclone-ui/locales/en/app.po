@@ -660,10 +660,54 @@ msgstr "<0>Get it on</0><1>Google Play</1>"
 msgid "0 SELECTED"
 msgstr "0 SELECTED"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "1 day"
+msgstr "1 day"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "1 hour"
+msgstr "1 hour"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "10 GB"
+msgstr "10 GB"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "100 GB"
+msgstr "100 GB"
+
 #. Examples of chat IDs: only the word "or" is translated.
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
 msgid "123456789 or -1001234567890 or @channelname"
 msgstr "123456789 or -1001234567890 or @channelname"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "25 GB"
+msgstr "25 GB"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "3 days"
+msgstr "3 days"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "30 days"
+msgstr "30 days"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "50 GB"
+msgstr "50 GB"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "6 hours"
+msgstr "6 hours"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "7 days"
+msgstr "7 days"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "A change applies to mounts that start after it. A running mount keeps its cache until it starts again."
+msgstr "A change applies to mounts that start after it. A running mount keeps its cache until it starts again."
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "A click outside the launcher doesn't close it. Press Esc or the shortcut to close it."
@@ -1391,6 +1435,18 @@ msgstr "cache"
 msgid "Cache"
 msgstr "Cache"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Cache folder"
+msgstr "Cache folder"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Cache limit"
+msgstr "Cache limit"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Cache mode"
+msgstr "Cache mode"
+
 #: src/components/operation/OptionsAccordion.tsx
 msgid "Caching and buffering on this computer"
 msgstr "Caching and buffering on this computer"
@@ -2117,6 +2173,7 @@ msgstr "Debug info copied"
 
 #. Marks the launcher's shortcut as the one the app comes with.
 #: src/pages/Settings/LauncherGroup.tsx
+#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Default"
 msgstr "Default"
 
@@ -2952,6 +3009,14 @@ msgstr "Every day"
 msgid "Every day at {time}"
 msgstr "Every day at {time}"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Every drive has its own cache folder again"
+msgstr "Every drive has its own cache folder again"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Every drive now caches in {cacheDir}"
+msgstr "Every drive now caches in {cacheDir}"
+
 #: src/components/operation/summary.ts
 msgid "Every file is deleted, and the folders are kept."
 msgstr "Every file is deleted, and the folders are kept."
@@ -2976,6 +3041,10 @@ msgstr "Every minute, what changed in either folder is updated in the other. The
 #: src/components/schedule/when.ts
 msgid "Every month"
 msgstr "Every month"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Every mounted drive keeps its cache in this folder, so one folder covers them all. Leave it empty to give each drive its own."
+msgstr "Every mounted drive keeps its cache in this folder, so one folder covers them all. Leave it empty to give each drive its own."
 
 #: src/pages/History/HistoryList.tsx
 msgid "Every operation you start shows up here. Your history stays after a restart."
@@ -3536,6 +3605,7 @@ msgstr "From the gallery"
 
 #. A cache mode of a mount: everything is cached.
 #: src/pages/Mount/CacheMode.tsx
+#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Full"
 msgstr "Full"
 
@@ -3711,6 +3781,10 @@ msgstr "How files are compared, copied and deleted"
 #: src/pages/Guides/guides.ts
 msgid "How it works"
 msgstr "How it works"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "How long a cached file stays after it was last used."
+msgstr "How long a cached file stays after it was last used."
 
 #: src/pages/Wizard/flow.ts
 msgid "How much should go?"
@@ -3949,6 +4023,10 @@ msgstr "Keep {somewhere} and {somewhere} the same."
 #: src/pages/Wizard/flow.ts
 msgid "Keep {source} and {destination} in sync."
 msgstr "Keep {source} and {destination} in sync."
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Keep cached files for"
+msgstr "Keep cached files for"
 
 #: src/components/MetadataMapper.tsx
 msgid "Keep fields that no rule mentions"
@@ -4362,6 +4440,10 @@ msgstr "Metadata mapping"
 msgid "Min digits"
 msgstr "Min digits"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Minimal"
+msgstr "Minimal"
+
 #: src/components/schedule/WhenField.tsx
 msgid "Minute"
 msgstr "Minute"
@@ -4506,6 +4588,7 @@ msgid "Mounting…"
 msgstr "Mounting…"
 
 #: src/pages/Mount/running.tsx
+#: src/pages/Settings/sections.tsx
 msgid "Mounts"
 msgstr "Mounts"
 
@@ -4822,6 +4905,7 @@ msgid "No items"
 msgstr "No items"
 
 #: src/pages/Settings/BandwidthRow.tsx
+#: src/pages/Settings/MountCacheGroup.tsx
 msgid "No limit"
 msgstr "No limit"
 
@@ -5058,6 +5142,7 @@ msgstr "of {all}"
 
 #. A cache mode of a mount: no cache.
 #: src/pages/Mount/CacheMode.tsx
+#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Off"
 msgstr "Off"
 
@@ -6760,6 +6845,10 @@ msgstr "Same by hash"
 msgid "Same by name"
 msgstr "Same by name"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Same folder for every drive"
+msgstr "Same folder for every drive"
+
 #. Button: keeps the config's password in the system keychain.
 #. The name of a menu section, which holds "Save as template".
 #. The name of an operation in History: a file saved from the Commander.
@@ -6769,6 +6858,7 @@ msgstr "Same by name"
 #: src/pages/Notifications/SmtpDrawer.tsx
 #: src/pages/Settings/AgentsGroup.tsx
 #: src/pages/Settings/BandwidthRow.tsx
+#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Save"
 msgstr "Save"
 
@@ -7956,6 +8046,10 @@ msgstr "The automount could not be saved."
 msgid "The bisync options aren't valid JSON"
 msgstr "The bisync options aren't valid JSON"
 
+#: src/pages/Settings/sections.tsx
+msgid "The cache that every mounted drive shares, so one folder and one limit cover them all."
+msgstr "The cache that every mounted drive shares, so one folder and one limit cover them all."
+
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "The code appears here once the tunnel is on."
 msgstr "The code appears here once the tunnel is on."
@@ -8127,6 +8221,10 @@ msgstr "The mail server Z-Cloud sends email notifications through"
 #: src/components/operation/optionGroups.ts
 msgid "The metadata options aren't valid JSON"
 msgstr "The metadata options aren't valid JSON"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "The most disk space that the cache of all the mounted drives may use."
+msgstr "The most disk space that the cache of all the mounted drives may use."
 
 #: src/pages/Mount/index.tsx
 #: src/pages/Mount/running.tsx
@@ -8890,6 +8988,10 @@ msgstr "Use **Running**, **Failed** and the other tabs, or search by number, pat
 msgid "Use ↑ and ↓ to choose a row, then press Enter. [[key:1]] to [[key:9]] pick a row straight away."
 msgstr "Use ↑ and ↓ to choose a row, then press Enter. [[key:1]] to [[key:9]] pick a row straight away."
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Use a folder per drive"
+msgstr "Use a folder per drive"
+
 #: src/pages/Guides/guides.ts
 msgid "Use a template"
 msgstr "Use a template"
@@ -9036,6 +9138,10 @@ msgstr "What changes on either side is copied to the other."
 #: src/pages/Wizard/flow.ts
 msgid "What do you want to do?"
 msgstr "What do you want to do?"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "What each mount caches, unless the drive sets its own."
+msgstr "What each mount caches, unless the drive sets its own."
 
 #: src/pages/Wizard/index.tsx
 msgid "What happens next"
@@ -9283,6 +9389,7 @@ msgstr "Would you like to merge the template with your existing flags, or replac
 
 #. A cache mode of a mount: only writes are cached.
 #: src/pages/Mount/CacheMode.tsx
+#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Writes"
 msgstr "Writes"
 

@@ -2,7 +2,6 @@ package mounts
 
 import (
 	"context"
-	"path/filepath"
 	"sync"
 	"time"
 
@@ -43,7 +42,7 @@ func (s *Service) Busy(ctx context.Context, restore bool) []BusyMount {
 			Source:         c.Source,
 			MountPoint:     own.mountPoint,
 			UploadsPending: queues[i],
-			Back:           restore || own.automount || automount[filepath.Clean(own.folder)],
+			Back:           restore || own.automount || automount[automountKey(own.folder, c.Source)],
 		})
 	}
 	return out

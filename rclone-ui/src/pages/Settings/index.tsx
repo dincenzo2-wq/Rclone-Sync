@@ -8,6 +8,7 @@ import AppearanceGroup from './AppearanceGroup'
 import HelpGroup from './HelpGroup'
 import LauncherGroup from './LauncherGroup'
 import Licenses from './Licenses'
+import MountCacheGroup from './MountCacheGroup'
 import PrivacyGroup from './PrivacyGroup'
 import RcloneGroup, { NetworkGroup } from './RcloneGroup'
 import StartupGroup from './StartupGroup'
@@ -30,6 +31,7 @@ export default function Settings() {
                     <StartupGroup />
                     <LauncherGroup />
                     <NetworkGroup />
+                    <MountCacheGroup />
                     <RcloneGroup />
                     <AgentsGroup />
                     <PrivacyGroup />

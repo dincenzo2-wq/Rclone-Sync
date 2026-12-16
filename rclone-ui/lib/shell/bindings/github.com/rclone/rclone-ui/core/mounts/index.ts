@@ -16,6 +16,8 @@ export {
     CloudFilesTransfers,
     DriveLetterInfo,
     MountRow,
+    OfflinePin,
+    OfflineResult,
     StoppedRow,
     Support
 } from "./models.js";

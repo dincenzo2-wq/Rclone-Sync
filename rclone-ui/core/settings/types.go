@@ -13,9 +13,27 @@ type Settings struct {
 	Appearance Appearance `json:"appearance"`
 	Proxy      Proxy      `json:"proxy"`
 	Transfers  Transfers  `json:"transfers"`
+	Mounts     Mounts     `json:"mounts"`
 	Updates    Updates    `json:"updates"`
 	Agents     Agents     `json:"agents"`
 	Telemetry  Telemetry  `json:"telemetry"`
+}
+
+// Mounts holds the cache defaults that every mount starts from. A mount can still set its own
+// cache directory or VFS cache options, which win over these.
+type Mounts struct {
+	// CacheDir is the folder that every mount's VFS cache uses. An empty string means each
+	// mount gets its own folder under the app's cache folder.
+	CacheDir string `json:"cacheDir"`
+	// CacheMode is rclone's --vfs-cache-mode: "off", "minimal", "writes" or "full". An empty
+	// string means rclone's default.
+	CacheMode string `json:"cacheMode"`
+	// CacheMaxSize is rclone's --vfs-cache-max-size, such as "10G", or "off". An empty string
+	// means rclone's default.
+	CacheMaxSize string `json:"cacheMaxSize"`
+	// CacheMaxAge is rclone's --vfs-cache-max-age, such as "24h", or "off". An empty string
+	// means rclone's default.
+	CacheMaxAge string `json:"cacheMaxAge"`
 }
 
 // Telemetry holds the user's choice about the anonymous usage data and crash reports that the app
@@ -116,6 +134,10 @@ type Patch struct {
 	TrayIcon          *TrayIcon `json:"trayIcon,omitempty"`
 	Proxy             *Proxy    `json:"proxy,omitempty"`
 	BwLimit           *string   `json:"bwLimit,omitempty"`
+	MountCacheDir     *string   `json:"mountCacheDir,omitempty"`
+	MountCacheMode    *string   `json:"mountCacheMode,omitempty"`
+	MountCacheMaxSize *string   `json:"mountCacheMaxSize,omitempty"`
+	MountCacheMaxAge  *string   `json:"mountCacheMaxAge,omitempty"`
 	Channel           *string   `json:"channel,omitempty"`
 	SkippedVersion    *string   `json:"skippedVersion,omitempty"`
 	AgentsEnabled     *bool     `json:"agentsEnabled,omitempty"`
@@ -135,6 +157,10 @@ func (p Patch) apply(s *Settings) {
 	set(&s.General.Language, p.Language)
 	set(&s.Appearance.TrayIcon, p.TrayIcon)
 	set(&s.Transfers.BwLimit, p.BwLimit)
+	set(&s.Mounts.CacheDir, p.MountCacheDir)
+	set(&s.Mounts.CacheMode, p.MountCacheMode)
+	set(&s.Mounts.CacheMaxSize, p.MountCacheMaxSize)
+	set(&s.Mounts.CacheMaxAge, p.MountCacheMaxAge)
 	set(&s.Updates.Channel, p.Channel)
 	set(&s.Updates.SkippedVersion, p.SkippedVersion)
 	set(&s.Agents.Enabled, p.AgentsEnabled)

@@ -1026,8 +1026,8 @@ export default function AutomountDrawer({
                                                     Vị trí lưu bộ nhớ đệm (Cache)
                                                 </span>
                                                 <span className="text-xs text-default-500">
-                                                    Để trống sẽ lưu mặc định trên ổ C:. Nên chọn ổ
-                                                    SSD/HDD rộng hơn.
+                                                    Để trống sẽ dùng thư mục cache chung trong Cài
+                                                    đặt. Nên chọn ổ SSD/HDD rộng hơn.
                                                 </span>
                                             </div>
                                             {cacheDir && (
@@ -1036,7 +1036,7 @@ export default function AutomountDrawer({
                                                     variant="light"
                                                     onPress={() => setCacheDir('')}
                                                 >
-                                                    Mặc định
+                                                    Theo cài đặt chung
                                                 </Button>
                                             )}
                                         </div>
@@ -1044,7 +1044,7 @@ export default function AutomountDrawer({
                                             label=""
                                             path={cacheDir}
                                             setPath={setCacheDir}
-                                            placeholder="Mặc định (AppData trên ổ C:) — vd: D:\RcloneCache"
+                                            placeholder="Thư mục cache chung — vd: D:\RcloneCache"
                                             allowedKeys={['LOCAL_FS', 'LOCAL_FS_EXTRA']}
                                             showFiles={false}
                                             bare={false}

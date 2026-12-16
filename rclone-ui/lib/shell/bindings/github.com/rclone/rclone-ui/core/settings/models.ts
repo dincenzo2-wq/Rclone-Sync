@@ -138,6 +138,62 @@ export class General {
 }
 
 /**
+ * Mounts holds the cache defaults that every mount starts from. A mount can still set its own
+ * cache directory or VFS cache options, which win over these.
+ */
+export class Mounts {
+    /**
+     * CacheDir is the folder that every mount's VFS cache uses. An empty string means each
+     * mount gets its own folder under the app's cache folder.
+     */
+    "cacheDir": string;
+
+    /**
+     * CacheMode is rclone's --vfs-cache-mode: "off", "minimal", "writes" or "full". An empty
+     * string means rclone's default.
+     */
+    "cacheMode": string;
+
+    /**
+     * CacheMaxSize is rclone's --vfs-cache-max-size, such as "10G", or "off". An empty string
+     * means rclone's default.
+     */
+    "cacheMaxSize": string;
+
+    /**
+     * CacheMaxAge is rclone's --vfs-cache-max-age, such as "24h", or "off". An empty string
+     * means rclone's default.
+     */
+    "cacheMaxAge": string;
+
+    /** Creates a new Mounts instance. */
+    constructor($$source: Partial<Mounts> = {}) {
+        if (!("cacheDir" in $$source)) {
+            this["cacheDir"] = "";
+        }
+        if (!("cacheMode" in $$source)) {
+            this["cacheMode"] = "";
+        }
+        if (!("cacheMaxSize" in $$source)) {
+            this["cacheMaxSize"] = "";
+        }
+        if (!("cacheMaxAge" in $$source)) {
+            this["cacheMaxAge"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new Mounts instance from a string or object.
+     */
+    static createFrom($$source: any = {}): Mounts {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new Mounts($$parsedSource as Partial<Mounts>);
+    }
+}
+
+/**
  * Patch is a change to the settings. Each field that is set replaces its setting, and a nil field
  * keeps its value. The Proxy is replaced as a whole, because its URL and its ignored hosts go
  * together. A page sends only what it changes, so a change made in another window at the same
@@ -153,6 +209,10 @@ export class Patch {
     "trayIcon"?: TrayIcon | null;
     "proxy"?: Proxy | null;
     "bwLimit"?: string | null;
+    "mountCacheDir"?: string | null;
+    "mountCacheMode"?: string | null;
+    "mountCacheMaxSize"?: string | null;
+    "mountCacheMaxAge"?: string | null;
     "channel"?: string | null;
     "skippedVersion"?: string | null;
     "agentsEnabled"?: boolean | null;
@@ -232,6 +292,7 @@ export class Settings {
     "appearance": Appearance;
     "proxy": Proxy;
     "transfers": Transfers;
+    "mounts": Mounts;
     "updates": Updates;
     "agents": Agents;
     "telemetry": Telemetry;
@@ -249,6 +310,9 @@ export class Settings {
         }
         if (!("transfers" in $$source)) {
             this["transfers"] = (new Transfers());
+        }
+        if (!("mounts" in $$source)) {
+            this["mounts"] = (new Mounts());
         }
         if (!("updates" in $$source)) {
             this["updates"] = (new Updates());
@@ -274,6 +338,7 @@ export class Settings {
         const $$createField4_0 = $$createType6;
         const $$createField5_0 = $$createType7;
         const $$createField6_0 = $$createType8;
+        const $$createField7_0 = $$createType9;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("general" in $$parsedSource) {
             $$parsedSource["general"] = $$createField0_0($$parsedSource["general"]);
@@ -287,14 +352,17 @@ export class Settings {
         if ("transfers" in $$parsedSource) {
             $$parsedSource["transfers"] = $$createField3_0($$parsedSource["transfers"]);
         }
+        if ("mounts" in $$parsedSource) {
+            $$parsedSource["mounts"] = $$createField4_0($$parsedSource["mounts"]);
+        }
         if ("updates" in $$parsedSource) {
-            $$parsedSource["updates"] = $$createField4_0($$parsedSource["updates"]);
+            $$parsedSource["updates"] = $$createField5_0($$parsedSource["updates"]);
         }
         if ("agents" in $$parsedSource) {
-            $$parsedSource["agents"] = $$createField5_0($$parsedSource["agents"]);
+            $$parsedSource["agents"] = $$createField6_0($$parsedSource["agents"]);
         }
         if ("telemetry" in $$parsedSource) {
-            $$parsedSource["telemetry"] = $$createField6_0($$parsedSource["telemetry"]);
+            $$parsedSource["telemetry"] = $$createField7_0($$parsedSource["telemetry"]);
         }
         return new Settings($$parsedSource as Partial<Settings>);
     }
@@ -407,7 +475,7 @@ export class UpdateResult {
      * Creates a new UpdateResult instance from a string or object.
      */
     static createFrom($$source: any = {}): UpdateResult {
-        const $$createField0_0 = $$createType9;
+        const $$createField0_0 = $$createType10;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("settings" in $$parsedSource) {
             $$parsedSource["settings"] = $$createField0_0($$parsedSource["settings"]);
@@ -451,7 +519,8 @@ const $$createType2 = $Create.Array($Create.Any);
 const $$createType3 = General.createFrom;
 const $$createType4 = Appearance.createFrom;
 const $$createType5 = Transfers.createFrom;
-const $$createType6 = Updates.createFrom;
-const $$createType7 = Agents.createFrom;
-const $$createType8 = Telemetry.createFrom;
-const $$createType9 = Settings.createFrom;
+const $$createType6 = Mounts.createFrom;
+const $$createType7 = Updates.createFrom;
+const $$createType8 = Agents.createFrom;
+const $$createType9 = Telemetry.createFrom;
+const $$createType10 = Settings.createFrom;

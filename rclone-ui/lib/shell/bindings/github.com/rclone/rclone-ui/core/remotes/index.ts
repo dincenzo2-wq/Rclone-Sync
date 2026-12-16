@@ -14,5 +14,6 @@ export {
     Quota,
     Remote,
     RemoteValues,
-    SessionRequest
+    SessionRequest,
+    TeamDrive
 } from "./models.js";

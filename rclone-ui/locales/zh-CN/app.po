@@ -660,10 +660,54 @@ msgstr "<0>下载应用，请到</0><1>Google Play</1>"
 msgid "0 SELECTED"
 msgstr "已选择 0 项"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "1 day"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "1 hour"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "10 GB"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "100 GB"
+msgstr ""
+
 #. Examples of chat IDs: only the word "or" is translated.
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
 msgid "123456789 or -1001234567890 or @channelname"
 msgstr "123456789 或 -1001234567890 或 @channelname"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "25 GB"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "3 days"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "30 days"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "50 GB"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "6 hours"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "7 days"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "A change applies to mounts that start after it. A running mount keeps its cache until it starts again."
+msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "A click outside the launcher doesn't close it. Press Esc or the shortcut to close it."
@@ -1391,6 +1435,18 @@ msgstr "缓存"
 msgid "Cache"
 msgstr "缓存"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Cache folder"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Cache limit"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Cache mode"
+msgstr ""
+
 #: src/components/operation/OptionsAccordion.tsx
 msgid "Caching and buffering on this computer"
 msgstr "这台电脑上的缓存和缓冲"
@@ -2117,6 +2173,7 @@ msgstr "调试信息已复制"
 
 #. Marks the launcher's shortcut as the one the app comes with.
 #: src/pages/Settings/LauncherGroup.tsx
+#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Default"
 msgstr "默认"
 
@@ -2952,6 +3009,14 @@ msgstr "每天"
 msgid "Every day at {time}"
 msgstr "每天 {time}"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Every drive has its own cache folder again"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Every drive now caches in {cacheDir}"
+msgstr ""
+
 #: src/components/operation/summary.ts
 msgid "Every file is deleted, and the folders are kept."
 msgstr "所有文件都会被删除，文件夹会保留。"
@@ -2976,6 +3041,10 @@ msgstr "每分钟，任一文件夹中的更改都会更新到另一个文件夹
 #: src/components/schedule/when.ts
 msgid "Every month"
 msgstr "每月"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Every mounted drive keeps its cache in this folder, so one folder covers them all. Leave it empty to give each drive its own."
+msgstr ""
 
 #: src/pages/History/HistoryList.tsx
 msgid "Every operation you start shows up here. Your history stays after a restart."
@@ -3536,6 +3605,7 @@ msgstr "来自模板库"
 
 #. A cache mode of a mount: everything is cached.
 #: src/pages/Mount/CacheMode.tsx
+#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Full"
 msgstr "完整"
 
@@ -3711,6 +3781,10 @@ msgstr "如何比较、复制和删除文件"
 #: src/pages/Guides/guides.ts
 msgid "How it works"
 msgstr "工作原理"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "How long a cached file stays after it was last used."
+msgstr ""
 
 #: src/pages/Wizard/flow.ts
 msgid "How much should go?"
@@ -3949,6 +4023,10 @@ msgstr "让 {somewhere} 和 {somewhere} 保持一致。"
 #: src/pages/Wizard/flow.ts
 msgid "Keep {source} and {destination} in sync."
 msgstr "保持 {source} 和 {destination} 同步。"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Keep cached files for"
+msgstr ""
 
 #: src/components/MetadataMapper.tsx
 msgid "Keep fields that no rule mentions"
@@ -4362,6 +4440,10 @@ msgstr "元数据映射"
 msgid "Min digits"
 msgstr "最少位数"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Minimal"
+msgstr ""
+
 #: src/components/schedule/WhenField.tsx
 msgid "Minute"
 msgstr "分钟"
@@ -4506,6 +4588,7 @@ msgid "Mounting…"
 msgstr "正在挂载…"
 
 #: src/pages/Mount/running.tsx
+#: src/pages/Settings/sections.tsx
 msgid "Mounts"
 msgstr "挂载"
 
@@ -4822,6 +4905,7 @@ msgid "No items"
 msgstr "没有项目"
 
 #: src/pages/Settings/BandwidthRow.tsx
+#: src/pages/Settings/MountCacheGroup.tsx
 msgid "No limit"
 msgstr "不限制"
 
@@ -5058,6 +5142,7 @@ msgstr "共 {all} 个"
 
 #. A cache mode of a mount: no cache.
 #: src/pages/Mount/CacheMode.tsx
+#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Off"
 msgstr "关闭"
 
@@ -6760,6 +6845,10 @@ msgstr "哈希值相同"
 msgid "Same by name"
 msgstr "名称相同"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Same folder for every drive"
+msgstr ""
+
 #. Button: keeps the config's password in the system keychain.
 #. The name of a menu section, which holds "Save as template".
 #. The name of an operation in History: a file saved from the Commander.
@@ -6769,6 +6858,7 @@ msgstr "名称相同"
 #: src/pages/Notifications/SmtpDrawer.tsx
 #: src/pages/Settings/AgentsGroup.tsx
 #: src/pages/Settings/BandwidthRow.tsx
+#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Save"
 msgstr "保存"
 
@@ -7956,6 +8046,10 @@ msgstr "无法保存自动挂载。"
 msgid "The bisync options aren't valid JSON"
 msgstr "双向同步选项不是有效的 JSON"
 
+#: src/pages/Settings/sections.tsx
+msgid "The cache that every mounted drive shares, so one folder and one limit cover them all."
+msgstr ""
+
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "The code appears here once the tunnel is on."
 msgstr "隧道开启后，二维码会显示在这里。"
@@ -8127,6 +8221,10 @@ msgstr ""
 #: src/components/operation/optionGroups.ts
 msgid "The metadata options aren't valid JSON"
 msgstr "元数据选项不是有效的 JSON"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "The most disk space that the cache of all the mounted drives may use."
+msgstr ""
 
 #: src/pages/Mount/index.tsx
 #: src/pages/Mount/running.tsx
@@ -8890,6 +8988,10 @@ msgstr "使用**运行中**、**失败**等标签页，或按编号、路径或�
 msgid "Use ↑ and ↓ to choose a row, then press Enter. [[key:1]] to [[key:9]] pick a row straight away."
 msgstr "用 ↑ 和 ↓ 选择一行，然后按 Enter。按 [[key:1]] 到 [[key:9]] 可直接选中对应的行。"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Use a folder per drive"
+msgstr ""
+
 #: src/pages/Guides/guides.ts
 msgid "Use a template"
 msgstr "使用模板"
@@ -9036,6 +9138,10 @@ msgstr "任意一侧的更改都会复制到另一侧。"
 #: src/pages/Wizard/flow.ts
 msgid "What do you want to do?"
 msgstr "你想做什么？"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "What each mount caches, unless the drive sets its own."
+msgstr ""
 
 #: src/pages/Wizard/index.tsx
 msgid "What happens next"
@@ -9283,6 +9389,7 @@ msgstr "要将模板与当前的选项合并，还是全部替换？"
 
 #. A cache mode of a mount: only writes are cached.
 #: src/pages/Mount/CacheMode.tsx
+#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Writes"
 msgstr "仅写入"
 

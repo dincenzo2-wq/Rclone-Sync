@@ -176,6 +176,18 @@ msgid "%q and %q would be the same name"
 msgstr "%q 和 %q 会变成同一个名称"
 
 #: core/settings/service.go
+msgid "%q is not a cache mode"
+msgstr ""
+
+#: core/settings/service.go
+msgid "%q is not a cache size"
+msgstr ""
+
+#: core/settings/service.go
+msgid "%q is not a duration"
+msgstr ""
+
+#: core/settings/service.go
 msgid "%q is not a host"
 msgstr "%q 不是有效的主机"
 
@@ -3685,7 +3697,7 @@ msgstr "内部错误：%v"
 msgid "is not a list"
 msgstr "不是列表"
 
-#. Why a mount failed to start. The value is how long the app waited, as in "30s".
+#. Why a mount failed to start. The value is how long the app waited, as in "90s".
 #: core/mounts/mounts.go
 msgid "it was not mounted within %s"
 msgstr "%s 内未完成挂载"

@@ -3,7 +3,6 @@ package mounts
 import (
 	"context"
 	"encoding/json"
-	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -103,7 +102,7 @@ func (s *Service) startOnBoot(ctx context.Context, am Automount) bool {
 	}
 	remote := am.Remote
 	a := am.args()
-	m, err := s.o.command(a, s.env(operations.PlaceholderNFSPort))
+	m, err := s.o.command(a, s.env(ctx, operations.PlaceholderNFSPort))
 	if err != nil {
 		s.log.ErrorContext(ctx, "an automount cannot be built", "remote", remote, "error", err)
 		s.o.Notifier.Notify(ctx, notifications.NotificationEventMountFailed,
@@ -179,7 +178,7 @@ func (s *Service) probeBoot(ctx context.Context, remote, remotePath string) (pro
 
 func (s *Service) keepIfWaiting(ctx context.Context, r children.Record, m meta, automount map[string]bool) {
 	folder := cacheDirOf(r.Args)
-	if folder == "" || automount[filepath.Clean(folder)] {
+	if folder == "" || automount[automountKey(folder, m.Args.Source)] {
 		return
 	}
 	s.keepWaiting(ctx, s.log.With("mount_point", r.MountPoint),
@@ -228,7 +227,7 @@ func (s *Service) Shutdown(ctx context.Context, restore bool) {
 		return
 	}
 	for _, c := range left {
-		if !c.Own.cloudFiles && !automount[filepath.Clean(c.Own.folder)] {
+		if !c.Own.cloudFiles && !automount[automountKey(c.Own.folder, c.Source)] {
 			s.keepWaiting(ctx, c.Log, waitingOf(c), -1)
 		}
 	}

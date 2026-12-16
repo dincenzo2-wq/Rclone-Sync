@@ -2,6 +2,7 @@ import { cn } from '@heroui/react'
 import { t } from '@lingui/core/macro'
 import {
     GlobeSimple as GlobeSimpleIcon,
+    HardDrive as HardDriveIcon,
     LifeRing as LifeRingIcon,
     PowerOff as PowerOffIcon,
     Search as SearchIcon,
@@ -48,6 +49,12 @@ export const SECTIONS = {
         description: t`How fast transfers may go, and the proxy that they go through.`,
         icon: GlobeSimpleIcon,
         tone: 'indigo',
+    },
+    mounts: {
+        title: t`Mounts`,
+        description: t`The cache that every mounted drive shares, so one folder and one limit cover them all.`,
+        icon: HardDriveIcon,
+        tone: 'orange',
     },
     rclone: {
         title: 'Engine',

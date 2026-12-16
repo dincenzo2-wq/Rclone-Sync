@@ -146,7 +146,7 @@ func (a *API) Command(ctx context.Context, args operations.MountArgs) (operation
 		if err := operations.StoreMapper(&args.Options); err != nil {
 			return operations.Script{}, err
 		}
-		return operations.MountScript(args, s.env(0), rclone.ScriptConfig())
+		return operations.MountScript(args, s.env(ctx, 0), rclone.ScriptConfig())
 	})
 }
 
@@ -157,7 +157,7 @@ func (a *API) Check(ctx context.Context, args operations.MountArgs) error {
 		if err := operations.StoreMapper(&args.Options); err != nil {
 			return err
 		}
-		_, err := operations.MountCommand(args, s.env(operations.PlaceholderNFSPort))
+		_, err := operations.MountCommand(args, s.env(ctx, operations.PlaceholderNFSPort))
 		return err
 	})
 }

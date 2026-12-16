@@ -433,6 +433,110 @@ export class MountRow {
     }
 }
 
+/**
+ * OfflinePin represents a file or folder pinned for permanent offline availability
+ * inside a WinFsp mount's VFS cache.
+ */
+export class OfflinePin {
+    "path": string;
+    "name": string;
+    "mountPoint": string;
+    "source": string;
+    "relPath": string;
+    "files": number;
+    "bytes": number;
+    "totalFiles"?: number;
+    "totalBytes"?: number;
+
+    /**
+     * "downloading" | "offline"
+     */
+    "state": string;
+    "pinnedAt": string;
+    "updatedAt"?: string;
+
+    /** Creates a new OfflinePin instance. */
+    constructor($$source: Partial<OfflinePin> = {}) {
+        if (!("path" in $$source)) {
+            this["path"] = "";
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("mountPoint" in $$source)) {
+            this["mountPoint"] = "";
+        }
+        if (!("source" in $$source)) {
+            this["source"] = "";
+        }
+        if (!("relPath" in $$source)) {
+            this["relPath"] = "";
+        }
+        if (!("files" in $$source)) {
+            this["files"] = 0;
+        }
+        if (!("bytes" in $$source)) {
+            this["bytes"] = 0;
+        }
+        if (!("state" in $$source)) {
+            this["state"] = "";
+        }
+        if (!("pinnedAt" in $$source)) {
+            this["pinnedAt"] = "0001-01-01T00:00:00.000Z";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new OfflinePin instance from a string or object.
+     */
+    static createFrom($$source: any = {}): OfflinePin {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new OfflinePin($$parsedSource as Partial<OfflinePin>);
+    }
+}
+
+/**
+ * OfflineResult summarizes a PinOffline or UnpinOffline operation.
+ */
+export class OfflineResult {
+    "path": string;
+    "name": string;
+    "files": number;
+    "bytes": number;
+    "pinned": boolean;
+
+    /** Creates a new OfflineResult instance. */
+    constructor($$source: Partial<OfflineResult> = {}) {
+        if (!("path" in $$source)) {
+            this["path"] = "";
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("files" in $$source)) {
+            this["files"] = 0;
+        }
+        if (!("bytes" in $$source)) {
+            this["bytes"] = 0;
+        }
+        if (!("pinned" in $$source)) {
+            this["pinned"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new OfflineResult instance from a string or object.
+     */
+    static createFrom($$source: any = {}): OfflineResult {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new OfflineResult($$parsedSource as Partial<OfflineResult>);
+    }
+}
+
 export class StoppedRow {
     "folder": string;
     "source": string;

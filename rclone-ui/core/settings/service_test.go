@@ -130,12 +130,55 @@ func TestUpdateRefuses(t *testing.T) {
 		{Patch{Proxy: &Proxy{URL: "http://x", IgnoredHosts: []string{"a b"}}}, "proxy.ignored_hosts"},
 		{Patch{Channel: ptr("nightly")}, "updates.channel"},
 		{Patch{TrayIcon: ptr(TrayIcon("TRAY_ICON_PURPLE"))}, "appearance.tray_icon"},
+		{Patch{MountCacheMode: ptr("sometimes")}, "mounts.cache_mode"},
+		{Patch{MountCacheMaxSize: ptr("a lot")}, "mounts.cache_max_size"},
+		{Patch{MountCacheMaxAge: ptr("a while")}, "mounts.cache_max_age"},
 	} {
 		_, _, err := s.Update(ctx, c.p)
 		var inv *errs.FieldError
 		if !errors.As(err, &inv) || inv.Field != c.field {
 			t.Errorf("Update(%+v) = %v, want a refusal of %s", c.p, err, c.field)
 		}
+	}
+}
+
+func TestMountCacheSetting(t *testing.T) {
+	ctx := context.Background()
+	s := New(testdb.Open(t), bus.New())
+	if got := Defaults().Mounts; got != (Mounts{}) {
+		t.Fatalf("the default shared cache is %+v, want none", got)
+	}
+
+	st, _, err := s.Update(ctx, Patch{
+		MountCacheDir: ptr(`F:\Cache\Z-Cloud`), MountCacheMode: ptr("full"),
+		MountCacheMaxSize: ptr("50G"), MountCacheMaxAge: ptr("24h"),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := Mounts{CacheDir: `F:\Cache\Z-Cloud`, CacheMode: "full", CacheMaxSize: "50G", CacheMaxAge: "24h"}
+	if st.Mounts != want {
+		t.Errorf("after the update: %+v, want %+v", st.Mounts, want)
+	}
+	if again, err := s.Get(ctx); err != nil || again.Mounts != want {
+		t.Errorf("read back %+v, %v; want %+v", again.Mounts, err, want)
+	}
+
+	// Each value can be cleared back to rclone's default on its own.
+	st, _, err = s.Update(ctx, Patch{MountCacheDir: ptr(""), MountCacheMode: ptr("")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want = Mounts{CacheMaxSize: "50G", CacheMaxAge: "24h"}
+	if st.Mounts != want {
+		t.Errorf("after clearing two values: %+v, want %+v", st.Mounts, want)
+	}
+
+	// rclone's own spellings are accepted.
+	if _, _, err := s.Update(ctx, Patch{
+		MountCacheMode: ptr("off"), MountCacheMaxSize: ptr("off"), MountCacheMaxAge: ptr("off"),
+	}); err != nil {
+		t.Errorf("rclone's off: %v", err)
 	}
 }
 

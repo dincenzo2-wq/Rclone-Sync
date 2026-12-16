@@ -4,6 +4,7 @@ import { Trans } from '@lingui/react/macro'
 import { Folder as FolderIcon } from '@zappicon/react'
 import { startTransition, useEffect, useMemo, useState } from 'react'
 import { useFlags } from '../../../lib/catalog'
+import type { Operations } from '../../../lib/core/types'
 import { formatErrorMessage, reportError } from '../../../lib/errors'
 import { getRemoteName } from '../../../lib/format'
 import {
@@ -15,6 +16,7 @@ import {
 } from '../../../lib/mounts'
 import { pathProblem } from '../../../lib/paths'
 import { pathsFromArgs } from '../../../lib/rclone/templatePaths'
+import { useSettings, type Settings } from '../../../lib/settings'
 import { homeDir, message, platform, revealPath } from '../../../lib/shell'
 import { SectionTitle } from '../../components/look/SectionTitle'
 import OperationWindowContent, { OperationPage } from '../../components/OperationWindowContent'
@@ -41,7 +43,31 @@ import {
 } from './mountPoint'
 import { MountList, MountSupportNotice, StoppedMounts } from './running'
 
+/**
+ * The options that the page starts from: the preset's, with the shared cache settings filling in
+ * the VFS cache options that the preset leaves out. A mount's own values still win.
+ */
+function withSharedCache(
+    preset: Operations.Groups | undefined,
+    cache: Settings['mounts']
+): Operations.Groups | undefined {
+    const vfs: Record<string, string> = {}
+    if (cache.cacheMode) vfs.vfs_cache_mode = cache.cacheMode
+    if (cache.cacheMaxSize) vfs.vfs_cache_max_size = cache.cacheMaxSize
+    if (cache.cacheMaxAge) vfs.vfs_cache_max_age = cache.cacheMaxAge
+    if (Object.keys(vfs).length === 0) return preset
+    return { ...preset, vfs: { ...vfs, ...preset?.vfs } }
+}
+
 export default function Mount() {
+    const { settings } = useSettings()
+    // The page snapshots the options once, from the shared cache settings, so it must wait for
+    // them: otherwise its cache control would show a value that the mount won't use.
+    if (!settings) return null
+    return <MountForm sharedCache={settings.mounts} />
+}
+
+function MountForm({ sharedCache }: { sharedCache: Settings['mounts'] }) {
     const home = homeDir()
     const windows = platform() === 'windows'
     const start = usePageStart('mount')
@@ -68,7 +94,7 @@ export default function Mount() {
     const optionState = useOptionGroups({
         operation: 'mount',
         groups: ['mount', 'vfs', 'filter', 'config', 'metadata'],
-        initial: presetArgs?.options,
+        initial: withSharedCache(presetArgs?.options, sharedCache),
     })
     const {
         jsonError,

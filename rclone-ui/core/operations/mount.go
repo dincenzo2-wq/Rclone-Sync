@@ -3,12 +3,14 @@ package operations
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"path"
 	"path/filepath"
 	"strings"
 
+	"github.com/rclone/rclone-ui/core/catalog"
 	"github.com/rclone/rclone-ui/core/errs"
 	"github.com/rclone/rclone-ui/core/location"
 )
@@ -17,11 +19,58 @@ type MountEnv struct {
 	OS        string
 	Exe       string
 	CacheRoot string
+	// Cache holds the defaults that every mount starts from. They are used only where the
+	// mount's own options leave a value unset.
+	Cache MountCache
 	// The config file is part of the cache folder's name, because rclone keys a cache by the
 	// remote's name alone. Two config files may each have a gdrive remote, and without this, one
 	// account's queued uploads could go to the other.
 	Config  string
 	NFSPort int
+}
+
+// MountCache is the shared cache of every mount: the folder, plus the VFS cache options that
+// decide what it keeps. An empty field leaves rclone's default in place.
+type MountCache struct {
+	Dir     string
+	Mode    string
+	MaxSize string
+	MaxAge  string
+}
+
+// withCacheDefaults starts a mount from the shared cache: the VFS cache options that the mount
+// didn't set itself. They are set before the app's own defaults, so a shared value wins over them.
+func withCacheDefaults(g Groups, c MountCache) Groups {
+	if c.Mode == "" && c.MaxSize == "" && c.MaxAge == "" {
+		return g
+	}
+	out := g.clone()
+	named := map[string]bool{}
+	for _, group := range out.Named() {
+		for key := range group {
+			named[catalog.NormalizeOptionName(key)] = true
+		}
+	}
+	for name, value := range map[string]string{
+		"vfs_cache_mode":     c.Mode,
+		"vfs_cache_max_size": c.MaxSize,
+		"vfs_cache_max_age":  c.MaxAge,
+	} {
+		if value == "" || named[name] {
+			continue
+		}
+		group := out.named(GroupVFS)
+		if group == nil {
+			group = catalog.Group{}
+			out.set(GroupVFS, group)
+		}
+		raw, err := json.Marshal(value)
+		if err != nil {
+			continue
+		}
+		group[name] = raw
+	}
+	return out
 }
 
 const PlaceholderNFSPort = 1
@@ -40,6 +89,7 @@ type Mount struct {
 }
 
 func MountCommand(a MountArgs, env MountEnv) (Mount, error) {
+	a.Options = withCacheDefaults(a.Options, env.Cache)
 	a.Options = withDefaults(OperationMount, a.Options)
 	windows := env.OS == "windows"
 	if a.Source == "" || a.Destination == "" {
@@ -114,6 +164,8 @@ func MountCommand(a MountArgs, env MountEnv) (Mount, error) {
 	cacheDir := filepath.Join(env.CacheRoot, "vfs", hex.EncodeToString(sum[:8]))
 	if custom := strings.TrimSpace(a.Options.CacheDir); custom != "" {
 		cacheDir = filepath.Clean(custom)
+	} else if shared := strings.TrimSpace(env.Cache.Dir); shared != "" {
+		cacheDir = filepath.Clean(shared)
 	}
 	args = append(args, "--cache-dir="+cacheDir)
 	own := []blockGroup{

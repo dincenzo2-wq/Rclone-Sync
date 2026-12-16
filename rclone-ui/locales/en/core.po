@@ -200,6 +200,18 @@ msgid "%q and %q would be the same name"
 msgstr ""
 
 #: core/settings/service.go
+msgid "%q is not a cache mode"
+msgstr ""
+
+#: core/settings/service.go
+msgid "%q is not a cache size"
+msgstr ""
+
+#: core/settings/service.go
+msgid "%q is not a duration"
+msgstr ""
+
+#: core/settings/service.go
 msgid "%q is not a host"
 msgstr ""
 
@@ -3732,7 +3744,7 @@ msgstr ""
 msgid "is not a list"
 msgstr ""
 
-#. Why a mount failed to start. The value is how long the app waited, as in "30s".
+#. Why a mount failed to start. The value is how long the app waited, as in "90s".
 #: core/mounts/mounts.go
 msgid "it was not mounted within %s"
 msgstr ""
