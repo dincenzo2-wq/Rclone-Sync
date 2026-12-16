@@ -2,13 +2,13 @@ import { Button, Chip, cn } from '@heroui/react'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { useMutation } from '@tanstack/react-query'
+import { Search as SearchIcon } from '@zappicon/react'
 import { startTransition, useEffect, useMemo, useState } from 'react'
 import { formatErrorMessage } from '../../../lib/errors'
 import { saveSettings, updateSettings, useSettings } from '../../../lib/settings'
 import { ask, launcher, message, platform } from '../../../lib/shell'
 import { forgetLauncherHistory } from './launcherHistory'
-import { SettingRow, SettingsGroup, SwitchRow } from './SettingsGroup'
-import { SECTIONS } from './sections'
+import { SettingRow, SettingsCard, SwitchRow } from './SettingsGroup'
 import { keycaps, readRecorderKey } from './shortcut'
 
 const DEFAULT_LAUNCHER_SHORTCUT = launcher.defaultShortcut()
@@ -55,7 +55,7 @@ export default function LauncherGroup() {
             }
         },
         onSuccess: (_, shortcut) => {
-            startTransition(() => setFeedback(t`The launcher now opens with ${shortcut}.`))
+            setFeedback(t`The launcher now opens with ${shortcut}.`)
         },
         onError: async (error) => {
             console.error('[Launcher] Failed to update shortcut', error)
@@ -122,122 +122,132 @@ export default function LauncherGroup() {
     }, [isRecording, isSaving, updateLauncherShortcutMutation.mutate])
 
     return (
-        <SettingsGroup id="launcher" {...SECTIONS.launcher}>
-            <div className="flex flex-col gap-4 p-5">
-                <KeycapWell shortcut={resolvedShortcut} isRecording={isRecording} />
+        <>
+            <SettingsCard
+                icon={SearchIcon}
+                tone="blue"
+                title={t`Keyboard shortcut`}
+                description={shortcutHelp()}
+            >
+                <div className="flex flex-col gap-3 px-5 py-4 sm:px-6">
+                    <KeycapWell shortcut={resolvedShortcut} isRecording={isRecording} />
 
-                <div className="flex flex-col gap-3">
-                    <div className="flex flex-col gap-0.5">
-                        <div className="flex items-center gap-2">
-                            <span className="font-medium text-small">
-                                <Trans>Shortcut</Trans>
-                            </span>
-                            {isDefault && !isRecording && (
-                                <Chip size="sm" variant="flat" className="h-5 text-tiny">
-                                    <Trans comment="Marks the launcher's shortcut as the one the app comes with.">
-                                        Default
-                                    </Trans>
-                                </Chip>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-col gap-1">
+                            <div className="flex items-center gap-2">
+                                <span className="text-xs font-semibold text-foreground">
+                                    <Trans>Current shortcut</Trans>
+                                </span>
+                                {isDefault && !isRecording && (
+                                    <Chip size="sm" variant="flat" className="h-5 text-tiny">
+                                        <Trans comment="Marks the launcher's shortcut as the one the app comes with.">
+                                            Default
+                                        </Trans>
+                                    </Chip>
+                                )}
+                            </div>
+                            {feedback && (
+                                <p className="text-xs text-default-500" aria-live="polite">
+                                    {feedback}
+                                </p>
                             )}
                         </div>
-                        <p className="text-xs leading-relaxed text-default-500 text-pretty">
-                            {shortcutHelp()}
-                        </p>
-                    </div>
 
-                    <div className="flex flex-row flex-wrap gap-2">
-                        <Button
-                            size="sm"
-                            color="primary"
-                            variant={isRecording ? 'flat' : 'solid'}
-                            onPress={() => {
-                                if (isSaving) {
-                                    return
-                                }
+                        <div className="flex flex-row flex-wrap gap-2">
+                            <Button
+                                size="sm"
+                                color="primary"
+                                variant={isRecording ? 'flat' : 'solid'}
+                                onPress={() => {
+                                    if (isSaving) {
+                                        return
+                                    }
 
-                                if (isRecording) {
-                                    setIsRecording(false)
+                                    if (isRecording) {
+                                        setIsRecording(false)
+                                        setFeedback(null)
+                                        return
+                                    }
+
                                     setFeedback(null)
-                                    return
-                                }
-
-                                setFeedback(null)
-                                setIsRecording(true)
-                            }}
-                            isDisabled={isSaving}
-                            data-focus-visible="false"
-                        >
-                            {isRecording ? t`Cancel recording` : t`Record shortcut`}
-                        </Button>
-                        <Button
-                            size="sm"
-                            variant="flat"
-                            onPress={() => {
-                                setTimeout(() => {
-                                    const shortcut = DEFAULT_LAUNCHER_SHORTCUT
-                                    setIsRecording(false)
-                                    setFeedback(t`Resetting to ${shortcut}…`)
-                                    updateLauncherShortcutMutation.mutate(shortcut)
-                                }, 100)
-                            }}
-                            isDisabled={isSaving || isDefault}
-                            data-focus-visible="false"
-                        >
-                            <Trans>Reset to default</Trans>
-                        </Button>
+                                    setIsRecording(true)
+                                }}
+                                isDisabled={isSaving}
+                                data-focus-visible="false"
+                            >
+                                {isRecording ? t`Cancel recording` : t`Record shortcut`}
+                            </Button>
+                            <Button
+                                size="sm"
+                                variant="flat"
+                                onPress={() => {
+                                    setTimeout(() => {
+                                        const shortcut = DEFAULT_LAUNCHER_SHORTCUT
+                                        setIsRecording(false)
+                                        setFeedback(t`Resetting to ${shortcut}…`)
+                                        updateLauncherShortcutMutation.mutate(shortcut)
+                                    }, 100)
+                                }}
+                                isDisabled={isSaving || isDefault}
+                                data-focus-visible="false"
+                            >
+                                <Trans>Reset to default</Trans>
+                            </Button>
+                        </div>
                     </div>
-
-                    {feedback && (
-                        <p className="text-xs text-default-500" aria-live="polite">
-                            {feedback}
-                        </p>
-                    )}
                 </div>
-            </div>
+            </SettingsCard>
 
-            <SwitchRow
-                title={t`Keep the launcher open`}
-                description={t`A click outside the launcher doesn't close it. Press Esc or the shortcut to close it.`}
-                isSelected={!!settings?.general?.launcherStaysOpen}
-                onValueChange={(value) => saveSettings({ launcherStaysOpen: value })}
-            />
-
-            <SettingRow
-                title={t`Search history`}
-                description={t`The launcher ranks its results by what you pick and what you type to find it. This history stays on this computer.`}
+            <SettingsCard
+                icon={SearchIcon}
+                tone="blue"
+                title={t`Launcher behavior`}
+                description={t`Choose how the launcher stays open and manage its local search history.`}
             >
-                <Button
-                    size="sm"
-                    variant="flat"
-                    color="danger"
-                    isDisabled={forgetHistory.isPending}
-                    onPress={async () => {
-                        const yes = await ask(
-                            t`Delete the launcher history? The launcher forgets what you picked and what you typed to find it.`,
-                            {
-                                title: t`Delete history`,
-                                kind: 'warning',
-                                destructive: true,
-                                okLabel: t`Delete history`,
-                            }
-                        )
-                        if (!yes) {
-                            return
-                        }
-                        try {
-                            await forgetHistory.mutateAsync()
-                            setFeedback(t`The launcher history was deleted.`)
-                        } catch (error) {
-                            const reason = formatErrorMessage(error)
-                            setFeedback(t`Couldn't delete the launcher history: ${reason}`)
-                        }
-                    }}
-                    data-focus-visible="false"
+                <SwitchRow
+                    title={t`Keep the launcher open`}
+                    description={t`A click outside the launcher doesn't close it. Press Esc or the shortcut to close it.`}
+                    isSelected={!!settings?.general?.launcherStaysOpen}
+                    onValueChange={(value) => saveSettings({ launcherStaysOpen: value })}
+                />
+
+                <SettingRow
+                    title={t`Search history`}
+                    description={t`The launcher ranks its results by what you pick and what you type to find it. This history stays on this computer.`}
                 >
-                    <Trans>Delete history</Trans>
-                </Button>
-            </SettingRow>
-        </SettingsGroup>
+                    <Button
+                        size="sm"
+                        variant="flat"
+                        color="danger"
+                        isDisabled={forgetHistory.isPending}
+                        onPress={async () => {
+                            const yes = await ask(
+                                t`Delete the launcher history? The launcher forgets what you picked and what you typed to find it.`,
+                                {
+                                    title: t`Delete history`,
+                                    kind: 'warning',
+                                    destructive: true,
+                                    okLabel: t`Delete history`,
+                                }
+                            )
+                            if (!yes) {
+                                return
+                            }
+                            try {
+                                await forgetHistory.mutateAsync()
+                                setFeedback(t`The launcher history was deleted.`)
+                            } catch (error) {
+                                const reason = formatErrorMessage(error)
+                                setFeedback(t`Couldn't delete the launcher history: ${reason}`)
+                            }
+                        }}
+                        data-focus-visible="false"
+                    >
+                        <Trans>Delete history</Trans>
+                    </Button>
+                </SettingRow>
+            </SettingsCard>
+        </>
     )
 }
 
@@ -246,9 +256,9 @@ function KeycapWell({ shortcut, isRecording }: { shortcut: string; isRecording: 
     return (
         <div
             className={cn(
-                'flex items-center justify-center w-full min-h-20 px-5 py-4 rounded-xl',
-                'bg-default-100 shadow-[inset_0_1px_3px_rgb(0_0_0/0.08)]',
-                'dark:bg-black/40 dark:shadow-[inset_0_1px_3px_rgb(0_0_0/0.5)]',
+                'flex items-center justify-center w-full min-h-20 px-5 py-4 rounded-2xl',
+                'bg-default-100/80 shadow-[inset_0_1px_3px_rgb(0_0_0/0.08)]',
+                'dark:bg-black/30 dark:shadow-[inset_0_1px_3px_rgb(0_0_0/0.5)]',
                 'transition-[box-shadow,background-color] duration-200 ease-out',
                 isRecording &&
                     'bg-primary-50 shadow-[inset_0_0_0_2px_hsl(var(--heroui-primary))] dark:bg-primary-50/40 dark:shadow-[inset_0_0_0_2px_hsl(var(--heroui-primary))]'

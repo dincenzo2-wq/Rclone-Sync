@@ -1,8 +1,8 @@
 import { t } from '@lingui/core/macro'
+import { Shield as ShieldIcon } from '@zappicon/react'
 import { saveSettings, useSettings } from '../../../lib/settings'
 import { useTelemetryInfo } from '../../../lib/telemetry'
-import { SettingRow, SettingsGroup, SwitchRow } from './SettingsGroup'
-import { SECTIONS } from './sections'
+import { SettingRow, SettingsCard, SwitchRow } from './SettingsGroup'
 
 export default function PrivacyGroup() {
     const { settings } = useSettings()
@@ -11,7 +11,12 @@ export default function PrivacyGroup() {
     const refused = !!info?.doNotTrack
 
     return (
-        <SettingsGroup id="privacy" {...SECTIONS.privacy}>
+        <SettingsCard
+            icon={ShieldIcon}
+            tone="cyan"
+            title={t`Usage data & crash reports`}
+            description={t`Anonymous information that helps make Z-Cloud better. You are always in control.`}
+        >
             <SwitchRow
                 title={t`Share usage data and crash reports`}
                 description={
@@ -39,7 +44,7 @@ export default function PrivacyGroup() {
                     title={t`Anonymous ID`}
                     description={t`A random ID that the data is sent under. Turning sharing off forgets it, and turning it on again makes a new one.`}
                 >
-                    <code className="px-3 py-2 font-mono text-xs select-text rounded-xl bg-default-100 dark:bg-black/30">
+                    <code className="self-start px-3 py-2 font-mono text-xs select-text rounded-xl bg-default-100 dark:bg-black/30">
                         {choice.id}
                     </code>
                 </SettingRow>
@@ -50,6 +55,6 @@ export default function PrivacyGroup() {
                     description={t`It was built without a key for the data, so the switch has no effect here.`}
                 />
             )}
-        </SettingsGroup>
+        </SettingsCard>
     )
 }

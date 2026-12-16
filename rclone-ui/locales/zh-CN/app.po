@@ -656,6 +656,14 @@ msgstr "<0>下载于</0><1>App Store</1>"
 msgid "<0>Get it on</0><1>Google Play</1>"
 msgstr "<0>下载应用，请到</0><1>Google Play</1>"
 
+#: src/pages/Settings/BandwidthRow.tsx
+msgid "= 10 MiB/s for upload and download"
+msgstr ""
+
+#: src/pages/Settings/BandwidthRow.tsx
+msgid "= upload 10 MiB/s, download 2 MiB/s"
+msgstr ""
+
 #: src/components/PathSelector.tsx
 msgid "0 SELECTED"
 msgstr "已选择 0 项"
@@ -666,6 +674,10 @@ msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "1 hour"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "1 year"
 msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
@@ -706,7 +718,7 @@ msgid "7 days"
 msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
-msgid "A change applies to mounts that start after it. A running mount keeps its cache until it starts again."
+msgid "A change applies the next time a drive is mounted. A drive that is already mounted keeps its current cache until it starts again."
 msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
@@ -862,10 +874,6 @@ msgstr "一个列出文件的网页。"
 msgid "A webhook URL is required"
 msgstr "请填写 Webhook URL"
 
-#: src/pages/Settings/StartupGroup.tsx
-msgid "A welcome window with the launcher's shortcut, each time Z-Cloud starts."
-msgstr ""
-
 #: src/pages/Wizard/StepInfo.tsx
 msgid "About this step"
 msgstr "关于此步骤"
@@ -978,6 +986,10 @@ msgstr "合并"
 msgid "Add Webhook"
 msgstr "添加 Webhook"
 
+#: src/pages/Settings/RcloneGroup.tsx
+msgid "Add Z-Cloud to your system PATH so you can use its command from any terminal window."
+msgstr ""
+
 #: src/components/navigator/BatchRenameDrawer.tsx
 msgid "Added before the extension"
 msgstr "添加到扩展名之前"
@@ -998,6 +1010,10 @@ msgstr "地址和登录信息"
 msgid "Address Copied"
 msgstr "地址已复制"
 
+#: src/pages/Settings/sections.tsx
+msgid "Advanced"
+msgstr ""
+
 #: src/pages/Bisync.tsx
 msgid "After a minor error, the next run tries again instead of needing a new baseline."
 msgstr "出现小错误后，下次运行会直接重试，无需重新建立基线。"
@@ -1011,11 +1027,6 @@ msgstr "智能体"
 msgid "Agent"
 msgstr "智能体"
 
-#. A group of Settings: the AI agents, such as Claude or ChatGPT, that may use the app.
-#: src/pages/Settings/sections.tsx
-msgid "Agents"
-msgstr "智能体"
-
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Agents can connect"
 msgstr "智能体可以连接"
@@ -1023,6 +1034,11 @@ msgstr "智能体可以连接"
 #: src/pages/Guides/guides.ts
 msgid "ai"
 msgstr "人工智能"
+
+#: src/pages/Settings/AboutHeader.tsx
+#: src/pages/Settings/sections.tsx
+msgid "AI assistants"
+msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "alerts"
@@ -1065,6 +1081,10 @@ msgstr "所有文件夹"
 #: src/pages/Guides/index.tsx
 msgid "All guides"
 msgstr "全部指南"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "All mounted drives follow the settings below."
+msgstr ""
 
 #: src/pages/Schedules/status.ts
 msgid "All paused."
@@ -1116,6 +1136,10 @@ msgid "Anonymous ID"
 msgstr "匿名 ID"
 
 #: src/pages/Settings/PrivacyGroup.tsx
+msgid "Anonymous information that helps make Z-Cloud better. You are always in control."
+msgstr ""
+
+#: src/pages/Settings/PrivacyGroup.tsx
 msgid "Anonymous, and used only to improve Z-Cloud."
 msgstr ""
 
@@ -1153,8 +1177,20 @@ msgid "Anyone who has the link can open it. The expiry time depends on the provi
 msgstr "任何拿到链接的人都能打开它。过期时间取决于服务商，例如在 S3 和 B2 私有存储桶中为一周，在 Google Drive、Dropbox 和 OneDrive 中则不会过期。"
 
 #: src/pages/Settings/sections.tsx
+msgid "App info & updates"
+msgstr ""
+
+#: src/pages/Settings/sections.tsx
+msgid "App info, updates and quick links to the settings you need."
+msgstr ""
+
+#: src/pages/Settings/sections.tsx
 msgid "Appearance"
 msgstr "外观"
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Appearance & language"
+msgstr ""
 
 #: src/components/operation/TemplatesDropdown.tsx
 msgid "Apply a template, or save this page as one"
@@ -1198,10 +1234,6 @@ msgstr "作为 S3 存储桶"
 msgid "Ask Claude Code, Claude Desktop or Cursor to find, copy and sync your files for you."
 msgstr "让 Claude Code、Claude Desktop 或 Cursor 替你查找、复制和同步文件。"
 
-#: src/pages/Settings/sections.tsx
-msgid "Ask for a feature, or report a problem with what helps fix it."
-msgstr "提出功能建议，或报告问题并附上有助于修复的信息。"
-
 #: src/pages/Guides/guides.ts
 msgid "Ask in your own words, for example: “Copy last month's photos from gdrive to my backup drive, and show me what would be deleted first.”"
 msgstr "用你自己的话提要求，例如：“把 gdrive 里上个月的照片复制到我的备份盘，先告诉我哪些文件会被删除。”"
@@ -1217,6 +1249,10 @@ msgstr "连接时需要输入用户名和密码。"
 #: src/pages/Guides/guides.ts
 msgid "assistant"
 msgstr "助手"
+
+#: src/pages/Settings/AgentsGroup.tsx
+msgid "Assistant access"
+msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "At <0>{url}</0>, on this computer only."
@@ -1243,6 +1279,10 @@ msgstr "音频"
 #: src/pages/Guides/guides.ts
 msgid "automatic"
 msgstr "自动"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Automatic cleanup"
+msgstr ""
 
 #: src/pages/Guides/types.ts
 msgid "Automating"
@@ -1321,6 +1361,10 @@ msgstr "已取消带宽限制"
 #: src/pages/Settings/BandwidthRow.tsx
 msgid "Bandwidth limited to {shown}"
 msgstr "带宽已限制为 {shown}"
+
+#: src/pages/Settings/sections.tsx
+msgid "Basics"
+msgstr ""
 
 #: src/components/navigator/BatchRenameDrawer.tsx
 #: src/pages/Commander/TransfersBar.tsx
@@ -1436,10 +1480,6 @@ msgid "Cache"
 msgstr "缓存"
 
 #: src/pages/Settings/MountCacheGroup.tsx
-msgid "Cache folder"
-msgstr ""
-
-#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Cache limit per drive"
 msgstr ""
 
@@ -1448,7 +1488,7 @@ msgid "Cache mode"
 msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
-msgid "Cached files you haven't opened for this long are deleted automatically to free up space. Files pinned offline are kept."
+msgid "Cached files you haven't opened for this long are removed automatically."
 msgstr ""
 
 #: src/components/operation/OptionsAccordion.tsx
@@ -1592,6 +1632,10 @@ msgstr "正在检查"
 msgid "Checking…"
 msgstr "正在检查…"
 
+#: src/pages/Settings/AppearanceGroup.tsx
+msgid "Choose a language, or follow your computer's language."
+msgstr ""
+
 #: src/components/navigator/FilePanel.tsx
 msgid "Choose a place"
 msgstr "选择一个位置"
@@ -1604,6 +1648,18 @@ msgstr "选择远程存储"
 #: src/pages/History/TransferDetails.tsx
 msgid "Choose failed files to retry"
 msgstr "选择要重试的失败文件"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Choose how much Z-Cloud keeps on disk for each drive. Full is required for offline pins."
+msgstr ""
+
+#: src/pages/Settings/LauncherGroup.tsx
+msgid "Choose how the launcher stays open and manage its local search history."
+msgstr ""
+
+#: src/pages/Settings/AppearanceGroup.tsx
+msgid "Choose how Z-Cloud looks. System follows your computer's setting."
+msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "Choose the **Cache**. With **Writes**, apps can save files. **Full** also keeps the files you open on this computer, for speed. With **Off**, most apps can open files but not save them."
@@ -1625,6 +1681,18 @@ msgstr "选择**远程存储**及其中的**文件夹**，或将文件夹留空�
 msgid "Choose the operation"
 msgstr "选择操作"
 
+#: src/pages/Settings/sections.tsx
+msgid "Choose what anonymous data Z-Cloud shares and what it never shares."
+msgstr ""
+
+#: src/pages/Settings/sections.tsx
+msgid "Choose what opens and continues when you log in or start Z-Cloud."
+msgstr ""
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Choose where cached files are stored and how they are cleaned up."
+msgstr ""
+
 #: src/pages/Automounts/index.tsx
 msgid "Choose where it shows up on this computer."
 msgstr "选择它在这台电脑上的显示位置。"
@@ -1637,6 +1705,10 @@ msgstr "Claude Code 和其他通过地址连接的应用会在每次请求时发
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Claude Desktop, Cursor"
 msgstr "Claude Desktop、Cursor"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Cleans up on its own"
+msgstr ""
 
 #. The name of an operation in History: emptying a remote's trash.
 #: src/pages/History/describe.ts
@@ -1795,6 +1867,18 @@ msgstr "确认"
 msgid "Confirm path"
 msgstr "确认路径"
 
+#: src/pages/Settings/sections.tsx
+msgid "Connect Claude or ChatGPT"
+msgstr ""
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Connect Claude, ChatGPT or another app that supports MCP."
+msgstr ""
+
+#: src/pages/Settings/ProxyRows.tsx
+msgid "Connect through a proxy if your network requires one. Z-Cloud tests it before saving, and restarts to apply it."
+msgstr ""
+
 #: src/pages/Serve/index.tsx
 msgid "Connect with any FTP app"
 msgstr "使用任意 FTP 应用连接"
@@ -1837,6 +1921,10 @@ msgstr "继续"
 msgctxt "search panel of the text viewer"
 msgid "Control character"
 msgstr "控制字符"
+
+#: src/pages/Settings/AgentsGroup.tsx
+msgid "Control whether AI assistants can use Z-Cloud, and copy the setup for the one you use."
+msgstr ""
 
 #. Button, after its text was copied.
 #. Button, after its text was copied.
@@ -2162,6 +2250,10 @@ msgctxt "search panel of the text viewer"
 msgid "current match"
 msgstr "当前匹配项"
 
+#: src/pages/Settings/LauncherGroup.tsx
+msgid "Current shortcut"
+msgstr ""
+
 #. A choice of when a schedule runs: a cron expression that the user writes.
 #: src/components/schedule/when.ts
 msgid "Custom"
@@ -2174,6 +2266,10 @@ msgstr "深色"
 #: src/pages/Settings/HelpGroup.tsx
 msgid "Debug info copied"
 msgstr "调试信息已复制"
+
+#: src/pages/Settings/StartupGroup.tsx
+msgid "Decide what Z-Cloud does when you log in or open the app."
+msgstr ""
 
 #. Marks the launcher's shortcut as the one the app comes with.
 #: src/pages/Settings/LauncherGroup.tsx
@@ -2466,6 +2562,10 @@ msgstr "两个侧边栏都会显示的磁盘和文件夹。"
 msgid "Dismiss"
 msgstr "以后再说"
 
+#: src/pages/Settings/AppearanceGroup.tsx
+msgid "Display language"
+msgstr ""
+
 #: src/pages/Wizard/flow.ts
 msgid "DLNA, for TVs and media players on the network."
 msgstr "DLNA，适用于网络中的电视和媒体播放器。"
@@ -2581,6 +2681,10 @@ msgid "Downloading now will save the link itself, not the video, audio or other 
 msgstr "现在下载只会保存链接本身，而不是其中的视频、音频或其他内容。也就是说，你下载到的是一个网页。请检查链接，或稍后再试。"
 
 #: src/pages/Settings/useUpdates.tsx
+msgid "Downloading the update…"
+msgstr ""
+
+#: src/pages/Settings/useUpdates.tsx
 msgid "Downloading…"
 msgstr "正在下载…"
 
@@ -2607,6 +2711,11 @@ msgstr "把它们拖到另一个面板上，选择**复制**或**移动**，然�
 #: src/pages/Guides/guides.ts
 msgid "drive"
 msgstr "磁盘"
+
+#: src/pages/Settings/AboutHeader.tsx
+#: src/pages/Settings/sections.tsx
+msgid "Drives & cache"
+msgstr ""
 
 #: src/pages/Guides/types.ts
 msgid "Drives and sharing"
@@ -2877,6 +2986,10 @@ msgstr "加密设置"
 msgid "Ended"
 msgstr "已结束"
 
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Engine"
+msgstr ""
+
 #: src/pages/Remotes/Config/ConfigPanel.tsx
 msgid "Enter a command that prints the config's password (--password-command)."
 msgstr ""
@@ -3051,7 +3164,7 @@ msgid "Every month"
 msgstr "每月"
 
 #: src/pages/Settings/MountCacheGroup.tsx
-msgid "Every mounted drive keeps its cache in this folder, so one folder covers them all. Leave it empty to give each drive its own."
+msgid "Every mounted drive stores its cache here. Leave it empty to give each drive its own folder."
 msgstr ""
 
 #: src/pages/History/HistoryList.tsx
@@ -3071,6 +3184,10 @@ msgstr "每个工作日"
 #: src/components/schedule/when.ts
 msgid "Every weekday at {time}"
 msgstr "每个工作日 {time}"
+
+#: src/pages/Settings/BandwidthRow.tsx
+msgid "Examples:"
+msgstr ""
 
 #: src/components/navigator/preview/PreviewDrawer.tsx
 msgid "Expand preview"
@@ -3278,6 +3395,14 @@ msgstr "无法删除文件"
 #: src/pages/Wizard/flow.ts
 msgid "Files or folders"
 msgstr "文件或文件夹"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Files pinned for offline use are kept even when cleanup runs or the limit is reached."
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Files pinned for offline use are never removed."
+msgstr ""
 
 #: lib/transfers/retry.ts
 msgid "Files that already arrived are skipped."
@@ -3530,10 +3655,6 @@ msgstr "在底部栏查看进度。**打开历史记录**可查看每次传输�
 msgid "Follow your system, or always use a light, dark or color icon."
 msgstr "跟随系统，或始终使用浅色、深色或彩色图标。"
 
-#: src/pages/Settings/AppearanceGroup.tsx
-msgid "Follow your system, or always use light or dark."
-msgstr "跟随系统，或始终使用浅色或深色。"
-
 #: src/pages/Guides/guides.ts
 msgid "For a page on Instagram, TikTok, YouTube, X and other sites, the video, image or audio on it is downloaded, and a preview shows before you start."
 msgstr "如果是 Instagram、TikTok、YouTube、X 等网站上的页面，会下载其中的视频、图片或音频，并在开始前显示预览。"
@@ -3634,6 +3755,10 @@ msgstr "为远程存储上的文件或文件夹生成链接，任何人无需账
 msgid "Get a message when a transfer fails or finishes, a mount or serve stops, or an update is out."
 msgstr "在传输失败或完成、挂载或服务停止，或有新版本时收到消息。"
 
+#: src/pages/Settings/sections.tsx
+msgid "Get help, report a problem and view the licenses."
+msgstr ""
+
 #: src/pages/Settings/useUpdates.tsx
 msgid "Get new releases before they're marked stable."
 msgstr "在新版本标记为稳定版之前抢先获取。"
@@ -3677,6 +3802,10 @@ msgstr "跳转到行"
 msgid "Go to parent folder"
 msgstr "转到上级文件夹"
 
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Good to know"
+msgstr ""
+
 #. Button: opens the guide to making your own client ID.
 #: src/pages/Remotes/RemoteField.tsx
 msgid "Guide"
@@ -3701,8 +3830,8 @@ msgid "help"
 msgstr "帮助"
 
 #: src/pages/Settings/sections.tsx
-msgid "Help"
-msgstr "帮助"
+msgid "Help & about"
+msgstr ""
 
 #: src/components/navigator/PlacesMenu.tsx
 msgid "Hidden files"
@@ -3765,13 +3894,8 @@ msgstr "把指针悬停在某一行上即可看到它的按钮：星标可把文
 msgid "Hover its row and press the share button."
 msgstr "把指针悬停在它所在的行上，然后点击共享按钮。"
 
-#: src/pages/Settings/sections.tsx
-msgid "How fast transfers may go, and the proxy that they go through."
-msgstr ""
-
-#. 10M and 10M:2M are values in Z-Cloud's syntax, and MiB/s is its unit: keep them as they are.
-#: src/pages/Settings/BandwidthRow.tsx
-msgid "How fast Z-Cloud may upload and download, for every transfer, mount and serve together. Use 10M for 10 MiB/s, or 10M:2M to upload at up to 10 MiB/s and download at up to 2 MiB/s. It applies at once."
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "How cache works"
 msgstr ""
 
 #: src/components/operation/OptionsAccordion.tsx
@@ -3818,8 +3942,8 @@ msgstr "如何创建 Webhook"
 msgid "How will others connect?"
 msgstr "其他人如何连接？"
 
-#: src/pages/Settings/sections.tsx
-msgid "How Z-Cloud looks, and where it shows."
+#: src/pages/Settings/AppearanceGroup.tsx
+msgid "How Z-Cloud appears in the tray or on the Dock."
 msgstr ""
 
 #. The form of a proxy URL. The words user, password, host and port may be translated. Keep http://, the colons and the @.
@@ -3914,6 +4038,10 @@ msgstr "安装 WinFsp？"
 
 #: src/pages/Guides/guides.ts
 msgid "Install Z-Cloud on your phone from the App Store or Google Play."
+msgstr ""
+
+#: src/pages/Settings/useUpdates.tsx
+msgid "Installing the update in the background…"
 msgstr ""
 
 #: src/pages/Mount/running.tsx
@@ -4094,6 +4222,10 @@ msgstr "让两个位置保持一致。"
 msgid "Keep Z-Cloud in the menu bar only. Turn this off to show its icon in the Dock and the app switcher."
 msgstr ""
 
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Keep Z-Cloud up to date and choose whether to get beta versions."
+msgstr ""
+
 #: src/pages/Bisync.tsx
 msgid "Keeps the working files, to look into a problem."
 msgstr "保留工作文件，便于排查问题。"
@@ -4113,6 +4245,10 @@ msgstr "让两个位置双向保持一致：任意一侧的更改都会复制到
 #: src/pages/Guides/guides.ts
 msgid "keyboard"
 msgstr "键盘"
+
+#: src/pages/Settings/LauncherGroup.tsx
+msgid "Keyboard shortcut"
+msgstr ""
 
 #. Where a copied file will be.
 #: src/components/operation/landings.ts
@@ -4163,6 +4299,10 @@ msgstr "上次发送：{when}"
 msgid "Launcher"
 msgstr "启动器"
 
+#: src/pages/Settings/LauncherGroup.tsx
+msgid "Launcher behavior"
+msgstr ""
+
 #. Button: closes without saving the changes.
 #: src/components/unsaved.ts
 msgid "Leave"
@@ -4175,6 +4315,10 @@ msgstr "不传输某个字段"
 #: src/pages/Notifications/SmtpDrawer.tsx
 msgid "Leave empty for a server that accepts unauthenticated relays"
 msgstr "如果服务器允许未经验证的转发，可留空"
+
+#: src/pages/Settings/ProxyRows.tsx
+msgid "Leave empty to connect directly."
+msgstr ""
 
 #: src/components/unsaved.ts
 msgid "Leave without saving your changes?"
@@ -4189,11 +4333,11 @@ msgid "less than a minute ago"
 msgstr "不到 1 分钟前"
 
 #: src/pages/Settings/AgentsGroup.tsx
-msgid "Let AI agents use Z-Cloud"
+msgid "Let AI assistants use Z-Cloud"
 msgstr ""
 
 #: src/pages/Settings/sections.tsx
-msgid "Let an AI agent, such as Claude or ChatGPT, use Z-Cloud for you."
+msgid "Let an AI assistant, such as Claude or ChatGPT, use Z-Cloud for you."
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
@@ -4210,6 +4354,14 @@ msgstr "浅色"
 
 #: src/pages/Guides/guides.ts
 msgid "Like schedules, watchers run only while Z-Cloud is running or in the background. Turn on **Start at login** to keep them going."
+msgstr ""
+
+#: src/pages/Settings/BandwidthRow.tsx
+msgid "Limit how fast Z-Cloud uploads and downloads across every transfer, mount and serve together. Changes apply immediately."
+msgstr ""
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Limit transfer speed or connect through a proxy server."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
@@ -4481,6 +4633,10 @@ msgstr "{source} 的更多选项"
 msgid "Most apps can open files, but not save them."
 msgstr "大多数应用可以打开文件，但无法保存。"
 
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Most choices are saved as soon as you pick them. The cache folder, bandwidth limit and proxy have a Save button so you can check the value first."
+msgstr ""
+
 #: src/pages/Guides/index.tsx
 msgid "Most things start in the launcher. Press [[shortcut]] in any app and type what you want to do, or click the launcher above to open it."
 msgstr "大多数操作都从启动器开始。在任意应用中按 [[shortcut]]，输入你想做的事；也可以点击上方的启动器打开它。"
@@ -4588,7 +4744,6 @@ msgid "Mounting…"
 msgstr "正在挂载…"
 
 #: src/pages/Mount/running.tsx
-#: src/pages/Settings/sections.tsx
 msgid "Mounts"
 msgstr "挂载"
 
@@ -4606,7 +4761,7 @@ msgid "Mounts when Z-Cloud starts"
 msgstr ""
 
 #: src/pages/Settings/StartupGroup.tsx
-msgid "Mounts, serves and transfers that are running when you log out, restart or shut down start again the next time Z-Cloud opens."
+msgid "Mounts, serves and transfers that were running when you logged out or restarted start again when Z-Cloud opens."
 msgstr ""
 
 #: src/pages/Guides/guides.ts
@@ -4709,6 +4864,14 @@ msgstr "网络"
 #: src/pages/Settings/sections.tsx
 msgid "Network"
 msgstr "网络"
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Network & proxy"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Never"
+msgstr ""
 
 #: src/pages/Schedules/status.ts
 msgid "Never ran"
@@ -5174,7 +5337,7 @@ msgid "OK"
 msgstr "确定"
 
 #: src/pages/Settings/MountCacheGroup.tsx
-msgid "Old cached files are cleaned up when one drive's cache reaches this size. Files pinned offline can go over this limit."
+msgid "Old or extra cached files are removed automatically."
 msgstr ""
 
 #: src/components/navigator/DiskUsageDrawer.tsx
@@ -5222,13 +5385,25 @@ msgstr "行号"
 msgid "On the schedule {cron}"
 msgstr "按 {cron} 定时运行"
 
+#: src/pages/Settings/AppearanceGroup.tsx
+msgid "On your computer"
+msgstr ""
+
+#: src/pages/Settings/RcloneGroup.tsx
+msgid "Once enabled, you can run the Z-Cloud command from any folder."
+msgstr ""
+
 #: src/pages/Settings/sections.tsx
-msgid "One cache setup for every mounted drive. You can still give a single drive its own settings when needed."
+msgid "One cache setup for every mounted drive, with clear automatic cleanup. You can still give a single drive its own settings."
 msgstr ""
 
 #: src/pages/Notifications/SmtpDrawer.tsx
 msgid "One message through the saved settings, to make sure they work"
 msgstr "用已保存的设置发送一条消息，确认它们能正常工作"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "One shared setup"
+msgstr ""
 
 #: src/pages/Wizard/flow.ts
 msgid "One way"
@@ -5242,9 +5417,17 @@ msgstr "“单向”只会更改第二个位置：它会获得第一个位置中
 msgid "Only a saved template can be duplicated."
 msgstr "只有已保存的模板才能创建副本。"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Only caches files temporarily while they are being read."
+msgstr ""
+
 #: src/components/navigator/FileList.tsx
 msgid "Only folders can be picked here."
 msgstr "这里只能选择文件夹。"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Only keeps files on disk when you write or edit them."
+msgstr ""
 
 #: src/components/navigator/compare.ts
 msgid "Only on left"
@@ -5580,13 +5763,17 @@ msgstr "打开“监视器”"
 msgid "Open Watchers and press **New watcher**."
 msgstr "打开“监视器”，点击**新建监视器**。"
 
+#: src/pages/Settings/sections.tsx
+msgid "Open with your computer"
+msgstr ""
+
 #. Start is the name of the button that Telegram shows in a bot's chat.
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
 msgid "Open your bot in Telegram and tap Start (or send it any message). Telegram won't let a bot message you until you do."
 msgstr "在 Telegram 中打开你的机器人，点击“开始”（或随便给它发一条消息）。在此之前，Telegram 不允许机器人给你发消息。"
 
 #: src/pages/Settings/StartupGroup.tsx
-msgid "Open Z-Cloud when you log in to this computer."
+msgid "Open Z-Cloud automatically when you log in to this computer."
 msgstr ""
 
 #: src/pages/Settings/HelpGroup.tsx
@@ -5648,6 +5835,10 @@ msgstr "使用 {protocol}，停止前会一直运行。"
 #: src/pages/Commander/TransfersBar.tsx
 msgid "Overall transfer progress"
 msgstr "传输总进度"
+
+#: src/pages/Settings/sections.tsx
+msgid "Overview"
+msgstr ""
 
 #: src/pages/Commander/OperationDialog.tsx
 msgid "Overwrite existing files"
@@ -5802,6 +5993,10 @@ msgstr "在侧边栏中选择远程存储、磁盘或文件夹。"
 msgid "Pick a remote, and a folder in it or the whole remote."
 msgstr "选择一个远程存储，以及其中的某个文件夹或整个远程存储。"
 
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Pick a topic from the menu. Every section is saved on its own, so you can explore freely."
+msgstr ""
+
 #: src/components/PathSelector.tsx
 msgid "PICK CURRENT FOLDER"
 msgstr "选择当前文件夹"
@@ -5833,6 +6028,10 @@ msgstr "选择你想做的事，向导会帮你找到对应的操作。"
 #: src/pages/Templates/index.tsx
 msgid "Picked templates"
 msgstr "所选模板"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Pins are protected"
+msgstr ""
 
 #: src/components/navigator/RemoteSidebar.tsx
 msgid "Places"
@@ -6066,6 +6265,10 @@ msgid "Proxy"
 msgstr "代理"
 
 #: src/pages/Settings/ProxyRows.tsx
+msgid "Proxy address"
+msgstr ""
+
+#: src/pages/Settings/ProxyRows.tsx
 msgid "Proxy not saved"
 msgstr "无法保存代理"
 
@@ -6137,6 +6340,10 @@ msgstr "排队中"
 msgid "Queued {when}"
 msgstr "排队时间：{when}"
 
+#: src/pages/Settings/sections.tsx
+msgid "Quick search shortcut"
+msgstr ""
+
 #: src/pages/Guides/guides.ts
 msgid "quit"
 msgstr "退出"
@@ -6169,6 +6376,10 @@ msgstr "可以扫描了"
 #: src/pages/Templates/index.tsx
 msgid "Ready-made templates"
 msgstr "现成的模板"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Recommended"
+msgstr ""
 
 #. Button: signs a remote in again after its sign-in expired.
 #: lib/reconnect.ts
@@ -6573,12 +6784,12 @@ msgstr ""
 msgid "Resume {name}"
 msgstr "恢复“{name}”"
 
-#: src/pages/Settings/StartupGroup.tsx
-msgid "Resume after logout or restart"
-msgstr "注销或重启后恢复运行"
-
 #: src/pages/Mount/running.tsx
 msgid "Resume sync"
+msgstr ""
+
+#: src/pages/Settings/StartupGroup.tsx
+msgid "Resume where you left off"
 msgstr ""
 
 #. Button: merges a watcher's two folders again, as its first sync did.
@@ -6798,10 +7009,6 @@ msgstr "运行模板"
 msgid "Run this in a terminal. It adds Z-Cloud to your agent, in all your projects."
 msgstr ""
 
-#: src/pages/Settings/RcloneGroup.tsx
-msgid "Run Z-Cloud's command from any terminal."
-msgstr ""
-
 #: src/pages/Schedules/ScheduleRow.tsx
 #: src/pages/Schedules/status.ts
 msgid "Running"
@@ -6866,7 +7073,6 @@ msgstr ""
 #: src/pages/Notifications/SmtpDrawer.tsx
 #: src/pages/Settings/AgentsGroup.tsx
 #: src/pages/Settings/BandwidthRow.tsx
-#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Save"
 msgstr "保存"
 
@@ -6919,6 +7125,10 @@ msgstr "无法保存"
 #: src/pages/Commander/index.tsx
 msgid "Save File"
 msgstr "保存文件"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Save folder"
+msgstr ""
 
 #: src/pages/Commander/index.tsx
 msgid "Save Folder"
@@ -7391,6 +7601,7 @@ msgstr "请先设置 SMTP"
 msgid "Set up the app on your phone"
 msgstr "在手机上设置应用"
 
+#: src/pages/Settings/index.tsx
 #: src/routes.ts
 msgid "Settings"
 msgstr "设置"
@@ -7406,6 +7617,10 @@ msgstr "无法保存设置"
 #: src/components/operation/OptionsAccordion.tsx
 msgid "Settings of the remotes in the paths, for this run only"
 msgstr "路径中远程存储的设置，仅用于本次运行"
+
+#: src/pages/Settings/index.tsx
+msgid "Settings sections"
+msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "share"
@@ -7444,6 +7659,14 @@ msgstr "共享出错"
 msgid "Share usage data and crash reports"
 msgstr "共享使用数据和崩溃报告"
 
+#: src/pages/Settings/sections.tsx
+msgid "Shared cache & cleanup"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Shared cache folder"
+msgstr ""
+
 #: src/pages/Serve/index.tsx
 msgid "Shares a folder over the network, so other devices and apps can open its files."
 msgstr "通过网络共享文件夹，让其他设备和应用可以打开其中的文件。"
@@ -7459,10 +7682,6 @@ msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "shortcut"
-msgstr "快捷键"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Shortcut"
 msgstr "快捷键"
 
 #. The disks and folders that the sidebars offer, not keyboard shortcuts.
@@ -7520,13 +7739,17 @@ msgstr "查看进度"
 msgid "Show the files and folders whose names start with a dot."
 msgstr "显示名称以点开头的文件和文件夹。"
 
-#: src/pages/Settings/StartupGroup.tsx
-msgid "Show the startup screen"
-msgstr "显示欢迎界面"
-
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Show the token"
 msgstr "显示令牌"
+
+#: src/pages/Settings/StartupGroup.tsx
+msgid "Show the welcome screen"
+msgstr ""
+
+#: src/pages/Settings/StartupGroup.tsx
+msgid "Show the welcome window with the launcher shortcut each time Z-Cloud starts."
+msgstr ""
 
 #: src/components/navigator/useEntryActions.ts
 #: src/components/operation/useOperationSubmission.tsx
@@ -7576,6 +7799,10 @@ msgstr "大小指文件本身的大小。不包括已挂载的远程存储和其
 msgid "Skipped {date}. The last run was still going."
 msgstr "已跳过 {date} 的运行。上一次运行尚未结束。"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Smoothest experience. Files are saved for fast opening and offline use."
+msgstr ""
+
 #: src/ErrorBoundary.tsx
 msgid "Something went wrong while it was shown. Reloading it usually brings it back, and nothing you saved is lost."
 msgstr "显示这个窗口时出了问题。重新加载通常就能恢复，已保存的内容不会丢失。"
@@ -7607,6 +7834,10 @@ msgstr "远程存储的已用空间"
 #: src/pages/History/TransferDetails.tsx
 msgid "Speed"
 msgstr "速度"
+
+#: src/pages/Settings/sections.tsx
+msgid "Speed & proxy"
+msgstr ""
 
 #: src/components/operation/OptionsAccordion.tsx
 msgid "Speed, retries and other general settings"
@@ -7737,6 +7968,10 @@ msgstr "开机启动"
 msgid "Startup"
 msgstr "启动"
 
+#: src/pages/Settings/StartupGroup.tsx
+msgid "Startup behavior"
+msgstr ""
+
 #. The tabs that show the transfers in one state.
 #: src/pages/History/HistoryList.tsx
 msgid "Status"
@@ -7855,9 +8090,21 @@ msgstr "后缀"
 msgid "Suggest an idea on GitHub."
 msgstr "在 GitHub 上提出想法。"
 
+#: src/pages/Settings/sections.tsx
+msgid "Support"
+msgstr ""
+
+#: src/pages/Settings/sections.tsx
+msgid "Support & licenses"
+msgstr ""
+
 #: src/components/PathFinder.tsx
 msgid "Swap paths"
 msgstr "交换路径"
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Switch between light and dark, or change the display language."
+msgstr ""
 
 #. Heading above bisync's on/off options.
 #: src/pages/Bisync.tsx
@@ -7988,6 +8235,11 @@ msgstr "适用于常见任务的模板，例如备份照片或镜像文件夹。
 msgid "Templates not deleted"
 msgstr "无法删除模板"
 
+#: src/pages/Settings/RcloneGroup.tsx
+#: src/pages/Settings/sections.tsx
+msgid "Terminal command"
+msgstr ""
+
 #. Title of the part of the form that sends a test email.
 #: src/pages/Notifications/SmtpDrawer.tsx
 msgid "Test"
@@ -8094,10 +8346,6 @@ msgstr "远程存储（或其中的某个文件夹）会像磁盘一样出现在
 msgid "The dry run has started. Check the result in History."
 msgstr "试运行已开始。请在历史记录中查看结果。"
 
-#: src/pages/Settings/sections.tsx
-msgid "The engine that Z-Cloud runs, in your terminal too."
-msgstr ""
-
 #: src/pages/Download.tsx
 msgid "The file behind this link could not be found"
 msgstr "找不到此链接对应的文件"
@@ -8183,8 +8431,8 @@ msgid "The gallery has ready-made templates. You can also paste a command under 
 msgstr ""
 
 #: src/pages/Settings/AppearanceGroup.tsx
-msgid "The language for the app and notifications."
-msgstr "应用和通知所用的语言。"
+msgid "The language used across the app and its notifications."
+msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "The launcher"
@@ -8225,6 +8473,10 @@ msgstr ""
 #: src/components/operation/optionGroups.ts
 msgid "The metadata options aren't valid JSON"
 msgstr "元数据选项不是有效的 JSON"
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "The most common settings, one tap away."
+msgstr ""
 
 #: src/pages/Mount/index.tsx
 #: src/pages/Mount/running.tsx
@@ -8291,6 +8543,10 @@ msgstr "端口必须是 1024 到 65535 之间的数字。"
 msgid "The proxy is saved. It applies the next time Z-Cloud starts."
 msgstr ""
 
+#: src/pages/Settings/sections.tsx
+msgid "The quick search window and its keyboard shortcut."
+msgstr ""
+
 #: src/pages/Guides/guides.ts
 msgid "The remote’s name is how you write paths on it: `gdrive:Photos/2024` is the folder Photos/2024 on the remote gdrive."
 msgstr "远程存储的名称决定了它的路径写法：`gdrive:Photos/2024` 就是远程存储 gdrive 中的 Photos/2024 文件夹。"
@@ -8354,10 +8610,6 @@ msgstr "“定时任务”窗口会列出所有定时任务，以及它们的下
 
 #: src/components/operation/CommandModal.tsx
 msgid "The SDK is a typed client for Z-Cloud's API, in TypeScript and Rust."
-msgstr ""
-
-#: src/pages/Settings/sections.tsx
-msgid "The search that opens from any app, to start anything in Z-Cloud."
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
@@ -8490,9 +8742,17 @@ msgstr "整个远程存储"
 msgid "Theme"
 msgstr "主题"
 
+#: src/pages/Settings/sections.tsx
+msgid "Theme & language"
+msgstr ""
+
 #: src/pages/Settings/AppearanceGroup.tsx
 msgid "Theme not saved"
 msgstr "无法保存主题"
+
+#: src/pages/Settings/sections.tsx
+msgid "Theme, language and how Z-Cloud appears on your computer."
+msgstr ""
 
 #: src/pages/Watchers/index.tsx
 msgid "Then every minute, what changed in one is copied to the other."
@@ -8532,6 +8792,10 @@ msgstr "这台电脑无法挂载。"
 
 #: src/pages/Settings/useUpdates.tsx
 msgid "This copy of Z-Cloud can't update itself."
+msgstr ""
+
+#: src/pages/Settings/RcloneGroup.tsx
+msgid "This copy of Z-Cloud is missing its command-line helper. Install Z-Cloud or use the portable version to add this command."
 msgstr ""
 
 #: src/components/operation/CommandModal.tsx
@@ -8593,6 +8857,10 @@ msgstr "这不是完整路径。请使用以盘符开头的路径，例如 C:\\�
 #: src/pages/Download.tsx
 msgid "This link could not be looked up"
 msgstr "无法查询此链接"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "This mode applies to every drive."
+msgstr ""
 
 #: src/components/operation/CommandModal.tsx
 msgid "This mount, to run from the terminal or a script"
@@ -8720,6 +8988,10 @@ msgstr "无法替换令牌"
 msgid "Token replaced"
 msgstr "令牌已替换"
 
+#: src/pages/Settings/sections.tsx
+msgid "Tools"
+msgstr ""
+
 #: src/pages/Wizard/flow.ts
 msgid "Tools that use the S3 API can connect to it."
 msgstr "使用 S3 API 的工具可以连接到它。"
@@ -8731,6 +9003,10 @@ msgstr "传输"
 #: src/pages/Commander/TransfersBar.tsx
 msgid "Transfer progress"
 msgstr "传输进度"
+
+#: src/pages/Settings/sections.tsx
+msgid "Transfer speed limits and the proxy server Z-Cloud uses."
+msgstr ""
 
 #: src/pages/Commander/TransfersBar.tsx
 msgid "Transfer started"
@@ -8961,11 +9237,16 @@ msgstr "已是最新版本"
 msgid "Update failed"
 msgstr "无法更新"
 
+#: src/pages/Settings/useUpdates.tsx
+msgid "Update progress"
+msgstr ""
+
 #. Button: installs a release, such as "Update to 4.1.0".
 #: src/pages/Settings/useUpdates.tsx
 msgid "Update to {version}"
 msgstr "更新到 {version}"
 
+#: src/pages/Settings/AboutHeader.tsx
 #: src/pages/Settings/useUpdates.tsx
 msgid "Updates"
 msgstr "更新"
@@ -8979,6 +9260,14 @@ msgstr "大写"
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "URL"
 msgstr "URL"
+
+#: src/pages/Settings/sections.tsx
+msgid "Usage data"
+msgstr ""
+
+#: src/pages/Settings/PrivacyGroup.tsx
+msgid "Usage data & crash reports"
+msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "Use **Running**, **Failed** and the other tabs, or search by number, path or error. Click a transfer to see each file."
@@ -8996,6 +9285,10 @@ msgstr ""
 msgid "Use a template"
 msgstr "使用模板"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Use default"
+msgstr ""
+
 #: src/pages/Guides/guides.ts
 msgid "Use it from an AI agent"
 msgstr "通过 AI 智能体使用"
@@ -9009,6 +9302,10 @@ msgstr "在手机上使用"
 msgid "Use the <0>{keys}</0> shortcut to open the Launcher!"
 msgstr "用快捷键 <0>{keys}</0> 打开启动器！"
 
+#: src/pages/Settings/sections.tsx
+msgid "Use Z-Cloud from a terminal."
+msgstr ""
+
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "Use Z-Cloud from your phone, through a private tunnel to this computer."
 msgstr ""
@@ -9021,6 +9318,14 @@ msgstr "用户名"
 #: src/pages/Serve/ServeSettings.tsx
 msgid "Username"
 msgstr "用户名"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Uses no disk space. Files are read straight from the cloud, which is slower."
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Using the app's default mode."
+msgstr ""
 
 #. The value that a metadata rule sets.
 #: src/components/MetadataMapper.tsx
@@ -9127,6 +9432,10 @@ msgstr "webhook"
 msgid "Webhook URL"
 msgstr "Webhook URL"
 
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Welcome to Settings"
+msgstr ""
+
 #: src/pages/Automounts/AutomountDrawer.tsx
 msgid "What and where"
 msgstr "内容与位置"
@@ -9139,10 +9448,6 @@ msgstr "任意一侧的更改都会复制到另一侧。"
 msgid "What do you want to do?"
 msgstr "你想做什么？"
 
-#: src/pages/Settings/MountCacheGroup.tsx
-msgid "What gets saved on disk for each drive. Offline pins need Full."
-msgstr ""
-
 #: src/pages/Wizard/index.tsx
 msgid "What happens next"
 msgstr "接下来会发生什么"
@@ -9150,10 +9455,6 @@ msgstr "接下来会发生什么"
 #: src/pages/Wizard/flow.ts
 msgid "What happens to the originals?"
 msgstr "原文件怎么处理？"
-
-#: src/pages/Settings/sections.tsx
-msgid "What happens when you log in, and when Z-Cloud starts."
-msgstr ""
 
 #: src/pages/Settings/PrivacyGroup.tsx
 msgid "What is never shared"
@@ -9203,6 +9504,10 @@ msgstr ""
 msgid "What they tell you about"
 msgstr "会通知你哪些事"
 
+#: src/pages/Settings/AboutHeader.tsx
+msgid "What would you like to change?"
+msgstr ""
+
 #: src/pages/History/TransferRetry.tsx
 msgid "What you pick runs as one new transfer, with the same settings."
 msgstr "你选择的内容会作为一个新传输运行，并使用相同的设置。"
@@ -9214,10 +9519,6 @@ msgstr ""
 #: src/pages/Guides/guides.ts
 msgid "What your computer needs"
 msgstr "系统要求"
-
-#: src/pages/Settings/sections.tsx
-msgid "What Z-Cloud shares about how it is used, and what it never does."
-msgstr ""
 
 #: src/pages/Wizard/flow.ts
 msgid "Whatever the destination can hold (permissions, owners, labels, etc.)."
@@ -9236,6 +9537,10 @@ msgstr "远程存储无法访问时"
 
 #: src/pages/Guides/guides.ts
 msgid "When a sign-in expires, Z-Cloud asks you to reconnect. You can also choose **Reconnect** in the card’s menu at any time."
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "When one drive's cache reaches this size, the oldest files are removed first. Pinned files can go over this limit."
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
@@ -9389,9 +9694,12 @@ msgstr "要将模板与当前的选项合并，还是全部替换？"
 
 #. A cache mode of a mount: only writes are cached.
 #: src/pages/Mount/CacheMode.tsx
-#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Writes"
 msgstr "仅写入"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Writes only"
+msgstr ""
 
 #. Answer to “Should the files’ metadata come along?”
 #: src/pages/Wizard/flow.ts
@@ -9420,6 +9728,10 @@ msgstr "也可以把链接粘贴到启动器中，它会帮你下载。"
 msgid "You start it yourself."
 msgstr "由你手动启动。"
 
+#: src/pages/Settings/index.tsx
+msgid "Your choices stay on this computer."
+msgstr ""
+
 #: src/pages/Settings/PrivacyGroup.tsx
 msgid "Your files and their names. Your folders and paths. Your remotes’ names, settings and passwords. Your location."
 msgstr "你的文件及文件名。你的文件夹和路径。远程存储的名称、设置和密码。你的位置。"
@@ -9439,10 +9751,6 @@ msgstr ""
 #. A kind of file in the save dialog: a Z-Cloud config file.
 #: src/pages/Remotes/Config/ConfigPanel.tsx
 msgid "Z-Cloud config"
-msgstr ""
-
-#: src/pages/Settings/ProxyRows.tsx
-msgid "Z-Cloud connects through this server. It's tested before it's saved, and Z-Cloud restarts to apply it."
 msgstr ""
 
 #: src/pages/Remotes/index.tsx
@@ -9468,6 +9776,10 @@ msgstr ""
 
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "Z-Cloud for iPhone and Android connects to this computer, so you can control it from your phone."
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Z-Cloud frees disk space on its own. Files pinned for offline use are never deleted."
 msgstr ""
 
 #: src/pages/Startup.tsx
@@ -9506,8 +9818,16 @@ msgstr ""
 msgid "Z-Cloud runs this once per file and folder:"
 msgstr ""
 
+#: src/pages/Settings/index.tsx
+msgid "Z-Cloud Settings"
+msgstr ""
+
 #: src/pages/Guides/guides.ts
 msgid "Z-Cloud shows failures on the desktop in any case. Notifications reach you anywhere else, such as on your phone."
+msgstr ""
+
+#: src/pages/Settings/useUpdates.tsx
+msgid "Z-Cloud will reopen by itself"
 msgstr ""
 
 #: src/pages/Remotes/Config/ConfigDrawer.tsx

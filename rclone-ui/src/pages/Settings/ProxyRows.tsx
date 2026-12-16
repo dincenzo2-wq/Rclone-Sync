@@ -1,12 +1,12 @@
 import { Button, Chip, Input } from '@heroui/react'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { Plus as PlusIcon, Xmark as XmarkIcon } from '@zappicon/react'
+import { GlobeSimple as GlobeSimpleIcon, Plus as PlusIcon, Xmark as XmarkIcon } from '@zappicon/react'
 import { startTransition, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { formatErrorMessage } from '../../../lib/errors'
 import { testProxy, updateSettings, useSettings } from '../../../lib/settings'
 import { ask, message, relaunch } from '../../../lib/shell'
-import { SettingRow } from './SettingsGroup'
+import { SettingRow, SettingsCard } from './SettingsGroup'
 
 /**
  * A change restarts the app, because Z-Cloud reads the proxy only when it starts.
@@ -128,12 +128,17 @@ export default function ProxyRows() {
     const hostsDisabled = !proxyUrl
 
     return (
-        <>
+        <SettingsCard
+            icon={GlobeSimpleIcon}
+            tone="indigo"
+            title={t`Proxy server`}
+            description={t`Connect through a proxy if your network requires one. Z-Cloud tests it before saving, and restarts to apply it.`}
+        >
             <SettingRow
                 stacked={true}
-                title={t`Proxy server`}
+                title={t`Proxy address`}
                 titleId={urlId}
-                description={t`Z-Cloud connects through this server. It's tested before it's saved, and Z-Cloud restarts to apply it.`}
+                description={t`Leave empty to connect directly.`}
             >
                 <div className="flex flex-row flex-wrap items-start gap-2">
                     <Input
@@ -159,7 +164,7 @@ export default function ProxyRows() {
                         spellCheck="false"
                     />
 
-                    <div className="flex flex-row gap-2">
+                    <div className="flex flex-row flex-wrap gap-2">
                         <Button
                             color="primary"
                             className="min-w-32"
@@ -269,6 +274,6 @@ export default function ProxyRows() {
                     </div>
                 </SettingRow>
             )}
-        </>
+        </SettingsCard>
     )
 }

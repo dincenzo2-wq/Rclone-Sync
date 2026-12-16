@@ -7,6 +7,7 @@ import {
     Clipboard as ClipboardIcon,
     Eye as EyeIcon,
     EyeSlash as EyeSlashIcon,
+    SparklesAi as SparklesAiIcon,
 } from '@zappicon/react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { type ReactNode, startTransition, useEffect, useId, useState } from 'react'
@@ -16,8 +17,7 @@ import { saveSettings, updateSettings, useSettings } from '../../../lib/settings
 import { type AgentsInfo, agents, ask, clipboard, message } from '../../../lib/shell'
 import { StatusDot, type StatusKind } from '../../components/look/Status'
 import { toastSuccess } from '../../components/toast'
-import { SEGMENTED, SettingRow, SettingsGroup, SwitchRow } from './SettingsGroup'
-import { SECTIONS } from './sections'
+import { SEGMENTED, SettingRow, SettingsCard, SwitchRow } from './SettingsGroup'
 
 const PORT_FIELD = 'agents.port'
 
@@ -61,9 +61,14 @@ export default function AgentsGroup() {
     const reduceMotion = useReducedMotion()
 
     return (
-        <SettingsGroup id="agents" {...SECTIONS.agents}>
+        <SettingsCard
+            icon={SparklesAiIcon}
+            tone="fuchsia"
+            title={t`Assistant access`}
+            description={t`Control whether AI assistants can use Z-Cloud, and copy the setup for the one you use.`}
+        >
             <SwitchRow
-                title={t`Let AI agents use Z-Cloud`}
+                title={t`Let AI assistants use Z-Cloud`}
                 description={t`An agent that you connect can browse your remotes, start and stop transfers, mounts and serves, and delete files, as you can in the windows. Only apps on this computer can connect, and your agent's app can ask you before each change.`}
                 isSelected={on}
                 isDisabled={!settings}
@@ -83,7 +88,7 @@ export default function AgentsGroup() {
                         }
                         className="overflow-hidden"
                     >
-                        <div className="divide-y divide-divider">
+                        <div className="divide-y divide-default-200/60 dark:divide-white/[0.055]">
                             <ServerRow port={config.port} status={status} />
                             <ConnectRow
                                 url={status?.url || urlAt(config.port)}
@@ -100,7 +105,7 @@ export default function AgentsGroup() {
                     </motion.div>
                 )}
             </AnimatePresence>
-        </SettingsGroup>
+        </SettingsCard>
     )
 }
 

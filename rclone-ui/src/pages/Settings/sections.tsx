@@ -1,22 +1,18 @@
-import { cn } from '@heroui/react'
 import { t } from '@lingui/core/macro'
 import {
     GlobeSimple as GlobeSimpleIcon,
     HardDrive as HardDriveIcon,
+    House as HouseIcon,
     LifeRing as LifeRingIcon,
     PowerOff as PowerOffIcon,
     Search as SearchIcon,
     Shield as ShieldIcon,
     SparklesAi as SparklesAiIcon,
     Sun as SunIcon,
+    TerminalSquare as TerminalSquareIcon,
 } from '@zappicon/react'
 import type { ComponentType } from 'react'
 import type { Tone } from '../../components/look/tones'
-import { LOGO_MASK } from './AboutHeader'
-
-function RcloneMark({ className }: { className?: string }) {
-    return <span className={cn('size-[58%] bg-current', className)} style={LOGO_MASK} />
-}
 
 export interface Section {
     title: string
@@ -26,61 +22,63 @@ export interface Section {
 }
 
 export const SECTIONS = {
+    about: {
+        title: t`Overview`,
+        description: t`App info, updates and quick links to the settings you need.`,
+        icon: HouseIcon,
+        tone: 'blue',
+    },
     appearance: {
         title: t`Appearance`,
-        description: t`How Z-Cloud looks, and where it shows.`,
+        description: t`Theme, language and how Z-Cloud appears on your computer.`,
         icon: SunIcon,
         tone: 'violet',
     },
     startup: {
         title: t`Startup`,
-        description: t`What happens when you log in, and when Z-Cloud starts.`,
+        description: t`Choose what opens and continues when you log in or start Z-Cloud.`,
         icon: PowerOffIcon,
         tone: 'green',
     },
-    launcher: {
-        title: t`Launcher`,
-        description: t`The search that opens from any app, to start anything in Z-Cloud.`,
-        icon: SearchIcon,
-        tone: 'blue',
-    },
-    network: {
-        title: t`Network`,
-        description: t`How fast transfers may go, and the proxy that they go through.`,
-        icon: GlobeSimpleIcon,
-        tone: 'indigo',
-    },
     mounts: {
-        title: t`Mounts`,
-        description: t`One cache setup for every mounted drive. You can still give a single drive its own settings when needed.`,
+        title: t`Drives & cache`,
+        description: t`One cache setup for every mounted drive, with clear automatic cleanup. You can still give a single drive its own settings.`,
         icon: HardDriveIcon,
         tone: 'orange',
     },
+    network: {
+        title: t`Network`,
+        description: t`Transfer speed limits and the proxy server Z-Cloud uses.`,
+        icon: GlobeSimpleIcon,
+        tone: 'indigo',
+    },
+    launcher: {
+        title: t`Launcher`,
+        description: t`The quick search window and its keyboard shortcut.`,
+        icon: SearchIcon,
+        tone: 'blue',
+    },
     rclone: {
-        title: 'Engine',
-        description: t`The engine that Z-Cloud runs, in your terminal too.`,
-        icon: RcloneMark,
+        title: t`Tools`,
+        description: t`Use Z-Cloud from a terminal.`,
+        icon: TerminalSquareIcon,
         tone: 'sky',
     },
     agents: {
-        title: t({
-            message: 'Agents',
-            comment:
-                'A group of Settings: the AI agents, such as Claude or ChatGPT, that may use the app.',
-        }),
-        description: t`Let an AI agent, such as Claude or ChatGPT, use Z-Cloud for you.`,
+        title: t`AI assistants`,
+        description: t`Let an AI assistant, such as Claude or ChatGPT, use Z-Cloud for you.`,
         icon: SparklesAiIcon,
         tone: 'fuchsia',
     },
     privacy: {
         title: t`Privacy`,
-        description: t`What Z-Cloud shares about how it is used, and what it never does.`,
+        description: t`Choose what anonymous data Z-Cloud shares and what it never shares.`,
         icon: ShieldIcon,
         tone: 'cyan',
     },
     help: {
-        title: t`Help`,
-        description: t`Ask for a feature, or report a problem with what helps fix it.`,
+        title: t`Help & about`,
+        description: t`Get help, report a problem and view the licenses.`,
         icon: LifeRingIcon,
         tone: 'pink',
     },
@@ -88,4 +86,47 @@ export const SECTIONS = {
 
 export type SectionId = keyof typeof SECTIONS
 
-export const SECTION_IDS = Object.keys(SECTIONS) as SectionId[]
+export const SECTION_ORDER = [
+    'about',
+    'appearance',
+    'startup',
+    'mounts',
+    'network',
+    'launcher',
+    'rclone',
+    'agents',
+    'privacy',
+    'help',
+] as const satisfies readonly SectionId[]
+
+/** Legacy list used by links that name a section in the URL. */
+export const SECTION_IDS = SECTION_ORDER as readonly SectionId[]
+
+export const NAV_GROUPS: { label: string; ids: SectionId[] }[] = [
+    {
+        label: t`Basics`,
+        ids: ['appearance', 'startup', 'mounts', 'network'],
+    },
+    {
+        label: t`Advanced`,
+        ids: ['launcher', 'rclone', 'agents', 'privacy'],
+    },
+    {
+        label: t`Support`,
+        ids: ['help'],
+    },
+]
+
+/** A plain-language hint shown next to a section in the sidebar navigation. */
+export const NAV_HINTS: Record<SectionId, string> = {
+    about: t`App info & updates`,
+    appearance: t`Theme & language`,
+    startup: t`Open with your computer`,
+    mounts: t`Shared cache & cleanup`,
+    network: t`Speed & proxy`,
+    launcher: t`Quick search shortcut`,
+    rclone: t`Terminal command`,
+    agents: t`Connect Claude or ChatGPT`,
+    privacy: t`Usage data`,
+    help: t`Support & licenses`,
+}

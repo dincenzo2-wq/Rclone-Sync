@@ -144,7 +144,7 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
     }
 
     const why = (
-        <p className="flex items-start gap-2 px-6 py-3.5 text-xs leading-relaxed text-default-500">
+        <p className="flex items-start gap-2 px-5 py-4 text-xs leading-relaxed text-default-500 sm:px-6">
             <InfoCircleIcon className="size-4 shrink-0" />
             {availability.why || t`This copy of Z-Cloud can't update itself.`}
         </p>
@@ -190,12 +190,12 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
         footer: (
             <>
                 {flowState && (
-                    <div className="flex flex-col gap-1.5 px-6 py-3 border-b border-divider">
-                        <div className="flex items-center justify-between text-xs">
+                    <div className="flex flex-col gap-1.5 px-5 py-4 sm:px-6">
+                        <div className="flex items-center justify-between gap-3 text-xs">
                             <span className="font-medium text-foreground">
                                 {flowState.phase === 'installing'
-                                    ? 'Đang cài đặt bản cập nhật ngầm…'
-                                    : 'Đang tải bản cập nhật…'}
+                                    ? t`Installing the update in the background…`
+                                    : t`Downloading the update…`}
                             </span>
                             <span className="text-default-500 tabular-nums">
                                 {flowState.phase === 'downloading' &&
@@ -203,7 +203,7 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
                                 flowState.total > 0
                                     ? `${formatBytes(flowState.done ?? 0)} / ${formatBytes(flowState.total)} (${pct}%)`
                                     : flowState.phase === 'installing'
-                                      ? 'App sẽ tự mở lại'
+                                      ? t`Z-Cloud will reopen by itself`
                                       : ''}
                             </span>
                         </div>
@@ -212,7 +212,7 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
                             value={
                                 flowState.phase === 'installing' ? undefined : (pct ?? undefined)
                             }
-                            label="Tiến độ cập nhật"
+                            label={t`Update progress`}
                         />
                     </div>
                 )}
@@ -225,7 +225,7 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
                         saveSettings({ channel: beta ? 'beta' : 'stable' })
                     }}
                 />
-                {availability.manual && <div className="border-t border-divider">{why}</div>}
+                {availability.manual && why}
             </>
         ),
     }

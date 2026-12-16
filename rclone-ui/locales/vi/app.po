@@ -654,25 +654,37 @@ msgstr ""
 msgid "<0>Get it on</0><1>Google Play</1>"
 msgstr ""
 
+#: src/pages/Settings/BandwidthRow.tsx
+msgid "= 10 MiB/s for upload and download"
+msgstr "= 10 MiB/s cho cả tải lên và tải xuống"
+
+#: src/pages/Settings/BandwidthRow.tsx
+msgid "= upload 10 MiB/s, download 2 MiB/s"
+msgstr "= tải lên 10 MiB/s, tải xuống 2 MiB/s"
+
 #: src/components/PathSelector.tsx
 msgid "0 SELECTED"
 msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "1 day"
-msgstr ""
+msgstr "1 ngày"
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "1 hour"
-msgstr ""
+msgstr "1 giờ"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "1 year"
+msgstr "1 năm"
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "10 GB"
-msgstr ""
+msgstr "10 GB"
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "100 GB"
-msgstr ""
+msgstr "100 GB"
 
 #. Examples of chat IDs: only the word "or" is translated.
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
@@ -681,35 +693,35 @@ msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "25 GB"
-msgstr ""
+msgstr "25 GB"
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "3 days"
-msgstr ""
+msgstr "3 ngày"
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "30 days"
-msgstr ""
+msgstr "30 ngày"
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "50 GB"
-msgstr ""
+msgstr "50 GB"
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "6 hours"
-msgstr ""
+msgstr "6 giờ"
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "7 days"
-msgstr ""
+msgstr "7 ngày"
 
 #: src/pages/Settings/MountCacheGroup.tsx
-msgid "A change applies to mounts that start after it. A running mount keeps its cache until it starts again."
-msgstr ""
+msgid "A change applies the next time a drive is mounted. A drive that is already mounted keeps its current cache until it starts again."
+msgstr "Thay đổi sẽ có hiệu lực ở lần gắn ổ tiếp theo. Ổ đang gắn sẽ giữ bộ nhớ đệm hiện tại cho đến khi được gắn lại."
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "A click outside the launcher doesn't close it. Press Esc or the shortcut to close it."
-msgstr ""
+msgstr "Bấm ra ngoài cửa sổ sẽ không đóng trình khởi chạy. Nhấn Esc hoặc phím tắt để đóng."
 
 #: src/pages/Automounts/AutomountDrawer.tsx
 #: src/pages/Mount/index.tsx
@@ -786,7 +798,7 @@ msgstr ""
 
 #: src/pages/Settings/PrivacyGroup.tsx
 msgid "A random ID that the data is sent under. Turning sharing off forgets it, and turning it on again makes a new one."
-msgstr ""
+msgstr "Mã ngẫu nhiên dùng để gửi dữ liệu. Tắt chia sẻ sẽ xóa mã này; bật lại sẽ tạo mã mới."
 
 #: src/pages/Guides/guides.ts
 msgid "A remote can have several automounts, each with its own folder and mount point."
@@ -860,17 +872,13 @@ msgstr ""
 msgid "A webhook URL is required"
 msgstr ""
 
-#: src/pages/Settings/StartupGroup.tsx
-msgid "A welcome window with the launcher's shortcut, each time Z-Cloud starts."
-msgstr ""
-
 #: src/pages/Wizard/StepInfo.tsx
 msgid "About this step"
 msgstr ""
 
 #: src/pages/Settings/AboutHeader.tsx
 msgid "About Z-Cloud"
-msgstr ""
+msgstr "Giới thiệu Z-Cloud"
 
 #: src/pages/Notifications/TargetRow.tsx
 #: src/pages/Schedules/ScheduleRow.tsx
@@ -941,7 +949,7 @@ msgstr ""
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Add host"
-msgstr ""
+msgstr "Thêm máy chủ"
 
 #: src/components/MetadataMapper.tsx
 msgid "Add rule"
@@ -966,7 +974,7 @@ msgstr ""
 
 #: src/pages/Settings/RcloneGroup.tsx
 msgid "Add the command to PATH"
-msgstr ""
+msgstr "Thêm lệnh vào PATH"
 
 #: src/components/operation/TemplatesDropdown.tsx
 msgid "Add to Existing"
@@ -975,6 +983,10 @@ msgstr ""
 #: lib/notifications.ts
 msgid "Add Webhook"
 msgstr ""
+
+#: src/pages/Settings/RcloneGroup.tsx
+msgid "Add Z-Cloud to your system PATH so you can use its command from any terminal window."
+msgstr "Thêm Z-Cloud vào PATH của hệ thống để dùng lệnh này từ mọi cửa sổ terminal."
 
 #: src/components/navigator/BatchRenameDrawer.tsx
 msgid "Added before the extension"
@@ -996,6 +1008,10 @@ msgstr ""
 msgid "Address Copied"
 msgstr ""
 
+#: src/pages/Settings/sections.tsx
+msgid "Advanced"
+msgstr "Nâng cao"
+
 #: src/pages/Bisync.tsx
 msgid "After a minor error, the next run tries again instead of needing a new baseline."
 msgstr ""
@@ -1009,18 +1025,18 @@ msgstr ""
 msgid "Agent"
 msgstr ""
 
-#. A group of Settings: the AI agents, such as Claude or ChatGPT, that may use the app.
-#: src/pages/Settings/sections.tsx
-msgid "Agents"
-msgstr ""
-
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Agents can connect"
-msgstr ""
+msgstr "Trợ lý AI có thể kết nối"
 
 #: src/pages/Guides/guides.ts
 msgid "ai"
 msgstr ""
+
+#: src/pages/Settings/AboutHeader.tsx
+#: src/pages/Settings/sections.tsx
+msgid "AI assistants"
+msgstr "Trợ lý AI"
 
 #: src/pages/Guides/guides.ts
 msgid "alerts"
@@ -1064,6 +1080,10 @@ msgstr ""
 msgid "All guides"
 msgstr ""
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "All mounted drives follow the settings below."
+msgstr "Mọi ổ đã gắn đều dùng thiết lập bên dưới."
+
 #: src/pages/Schedules/status.ts
 msgid "All paused."
 msgstr ""
@@ -1082,7 +1102,7 @@ msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "An agent that you connect can browse your remotes, start and stop transfers, mounts and serves, and delete files, as you can in the windows. Only apps on this computer can connect, and your agent's app can ask you before each change."
-msgstr ""
+msgstr "Trợ lý AI bạn kết nối có thể xem các remote, bắt đầu/dừng truyền tệp, gắn ổ, chia sẻ và xóa tệp giống như bạn thao tác trên cửa sổ. Chỉ ứng dụng trên máy này được kết nối và ứng dụng của bạn có thể hỏi trước mỗi thay đổi."
 
 #: src/pages/Guides/guides.ts
 msgid "An AI agent, such as Claude Code or Cursor, can use Z-Cloud over MCP: it browses your remotes, and starts the same copies, syncs and mounts that you start in the windows. It is off until you turn it on, and only apps on this computer can connect."
@@ -1111,11 +1131,15 @@ msgstr ""
 
 #: src/pages/Settings/PrivacyGroup.tsx
 msgid "Anonymous ID"
-msgstr ""
+msgstr "Mã ẩn danh"
+
+#: src/pages/Settings/PrivacyGroup.tsx
+msgid "Anonymous information that helps make Z-Cloud better. You are always in control."
+msgstr "Thông tin ẩn danh giúp Z-Cloud ngày càng tốt hơn. Bạn luôn nắm quyền quyết định."
 
 #: src/pages/Settings/PrivacyGroup.tsx
 msgid "Anonymous, and used only to improve Z-Cloud."
-msgstr ""
+msgstr "Ẩn danh, chỉ dùng để cải thiện Z-Cloud."
 
 #: lib/reconnect.ts
 msgid "Another app is using the port Z-Cloud signs in on ({address}). Close it, then try again."
@@ -1151,8 +1175,20 @@ msgid "Anyone who has the link can open it. The expiry time depends on the provi
 msgstr ""
 
 #: src/pages/Settings/sections.tsx
+msgid "App info & updates"
+msgstr "Thông tin & cập nhật"
+
+#: src/pages/Settings/sections.tsx
+msgid "App info, updates and quick links to the settings you need."
+msgstr "Thông tin ứng dụng, cập nhật và lối tắt nhanh đến các cài đặt bạn cần."
+
+#: src/pages/Settings/sections.tsx
 msgid "Appearance"
-msgstr ""
+msgstr "Giao diện"
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Appearance & language"
+msgstr "Giao diện & ngôn ngữ"
 
 #: src/components/operation/TemplatesDropdown.tsx
 msgid "Apply a template, or save this page as one"
@@ -1168,7 +1204,7 @@ msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Apps that you set up with the old address need the new one."
-msgstr ""
+msgstr "Các ứng dụng đã thiết lập với địa chỉ cũ cần dùng địa chỉ mới."
 
 #. A zip or similar file.
 #: src/components/navigator/FileIcon.tsx
@@ -1196,10 +1232,6 @@ msgstr ""
 msgid "Ask Claude Code, Claude Desktop or Cursor to find, copy and sync your files for you."
 msgstr ""
 
-#: src/pages/Settings/sections.tsx
-msgid "Ask for a feature, or report a problem with what helps fix it."
-msgstr ""
-
 #: src/pages/Guides/guides.ts
 msgid "Ask in your own words, for example: “Copy last month's photos from gdrive to my backup drive, and show me what would be deleted first.”"
 msgstr ""
@@ -1217,8 +1249,12 @@ msgid "assistant"
 msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
+msgid "Assistant access"
+msgstr "Quyền truy cập của trợ lý AI"
+
+#: src/pages/Settings/AgentsGroup.tsx
 msgid "At <0>{url}</0>, on this computer only."
-msgstr ""
+msgstr "Tại <0>{url}</0>, chỉ trên máy này."
 
 #: src/components/schedule/WhenField.tsx
 msgid "At hour"
@@ -1241,6 +1277,10 @@ msgstr ""
 #: src/pages/Guides/guides.ts
 msgid "automatic"
 msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Automatic cleanup"
+msgstr "Tự động dọn dẹp"
 
 #: src/pages/Guides/types.ts
 msgid "Automating"
@@ -1310,15 +1350,19 @@ msgstr ""
 
 #: src/pages/Settings/BandwidthRow.tsx
 msgid "Bandwidth limit"
-msgstr ""
+msgstr "Giới hạn băng thông"
 
 #: src/pages/Settings/BandwidthRow.tsx
 msgid "Bandwidth limit removed"
-msgstr ""
+msgstr "Đã bỏ giới hạn băng thông"
 
 #: src/pages/Settings/BandwidthRow.tsx
 msgid "Bandwidth limited to {shown}"
-msgstr ""
+msgstr "Băng thông giới hạn ở {shown}"
+
+#: src/pages/Settings/sections.tsx
+msgid "Basics"
+msgstr "Cơ bản"
 
 #: src/components/navigator/BatchRenameDrawer.tsx
 #: src/pages/Commander/TransfersBar.tsx
@@ -1335,7 +1379,7 @@ msgstr ""
 
 #: src/pages/Settings/useUpdates.tsx
 msgid "Beta releases"
-msgstr ""
+msgstr "Bản thử nghiệm (beta)"
 
 #: src/pages/Guides/guides.ts
 msgid "bisync"
@@ -1434,20 +1478,16 @@ msgid "Cache"
 msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
-msgid "Cache folder"
-msgstr ""
-
-#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Cache limit per drive"
-msgstr ""
+msgstr "Giới hạn bộ nhớ đệm mỗi ổ"
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Cache mode"
-msgstr ""
+msgstr "Chế độ bộ nhớ đệm"
 
 #: src/pages/Settings/MountCacheGroup.tsx
-msgid "Cached files you haven't opened for this long are deleted automatically to free up space. Files pinned offline are kept."
-msgstr ""
+msgid "Cached files you haven't opened for this long are removed automatically."
+msgstr "Tệp đệm không được mở trong khoảng thời gian này sẽ tự động bị xóa."
 
 #: src/components/operation/OptionsAccordion.tsx
 msgid "Caching and buffering on this computer"
@@ -1477,11 +1517,11 @@ msgstr ""
 #: src/pages/Watchers/index.tsx
 #: src/pages/Watchers/WatcherDrawer.tsx
 msgid "Cancel"
-msgstr ""
+msgstr "Hủy"
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Cancel recording"
-msgstr ""
+msgstr "Hủy ghi phím"
 
 #: lib/reconnect.ts
 msgid "Cancel sign-in"
@@ -1559,11 +1599,11 @@ msgstr ""
 
 #: src/pages/Settings/useUpdates.tsx
 msgid "Check again"
-msgstr ""
+msgstr "Kiểm tra lại"
 
 #: src/pages/Settings/useUpdates.tsx
 msgid "Check for updates"
-msgstr ""
+msgstr "Kiểm tra cập nhật"
 
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "Check that this computer is online, then try again."
@@ -1588,7 +1628,11 @@ msgstr ""
 #: src/pages/Commander/TransfersBar.tsx
 #: src/pages/Settings/useUpdates.tsx
 msgid "Checking…"
-msgstr ""
+msgstr "Đang kiểm tra…"
+
+#: src/pages/Settings/AppearanceGroup.tsx
+msgid "Choose a language, or follow your computer's language."
+msgstr "Chọn ngôn ngữ hoặc theo ngôn ngữ của máy."
 
 #: src/components/navigator/FilePanel.tsx
 msgid "Choose a place"
@@ -1602,6 +1646,18 @@ msgstr ""
 #: src/pages/History/TransferDetails.tsx
 msgid "Choose failed files to retry"
 msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Choose how much Z-Cloud keeps on disk for each drive. Full is required for offline pins."
+msgstr "Chọn lượng dữ liệu Z-Cloud lưu trên đĩa cho mỗi ổ. Chế độ Đầy đủ là bắt buộc để ghim tệp dùng ngoại tuyến."
+
+#: src/pages/Settings/LauncherGroup.tsx
+msgid "Choose how the launcher stays open and manage its local search history."
+msgstr "Chọn cách trình khởi chạy hoạt động và quản lý lịch sử tìm kiếm trên máy."
+
+#: src/pages/Settings/AppearanceGroup.tsx
+msgid "Choose how Z-Cloud looks. System follows your computer's setting."
+msgstr "Chọn cách Z-Cloud hiển thị. Hệ thống sẽ theo thiết lập của máy bạn."
 
 #: src/pages/Guides/guides.ts
 msgid "Choose the **Cache**. With **Writes**, apps can save files. **Full** also keeps the files you open on this computer, for speed. With **Off**, most apps can open files but not save them."
@@ -1623,18 +1679,34 @@ msgstr ""
 msgid "Choose the operation"
 msgstr ""
 
+#: src/pages/Settings/sections.tsx
+msgid "Choose what anonymous data Z-Cloud shares and what it never shares."
+msgstr "Chọn dữ liệu ẩn danh Z-Cloud được chia sẻ và dữ liệu không bao giờ chia sẻ."
+
+#: src/pages/Settings/sections.tsx
+msgid "Choose what opens and continues when you log in or start Z-Cloud."
+msgstr "Chọn những gì tự mở và tiếp tục khi bạn đăng nhập hoặc khởi động Z-Cloud."
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Choose where cached files are stored and how they are cleaned up."
+msgstr "Chọn nơi lưu tệp đệm và cách chúng được dọn dẹp."
+
 #: src/pages/Automounts/index.tsx
 msgid "Choose where it shows up on this computer."
 msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Claude Code and the other apps that connect by the address send it with each request. Keep it private."
-msgstr ""
+msgstr "Claude Code và các ứng dụng kết nối qua địa chỉ sẽ gửi mã này mỗi lần yêu cầu. Hãy giữ mã bí mật."
 
 #. A tab: the setup for Claude Desktop, Cursor and the other apps that start a command. The names stay as they are.
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Claude Desktop, Cursor"
-msgstr ""
+msgstr "Claude Desktop, Cursor"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Cleans up on its own"
+msgstr "Tự dọn dẹp"
 
 #. The name of an operation in History: emptying a remote's trash.
 #: src/pages/History/describe.ts
@@ -1708,7 +1780,7 @@ msgstr ""
 
 #: src/pages/Settings/AppearanceGroup.tsx
 msgid "Color"
-msgstr ""
+msgstr "Màu"
 
 #: src/pages/History/HistoryList.tsx
 msgid "Come back to see what moved or failed, and retry."
@@ -1793,6 +1865,18 @@ msgstr ""
 msgid "Confirm path"
 msgstr ""
 
+#: src/pages/Settings/sections.tsx
+msgid "Connect Claude or ChatGPT"
+msgstr "Kết nối Claude hoặc ChatGPT"
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Connect Claude, ChatGPT or another app that supports MCP."
+msgstr "Kết nối Claude, ChatGPT hoặc ứng dụng khác hỗ trợ MCP."
+
+#: src/pages/Settings/ProxyRows.tsx
+msgid "Connect through a proxy if your network requires one. Z-Cloud tests it before saving, and restarts to apply it."
+msgstr "Kết nối qua máy chủ proxy nếu mạng của bạn yêu cầu. Z-Cloud sẽ kiểm tra trước khi lưu và khởi động lại để áp dụng."
+
 #: src/pages/Serve/index.tsx
 msgid "Connect with any FTP app"
 msgstr ""
@@ -1807,7 +1891,7 @@ msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Connect your agent"
-msgstr ""
+msgstr "Kết nối trợ lý AI"
 
 #: src/pages/Guides/guides.ts
 msgid "Connect your phone"
@@ -1836,13 +1920,17 @@ msgctxt "search panel of the text viewer"
 msgid "Control character"
 msgstr ""
 
+#: src/pages/Settings/AgentsGroup.tsx
+msgid "Control whether AI assistants can use Z-Cloud, and copy the setup for the one you use."
+msgstr "Bật hoặc tắt quyền dùng Z-Cloud cho trợ lý AI và sao chép thiết lập cho ứng dụng bạn dùng."
+
 #. Button, after its text was copied.
 #. Button, after its text was copied.
 #: src/components/operation/CommandModal.tsx
 #: src/pages/MobileRemoteControl/index.tsx
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Copied"
-msgstr ""
+msgstr "Đã sao chép"
 
 #: src/pages/Bisync.tsx
 msgid "Copies empty folders too."
@@ -1911,7 +1999,7 @@ msgstr ""
 
 #: src/pages/Settings/HelpGroup.tsx
 msgid "Copy debug info"
-msgstr ""
+msgstr "Sao chép thông tin gỡ lỗi"
 
 #: src/pages/Wizard/flow.ts
 msgid "Copy in the docs"
@@ -1941,7 +2029,7 @@ msgstr ""
 #: src/pages/MobileRemoteControl/index.tsx
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Copy the command"
-msgstr ""
+msgstr "Sao chép lệnh"
 
 #: src/components/operation/CommandModal.tsx
 msgid "Copy the commands"
@@ -1949,7 +2037,7 @@ msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Copy the configuration"
-msgstr ""
+msgstr "Sao chép cấu hình"
 
 #: src/pages/Wizard/flow.ts
 msgid "Copy the files in {sources} to {destination}."
@@ -1957,7 +2045,7 @@ msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Copy the header"
-msgstr ""
+msgstr "Sao chép header"
 
 #: src/pages/Guides/guides.ts
 msgid "Copy the link, then open Download and press **Paste** next to **Link**."
@@ -1965,7 +2053,7 @@ msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Copy the new setup into the apps that connect by the address."
-msgstr ""
+msgstr "Sao chép thiết lập mới vào các ứng dụng kết nối qua địa chỉ."
 
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "Copy the password"
@@ -1977,12 +2065,12 @@ msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Copy the token"
-msgstr ""
+msgstr "Sao chép mã truy cập"
 
 #: src/pages/MobileRemoteControl/index.tsx
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Copy the URL"
-msgstr ""
+msgstr "Sao chép URL"
 
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "Copy the user"
@@ -2034,7 +2122,7 @@ msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Couldn't delete the launcher history: {reason}"
-msgstr ""
+msgstr "Không xóa được lịch sử trình khởi chạy: {reason}"
 
 #: src/components/list/ListWindow.tsx
 msgid "Couldn't load the automounts"
@@ -2104,7 +2192,7 @@ msgstr ""
 #. The server that lets AI agents connect could not start. The reason follows.
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Couldn't start"
-msgstr ""
+msgstr "Không khởi động được"
 
 #: src/pages/Mount/index.tsx
 msgid "Couldn't unmount"
@@ -2160,6 +2248,10 @@ msgctxt "search panel of the text viewer"
 msgid "current match"
 msgstr ""
 
+#: src/pages/Settings/LauncherGroup.tsx
+msgid "Current shortcut"
+msgstr "Phím tắt hiện tại"
+
 #. A choice of when a schedule runs: a cron expression that the user writes.
 #: src/components/schedule/when.ts
 msgid "Custom"
@@ -2167,17 +2259,21 @@ msgstr ""
 
 #: src/pages/Settings/AppearanceGroup.tsx
 msgid "Dark"
-msgstr ""
+msgstr "Tối"
 
 #: src/pages/Settings/HelpGroup.tsx
 msgid "Debug info copied"
-msgstr ""
+msgstr "Đã sao chép thông tin gỡ lỗi"
+
+#: src/pages/Settings/StartupGroup.tsx
+msgid "Decide what Z-Cloud does when you log in or open the app."
+msgstr "Quyết định Z-Cloud làm gì khi bạn đăng nhập hoặc mở ứng dụng."
 
 #. Marks the launcher's shortcut as the one the app comes with.
 #: src/pages/Settings/LauncherGroup.tsx
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Default"
-msgstr ""
+msgstr "Mặc định"
 
 #: src/pages/Guides/guides.ts
 msgid "delete"
@@ -2271,7 +2367,7 @@ msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Delete history"
-msgstr ""
+msgstr "Xóa lịch sử"
 
 #: src/pages/Wizard/flow.ts
 msgid "Delete in the docs"
@@ -2315,7 +2411,7 @@ msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Delete the launcher history? The launcher forgets what you picked and what you typed to find it."
-msgstr ""
+msgstr "Xóa lịch sử trình khởi chạy? Trình khởi chạy sẽ quên những gì bạn đã chọn và đã nhập để tìm kiếm."
 
 #: src/pages/Watchers/status.ts
 msgid "Delete the same files in {other}? This can't be undone."
@@ -2343,7 +2439,7 @@ msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Delete unused cache after"
-msgstr ""
+msgstr "Xóa bộ nhớ đệm không dùng sau"
 
 #: src/pages/Watchers/index.tsx
 msgid "Delete watcher"
@@ -2464,6 +2560,10 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
+#: src/pages/Settings/AppearanceGroup.tsx
+msgid "Display language"
+msgstr "Ngôn ngữ hiển thị"
+
 #: src/pages/Wizard/flow.ts
 msgid "DLNA, for TVs and media players on the network."
 msgstr ""
@@ -2535,7 +2635,7 @@ msgstr ""
 #. Button: opens the page of a release, such as "Download 4.1.0".
 #: src/pages/Settings/useUpdates.tsx
 msgid "Download {version}"
-msgstr ""
+msgstr "Tải xuống {version}"
 
 #: src/pages/Wizard/flow.ts
 msgid "Download a file into a local folder or remote."
@@ -2579,8 +2679,12 @@ msgid "Downloading now will save the link itself, not the video, audio or other 
 msgstr ""
 
 #: src/pages/Settings/useUpdates.tsx
+msgid "Downloading the update…"
+msgstr "Đang tải bản cập nhật…"
+
+#: src/pages/Settings/useUpdates.tsx
 msgid "Downloading…"
-msgstr ""
+msgstr "Đang tải xuống…"
 
 #: src/pages/Guides/guides.ts
 msgid "drag"
@@ -2605,6 +2709,11 @@ msgstr ""
 #: src/pages/Guides/guides.ts
 msgid "drive"
 msgstr ""
+
+#: src/pages/Settings/AboutHeader.tsx
+#: src/pages/Settings/sections.tsx
+msgid "Drives & cache"
+msgstr "Ổ đĩa & bộ nhớ đệm"
 
 #: src/pages/Guides/types.ts
 msgid "Drives and sharing"
@@ -2875,6 +2984,10 @@ msgstr ""
 msgid "Ended"
 msgstr ""
 
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Engine"
+msgstr "Bộ xử lý"
+
 #: src/pages/Remotes/Config/ConfigPanel.tsx
 msgid "Enter a command that prints the config's password (--password-command)."
 msgstr ""
@@ -2905,7 +3018,7 @@ msgstr ""
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Enter a proxy server first. Then add the hosts to reach directly."
-msgstr ""
+msgstr "Hãy nhập máy chủ proxy trước, sau đó thêm các máy chủ cần kết nối trực tiếp."
 
 #: src/pages/Serve/index.tsx
 msgid "Enter a remote:/path, or click to choose a folder"
@@ -2962,7 +3075,7 @@ msgstr ""
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Enter the URL of a proxy server, such as {example}."
-msgstr ""
+msgstr "Nhập URL của máy chủ proxy, ví dụ {example}."
 
 #: src/pages/Remotes/FilenApiKeyField.tsx
 msgid "Enter your Filen email and password above, then press Generate."
@@ -3017,11 +3130,11 @@ msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Every drive has its own cache folder again"
-msgstr ""
+msgstr "Mỗi ổ lại có thư mục bộ nhớ đệm riêng"
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Every drive now caches in {cacheDir}"
-msgstr ""
+msgstr "Mọi ổ giờ đây lưu bộ nhớ đệm trong {cacheDir}"
 
 #: src/components/operation/summary.ts
 msgid "Every file is deleted, and the folders are kept."
@@ -3049,8 +3162,8 @@ msgid "Every month"
 msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
-msgid "Every mounted drive keeps its cache in this folder, so one folder covers them all. Leave it empty to give each drive its own."
-msgstr ""
+msgid "Every mounted drive stores its cache here. Leave it empty to give each drive its own folder."
+msgstr "Mọi ổ đã gắn lưu bộ nhớ đệm tại đây. Để trống để mỗi ổ dùng thư mục riêng."
 
 #: src/pages/History/HistoryList.tsx
 msgid "Every operation you start shows up here. Your history stays after a restart."
@@ -3069,6 +3182,10 @@ msgstr ""
 #: src/components/schedule/when.ts
 msgid "Every weekday at {time}"
 msgstr ""
+
+#: src/pages/Settings/BandwidthRow.tsx
+msgid "Examples:"
+msgstr "Ví dụ:"
 
 #: src/components/navigator/preview/PreviewDrawer.tsx
 msgid "Expand preview"
@@ -3276,6 +3393,14 @@ msgstr ""
 #: src/pages/Wizard/flow.ts
 msgid "Files or folders"
 msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Files pinned for offline use are kept even when cleanup runs or the limit is reached."
+msgstr "Tệp được ghim để dùng ngoại tuyến luôn được giữ lại, kể cả khi dọn dẹp hoặc đạt giới hạn."
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Files pinned for offline use are never removed."
+msgstr "Tệp được ghim để dùng ngoại tuyến không bao giờ bị xóa."
 
 #: lib/transfers/retry.ts
 msgid "Files that already arrived are skipped."
@@ -3526,11 +3651,7 @@ msgstr ""
 
 #: src/pages/Settings/AppearanceGroup.tsx
 msgid "Follow your system, or always use a light, dark or color icon."
-msgstr ""
-
-#: src/pages/Settings/AppearanceGroup.tsx
-msgid "Follow your system, or always use light or dark."
-msgstr ""
+msgstr "Theo hệ thống hoặc luôn dùng biểu tượng sáng, tối hay nhiều màu."
 
 #: src/pages/Guides/guides.ts
 msgid "For a page on Instagram, TikTok, YouTube, X and other sites, the video, image or audio on it is downloaded, and a preview shows before you start."
@@ -3542,7 +3663,7 @@ msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "For any other app that connects to an MCP server by its address. It sends the token in this header."
-msgstr ""
+msgstr "Dành cho ứng dụng khác kết nối máy chủ MCP qua địa chỉ. Ứng dụng gửi mã truy cập trong header này."
 
 #: src/pages/Guides/guides.ts
 msgid "For Claude Code, copy the command under **Connect your agent**, then run it in a terminal."
@@ -3554,7 +3675,7 @@ msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "For Claude Desktop, Cursor and other apps that start a command. Add this to the app's MCP configuration, then restart the app."
-msgstr ""
+msgstr "Dành cho Claude Desktop, Cursor và các ứng dụng khởi chạy lệnh. Thêm phần này vào cấu hình MCP của ứng dụng rồi khởi động lại."
 
 #: src/pages/Wizard/flow.ts
 msgid "For FTP clients."
@@ -3613,7 +3734,7 @@ msgstr ""
 #: src/pages/Mount/CacheMode.tsx
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Full"
-msgstr ""
+msgstr "Đầy đủ"
 
 #: src/pages/Guides/guides.ts
 msgid "gallery"
@@ -3632,9 +3753,13 @@ msgstr ""
 msgid "Get a message when a transfer fails or finishes, a mount or serve stops, or an update is out."
 msgstr ""
 
+#: src/pages/Settings/sections.tsx
+msgid "Get help, report a problem and view the licenses."
+msgstr "Nhận trợ giúp, báo lỗi và xem giấy phép."
+
 #: src/pages/Settings/useUpdates.tsx
 msgid "Get new releases before they're marked stable."
-msgstr ""
+msgstr "Nhận bản phát hành mới trước khi được đánh dấu ổn định."
 
 #: src/pages/Guides/guides.ts
 msgid "Get notified"
@@ -3675,6 +3800,10 @@ msgstr ""
 msgid "Go to parent folder"
 msgstr ""
 
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Good to know"
+msgstr "Nên biết"
+
 #. Button: opens the guide to making your own client ID.
 #: src/pages/Remotes/RemoteField.tsx
 msgid "Guide"
@@ -3688,7 +3817,7 @@ msgstr ""
 #. An HTTP header, which the app sends.
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Header"
-msgstr ""
+msgstr "Header"
 
 #: src/pages/Guides/guides.ts
 msgid "Hear about failed transfers, mounts and watchers on Slack, Discord, Telegram, email or any webhook."
@@ -3699,8 +3828,8 @@ msgid "help"
 msgstr ""
 
 #: src/pages/Settings/sections.tsx
-msgid "Help"
-msgstr ""
+msgid "Help & about"
+msgstr "Trợ giúp & giới thiệu"
 
 #: src/components/navigator/PlacesMenu.tsx
 msgid "Hidden files"
@@ -3712,7 +3841,7 @@ msgstr ""
 
 #: src/pages/Settings/AppearanceGroup.tsx
 msgid "Hide from Dock"
-msgstr ""
+msgstr "Ẩn khỏi Dock"
 
 #: src/pages/Guides/guides.ts
 msgid "Hide it from the Dock"
@@ -3733,11 +3862,11 @@ msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Hold Command, Control or Option with {shortcut}."
-msgstr ""
+msgstr "Giữ Command, Control hoặc Option cùng {shortcut}."
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Hold Ctrl or Alt with {shortcut}."
-msgstr ""
+msgstr "Giữ Ctrl hoặc Alt cùng {shortcut}."
 
 #: src/pages/Commander/IntroDialog.tsx
 msgid "Hold Shift to see names"
@@ -3749,7 +3878,7 @@ msgstr ""
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Hosts that skip the proxy"
-msgstr ""
+msgstr "Máy chủ bỏ qua proxy"
 
 #: src/components/navigator/FilePanel.tsx
 msgid "Hover a folder and press the star button to add it here."
@@ -3763,14 +3892,9 @@ msgstr ""
 msgid "Hover its row and press the share button."
 msgstr ""
 
-#: src/pages/Settings/sections.tsx
-msgid "How fast transfers may go, and the proxy that they go through."
-msgstr ""
-
-#. 10M and 10M:2M are values in Z-Cloud's syntax, and MiB/s is its unit: keep them as they are.
-#: src/pages/Settings/BandwidthRow.tsx
-msgid "How fast Z-Cloud may upload and download, for every transfer, mount and serve together. Use 10M for 10 MiB/s, or 10M:2M to upload at up to 10 MiB/s and download at up to 2 MiB/s. It applies at once."
-msgstr ""
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "How cache works"
+msgstr "Cách bộ nhớ đệm hoạt động"
 
 #: src/components/operation/OptionsAccordion.tsx
 msgid "How files are compared and copied"
@@ -3816,14 +3940,14 @@ msgstr ""
 msgid "How will others connect?"
 msgstr ""
 
-#: src/pages/Settings/sections.tsx
-msgid "How Z-Cloud looks, and where it shows."
-msgstr ""
+#: src/pages/Settings/AppearanceGroup.tsx
+msgid "How Z-Cloud appears in the tray or on the Dock."
+msgstr "Cách Z-Cloud hiển thị trong khay hệ thống hoặc trên Dock."
 
 #. The form of a proxy URL. The words user, password, host and port may be translated. Keep http://, the colons and the @.
 #: src/pages/Settings/ProxyRows.tsx
 msgid "http://user:password@host:port"
-msgstr ""
+msgstr "http://user:password@host:port"
 
 #: src/pages/Guides/guides.ts
 msgid "If a run is still going when the next one is due, that time is skipped."
@@ -3914,13 +4038,17 @@ msgstr ""
 msgid "Install Z-Cloud on your phone from the App Store or Google Play."
 msgstr ""
 
+#: src/pages/Settings/useUpdates.tsx
+msgid "Installing the update in the background…"
+msgstr "Đang cài bản cập nhật ngầm…"
+
 #: src/pages/Mount/running.tsx
 msgid "Installing WinFsp…"
 msgstr ""
 
 #: src/pages/Settings/useUpdates.tsx
 msgid "Installing…"
-msgstr ""
+msgstr "Đang cài đặt…"
 
 #. The app stopped while the transfer was running.
 #: lib/transfers/rows.ts
@@ -3966,7 +4094,7 @@ msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "It needs no token. The app runs Z-Cloud on this computer, as you. If Z-Cloud isn't running, it starts by itself."
-msgstr ""
+msgstr "Không cần mã truy cập. Ứng dụng chạy Z-Cloud trên máy này với quyền của bạn. Nếu Z-Cloud chưa chạy, nó sẽ tự khởi động."
 
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "It prints the QR code in the terminal and runs until you press Ctrl-C. It serves Z-Cloud's default config; add --config to pick another."
@@ -3987,7 +4115,7 @@ msgstr ""
 
 #: src/pages/Settings/PrivacyGroup.tsx
 msgid "It was built without a key for the data, so the switch has no effect here."
-msgstr ""
+msgstr "Bản dựng này không có khóa gửi dữ liệu nên công tắc không có tác dụng."
 
 #: src/components/navigator/FilePanel.tsx
 msgid "Items can’t be dropped onto themselves"
@@ -4036,7 +4164,7 @@ msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Keep holding them, and press a letter, number or symbol."
-msgstr ""
+msgstr "Tiếp tục giữ phím và nhấn một chữ cái, chữ số hoặc ký hiệu."
 
 #. Typed into the launcher in a demo. Use words that find the Watchers window.
 #: src/pages/Guides/guides.ts
@@ -4070,7 +4198,7 @@ msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Keep the launcher open"
-msgstr ""
+msgstr "Giữ trình khởi chạy luôn mở"
 
 #: src/pages/Guides/guides.ts
 msgid "Keep the paths and options of an operation, and use them again in one click."
@@ -4090,7 +4218,11 @@ msgstr ""
 
 #: src/pages/Settings/AppearanceGroup.tsx
 msgid "Keep Z-Cloud in the menu bar only. Turn this off to show its icon in the Dock and the app switcher."
-msgstr ""
+msgstr "Chỉ giữ Z-Cloud trên thanh menu. Tắt để hiện biểu tượng trên Dock và trình chuyển ứng dụng."
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Keep Z-Cloud up to date and choose whether to get beta versions."
+msgstr "Luôn cập nhật Z-Cloud và chọn xem có nhận bản beta không."
 
 #: src/pages/Bisync.tsx
 msgid "Keeps the working files, to look into a problem."
@@ -4112,6 +4244,10 @@ msgstr ""
 msgid "keyboard"
 msgstr ""
 
+#: src/pages/Settings/LauncherGroup.tsx
+msgid "Keyboard shortcut"
+msgstr "Phím tắt"
+
 #. Where a copied file will be.
 #: src/components/operation/landings.ts
 msgid "Lands as {path}"
@@ -4132,7 +4268,7 @@ msgstr ""
 
 #: src/pages/Settings/AppearanceGroup.tsx
 msgid "Language"
-msgstr ""
+msgstr "Ngôn ngữ"
 
 #: src/pages/Guides/guides.ts
 msgid "Large folders on S3 and Swift open faster without file dates. Turn **File dates** on or off with the cog, **Panel settings**, at the bottom left."
@@ -4159,7 +4295,11 @@ msgstr ""
 #: src/pages/Settings/LauncherGroup.tsx
 #: src/pages/Settings/sections.tsx
 msgid "Launcher"
-msgstr ""
+msgstr "Trình khởi chạy"
+
+#: src/pages/Settings/LauncherGroup.tsx
+msgid "Launcher behavior"
+msgstr "Hành vi trình khởi chạy"
 
 #. Button: closes without saving the changes.
 #: src/components/unsaved.ts
@@ -4174,6 +4314,10 @@ msgstr ""
 msgid "Leave empty for a server that accepts unauthenticated relays"
 msgstr ""
 
+#: src/pages/Settings/ProxyRows.tsx
+msgid "Leave empty to connect directly."
+msgstr "Để trống để kết nối trực tiếp."
+
 #: src/components/unsaved.ts
 msgid "Leave without saving your changes?"
 msgstr ""
@@ -4187,12 +4331,12 @@ msgid "less than a minute ago"
 msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
-msgid "Let AI agents use Z-Cloud"
-msgstr ""
+msgid "Let AI assistants use Z-Cloud"
+msgstr "Cho phép trợ lý AI dùng Z-Cloud"
 
 #: src/pages/Settings/sections.tsx
-msgid "Let an AI agent, such as Claude or ChatGPT, use Z-Cloud for you."
-msgstr ""
+msgid "Let an AI assistant, such as Claude or ChatGPT, use Z-Cloud for you."
+msgstr "Cho phép trợ lý AI như Claude hoặc ChatGPT dùng Z-Cloud thay bạn."
 
 #: src/pages/Wizard/flow.ts
 msgid "Let other apps and devices reach a folder."
@@ -4204,11 +4348,19 @@ msgstr ""
 
 #: src/pages/Settings/AppearanceGroup.tsx
 msgid "Light"
-msgstr ""
+msgstr "Sáng"
 
 #: src/pages/Guides/guides.ts
 msgid "Like schedules, watchers run only while Z-Cloud is running or in the background. Turn on **Start at login** to keep them going."
 msgstr ""
+
+#: src/pages/Settings/BandwidthRow.tsx
+msgid "Limit how fast Z-Cloud uploads and downloads across every transfer, mount and serve together. Changes apply immediately."
+msgstr "Giới hạn tốc độ tải lên và tải xuống của Z-Cloud cho mọi phiên truyền, ổ đĩa và chia sẻ. Thay đổi có hiệu lực ngay."
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Limit transfer speed or connect through a proxy server."
+msgstr "Giới hạn tốc độ truyền hoặc kết nối qua máy chủ proxy."
 
 #: src/pages/Guides/guides.ts
 msgid "link"
@@ -4286,7 +4438,7 @@ msgstr ""
 
 #: src/pages/Settings/HelpGroup.tsx
 msgid "Logs"
-msgstr ""
+msgstr "Nhật ký"
 
 #: src/pages/Guides/guides.ts
 msgid "Look over your plan, then open the operation. Nothing runs until you start it there."
@@ -4328,7 +4480,7 @@ msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Make a new token? Claude Code and the other apps that connect by the address stop working until you set them up again with the new one."
-msgstr ""
+msgstr "Tạo mã truy cập mới? Claude Code và các ứng dụng kết nối qua địa chỉ sẽ ngừng hoạt động cho đến khi bạn thiết lập lại bằng mã mới."
 
 #: src/components/operation/TransferOperationPage.tsx
 msgid "Makes the destination match the source. Files are copied to the destination, and files that aren't in the source are deleted from it."
@@ -4440,7 +4592,7 @@ msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Minimal"
-msgstr ""
+msgstr "Tối thiểu"
 
 #: src/components/schedule/WhenField.tsx
 msgid "Minute"
@@ -4478,6 +4630,10 @@ msgstr ""
 #: src/pages/Mount/CacheMode.tsx
 msgid "Most apps can open files, but not save them."
 msgstr ""
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Most choices are saved as soon as you pick them. The cache folder, bandwidth limit and proxy have a Save button so you can check the value first."
+msgstr "Hầu hết tùy chọn được lưu ngay khi chọn. Thư mục bộ nhớ đệm, giới hạn băng thông và proxy có nút Lưu để bạn kiểm tra trước."
 
 #: src/pages/Guides/index.tsx
 msgid "Most things start in the launcher. Press [[shortcut]] in any app and type what you want to do, or click the launcher above to open it."
@@ -4586,7 +4742,6 @@ msgid "Mounting…"
 msgstr ""
 
 #: src/pages/Mount/running.tsx
-#: src/pages/Settings/sections.tsx
 msgid "Mounts"
 msgstr ""
 
@@ -4597,15 +4752,15 @@ msgstr ""
 #. {notice} is WinFsp's legal notice and {link} is the address of its repository. Both must stay in the sentence, as they are.
 #: src/pages/Settings/Licenses.tsx
 msgid "Mounts use {notice}, {link}."
-msgstr ""
+msgstr "Ổ đĩa gắn sử dụng {notice}, {link}."
 
 #: src/pages/Automounts/AutomountRow.tsx
 msgid "Mounts when Z-Cloud starts"
 msgstr ""
 
 #: src/pages/Settings/StartupGroup.tsx
-msgid "Mounts, serves and transfers that are running when you log out, restart or shut down start again the next time Z-Cloud opens."
-msgstr ""
+msgid "Mounts, serves and transfers that were running when you logged out or restarted start again when Z-Cloud opens."
+msgstr "Ổ đĩa, chia sẻ và phiên truyền đang chạy khi bạn đăng xuất hoặc khởi động lại sẽ chạy lại khi Z-Cloud mở."
 
 #: src/pages/Guides/guides.ts
 msgid "move"
@@ -4706,7 +4861,15 @@ msgstr ""
 
 #: src/pages/Settings/sections.tsx
 msgid "Network"
-msgstr ""
+msgstr "Mạng"
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Network & proxy"
+msgstr "Mạng & proxy"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Never"
+msgstr "Không bao giờ"
 
 #: src/pages/Schedules/status.ts
 msgid "Never ran"
@@ -4784,7 +4947,7 @@ msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "New token"
-msgstr ""
+msgstr "Mã truy cập mới"
 
 #: src/pages/Watchers/index.tsx
 #: src/pages/Watchers/WatcherDrawer.tsx
@@ -4895,7 +5058,7 @@ msgstr ""
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "No hosts skip the proxy yet."
-msgstr ""
+msgstr "Chưa có máy chủ nào bỏ qua proxy."
 
 #: src/components/navigator/FileList.tsx
 #: src/components/navigator/FilePanel.tsx
@@ -4905,7 +5068,7 @@ msgstr ""
 #: src/pages/Settings/BandwidthRow.tsx
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "No limit"
-msgstr ""
+msgstr "Không giới hạn"
 
 #: src/components/navigator/PlacesMenu.tsx
 msgid "No local disks found."
@@ -5142,7 +5305,7 @@ msgstr ""
 #: src/pages/Mount/CacheMode.tsx
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Off"
-msgstr ""
+msgstr "Tắt"
 
 #. State of a notification target that is turned off.
 #: src/pages/Notifications/TargetRow.tsx
@@ -5162,7 +5325,7 @@ msgstr ""
 
 #: src/pages/Settings/PrivacyGroup.tsx
 msgid "Off, because DO_NOT_TRACK is set on this computer."
-msgstr ""
+msgstr "Đang tắt vì biến DO_NOT_TRACK được bật trên máy này."
 
 #: lib/mounts.ts
 #: lib/shell/index.ts
@@ -5172,8 +5335,8 @@ msgid "OK"
 msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
-msgid "Old cached files are cleaned up when one drive's cache reaches this size. Files pinned offline can go over this limit."
-msgstr ""
+msgid "Old or extra cached files are removed automatically."
+msgstr "Tệp đệm cũ hoặc dư thừa được tự động xóa."
 
 #: src/components/navigator/DiskUsageDrawer.tsx
 msgid "Old versions and the trash aren’t counted, so this can be less than what the provider reports."
@@ -5220,13 +5383,25 @@ msgstr ""
 msgid "On the schedule {cron}"
 msgstr ""
 
+#: src/pages/Settings/AppearanceGroup.tsx
+msgid "On your computer"
+msgstr "Trên máy của bạn"
+
+#: src/pages/Settings/RcloneGroup.tsx
+msgid "Once enabled, you can run the Z-Cloud command from any folder."
+msgstr "Sau khi bật, bạn có thể chạy lệnh Z-Cloud từ bất kỳ thư mục nào."
+
 #: src/pages/Settings/sections.tsx
-msgid "One cache setup for every mounted drive. You can still give a single drive its own settings when needed."
-msgstr ""
+msgid "One cache setup for every mounted drive, with clear automatic cleanup. You can still give a single drive its own settings."
+msgstr "Dùng chung một thiết lập bộ nhớ đệm cho mọi ổ đã gắn, với cơ chế tự dọn dẹp rõ ràng. Bạn vẫn có thể đặt riêng cho từng ổ."
 
 #: src/pages/Notifications/SmtpDrawer.tsx
 msgid "One message through the saved settings, to make sure they work"
 msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "One shared setup"
+msgstr "Một thiết lập dùng chung"
 
 #: src/pages/Wizard/flow.ts
 msgid "One way"
@@ -5240,9 +5415,17 @@ msgstr ""
 msgid "Only a saved template can be duplicated."
 msgstr ""
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Only caches files temporarily while they are being read."
+msgstr "Chỉ đệm tệp tạm thời trong lúc đọc."
+
 #: src/components/navigator/FileList.tsx
 msgid "Only folders can be picked here."
 msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Only keeps files on disk when you write or edit them."
+msgstr "Chỉ giữ tệp trên đĩa khi bạn ghi hoặc chỉnh sửa."
 
 #: src/components/navigator/compare.ts
 msgid "Only on left"
@@ -5524,7 +5707,7 @@ msgstr ""
 
 #: src/pages/Settings/HelpGroup.tsx
 msgid "Open the logs folder"
-msgstr ""
+msgstr "Mở thư mục nhật ký"
 
 #: src/pages/History/TransferDetails.tsx
 msgid "Open the operation"
@@ -5578,18 +5761,22 @@ msgstr ""
 msgid "Open Watchers and press **New watcher**."
 msgstr ""
 
+#: src/pages/Settings/sections.tsx
+msgid "Open with your computer"
+msgstr "Mở cùng máy tính"
+
 #. Start is the name of the button that Telegram shows in a bot's chat.
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
 msgid "Open your bot in Telegram and tap Start (or send it any message). Telegram won't let a bot message you until you do."
 msgstr ""
 
 #: src/pages/Settings/StartupGroup.tsx
-msgid "Open Z-Cloud when you log in to this computer."
-msgstr ""
+msgid "Open Z-Cloud automatically when you log in to this computer."
+msgstr "Tự mở Z-Cloud khi bạn đăng nhập máy này."
 
 #: src/pages/Settings/HelpGroup.tsx
 msgid "Opens a GitHub issue with your debug info and recent logs."
-msgstr ""
+msgstr "Mở một issue trên GitHub kèm thông tin gỡ lỗi và nhật ký gần đây."
 
 #. Copy or move: what a drop does.
 #. The tabs that show the templates of one operation.
@@ -5633,7 +5820,7 @@ msgstr ""
 #. A tab: the setup for any other app, which connects to the server by its address, over HTTP.
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Other (HTTP)"
-msgstr ""
+msgstr "Khác (HTTP)"
 
 #: src/pages/Wizard/flow.ts
 msgid "Others can open it as a folder in Finder or Explorer and change files there."
@@ -5646,6 +5833,10 @@ msgstr ""
 #: src/pages/Commander/TransfersBar.tsx
 msgid "Overall transfer progress"
 msgstr ""
+
+#: src/pages/Settings/sections.tsx
+msgid "Overview"
+msgstr "Tổng quan"
 
 #: src/pages/Commander/OperationDialog.tsx
 msgid "Overwrite existing files"
@@ -5717,7 +5908,7 @@ msgstr ""
 
 #: src/pages/Settings/RcloneGroup.tsx
 msgid "PATH integration"
-msgstr ""
+msgstr "Tích hợp PATH"
 
 #. The paths that a template runs on.
 #. The paths that a transfer used.
@@ -5800,6 +5991,10 @@ msgstr ""
 msgid "Pick a remote, and a folder in it or the whole remote."
 msgstr ""
 
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Pick a topic from the menu. Every section is saved on its own, so you can explore freely."
+msgstr "Chọn một mục trong menu. Mỗi phần được lưu riêng nên bạn có thể thoải mái khám phá."
+
 #: src/components/PathSelector.tsx
 msgid "PICK CURRENT FOLDER"
 msgstr ""
@@ -5831,6 +6026,10 @@ msgstr ""
 #: src/pages/Templates/index.tsx
 msgid "Picked templates"
 msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Pins are protected"
+msgstr "Tệp ghim được bảo vệ"
 
 #: src/components/navigator/RemoteSidebar.tsx
 msgid "Places"
@@ -5897,11 +6096,11 @@ msgstr ""
 #: src/pages/Notifications/SmtpDrawer.tsx
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Port"
-msgstr ""
+msgstr "Cổng"
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Port changed to {newPort}"
-msgstr ""
+msgstr "Đã đổi cổng sang {newPort}"
 
 #: lib/notifications.ts
 msgid "Post JSON to any endpoint"
@@ -5977,11 +6176,11 @@ msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Press it in any app to open the launcher. To change it, select Record shortcut, then press the new keys with Command, Control or Option. Escape cancels."
-msgstr ""
+msgstr "Nhấn tổ hợp này trong bất kỳ ứng dụng nào để mở trình khởi chạy. Để đổi, chọn Ghi phím tắt rồi nhấn phím mới cùng Command, Control hoặc Option. Nhấn Escape để hủy."
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Press it in any app to open the launcher. To change it, select Record shortcut, then press the new keys with Ctrl or Alt. Escape cancels."
-msgstr ""
+msgstr "Nhấn tổ hợp này trong bất kỳ ứng dụng nào để mở trình khởi chạy. Để đổi, chọn Ghi phím tắt rồi nhấn phím mới cùng Ctrl hoặc Alt. Nhấn Escape để hủy."
 
 #: src/pages/Schedules/index.tsx
 msgid "Press Schedule, and pick the days and the time."
@@ -5997,7 +6196,7 @@ msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Press the new shortcut"
-msgstr ""
+msgstr "Nhấn phím tắt mới"
 
 #: src/pages/Guides/guides.ts
 msgid "preview"
@@ -6036,7 +6235,7 @@ msgstr ""
 
 #: src/pages/Settings/sections.tsx
 msgid "Privacy"
-msgstr ""
+msgstr "Quyền riêng tư"
 
 #: src/pages/Guides/guides.ts
 msgid "progress"
@@ -6061,23 +6260,27 @@ msgstr ""
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Proxy"
-msgstr ""
+msgstr "Proxy"
+
+#: src/pages/Settings/ProxyRows.tsx
+msgid "Proxy address"
+msgstr "Địa chỉ proxy"
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Proxy not saved"
-msgstr ""
+msgstr "Chưa lưu proxy"
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Proxy saved"
-msgstr ""
+msgstr "Đã lưu proxy"
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Proxy server"
-msgstr ""
+msgstr "Máy chủ proxy"
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Proxy test failed"
-msgstr ""
+msgstr "Kiểm tra proxy thất bại"
 
 #: src/pages/Guides/guides.ts
 msgid "public"
@@ -6135,6 +6338,10 @@ msgstr ""
 msgid "Queued {when}"
 msgstr ""
 
+#: src/pages/Settings/sections.tsx
+msgid "Quick search shortcut"
+msgstr "Phím tắt tìm kiếm nhanh"
+
 #: src/pages/Guides/guides.ts
 msgid "quit"
 msgstr ""
@@ -6168,6 +6375,10 @@ msgstr ""
 msgid "Ready-made templates"
 msgstr ""
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Recommended"
+msgstr "Đề xuất"
+
 #. Button: signs a remote in again after its sign-in expired.
 #: lib/reconnect.ts
 msgid "Reconnect"
@@ -6196,7 +6407,7 @@ msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Record shortcut"
-msgstr ""
+msgstr "Ghi phím tắt"
 
 #: src/pages/History/HistoryList.tsx
 msgid "Refresh"
@@ -6277,7 +6488,7 @@ msgstr ""
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Remove {host}"
-msgstr ""
+msgstr "Xóa {host}"
 
 #: src/components/navigator/FileList.tsx
 msgid "Remove {label} from favorites"
@@ -6289,11 +6500,11 @@ msgstr ""
 
 #: src/pages/Settings/BandwidthRow.tsx
 msgid "Remove limit"
-msgstr ""
+msgstr "Bỏ giới hạn"
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Remove proxy"
-msgstr ""
+msgstr "Xóa proxy"
 
 #: src/pages/Remotes/Config/ConfigPanel.tsx
 msgid "Remove saved password"
@@ -6382,7 +6593,7 @@ msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Replace token"
-msgstr ""
+msgstr "Thay mã truy cập"
 
 #: src/route.ts
 msgid "Replace what you entered with a new Bisync?"
@@ -6502,11 +6713,11 @@ msgstr ""
 
 #: src/pages/Settings/HelpGroup.tsx
 msgid "Report a problem"
-msgstr ""
+msgstr "Báo lỗi"
 
 #: src/pages/Settings/HelpGroup.tsx
 msgid "Request a feature"
-msgstr ""
+msgstr "Đề xuất tính năng"
 
 #: src/components/navigator/DiskUsageDrawer.tsx
 msgid "Rescan"
@@ -6535,11 +6746,11 @@ msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Reset to default"
-msgstr ""
+msgstr "Đặt lại mặc định"
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Resetting to {shortcut}…"
-msgstr ""
+msgstr "Đang đặt lại về {shortcut}…"
 
 #: src/components/navigator/FilePanel.tsx
 msgid "Resize Name column"
@@ -6569,13 +6780,13 @@ msgstr ""
 msgid "Resume {name}"
 msgstr ""
 
-#: src/pages/Settings/StartupGroup.tsx
-msgid "Resume after logout or restart"
-msgstr ""
-
 #: src/pages/Mount/running.tsx
 msgid "Resume sync"
 msgstr ""
+
+#: src/pages/Settings/StartupGroup.tsx
+msgid "Resume where you left off"
+msgstr "Tiếp tục nơi bạn dừng lại"
 
 #. Button: merges a watcher's two folders again, as its first sync did.
 #. Merges a watcher's two folders again, as its first sync did.
@@ -6792,11 +7003,7 @@ msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Run this in a terminal. It adds Z-Cloud to your agent, in all your projects."
-msgstr ""
-
-#: src/pages/Settings/RcloneGroup.tsx
-msgid "Run Z-Cloud's command from any terminal."
-msgstr ""
+msgstr "Chạy lệnh này trong terminal để thêm Z-Cloud vào trợ lý AI trong mọi dự án."
 
 #: src/pages/Schedules/ScheduleRow.tsx
 #: src/pages/Schedules/status.ts
@@ -6851,7 +7058,7 @@ msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Same folder for every drive"
-msgstr ""
+msgstr "Cùng một thư mục cho mọi ổ"
 
 #. Button: keeps the config's password in the system keychain.
 #. The name of a menu section, which holds "Save as template".
@@ -6862,9 +7069,8 @@ msgstr ""
 #: src/pages/Notifications/SmtpDrawer.tsx
 #: src/pages/Settings/AgentsGroup.tsx
 #: src/pages/Settings/BandwidthRow.tsx
-#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Save"
-msgstr ""
+msgstr "Lưu"
 
 #: src/pages/Templates/index.tsx
 msgid "Save a command's paths and options once, then run it again in one click. Browse the gallery for inspiration."
@@ -6888,7 +7094,7 @@ msgstr ""
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Save anyway"
-msgstr ""
+msgstr "Vẫn lưu"
 
 #: src/pages/Wizard/flow.ts
 msgid "Save as a template"
@@ -6915,6 +7121,10 @@ msgstr ""
 #: src/pages/Commander/index.tsx
 msgid "Save File"
 msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Save folder"
+msgstr "Lưu thư mục"
 
 #: src/pages/Commander/index.tsx
 msgid "Save Folder"
@@ -6955,7 +7165,7 @@ msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Saving {shortcut}…"
-msgstr ""
+msgstr "Đang lưu {shortcut}…"
 
 #: src/pages/Templates/TemplateDrawer.tsx
 msgid "Saving is off until they load, so this template keeps its options."
@@ -7115,7 +7325,7 @@ msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Search history"
-msgstr ""
+msgstr "Lịch sử tìm kiếm"
 
 #: src/components/navigator/PanelToolbar.tsx
 msgid "Search in sub-folders"
@@ -7155,7 +7365,7 @@ msgstr ""
 
 #: src/pages/Settings/HelpGroup.tsx
 msgid "See what Z-Cloud recorded as it ran."
-msgstr ""
+msgstr "Xem những gì Z-Cloud đã ghi lại trong quá trình chạy."
 
 #: src/pages/History/HistoryList.tsx
 msgid "See your transfers with their progress and result."
@@ -7387,9 +7597,10 @@ msgstr ""
 msgid "Set up the app on your phone"
 msgstr ""
 
+#: src/pages/Settings/index.tsx
 #: src/routes.ts
 msgid "Settings"
-msgstr ""
+msgstr "Cài đặt"
 
 #: src/pages/Wizard/flow.ts
 msgid "Settings kept as the template ‘{name}’."
@@ -7402,6 +7613,10 @@ msgstr ""
 #: src/components/operation/OptionsAccordion.tsx
 msgid "Settings of the remotes in the paths, for this run only"
 msgstr ""
+
+#: src/pages/Settings/index.tsx
+msgid "Settings sections"
+msgstr "Các mục cài đặt"
 
 #: src/pages/Guides/guides.ts
 msgid "share"
@@ -7438,7 +7653,15 @@ msgstr ""
 
 #: src/pages/Settings/PrivacyGroup.tsx
 msgid "Share usage data and crash reports"
-msgstr ""
+msgstr "Chia sẻ dữ liệu sử dụng và báo cáo sự cố"
+
+#: src/pages/Settings/sections.tsx
+msgid "Shared cache & cleanup"
+msgstr "Bộ nhớ đệm chung & dọn dẹp"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Shared cache folder"
+msgstr "Thư mục bộ nhớ đệm chung"
 
 #: src/pages/Serve/index.tsx
 msgid "Shares a folder over the network, so other devices and apps can open its files."
@@ -7455,10 +7678,6 @@ msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "shortcut"
-msgstr ""
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Shortcut"
 msgstr ""
 
 #. The disks and folders that the sidebars offer, not keyboard shortcuts.
@@ -7516,13 +7735,17 @@ msgstr ""
 msgid "Show the files and folders whose names start with a dot."
 msgstr ""
 
-#: src/pages/Settings/StartupGroup.tsx
-msgid "Show the startup screen"
-msgstr ""
-
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Show the token"
-msgstr ""
+msgstr "Hiện mã truy cập"
+
+#: src/pages/Settings/StartupGroup.tsx
+msgid "Show the welcome screen"
+msgstr "Hiện màn hình chào mừng"
+
+#: src/pages/Settings/StartupGroup.tsx
+msgid "Show the welcome window with the launcher shortcut each time Z-Cloud starts."
+msgstr "Hiện cửa sổ chào mừng kèm phím tắt trình khởi chạy mỗi khi Z-Cloud khởi động."
 
 #: src/components/navigator/useEntryActions.ts
 #: src/components/operation/useOperationSubmission.tsx
@@ -7572,6 +7795,10 @@ msgstr ""
 msgid "Skipped {date}. The last run was still going."
 msgstr ""
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Smoothest experience. Files are saved for fast opening and offline use."
+msgstr "Mượt mà nhất. Tệp được lưu để mở nhanh và dùng ngoại tuyến."
+
 #: src/ErrorBoundary.tsx
 msgid "Something went wrong while it was shown. Reloading it usually brings it back, and nothing you saved is lost."
 msgstr ""
@@ -7604,6 +7831,10 @@ msgstr ""
 msgid "Speed"
 msgstr ""
 
+#: src/pages/Settings/sections.tsx
+msgid "Speed & proxy"
+msgstr "Tốc độ & proxy"
+
 #: src/components/operation/OptionsAccordion.tsx
 msgid "Speed, retries and other general settings"
 msgstr ""
@@ -7633,7 +7864,7 @@ msgstr ""
 #: src/pages/Guides/guides.ts
 #: src/pages/Settings/StartupGroup.tsx
 msgid "Start at login"
-msgstr ""
+msgstr "Khởi động cùng hệ thống"
 
 #: src/components/operation/confirmations.ts
 #: src/components/operation/useOperationSubmission.tsx
@@ -7723,7 +7954,7 @@ msgstr ""
 #: src/components/operation/useOperationSubmission.tsx
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Starting…"
-msgstr ""
+msgstr "Đang khởi động…"
 
 #: src/pages/Guides/guides.ts
 msgid "startup"
@@ -7731,7 +7962,11 @@ msgstr ""
 
 #: src/pages/Settings/sections.tsx
 msgid "Startup"
-msgstr ""
+msgstr "Khởi động"
+
+#: src/pages/Settings/StartupGroup.tsx
+msgid "Startup behavior"
+msgstr "Hành vi khi khởi động"
 
 #. The tabs that show the transfers in one state.
 #: src/pages/History/HistoryList.tsx
@@ -7849,11 +8084,23 @@ msgstr ""
 
 #: src/pages/Settings/HelpGroup.tsx
 msgid "Suggest an idea on GitHub."
-msgstr ""
+msgstr "Gửi ý tưởng trên GitHub."
+
+#: src/pages/Settings/sections.tsx
+msgid "Support"
+msgstr "Hỗ trợ"
+
+#: src/pages/Settings/sections.tsx
+msgid "Support & licenses"
+msgstr "Hỗ trợ & giấy phép"
 
 #: src/components/PathFinder.tsx
 msgid "Swap paths"
 msgstr ""
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Switch between light and dark, or change the display language."
+msgstr "Chuyển giữa sáng và tối, hoặc đổi ngôn ngữ hiển thị."
 
 #. Heading above bisync's on/off options.
 #: src/pages/Bisync.tsx
@@ -7912,16 +8159,16 @@ msgstr ""
 
 #: src/pages/Settings/AppearanceGroup.tsx
 msgid "System"
-msgstr ""
+msgstr "Hệ thống"
 
 #: src/pages/Settings/AboutHeader.tsx
 msgctxt "the operating system"
 msgid "System"
-msgstr ""
+msgstr "Hệ điều hành"
 
 #: src/pages/Settings/AppearanceGroup.tsx
 msgid "System ({system})"
-msgstr ""
+msgstr "Hệ thống ({system})"
 
 #: src/pages/Wizard/flow.ts
 msgid "Take them away"
@@ -7982,6 +8229,11 @@ msgstr ""
 msgid "Templates not deleted"
 msgstr ""
 
+#: src/pages/Settings/RcloneGroup.tsx
+#: src/pages/Settings/sections.tsx
+msgid "Terminal command"
+msgstr "Lệnh terminal"
+
 #. Title of the part of the form that sends a test email.
 #: src/pages/Notifications/SmtpDrawer.tsx
 msgid "Test"
@@ -7989,7 +8241,7 @@ msgstr ""
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Test and save"
-msgstr ""
+msgstr "Kiểm tra & lưu"
 
 #: src/pages/Notifications/SmtpDrawer.tsx
 msgid "Test email sent"
@@ -8015,7 +8267,7 @@ msgstr ""
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Testing…"
-msgstr ""
+msgstr "Đang kiểm tra…"
 
 #. Title of the editor of the config file's text.
 #: src/pages/Remotes/Config/ConfigDrawer.tsx
@@ -8086,10 +8338,6 @@ msgstr ""
 
 #: src/components/operation/useOperationDryRun.ts
 msgid "The dry run has started. Check the result in History."
-msgstr ""
-
-#: src/pages/Settings/sections.tsx
-msgid "The engine that Z-Cloud runs, in your terminal too."
 msgstr ""
 
 #: src/pages/Download.tsx
@@ -8177,8 +8425,8 @@ msgid "The gallery has ready-made templates. You can also paste a command under 
 msgstr ""
 
 #: src/pages/Settings/AppearanceGroup.tsx
-msgid "The language for the app and notifications."
-msgstr ""
+msgid "The language used across the app and its notifications."
+msgstr "Ngôn ngữ dùng trong ứng dụng và thông báo."
 
 #: src/pages/Guides/guides.ts
 msgid "The launcher"
@@ -8186,7 +8434,7 @@ msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "The launcher history was deleted."
-msgstr ""
+msgstr "Đã xóa lịch sử trình khởi chạy."
 
 #: src/pages/Guides/guides.ts
 msgid "The launcher is the fastest way around Z-Cloud. It opens over whatever you are doing, and closes again when you pick something."
@@ -8194,15 +8442,15 @@ msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "The launcher now opens with {shortcut}."
-msgstr ""
+msgstr "Trình khởi chạy giờ mở bằng {shortcut}."
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "The launcher ranks its results by what you pick and what you type to find it. This history stays on this computer."
-msgstr ""
+msgstr "Trình khởi chạy xếp hạng kết quả theo những gì bạn chọn và nhập để tìm. Lịch sử này chỉ lưu trên máy bạn."
 
 #: src/pages/Settings/Licenses.tsx
 msgid "The licenses did not load ({status})."
-msgstr ""
+msgstr "Không tải được giấy phép ({status})."
 
 #: src/pages/Guides/guides.ts
 msgid "The link is copied, and **Link Copied** confirms it. Paste it in a message or an email."
@@ -8219,6 +8467,10 @@ msgstr ""
 #: src/components/operation/optionGroups.ts
 msgid "The metadata options aren't valid JSON"
 msgstr ""
+
+#: src/pages/Settings/AboutHeader.tsx
+msgid "The most common settings, one tap away."
+msgstr "Những cài đặt thường dùng nhất, chỉ cách bạn một lần bấm."
 
 #: src/pages/Mount/index.tsx
 #: src/pages/Mount/running.tsx
@@ -8279,11 +8531,15 @@ msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "The port is a number from 1024 to 65535."
-msgstr ""
+msgstr "Cổng là số từ 1024 đến 65535."
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "The proxy is saved. It applies the next time Z-Cloud starts."
-msgstr ""
+msgstr "Proxy đã được lưu. Thiết lập sẽ áp dụng ở lần khởi động Z-Cloud tiếp theo."
+
+#: src/pages/Settings/sections.tsx
+msgid "The quick search window and its keyboard shortcut."
+msgstr "Cửa sổ tìm kiếm nhanh và phím tắt của nó."
 
 #: src/pages/Guides/guides.ts
 msgid "The remote’s name is how you write paths on it: `gdrive:Photos/2024` is the folder Photos/2024 on the remote gdrive."
@@ -8350,10 +8606,6 @@ msgstr ""
 msgid "The SDK is a typed client for Z-Cloud's API, in TypeScript and Rust."
 msgstr ""
 
-#: src/pages/Settings/sections.tsx
-msgid "The search that opens from any app, to start anything in Z-Cloud."
-msgstr ""
-
 #: src/pages/Wizard/flow.ts
 msgid "The second place becomes a copy of the first. Files only in the second place are deleted."
 msgstr ""
@@ -8376,7 +8628,7 @@ msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "The shortcut didn't change."
-msgstr ""
+msgstr "Phím tắt chưa thay đổi."
 
 #. The keys are shortcuts, such as ⌘↑ on a Mac and Ctrl+↑ elsewhere.
 #: src/pages/Commander/IntroDialog.tsx
@@ -8482,11 +8734,19 @@ msgstr ""
 
 #: src/pages/Settings/AppearanceGroup.tsx
 msgid "Theme"
-msgstr ""
+msgstr "Chủ đề"
+
+#: src/pages/Settings/sections.tsx
+msgid "Theme & language"
+msgstr "Chủ đề & ngôn ngữ"
 
 #: src/pages/Settings/AppearanceGroup.tsx
 msgid "Theme not saved"
-msgstr ""
+msgstr "Chưa lưu chủ đề"
+
+#: src/pages/Settings/sections.tsx
+msgid "Theme, language and how Z-Cloud appears on your computer."
+msgstr "Chủ đề, ngôn ngữ và cách Z-Cloud xuất hiện trên máy bạn."
 
 #: src/pages/Watchers/index.tsx
 msgid "Then every minute, what changed in one is copied to the other."
@@ -8502,7 +8762,7 @@ msgstr ""
 
 #: src/pages/Settings/Licenses.tsx
 msgid "Third-party licenses"
-msgstr ""
+msgstr "Giấy phép bên thứ ba"
 
 #: src/components/navigator/preview/PreviewDrawer.tsx
 msgid "This audio can’t be played here."
@@ -8514,7 +8774,7 @@ msgstr ""
 
 #: src/pages/Settings/PrivacyGroup.tsx
 msgid "This build sends nothing"
-msgstr ""
+msgstr "Bản dựng này không gửi dữ liệu"
 
 #: lib/mounts.ts
 msgid "This computer cannot mount"
@@ -8526,7 +8786,11 @@ msgstr ""
 
 #: src/pages/Settings/useUpdates.tsx
 msgid "This copy of Z-Cloud can't update itself."
-msgstr ""
+msgstr "Bản Z-Cloud này không thể tự cập nhật."
+
+#: src/pages/Settings/RcloneGroup.tsx
+msgid "This copy of Z-Cloud is missing its command-line helper. Install Z-Cloud or use the portable version to add this command."
+msgstr "Bản Z-Cloud này thiếu công cụ dòng lệnh đi kèm. Hãy cài đặt Z-Cloud hoặc dùng bản di động để thêm lệnh này."
 
 #: src/components/operation/CommandModal.tsx
 msgid "This copy, to run from the terminal or a script"
@@ -8587,6 +8851,10 @@ msgstr ""
 #: src/pages/Download.tsx
 msgid "This link could not be looked up"
 msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "This mode applies to every drive."
+msgstr "Chế độ này áp dụng cho mọi ổ."
 
 #: src/components/operation/CommandModal.tsx
 msgid "This mount, to run from the terminal or a script"
@@ -8704,15 +8972,19 @@ msgstr ""
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Token"
-msgstr ""
+msgstr "Mã truy cập"
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Token not replaced"
-msgstr ""
+msgstr "Chưa thay mã truy cập"
 
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "Token replaced"
-msgstr ""
+msgstr "Đã thay mã truy cập"
+
+#: src/pages/Settings/sections.tsx
+msgid "Tools"
+msgstr "Công cụ"
 
 #: src/pages/Wizard/flow.ts
 msgid "Tools that use the S3 API can connect to it."
@@ -8725,6 +8997,10 @@ msgstr ""
 #: src/pages/Commander/TransfersBar.tsx
 msgid "Transfer progress"
 msgstr ""
+
+#: src/pages/Settings/sections.tsx
+msgid "Transfer speed limits and the proxy server Z-Cloud uses."
+msgstr "Giới hạn tốc độ truyền và máy chủ proxy Z-Cloud sử dụng."
 
 #: src/pages/Commander/TransfersBar.tsx
 msgid "Transfer started"
@@ -8758,7 +9034,7 @@ msgstr ""
 
 #: src/pages/Settings/AppearanceGroup.tsx
 msgid "Tray icon"
-msgstr ""
+msgstr "Biểu tượng khay hệ thống"
 
 #. Button: looks the link up once more.
 #: src/components/navigator/CompareDrawer.tsx
@@ -8949,20 +9225,25 @@ msgstr ""
 
 #: src/pages/Settings/useUpdates.tsx
 msgid "Up to date"
-msgstr ""
+msgstr "Đã cập nhật mới nhất"
 
 #: src/pages/Notifications/TargetRow.tsx
 msgid "Update failed"
 msgstr ""
 
+#: src/pages/Settings/useUpdates.tsx
+msgid "Update progress"
+msgstr "Tiến độ cập nhật"
+
 #. Button: installs a release, such as "Update to 4.1.0".
 #: src/pages/Settings/useUpdates.tsx
 msgid "Update to {version}"
-msgstr ""
+msgstr "Cập nhật lên {version}"
 
+#: src/pages/Settings/AboutHeader.tsx
 #: src/pages/Settings/useUpdates.tsx
 msgid "Updates"
-msgstr ""
+msgstr "Cập nhật"
 
 #. Letter case option: upper case, written in upper case.
 #: src/components/navigator/BatchRenameDrawer.tsx
@@ -8972,7 +9253,15 @@ msgstr ""
 #: src/pages/MobileRemoteControl/index.tsx
 #: src/pages/Settings/AgentsGroup.tsx
 msgid "URL"
-msgstr ""
+msgstr "URL"
+
+#: src/pages/Settings/sections.tsx
+msgid "Usage data"
+msgstr "Dữ liệu sử dụng"
+
+#: src/pages/Settings/PrivacyGroup.tsx
+msgid "Usage data & crash reports"
+msgstr "Dữ liệu sử dụng & báo cáo sự cố"
 
 #: src/pages/Guides/guides.ts
 msgid "Use **Running**, **Failed** and the other tabs, or search by number, path or error. Click a transfer to see each file."
@@ -8984,11 +9273,15 @@ msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Use a folder per drive"
-msgstr ""
+msgstr "Mỗi ổ dùng một thư mục riêng"
 
 #: src/pages/Guides/guides.ts
 msgid "Use a template"
 msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Use default"
+msgstr "Dùng mặc định"
 
 #: src/pages/Guides/guides.ts
 msgid "Use it from an AI agent"
@@ -9003,6 +9296,10 @@ msgstr ""
 msgid "Use the <0>{keys}</0> shortcut to open the Launcher!"
 msgstr ""
 
+#: src/pages/Settings/sections.tsx
+msgid "Use Z-Cloud from a terminal."
+msgstr "Dùng Z-Cloud từ terminal."
+
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "Use Z-Cloud from your phone, through a private tunnel to this computer."
 msgstr ""
@@ -9016,6 +9313,14 @@ msgstr ""
 msgid "Username"
 msgstr ""
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Uses no disk space. Files are read straight from the cloud, which is slower."
+msgstr "Không dùng dung lượng đĩa. Tệp được đọc trực tiếp từ đám mây nên chậm hơn."
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Using the app's default mode."
+msgstr "Đang dùng chế độ mặc định của ứng dụng."
+
 #. The value that a metadata rule sets.
 #: src/components/MetadataMapper.tsx
 msgid "Value"
@@ -9027,11 +9332,11 @@ msgstr ""
 
 #: src/pages/Settings/AboutHeader.tsx
 msgid "Version"
-msgstr ""
+msgstr "Phiên bản"
 
 #: src/pages/Settings/HelpGroup.tsx
 msgid "Versions and folders, to paste into a report."
-msgstr ""
+msgstr "Phiên bản và thư mục, để dán vào báo cáo."
 
 #. The name of an option group: rclone's virtual file system, which mounts use.
 #: src/components/operation/OptionsAccordion.tsx
@@ -9121,6 +9426,10 @@ msgstr ""
 msgid "Webhook URL"
 msgstr ""
 
+#: src/pages/Settings/AboutHeader.tsx
+msgid "Welcome to Settings"
+msgstr "Chào mừng đến với Cài đặt"
+
 #: src/pages/Automounts/AutomountDrawer.tsx
 msgid "What and where"
 msgstr ""
@@ -9133,10 +9442,6 @@ msgstr ""
 msgid "What do you want to do?"
 msgstr ""
 
-#: src/pages/Settings/MountCacheGroup.tsx
-msgid "What gets saved on disk for each drive. Offline pins need Full."
-msgstr ""
-
 #: src/pages/Wizard/index.tsx
 msgid "What happens next"
 msgstr ""
@@ -9145,17 +9450,13 @@ msgstr ""
 msgid "What happens to the originals?"
 msgstr ""
 
-#: src/pages/Settings/sections.tsx
-msgid "What happens when you log in, and when Z-Cloud starts."
-msgstr ""
-
 #: src/pages/Settings/PrivacyGroup.tsx
 msgid "What is never shared"
-msgstr ""
+msgstr "Không bao giờ chia sẻ"
 
 #: src/pages/Settings/PrivacyGroup.tsx
 msgid "What is shared"
-msgstr ""
+msgstr "Được chia sẻ"
 
 #: src/pages/Guides/guides.ts
 msgid "What it does"
@@ -9197,6 +9498,10 @@ msgstr ""
 msgid "What they tell you about"
 msgstr ""
 
+#: src/pages/Settings/AboutHeader.tsx
+msgid "What would you like to change?"
+msgstr "Bạn muốn thay đổi điều gì?"
+
 #: src/pages/History/TransferRetry.tsx
 msgid "What you pick runs as one new transfer, with the same settings."
 msgstr ""
@@ -9207,10 +9512,6 @@ msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "What your computer needs"
-msgstr ""
-
-#: src/pages/Settings/sections.tsx
-msgid "What Z-Cloud shares about how it is used, and what it never does."
 msgstr ""
 
 #: src/pages/Wizard/flow.ts
@@ -9231,6 +9532,10 @@ msgstr ""
 #: src/pages/Guides/guides.ts
 msgid "When a sign-in expires, Z-Cloud asks you to reconnect. You can also choose **Reconnect** in the card’s menu at any time."
 msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "When one drive's cache reaches this size, the oldest files are removed first. Pinned files can go over this limit."
+msgstr "Khi bộ nhớ đệm của một ổ đạt dung lượng này, tệp cũ nhất sẽ bị xóa trước. Tệp được ghim có thể vượt quá giới hạn."
 
 #: src/pages/Wizard/flow.ts
 msgid "When should it run?"
@@ -9286,7 +9591,7 @@ msgstr ""
 
 #: src/pages/Settings/PrivacyGroup.tsx
 msgid "Which features you use, such as a copy or a mount, and with which kinds of storage, such as S3 or Google Drive. How long transfers take and how much they move. The app’s version, your system and your language. Reports of crashes and errors."
-msgstr ""
+msgstr "Các tính năng bạn dùng, như sao chép hoặc gắn ổ, và loại lưu trữ, như S3 hay Google Drive. Thời gian truyền và lượng dữ liệu truyền. Phiên bản ứng dụng, hệ thống và ngôn ngữ của bạn. Báo cáo sự cố và lỗi."
 
 #: src/components/operation/OptionsAccordion.tsx
 msgid "Which files are included or left out"
@@ -9383,9 +9688,12 @@ msgstr ""
 
 #. A cache mode of a mount: only writes are cached.
 #: src/pages/Mount/CacheMode.tsx
-#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Writes"
 msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Writes only"
+msgstr "Chỉ khi ghi"
 
 #. Answer to “Should the files’ metadata come along?”
 #: src/pages/Wizard/flow.ts
@@ -9414,9 +9722,13 @@ msgstr ""
 msgid "You start it yourself."
 msgstr ""
 
+#: src/pages/Settings/index.tsx
+msgid "Your choices stay on this computer."
+msgstr "Lựa chọn của bạn được lưu trên máy này."
+
 #: src/pages/Settings/PrivacyGroup.tsx
 msgid "Your files and their names. Your folders and paths. Your remotes’ names, settings and passwords. Your location."
-msgstr ""
+msgstr "Tệp và tên tệp của bạn. Thư mục và đường dẫn. Tên remote, thiết lập và mật khẩu. Vị trí của bạn."
 
 #: src/pages/Wizard/index.tsx
 msgid "Your plan"
@@ -9435,34 +9747,34 @@ msgstr ""
 msgid "Z-Cloud config"
 msgstr ""
 
-#: src/pages/Settings/ProxyRows.tsx
-msgid "Z-Cloud connects through this server. It's tested before it's saved, and Z-Cloud restarts to apply it."
-msgstr ""
-
 #: src/pages/Remotes/index.tsx
 msgid "Z-Cloud could not read the config file."
 msgstr ""
 
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "Z-Cloud couldn't change the launcher's shortcut. {reason}"
-msgstr ""
+msgstr "Z-Cloud không đổi được phím tắt trình khởi chạy. {reason}"
 
 #: src/components/StartAtLoginNotice.tsx
 #: src/pages/Settings/StartupGroup.tsx
 msgid "Z-Cloud couldn't change whether it starts at login. {reason}"
-msgstr ""
+msgstr "Z-Cloud không đổi được tùy chọn khởi động cùng hệ thống. {reason}"
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Z-Cloud couldn't connect through this proxy. Save it anyway?"
-msgstr ""
+msgstr "Z-Cloud không thể kết nối qua proxy này. Vẫn lưu chứ?"
 
 #: src/pages/Settings/HelpGroup.tsx
 msgid "Z-Cloud couldn't find its logs folder."
-msgstr ""
+msgstr "Z-Cloud không tìm thấy thư mục nhật ký."
 
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "Z-Cloud for iPhone and Android connects to this computer, so you can control it from your phone."
 msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Z-Cloud frees disk space on its own. Files pinned for offline use are never deleted."
+msgstr "Z-Cloud tự giải phóng dung lượng đĩa. Tệp ghim để dùng ngoại tuyến không bao giờ bị xóa."
 
 #: src/pages/Startup.tsx
 msgid "Z-Cloud is initializing…"
@@ -9470,7 +9782,7 @@ msgstr ""
 
 #: src/pages/Settings/Licenses.tsx
 msgid "Z-Cloud is open source under the Apache License 2.0, and is built on rclone and other open source software, each under its own license."
-msgstr ""
+msgstr "Z-Cloud là mã nguồn mở theo Apache License 2.0, được xây dựng trên rclone và các phần mềm mã nguồn mở khác, mỗi phần mềm theo giấy phép riêng."
 
 #: src/pages/Guides/guides.ts
 msgid "Z-Cloud keeps running when you close its windows. Its icon stays in the menu bar or the system tray, where you can open Z-Cloud, follow running transfers, and open or stop mounts and serves."
@@ -9486,7 +9798,7 @@ msgstr ""
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Z-Cloud now connects through the proxy."
-msgstr ""
+msgstr "Z-Cloud giờ kết nối qua proxy."
 
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "Z-Cloud opens a private Cloudflare tunnel to the Z-Cloud engine on this computer, with a new user and password each time."
@@ -9494,15 +9806,23 @@ msgstr ""
 
 #: src/pages/Settings/ProxyRows.tsx
 msgid "Z-Cloud reaches these hosts directly. A change restarts Z-Cloud."
-msgstr ""
+msgstr "Z-Cloud kết nối trực tiếp đến các máy chủ này. Thay đổi sẽ khởi động lại Z-Cloud."
 
 #: src/components/MetadataMapper.tsx
 msgid "Z-Cloud runs this once per file and folder:"
 msgstr ""
 
+#: src/pages/Settings/index.tsx
+msgid "Z-Cloud Settings"
+msgstr "Cài đặt Z-Cloud"
+
 #: src/pages/Guides/guides.ts
 msgid "Z-Cloud shows failures on the desktop in any case. Notifications reach you anywhere else, such as on your phone."
 msgstr ""
+
+#: src/pages/Settings/useUpdates.tsx
+msgid "Z-Cloud will reopen by itself"
+msgstr "Z-Cloud sẽ tự mở lại"
 
 #: src/pages/Remotes/Config/ConfigDrawer.tsx
 msgid "Z-Cloud's own config file, which the command in your terminal uses too."

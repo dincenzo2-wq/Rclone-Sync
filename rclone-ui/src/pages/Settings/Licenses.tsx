@@ -27,7 +27,7 @@ export default function Licenses() {
     })
 
     return (
-        <footer className="flex flex-col items-center gap-2 px-6 text-center">
+        <footer className="flex flex-col items-center gap-2 rounded-2xl bg-content1/60 px-5 py-5 text-center ring-1 ring-black/[0.05] dark:ring-white/[0.07]">
             <p className="max-w-lg text-xs leading-relaxed text-default-500 text-balance">
                 <Trans>
                     Z-Cloud is open source under the Apache License 2.0, and is built on rclone and
@@ -37,7 +37,7 @@ export default function Licenses() {
             {platform() === 'windows' ? <WinFspNotice /> : null}
             <Button
                 size="sm"
-                variant="light"
+                variant="flat"
                 startContent={<BookOpenIcon className="size-4" />}
                 onPress={() => setIsOpen(true)}
                 data-focus-visible="false"

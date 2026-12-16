@@ -1,7 +1,7 @@
-import { Card } from '@heroui/react'
 import { t } from '@lingui/core/macro'
 import { useQuery } from '@tanstack/react-query'
 import {
+    ArrowRightSmall as ArrowRightIcon,
     Bug as BugIcon,
     Clipboard as ClipboardIcon,
     Folder as FolderIcon,
@@ -15,8 +15,6 @@ import { toastSuccess } from '../../components/toast'
 import { useAbout } from './AboutHeader'
 import { FeatureRequestNotice } from './FeatureRequestNotice'
 import { lastLogLines } from './logs'
-import { SettingsGroup } from './SettingsGroup'
-import { SECTIONS } from './sections'
 
 export default function HelpGroup() {
     const { debug, logsFile } = useAbout()
@@ -28,26 +26,23 @@ export default function HelpGroup() {
     const [noticeOpen, setNoticeOpen] = useState(false)
 
     return (
-        <SettingsGroup
-            id="help"
-            {...SECTIONS.help}
-            className="grid grid-cols-1 gap-1 p-2 divide-y-0 min-[560px]:grid-cols-2"
-        >
-            <HelpTile
-                icon={MessagePlusIcon}
-                tone="orange"
-                title={t`Request a feature`}
-                description={t`Suggest an idea on GitHub.`}
-                onPress={() => setNoticeOpen(true)}
-            />
-            <HelpTile
-                icon={BugIcon}
-                tone="red"
-                title={t`Report a problem`}
-                description={t`Opens a GitHub issue with your debug info and recent logs.`}
-                isDisabled={!debug}
-                onPress={() => {
-                    const body = `ENTER YOUR DESCRIPTION OF THE ISSUE HERE
+        <>
+            <div className="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2">
+                <HelpTile
+                    icon={MessagePlusIcon}
+                    tone="orange"
+                    title={t`Request a feature`}
+                    description={t`Suggest an idea on GitHub.`}
+                    onPress={() => setNoticeOpen(true)}
+                />
+                <HelpTile
+                    icon={BugIcon}
+                    tone="red"
+                    title={t`Report a problem`}
+                    description={t`Opens a GitHub issue with your debug info and recent logs.`}
+                    isDisabled={!debug}
+                    onPress={() => {
+                        const body = `ENTER YOUR DESCRIPTION OF THE ISSUE HERE
 
 
 Debug Info:
@@ -60,40 +55,41 @@ Logs (last 30 lines):
 ${logsQuery.data?.join('\n') ?? ''}
 \`\`\`
 `
-                    openUrl(
-                        `https://github.com/dincenzo2-wq/Rclone-Sync/issues/new?body=${encodeURIComponent(body)}`
-                    )
-                }}
-            />
-            <HelpTile
-                icon={FolderIcon}
-                tone="blue"
-                title={t`Open the logs folder`}
-                description={t`See what Z-Cloud recorded as it ran.`}
-                onPress={async () => {
-                    if (!logsFile) {
-                        await message(t`Z-Cloud couldn't find its logs folder.`, {
-                            title: t`Logs`,
-                            kind: 'warning',
-                        })
-                        return
-                    }
-                    await revealPath(logsFile)
-                }}
-            />
-            <HelpTile
-                icon={ClipboardIcon}
-                tone="graphite"
-                title={t`Copy debug info`}
-                description={t`Versions and folders, to paste into a report.`}
-                isDisabled={!debug}
-                onPress={async () => {
-                    await clipboard.setText(jsonStringified)
-                    toastSuccess(t`Debug info copied`)
-                }}
-            />
+                        openUrl(
+                            `https://github.com/dincenzo2-wq/Rclone-Sync/issues/new?body=${encodeURIComponent(body)}`
+                        )
+                    }}
+                />
+                <HelpTile
+                    icon={FolderIcon}
+                    tone="blue"
+                    title={t`Open the logs folder`}
+                    description={t`See what Z-Cloud recorded as it ran.`}
+                    onPress={async () => {
+                        if (!logsFile) {
+                            await message(t`Z-Cloud couldn't find its logs folder.`, {
+                                title: t`Logs`,
+                                kind: 'warning',
+                            })
+                            return
+                        }
+                        await revealPath(logsFile)
+                    }}
+                />
+                <HelpTile
+                    icon={ClipboardIcon}
+                    tone="graphite"
+                    title={t`Copy debug info`}
+                    description={t`Versions and folders, to paste into a report.`}
+                    isDisabled={!debug}
+                    onPress={async () => {
+                        await clipboard.setText(jsonStringified)
+                        toastSuccess(t`Debug info copied`)
+                    }}
+                />
+            </div>
             <FeatureRequestNotice isOpen={noticeOpen} onOpenChange={setNoticeOpen} />
-        </SettingsGroup>
+        </>
     )
 }
 
@@ -113,21 +109,22 @@ function HelpTile({
     onPress: () => void
 }) {
     return (
-        <Card
-            isPressable={true}
-            isDisabled={isDisabled}
-            onPress={onPress}
-            shadow="none"
-            radius="sm"
-            className="flex flex-row items-start gap-3 p-3 rounded-xl text-start bg-transparent data-[hover=true]:bg-default-100 dark:data-[hover=true]:bg-default-50 transition-[background-color,scale] duration-150 data-[pressed=true]:scale-[0.98] motion-reduce:transition-none"
+        <button
+            type="button"
+            disabled={isDisabled}
+            onClick={onPress}
+            className="group flex items-start gap-3 rounded-2xl bg-content1 p-4 text-left ring-1 ring-black/[0.055] transition-[box-shadow,transform,background-color] duration-150 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-18px_rgb(0_0_0/0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-50 dark:ring-white/[0.08] dark:hover:bg-white/[0.04]"
         >
             <IconTile icon={icon} tone={tone} size="md" />
-            <span className="flex flex-col gap-0.5 min-w-0">
-                <span className="font-medium text-small">{title}</span>
+            <span className="flex flex-col flex-1 min-w-0 gap-0.5">
+                <span className="text-[13px] font-semibold leading-snug text-foreground">
+                    {title}
+                </span>
                 <span className="text-xs leading-relaxed text-default-500 text-pretty">
                     {description}
                 </span>
             </span>
-        </Card>
+            <ArrowRightIcon className="mt-1 size-3.5 shrink-0 text-default-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary" />
+        </button>
     )
 }
