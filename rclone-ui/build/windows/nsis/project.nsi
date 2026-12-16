@@ -273,13 +273,39 @@ Section Install
   IntFmt $0 "0x%08X" $0
   WriteRegDWORD SHCTX "${UNINSTKEY}" "EstimatedSize" "$0"
 
-  ${If} $UpdateMode = 0
-  ${AndIf} $NoShortcutMode = 0
+  ; Keep shortcuts right on updates too. Earlier installers skipped this in /UPDATE mode, which
+  ; left the old "Rclone UI" shortcuts and their old icon in place.
+  ${If} $NoShortcutMode = 0
+    ; Old shortcuts may be in the current user's or the all-users folders; remove both.
+    SetShellVarContext all
+    Delete "$DESKTOP\Rclone UI.lnk"
+    Delete "$SMPROGRAMS\Rclone\Rclone UI.lnk"
+    RMDir "$SMPROGRAMS\Rclone"
+    SetShellVarContext current
+    Delete "$DESKTOP\Rclone UI.lnk"
+    Delete "$SMPROGRAMS\Rclone\Rclone UI.lnk"
+    RMDir "$SMPROGRAMS\Rclone"
+    ${If} $MultiUser.InstallMode == "AllUsers"
+      SetShellVarContext all
+    ${Else}
+      SetShellVarContext current
+    ${EndIf}
+
     CreateDirectory "${STARTMENUDIR}"
     CreateShortcut "${STARTMENUDIR}\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARY}"
-    ${IfNot} ${FileExists} "$DESKTOP\${PRODUCTNAME}.lnk"
-      CreateShortcut "$DESKTOP\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARY}"
-    ${EndIf}
+    CreateShortcut "$DESKTOP\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARY}"
+  ${EndIf}
+
+  ; The old app wrote its shortcut icon here; new shortcuts use the icon embedded in rcui.exe.
+  ReadEnvStr $0 "LOCALAPPDATA"
+  ${If} $0 != ""
+    Delete "$0\org.rclone.ui\zcloud.ico"
+  ${EndIf}
+
+  ; Keep "Start at login" pointing at this install after an update moved or renamed it.
+  ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${BUNDLEID}"
+  ${If} $0 != ""
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${BUNDLEID}" '"$INSTDIR\${MAINBINARY}"'
   ${EndIf}
 
   ${If} $PassiveMode = 1
