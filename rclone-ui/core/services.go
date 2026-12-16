@@ -137,6 +137,7 @@ func (c *Core) build() error {
 		},
 		PointChanged: func(mountPoint string) { lister.InvalidatePaths(mountPoint) },
 	})
+	c.settings.OnCacheDirChange(c.mounts.PrepareCacheDirChange)
 	c.serves = serves.New(serves.Options{
 		Bus: c.bus, Notifier: c.notifications, Children: sup, Configs: c.configs, Executable: c.exe,
 		Secrets: c.keychain,

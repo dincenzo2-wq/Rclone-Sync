@@ -717,10 +717,6 @@ msgstr "6 hours"
 msgid "7 days"
 msgstr "7 days"
 
-#: src/pages/Settings/MountCacheGroup.tsx
-msgid "A change applies the next time a drive is mounted. A drive that is already mounted keeps its current cache until it starts again."
-msgstr "A change applies the next time a drive is mounted. A drive that is already mounted keeps its current cache until it starts again."
-
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "A click outside the launcher doesn't close it. Press Esc or the shortcut to close it."
 msgstr "A click outside the launcher doesn't close it. Press Esc or the shortcut to close it."
@@ -793,6 +789,10 @@ msgstr "A network file system for Unix machines."
 #: src/pages/Wizard/flow.ts
 msgid "A network folder is the easiest choice: it opens in Finder or Explorer and allows changes. The others suit particular clients, players and tools."
 msgstr "A network folder is the easiest choice: it opens in Finder or Explorer and allows changes. The others suit particular clients, players and tools."
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "A new shared folder moves the cache to it and restarts the drives that use it. Using a folder per drive leaves the old shared cache where it is. Other changes apply the next time a drive is mounted."
+msgstr "A new shared folder moves the cache to it and restarts the drives that use it. Using a folder per drive leaves the old shared cache where it is. Other changes apply the next time a drive is mounted."
 
 #: src/pages/Automounts/AutomountDrawer.tsx
 msgid "A path on a remote, and where it appears locally on your computer."
@@ -4816,6 +4816,10 @@ msgstr "Moves files from the source to the destination: each is copied, then rem
 msgid "Moving files"
 msgstr "Moving files"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Moving the cache to the new folder..."
+msgstr "Moving the cache to the new folder..."
+
 #. An example of a template's name.
 #: src/pages/Templates/TemplateDrawer.tsx
 msgid "My template"
@@ -6770,6 +6774,10 @@ msgstr "Restart to apply"
 #: src/pages/Serve/running.tsx
 msgid "Restarting"
 msgstr "Restarting"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Restarting the drives with their own cache folders..."
+msgstr "Restarting the drives with their own cache folders..."
 
 #: src/pages/Wizard/flow.ts
 msgid "Restic backups"

@@ -715,10 +715,6 @@ msgstr "6 giờ"
 msgid "7 days"
 msgstr "7 ngày"
 
-#: src/pages/Settings/MountCacheGroup.tsx
-msgid "A change applies the next time a drive is mounted. A drive that is already mounted keeps its current cache until it starts again."
-msgstr "Thay đổi sẽ có hiệu lực ở lần gắn ổ tiếp theo. Ổ đang gắn sẽ giữ bộ nhớ đệm hiện tại cho đến khi được gắn lại."
-
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "A click outside the launcher doesn't close it. Press Esc or the shortcut to close it."
 msgstr "Bấm ra ngoài cửa sổ sẽ không đóng trình khởi chạy. Nhấn Esc hoặc phím tắt để đóng."
@@ -791,6 +787,10 @@ msgstr ""
 #: src/pages/Wizard/flow.ts
 msgid "A network folder is the easiest choice: it opens in Finder or Explorer and allows changes. The others suit particular clients, players and tools."
 msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "A new shared folder moves the cache to it and restarts the drives that use it. Using a folder per drive leaves the old shared cache where it is. Other changes apply the next time a drive is mounted."
+msgstr "Thư mục chung mới sẽ tự động chuyển dữ liệu bộ nhớ đệm sang đó và khởi động lại các ổ đang dùng nó. Chuyển sang thư mục riêng cho từng ổ sẽ giữ nguyên bộ nhớ đệm chung cũ. Các thay đổi khác có hiệu lực ở lần gắn ổ tiếp theo."
 
 #: src/pages/Automounts/AutomountDrawer.tsx
 msgid "A path on a remote, and where it appears locally on your computer."
@@ -4814,6 +4814,10 @@ msgstr ""
 msgid "Moving files"
 msgstr ""
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Moving the cache to the new folder..."
+msgstr "Đang chuyển bộ nhớ đệm sang thư mục mới..."
+
 #. An example of a template's name.
 #: src/pages/Templates/TemplateDrawer.tsx
 msgid "My template"
@@ -6766,6 +6770,10 @@ msgstr ""
 #: src/pages/Serve/running.tsx
 msgid "Restarting"
 msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Restarting the drives with their own cache folders..."
+msgstr "Đang khởi động lại các ổ với thư mục bộ nhớ đệm riêng..."
 
 #: src/pages/Wizard/flow.ts
 msgid "Restic backups"

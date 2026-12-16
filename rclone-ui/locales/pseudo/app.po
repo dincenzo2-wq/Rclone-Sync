@@ -715,10 +715,6 @@ msgstr ""
 msgid "7 days"
 msgstr ""
 
-#: src/pages/Settings/MountCacheGroup.tsx
-msgid "A change applies the next time a drive is mounted. A drive that is already mounted keeps its current cache until it starts again."
-msgstr ""
-
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "A click outside the launcher doesn't close it. Press Esc or the shortcut to close it."
 msgstr ""
@@ -790,6 +786,10 @@ msgstr ""
 
 #: src/pages/Wizard/flow.ts
 msgid "A network folder is the easiest choice: it opens in Finder or Explorer and allows changes. The others suit particular clients, players and tools."
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "A new shared folder moves the cache to it and restarts the drives that use it. Using a folder per drive leaves the old shared cache where it is. Other changes apply the next time a drive is mounted."
 msgstr ""
 
 #: src/pages/Automounts/AutomountDrawer.tsx
@@ -4814,6 +4814,10 @@ msgstr ""
 msgid "Moving files"
 msgstr ""
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Moving the cache to the new folder..."
+msgstr ""
+
 #. An example of a template's name.
 #: src/pages/Templates/TemplateDrawer.tsx
 msgid "My template"
@@ -6765,6 +6769,10 @@ msgstr ""
 #: src/pages/Mount/running.tsx
 #: src/pages/Serve/running.tsx
 msgid "Restarting"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Restarting the drives with their own cache folders..."
 msgstr ""
 
 #: src/pages/Wizard/flow.ts

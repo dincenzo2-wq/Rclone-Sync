@@ -276,7 +276,7 @@ func (s *Service) startOfflineKeeper() {
 // resumeDownloadingPins restarts pins that were interrupted by an app restart or a
 // previous stall, instead of silently treating their partial cache as offline.
 func (s *Service) resumeDownloadingPins() {
-	if s.offline == nil {
+	if s.offline == nil || s.migrating.Load() {
 		return
 	}
 	for _, pin := range s.offline.list() {
@@ -353,6 +353,9 @@ func joinMountRelPath(mountPoint, relPath string) string {
 }
 
 func (s *Service) refreshPinnedOffline() {
+	if s.migrating.Load() {
+		return
+	}
 	s.reconcilePinsWithActiveMounts()
 	pins := s.offline.list()
 	if len(pins) == 0 {
@@ -396,6 +399,9 @@ func (s *Service) OfflinePins() []OfflinePin {
 // and preloads all its files into the mount's VFS cache so they stay available
 // offline permanently (exempt from vfs_cache_max_age and vfs_cache_max_size eviction).
 func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResult, error) {
+	if s.migrating.Load() {
+		return OfflineResult{}, errors.New("Thư mục bộ nhớ đệm đang được di chuyển, vui lòng thử lại sau.")
+	}
 	cleaned := cleanLocalPath(localPath)
 	if cleaned == "" {
 		return OfflineResult{}, errors.New("Đường dẫn không hợp lệ.")
@@ -502,6 +508,11 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 	close(progressDone)
 	progressWG.Wait()
 	if err != nil {
+		if s.migrating.Load() {
+			// The mount was stopped to move its cache folder. Keep the pin as downloading so
+			// it resumes once the mount is back on the new folder.
+			return OfflineResult{}, err
+		}
 		if s.offline != nil {
 			s.offline.remove(cleaned)
 		}

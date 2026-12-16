@@ -26,9 +26,17 @@ var ErrNoStopped = errs.NotFound("stopped mount", "These uploads are no longer p
 const maxMetaFile = 1 << 20
 
 func (s *Service) settle(ctx context.Context, c *child, queued int) {
-	n, known := s.keepWaiting(ctx, c.Log, waitingOf(c), queued)
+	if s.migrating.Load() {
+		return
+	}
 	folder := c.Own.folder
-	if !known || n > 0 || c.Own.automount || s.automountFolder(ctx, folder, c.Source) || s.hasOfflinePinsForMount(c.Source, c.Own.mountPoint) || !cacheFolder(folder) {
+	if !cacheFolder(folder) {
+		// A shared cache folder holds the caches of several mounts and is never cleaned up
+		// here, nor recorded as a stopped per-drive folder.
+		return
+	}
+	n, known := s.keepWaiting(ctx, c.Log, waitingOf(c), queued)
+	if !known || n > 0 || c.Own.automount || s.automountFolder(ctx, folder, c.Source) || s.hasOfflinePinsForMount(c.Source, c.Own.mountPoint) {
 		return
 	}
 	if err := os.RemoveAll(folder); err != nil {

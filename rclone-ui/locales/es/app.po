@@ -717,10 +717,6 @@ msgstr ""
 msgid "7 days"
 msgstr ""
 
-#: src/pages/Settings/MountCacheGroup.tsx
-msgid "A change applies the next time a drive is mounted. A drive that is already mounted keeps its current cache until it starts again."
-msgstr ""
-
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "A click outside the launcher doesn't close it. Press Esc or the shortcut to close it."
 msgstr "Un clic fuera del lanzador no lo cierra. Pulsa Esc o el atajo para cerrarlo."
@@ -793,6 +789,10 @@ msgstr "Un sistema de archivos en red para equipos Unix."
 #: src/pages/Wizard/flow.ts
 msgid "A network folder is the easiest choice: it opens in Finder or Explorer and allows changes. The others suit particular clients, players and tools."
 msgstr "Una carpeta de red es la opción más sencilla: se abre en Finder o en el Explorador de archivos y permite hacer cambios. Las demás son para clientes, reproductores y herramientas concretos."
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "A new shared folder moves the cache to it and restarts the drives that use it. Using a folder per drive leaves the old shared cache where it is. Other changes apply the next time a drive is mounted."
+msgstr ""
 
 #: src/pages/Automounts/AutomountDrawer.tsx
 msgid "A path on a remote, and where it appears locally on your computer."
@@ -4816,6 +4816,10 @@ msgstr "Mueve archivos del origen al destino: cada uno se copia y luego se quita
 msgid "Moving files"
 msgstr "Mover archivos"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Moving the cache to the new folder..."
+msgstr ""
+
 #. An example of a template's name.
 #: src/pages/Templates/TemplateDrawer.tsx
 msgid "My template"
@@ -6770,6 +6774,10 @@ msgstr "Reinicia para aplicar"
 #: src/pages/Serve/running.tsx
 msgid "Restarting"
 msgstr "Reiniciando"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Restarting the drives with their own cache folders..."
+msgstr ""
 
 #: src/pages/Wizard/flow.ts
 msgid "Restic backups"

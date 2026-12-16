@@ -103,14 +103,15 @@ export default function MountCacheGroup() {
 
     const [dir, setDir] = useState('')
     const [problem, setProblem] = useState('')
-    const [isSaving, setIsSaving] = useState(false)
+    const [savingDir, setSavingDir] = useState<string | null>(null)
+    const isSaving = savingDir !== null
 
     useEffect(() => {
         startTransition(() => setDir(savedDir))
     }, [savedDir])
 
     const save = async (cacheDir: string) => {
-        setIsSaving(true)
+        setSavingDir(cacheDir)
         try {
             await updateSettings({ mountCacheDir: cacheDir })
             setProblem('')
@@ -123,7 +124,7 @@ export default function MountCacheGroup() {
         } catch (error) {
             setProblem(refusedFields(error)[DIR_FIELD] ?? formatErrorMessage(error))
         } finally {
-            setIsSaving(false)
+            setSavingDir(null)
         }
     }
 
@@ -196,6 +197,15 @@ export default function MountCacheGroup() {
                             >
                                 <Trans>Use a folder per drive</Trans>
                             </Button>
+                        )}
+                        {isSaving && (
+                            <span className="text-[11.5px] leading-relaxed text-default-500">
+                                {savingDir ? (
+                                    <Trans>Moving the cache to the new folder...</Trans>
+                                ) : (
+                                    <Trans>Restarting the drives with their own cache folders...</Trans>
+                                )}
+                            </span>
                         )}
                     </div>
                 </div>
@@ -348,8 +358,9 @@ export default function MountCacheGroup() {
                 <InfoCircleIcon className="mt-0.5 size-3.5 shrink-0" />
                 <span className="text-pretty">
                     <Trans>
-                        A change applies the next time a drive is mounted. A drive that is already
-                        mounted keeps its current cache until it starts again.
+                        A new shared folder moves the cache to it and restarts the drives that use
+                        it. Using a folder per drive leaves the old shared cache where it is.
+                        Other changes apply the next time a drive is mounted.
                     </Trans>
                 </span>
             </p>

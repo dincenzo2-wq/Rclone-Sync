@@ -96,6 +96,11 @@ type Service struct {
 	delSeq        int64
 	activeDeletes map[int64]CloudFilesTransfer
 	recentDeletes []CloudFilesTransfer
+
+	// migrateMu is held while the shared cache folder is being moved, so a mount cannot start
+	// on the old folder halfway through.
+	migrateMu sync.Mutex
+	migrating atomic.Bool
 }
 
 type mount struct {
@@ -196,6 +201,12 @@ type startOpts struct {
 }
 
 func (s *Service) start(ctx context.Context, a operations.MountArgs, so startOpts) (Mount, error) {
+	s.migrateMu.Lock()
+	defer s.migrateMu.Unlock()
+	return s.startLocked(ctx, a, so)
+}
+
+func (s *Service) startLocked(ctx context.Context, a operations.MountArgs, so startOpts) (Mount, error) {
 	if a.Options.CloudFiles {
 		if ok, reason := cloudFilesSupported(s.o.Executable); !ok {
 			return Mount{}, errs.Unsupported("mount", "Cloud Files isn't supported on this computer: %s", reason.Local())

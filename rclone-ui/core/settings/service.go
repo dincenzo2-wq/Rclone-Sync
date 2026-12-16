@@ -31,14 +31,37 @@ type Service struct {
 	db  *db.DB
 	bus *bus.Bus
 
+	updateMu sync.Mutex
+
 	mu        sync.Mutex
 	onBwLimit []func(ctx context.Context, limit string)
 	onChange  []func(Settings)
+	cacheDir  CacheDirChanger
 }
+
+// CacheDirChange is a change of the shared mount cache folder that a CacheDirChanger prepared.
+// Settings.Update calls ApplyTx inside the transaction that saves the settings, then Commit once
+// they are saved. If saving fails, it calls Rollback instead.
+type CacheDirChange struct {
+	ApplyTx  func(ctx context.Context, tx *sql.Tx) error
+	Commit   func(ctx context.Context)
+	Rollback func(ctx context.Context)
+}
+
+// CacheDirChanger prepares moving the shared mount cache from oldDir to newDir. Returning an
+// error cancels the update, and the settings stay as they were.
+type CacheDirChanger func(ctx context.Context, oldDir, newDir string) (*CacheDirChange, error)
 
 func (s *Service) OnChange(fn func(Settings)) {
 	s.mu.Lock()
 	s.onChange = append(s.onChange, fn)
+	s.mu.Unlock()
+}
+
+// OnCacheDirChange sets the function that moves the shared mount cache when its folder changes.
+func (s *Service) OnCacheDirChange(fn CacheDirChanger) {
+	s.mu.Lock()
+	s.cacheDir = fn
 	s.mu.Unlock()
 }
 
@@ -117,18 +140,38 @@ func load(ctx context.Context, tx *sql.Tx) (Settings, error) {
 // when part of the change only applies after the app starts again. That is the proxy, which
 // rclone reads when it starts.
 func (s *Service) Update(ctx context.Context, p Patch) (out Settings, restart bool, err error) {
-	var cur, next Settings
-	if err := s.db.Write(ctx, func(tx *sql.Tx) error {
-		var err error
-		if cur, err = load(ctx, tx); err != nil {
-			return err
+	s.updateMu.Lock()
+	defer s.updateMu.Unlock()
+
+	cur, err := s.Get(ctx)
+	if err != nil {
+		return Settings{}, false, err
+	}
+	next := cur
+	next.Proxy.IgnoredHosts = slices.Clone(cur.Proxy.IgnoredHosts)
+	p.apply(&next)
+	next.Transfers.BwLimit = strings.TrimSpace(next.Transfers.BwLimit)
+	next.Mounts.CacheDir = strings.TrimSpace(next.Mounts.CacheDir)
+	if err := validate(next); err != nil {
+		return Settings{}, false, err
+	}
+	var change *CacheDirChange
+	if next.Mounts.CacheDir != cur.Mounts.CacheDir {
+		s.mu.Lock()
+		changer := s.cacheDir
+		s.mu.Unlock()
+		if changer != nil {
+			change, err = changer(ctx, cur.Mounts.CacheDir, next.Mounts.CacheDir)
+			if err != nil {
+				return Settings{}, false, err
+			}
 		}
-		next = cur
-		next.Proxy.IgnoredHosts = slices.Clone(cur.Proxy.IgnoredHosts)
-		p.apply(&next)
-		next.Transfers.BwLimit = strings.TrimSpace(next.Transfers.BwLimit)
-		if err := validate(next); err != nil {
-			return err
+	}
+	if err := s.db.Write(ctx, func(tx *sql.Tx) error {
+		if change != nil && change.ApplyTx != nil {
+			if err := change.ApplyTx(ctx, tx); err != nil {
+				return err
+			}
 		}
 		doc, err := json.Marshal(next)
 		if err != nil {
@@ -139,7 +182,13 @@ func (s *Service) Update(ctx context.Context, p Patch) (out Settings, restart bo
 			string(doc), db.NowMS())
 		return err
 	}); err != nil {
+		if change != nil && change.Rollback != nil {
+			change.Rollback(context.WithoutCancel(ctx))
+		}
 		return Settings{}, false, err
+	}
+	if change != nil && change.Commit != nil {
+		change.Commit(context.WithoutCancel(ctx))
 	}
 	if cur.General.Language != next.General.Language {
 		i18n.SetLanguage(next.General.Language)

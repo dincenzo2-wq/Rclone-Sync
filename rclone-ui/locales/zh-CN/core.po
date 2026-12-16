@@ -1165,9 +1165,45 @@ msgstr ""
 msgid "Copy: %s"
 msgstr "复制：%s"
 
+#: core/mounts/cachemove.go
+msgid "Could not create the new cache folder: %v"
+msgstr ""
+
+#: core/mounts/cachemove.go
+msgid "Could not move the cache data from %s to %s: %v"
+msgstr ""
+
+#: core/mounts/cachemove.go
+msgid "Could not move the cache folder: %v"
+msgstr ""
+
+#: core/mounts/cachemove.go
+msgid "Could not prepare the new cache folder: %v"
+msgstr ""
+
 #: core/filen/filen.go
 msgid "Could not reach Filen: %v"
 msgstr "无法连接 Filen：%v"
+
+#: core/mounts/cachemove.go
+msgid "Could not read the new cache folder: %v"
+msgstr ""
+
+#: core/mounts/cachemove.go
+msgid "Could not read the old cache folder: %v"
+msgstr ""
+
+#: core/mounts/cachemove.go
+msgid "Could not stop a mount to move its cache: %v"
+msgstr ""
+
+#: core/mounts/cachemove.go
+msgid "Could not verify the moved cache data in %s: %v"
+msgstr ""
+
+#: core/mounts/cachemove.go
+msgid "Could not write to the new cache folder: %v"
+msgstr ""
 
 #: core/rclone/errors.go
 msgid "Couldn't connect to the server. Check the internet connection. (%s)"
@@ -2718,6 +2754,10 @@ msgstr "应用意外退出，已重新启动"
 msgid "The automount of %s:%s already uses this mount point."
 msgstr "%s:%s 的自动挂载已在使用此挂载点。"
 
+#: core/mounts/cachemove.go
+msgid "The cache folder cannot be the root of a drive."
+msgstr ""
+
 #: core/remotes/session.go
 msgid "The changes were saved, but the rename failed: %w"
 msgstr "更改已保存，但重命名失败：%w"
@@ -2781,6 +2821,26 @@ msgstr "无法创建挂载点文件夹。请先手动创建。"
 #: core/rclone/errors.go
 msgid "The name is too long for this remote. (%s)"
 msgstr "名称太长，此远程存储不支持。（%s）"
+
+#: core/mounts/cachemove.go
+msgid "The new cache folder already has cache data (%s). Choose an empty folder, or remove that data first."
+msgstr ""
+
+#: core/mounts/cachemove.go
+msgid "The new cache folder cannot be inside the old cache folder, or contain it."
+msgstr ""
+
+#: core/mounts/cachemove.go
+msgid "The new cache folder is not a folder."
+msgstr ""
+
+#: core/mounts/cachemove.go
+msgid "The new cache folder is on another drive and does not have enough free space: %s needed, %s free."
+msgstr ""
+
+#: core/mounts/cachemove.go
+msgid "The new cache folder must be a full path."
+msgstr ""
 
 #. An option's name, the remote's name, and the error from the JSON reader.
 #: core/operations/args.go

@@ -717,10 +717,6 @@ msgstr ""
 msgid "7 days"
 msgstr ""
 
-#: src/pages/Settings/MountCacheGroup.tsx
-msgid "A change applies the next time a drive is mounted. A drive that is already mounted keeps its current cache until it starts again."
-msgstr ""
-
 #: src/pages/Settings/LauncherGroup.tsx
 msgid "A click outside the launcher doesn't close it. Press Esc or the shortcut to close it."
 msgstr "点击启动器之外的地方不会关闭它。按 Esc 或快捷键可将其关闭。"
@@ -793,6 +789,10 @@ msgstr "面向 Unix 系统的网络文件系统。"
 #: src/pages/Wizard/flow.ts
 msgid "A network folder is the easiest choice: it opens in Finder or Explorer and allows changes. The others suit particular clients, players and tools."
 msgstr "网络文件夹最简单：可以在访达或文件资源管理器中打开，也能修改文件。其他方式适合特定的客户端、播放器和工具。"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "A new shared folder moves the cache to it and restarts the drives that use it. Using a folder per drive leaves the old shared cache where it is. Other changes apply the next time a drive is mounted."
+msgstr ""
 
 #: src/pages/Automounts/AutomountDrawer.tsx
 msgid "A path on a remote, and where it appears locally on your computer."
@@ -4816,6 +4816,10 @@ msgstr "将文件从源移动到目标：每个文件先复制，再从源中移
 msgid "Moving files"
 msgstr "文件传输"
 
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Moving the cache to the new folder..."
+msgstr ""
+
 #. An example of a template's name.
 #: src/pages/Templates/TemplateDrawer.tsx
 msgid "My template"
@@ -6770,6 +6774,10 @@ msgstr "重启后生效"
 #: src/pages/Serve/running.tsx
 msgid "Restarting"
 msgstr "正在重启"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Restarting the drives with their own cache folders..."
+msgstr ""
 
 #: src/pages/Wizard/flow.ts
 msgid "Restic backups"
