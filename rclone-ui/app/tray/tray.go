@@ -112,7 +112,9 @@ func layout(s state, a Actions) (items []Item, history int) {
 }
 
 func DefaultAppearance() string {
-	if runtime.GOOS == "linux" {
+	// Linux panels expect a color icon. Windows taskbars show full-color app icons too, and the
+	// monochrome folder glyph there looked like the old branding.
+	if runtime.GOOS == "windows" || runtime.GOOS == "linux" {
 		return "color"
 	}
 	return "system"

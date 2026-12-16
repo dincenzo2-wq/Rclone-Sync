@@ -55,7 +55,7 @@ export default function AppearanceGroup() {
     const trayIcon =
         settings?.appearance.trayIcon && settings.appearance.trayIcon !== TrayIcon.TrayIconDefault
             ? settings.appearance.trayIcon
-            : platform() === 'linux'
+            : platform() === 'linux' || platform() === 'windows'
               ? TrayIcon.TrayIconColor
               : TrayIcon.TrayIconSystem
 

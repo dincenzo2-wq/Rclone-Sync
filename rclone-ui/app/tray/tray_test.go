@@ -4,9 +4,20 @@ import (
 	"bytes"
 	"image/color"
 	"image/png"
+	"runtime"
 	"strings"
 	"testing"
 )
+
+func TestDefaultAppearance(t *testing.T) {
+	want := "color"
+	if runtime.GOOS == "darwin" {
+		want = "system"
+	}
+	if got := DefaultAppearance(); got != want {
+		t.Errorf("DefaultAppearance() on %s = %q, want %q", runtime.GOOS, got, want)
+	}
+}
 
 var (
 	mounts    = Item{Label: "Mounts (1)", Children: []Item{{Label: "gdrive: → /Volumes/gdrive", Children: []Item{{Label: "Open"}, {Label: "Unmount"}}}}}

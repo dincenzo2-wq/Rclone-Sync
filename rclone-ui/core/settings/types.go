@@ -93,8 +93,8 @@ type General struct {
 type TrayIcon string
 
 const (
-	// TrayIconDefault uses the OS default, which is System everywhere except Linux, where it
-	// is Color.
+	// TrayIconDefault uses the OS default, which is Color on Windows and Linux and System on
+	// macOS.
 	TrayIconDefault TrayIcon = "TRAY_ICON_UNSPECIFIED"
 	TrayIconSystem  TrayIcon = "TRAY_ICON_SYSTEM"
 	TrayIconColor   TrayIcon = "TRAY_ICON_COLOR"

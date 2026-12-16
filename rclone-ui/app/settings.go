@@ -85,7 +85,7 @@ func trayAppearance(icon settings.TrayIcon) string {
 	case settings.TrayIconLight:
 		return "light"
 	}
-	if runtime.GOOS == "linux" {
+	if runtime.GOOS == "linux" || runtime.GOOS == "windows" {
 		return "color"
 	}
 	return "system"
