@@ -14,7 +14,7 @@ import type { OperationName } from '../../../lib/operations'
 import { pathProblem } from '../../../lib/paths'
 import type { FlagValue } from '../../../types/rclone'
 import { parseOptions } from '../optionValues'
-import { difference, type SentOptions, seedGroups } from './defaults'
+import { difference, type SentOptions, mergeDefaults, seedGroups } from './defaults'
 import type { GroupKey } from './optionGroups'
 
 export interface OptionGroupState {
@@ -134,16 +134,23 @@ export function useOptionGroups<K extends GroupKey>({
     remoteNames,
     initial,
     initialRemotes,
+    overrides,
 }: {
     operation?: OperationName
     groups: readonly K[]
     remoteNames?: readonly string[]
     initial?: Operations.Groups
     initialRemotes?: Operations.Groups['remotes']
+    /** Defaults that replace the catalog's for the keys they name, such as the shared mount cache. */
+    overrides?: GroupDefaults
 }) {
     const [keys] = useState(groups)
     const names = remoteNames ?? NO_REMOTES
-    const defaults = useOperationDefaults(operation)
+    const operationDefaults = useOperationDefaults(operation)
+    const defaults = useMemo(
+        () => mergeDefaults(operationDefaults, overrides),
+        [operationDefaults, overrides]
+    )
 
     const seedsOf = (defaults: GroupDefaults | undefined) => ({
         groups: textsOf(

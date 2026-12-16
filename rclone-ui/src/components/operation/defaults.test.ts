@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { difference, seedGroups } from './defaults'
+import { difference, mergeDefaults, seedGroups } from './defaults'
 
 const DEFAULTS = {
     copy: { multi_thread_streams: 8 },
@@ -104,5 +104,45 @@ describe('difference', () => {
             filter: {},
             config: { transfers: 4, checkers: 16 },
         })
+    })
+})
+
+describe('mergeDefaults', () => {
+    it('replaces only the keys the overrides name', () => {
+        const merged = mergeDefaults(
+            { copy: { multi_thread_streams: 8 }, config: { transfers: 8, checkers: 16 } },
+            { config: { transfers: 4 }, vfs: { vfs_cache_mode: 'full' } }
+        )
+        expect(merged).toEqual({
+            copy: { multi_thread_streams: 8 },
+            config: { transfers: 4, checkers: 16 },
+            vfs: { vfs_cache_mode: 'full' },
+        })
+    })
+
+    it('treats a shared cache value as the baseline, so picking another value is sent', () => {
+        const defaults = mergeDefaults(
+            { vfs: { vfs_cache_mode: 'writes' } },
+            { vfs: { vfs_cache_mode: 'full', vfs_cache_max_size: '50G' } }
+        )
+        const seeded = seedGroups(['vfs'], defaults, undefined)
+        expect(difference(defaults, seeded)).toEqual({ vfs: {} })
+        expect(
+            difference(
+                defaults,
+                seedGroups(['vfs'], defaults, { vfs: { vfs_cache_mode: 'writes' } })
+            )
+        ).toEqual({ vfs: { vfs_cache_mode: 'writes' } })
+        expect(
+            difference(
+                defaults,
+                seedGroups(['vfs'], defaults, { vfs: { vfs_cache_max_size: 'off' } })
+            )
+        ).toEqual({ vfs: { vfs_cache_max_size: 'off' } })
+    })
+
+    it('leaves the base alone without overrides', () => {
+        expect(mergeDefaults(DEFAULTS, undefined)).toBe(DEFAULTS)
+        expect(mergeDefaults(undefined, { vfs: { vfs_cache_mode: 'full' } })).toBeUndefined()
     })
 })

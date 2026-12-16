@@ -5,6 +5,19 @@ type Options = Record<string, FlagValue>
 
 export type SentOptions = Record<string, FlagValue | null>
 
+export function mergeDefaults(
+    base: GroupDefaults | undefined,
+    overrides: GroupDefaults | undefined
+): GroupDefaults | undefined {
+    if (!base || !overrides) return base
+    const keys = new Set([...Object.keys(base), ...Object.keys(overrides)])
+    const out: Record<string, Readonly<Record<string, FlagValue>>> = {}
+    for (const key of keys) {
+        out[key] = { ...(base[key] ?? {}), ...(overrides[key] ?? {}) }
+    }
+    return out
+}
+
 export function optionName(key: string): string {
     return key.replace(/^--/, '').replaceAll('-', '_')
 }

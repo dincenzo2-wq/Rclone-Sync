@@ -4,7 +4,6 @@ import { Trans } from '@lingui/react/macro'
 import { Folder as FolderIcon } from '@zappicon/react'
 import { startTransition, useEffect, useMemo, useState } from 'react'
 import { useFlags } from '../../../lib/catalog'
-import type { Operations } from '../../../lib/core/types'
 import { formatErrorMessage, reportError } from '../../../lib/errors'
 import { getRemoteName } from '../../../lib/format'
 import {
@@ -14,6 +13,7 @@ import {
     stopMount,
     useMounts,
 } from '../../../lib/mounts'
+import { mountCacheDefaults } from '../../../lib/mountCache'
 import { pathProblem } from '../../../lib/paths'
 import { pathsFromArgs } from '../../../lib/rclone/templatePaths'
 import { useSettings, type Settings } from '../../../lib/settings'
@@ -42,22 +42,6 @@ import {
     tildePath,
 } from './mountPoint'
 import { MountList, MountSupportNotice, StoppedMounts } from './running'
-
-/**
- * The options that the page starts from: the preset's, with the shared cache settings filling in
- * the VFS cache options that the preset leaves out. A mount's own values still win.
- */
-function withSharedCache(
-    preset: Operations.Groups | undefined,
-    cache: Settings['mounts']
-): Operations.Groups | undefined {
-    const vfs: Record<string, string> = {}
-    if (cache.cacheMode) vfs.vfs_cache_mode = cache.cacheMode
-    if (cache.cacheMaxSize) vfs.vfs_cache_max_size = cache.cacheMaxSize
-    if (cache.cacheMaxAge) vfs.vfs_cache_max_age = cache.cacheMaxAge
-    if (Object.keys(vfs).length === 0) return preset
-    return { ...preset, vfs: { ...vfs, ...preset?.vfs } }
-}
 
 export default function Mount() {
     const { settings } = useSettings()
@@ -91,10 +75,12 @@ function MountForm({ sharedCache }: { sharedCache: Settings['mounts'] }) {
     const mountPoint =
         cloudFiles && windows ? dest || suggestion : mountPointOf(dest, suggestion, windows)
 
+    const cacheOverrides = useMemo(() => mountCacheDefaults(sharedCache), [sharedCache])
     const optionState = useOptionGroups({
         operation: 'mount',
         groups: ['mount', 'vfs', 'filter', 'config', 'metadata'],
-        initial: withSharedCache(presetArgs?.options, sharedCache),
+        initial: presetArgs?.options,
+        overrides: cacheOverrides,
     })
     const {
         jsonError,

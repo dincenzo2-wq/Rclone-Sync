@@ -99,14 +99,15 @@ type Service struct {
 }
 
 type mount struct {
-	args        operations.MountArgs
-	mountPoint  string
-	folder      string
-	automount   bool
-	cloudFiles  bool
-	paused      *atomic.Bool
-	pauseKeeper *winfspPauseKeeper
-	streak      *notifications.Streak
+	args         operations.MountArgs
+	cacheMaxSize int64 // resolved --vfs-cache-max-size before offline-pin headroom
+	mountPoint   string
+	folder       string
+	automount    bool
+	cloudFiles   bool
+	paused       *atomic.Bool
+	pauseKeeper  *winfspPauseKeeper
+	streak       *notifications.Streak
 }
 
 func (m mount) isPaused() bool { return m.paused != nil && m.paused.Load() }
@@ -218,12 +219,15 @@ func (s *Service) start(ctx context.Context, a operations.MountArgs, so startOpt
 	if err != nil {
 		return Mount{}, err
 	}
+	// Read the resolved cache limit now, before offline-pin headroom is added to m.Args.
+	// It includes values inherited from the shared cache settings in Settings.
+	cacheMaxSize := parseVFSCacheMaxSizeFlags(m.Args)
 	mountPoint := m.MountPoint
 	if so.attachPID > 0 && so.attachMountPoint != "" {
 		mountPoint = so.attachMountPoint
 	}
 	c := &child{Source: a.Source, Started: s.o.Now(), Own: mount{
-		args: a, mountPoint: mountPoint, folder: m.CacheDir, automount: so.automount, cloudFiles: m.CloudFiles,
+		args: a, cacheMaxSize: cacheMaxSize, mountPoint: mountPoint, folder: m.CacheDir, automount: so.automount, cloudFiles: m.CloudFiles,
 		paused:      &atomic.Bool{},
 		pauseKeeper: newWinFspPauseKeeper(),
 		streak:      notifications.NewStreak(s.o.Notifier, notifications.NotificationEventMountFailed, nil),

@@ -140,7 +140,7 @@ export default function MountCacheGroup() {
             <SettingRow
                 title={t`Cache mode`}
                 titleId={modeId}
-                description={t`What each mount caches, unless the drive sets its own.`}
+                description={t`What each mount caches, unless the drive sets its own. Offline pins need Full.`}
             >
                 <Select
                     aria-labelledby={modeId}
@@ -164,7 +164,7 @@ export default function MountCacheGroup() {
             <SettingRow
                 title={t`Cache limit`}
                 titleId={sizeId}
-                description={t`The most disk space that the cache of all the mounted drives may use.`}
+                description={t`The most disk space that each mounted drive's cache may use. Files pinned offline are kept in addition to this limit.`}
             >
                 <Select
                     aria-labelledby={sizeId}

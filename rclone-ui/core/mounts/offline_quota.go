@@ -22,6 +22,32 @@ const (
 	offlineQuotaRCTimeout = 5 * time.Second
 )
 
+func parseCacheSizeText(s string) int64 {
+	s = strings.TrimSpace(s)
+	if s == "" || strings.EqualFold(s, "off") {
+		return 0
+	}
+	var sz rclonefs.SizeSuffix
+	if err := sz.Set(s); err == nil && int64(sz) > 0 {
+		return int64(sz)
+	}
+	return 0
+}
+
+// parseVFSCacheMaxSizeFlags reads the resolved --vfs-cache-max-size flag from a
+// mount's command line.
+func parseVFSCacheMaxSizeFlags(args []string) int64 {
+	for i, arg := range args {
+		if v, ok := strings.CutPrefix(arg, "--vfs-cache-max-size="); ok {
+			return parseCacheSizeText(v)
+		}
+		if arg == "--vfs-cache-max-size" && i+1 < len(args) {
+			return parseCacheSizeText(args[i+1])
+		}
+	}
+	return 0
+}
+
 // parseVFSCacheMaxSize extracts the configured vfs_cache_max_size in bytes from
 // MountArgs. Returns 0 when unlimited ("off" / empty / <= 0).
 func parseVFSCacheMaxSize(args operations.MountArgs) int64 {
@@ -34,15 +60,7 @@ func parseVFSCacheMaxSize(args operations.MountArgs) int64 {
 	}
 	var s string
 	if err := json.Unmarshal(raw, &s); err == nil {
-		s = strings.TrimSpace(s)
-		if s == "" || strings.EqualFold(s, "off") {
-			return 0
-		}
-		var sz rclonefs.SizeSuffix
-		if err := sz.Set(s); err == nil && int64(sz) > 0 {
-			return int64(sz)
-		}
-		return 0
+		return parseCacheSizeText(s)
 	}
 	var n int64
 	if err := json.Unmarshal(raw, &n); err == nil && n > 0 {
@@ -146,7 +164,12 @@ func (s *Service) pinnedBytesForMount(cacheDir, source, mountPoint string, inclu
 // --vfs-cache-max-size so online files keep their full configured quota while
 // offline-pinned files are never evicted by rclone's cache-size cleaner.
 func (s *Service) adjustMountForOfflinePins(m operations.Mount, args operations.MountArgs, mountPoint string) operations.Mount {
-	configured := parseVFSCacheMaxSize(args)
+	// Prefer the resolved command line: the shared cache settings from Settings may
+	// supply vfs_cache_max_size without the mount's own args naming it.
+	configured := parseVFSCacheMaxSizeFlags(m.Args)
+	if configured <= 0 {
+		configured = parseVFSCacheMaxSize(args)
+	}
 	if configured <= 0 {
 		return m
 	}
@@ -169,7 +192,8 @@ func (s *Service) adjustMountForOfflinePins(m operations.Mount, args operations.
 
 func replaceCacheMaxSizeArg(args []string, effectiveBytes int64) []string {
 	out := slices.Clone(args)
-	flagVal := fmt.Sprintf("--vfs-cache-max-size=%d", effectiveBytes)
+	// rclone reads a bare number as KiB, so the "b" suffix is required for bytes.
+	flagVal := fmt.Sprintf("--vfs-cache-max-size=%db", effectiveBytes)
 	for i, a := range out {
 		if strings.HasPrefix(a, "--vfs-cache-max-size=") {
 			out[i] = flagVal
@@ -190,7 +214,7 @@ func (s *Service) syncOfflineCacheMaxSize(ctx context.Context, c *child, extraBy
 	if own.cloudFiles {
 		return
 	}
-	configured := parseVFSCacheMaxSize(own.args)
+	configured := own.cacheMaxSize
 	if configured <= 0 {
 		return
 	}

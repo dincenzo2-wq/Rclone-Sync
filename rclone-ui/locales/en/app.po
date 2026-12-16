@@ -8223,8 +8223,8 @@ msgid "The metadata options aren't valid JSON"
 msgstr "The metadata options aren't valid JSON"
 
 #: src/pages/Settings/MountCacheGroup.tsx
-msgid "The most disk space that the cache of all the mounted drives may use."
-msgstr "The most disk space that the cache of all the mounted drives may use."
+msgid "The most disk space that each mounted drive's cache may use. Files pinned offline are kept in addition to this limit."
+msgstr "The most disk space that each mounted drive's cache may use. Files pinned offline are kept in addition to this limit."
 
 #: src/pages/Mount/index.tsx
 #: src/pages/Mount/running.tsx
@@ -9140,8 +9140,8 @@ msgid "What do you want to do?"
 msgstr "What do you want to do?"
 
 #: src/pages/Settings/MountCacheGroup.tsx
-msgid "What each mount caches, unless the drive sets its own."
-msgstr "What each mount caches, unless the drive sets its own."
+msgid "What each mount caches, unless the drive sets its own. Offline pins need Full."
+msgstr "What each mount caches, unless the drive sets its own. Offline pins need Full."
 
 #: src/pages/Wizard/index.tsx
 msgid "What happens next"
