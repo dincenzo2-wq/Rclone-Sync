@@ -10,7 +10,6 @@ import { IconTile } from '../../components/look/IconTile'
 
 const NEW_ISSUE = 'https://github.com/dincenzo2-wq/Rclone-Sync/issues/new'
 
-const CODE = 'px-1 py-0.5 rounded-md bg-default-100 font-mono text-[0.9em] text-foreground'
 const STRONG = 'font-semibold text-foreground'
 const PARAGRAPH = 'text-small leading-relaxed text-default-600 text-pretty'
 
@@ -28,9 +27,8 @@ const LIMITS: { title: string; body: ReactNode[] }[] = [
         body: [
             'Z-Cloud does not support connecting to or managing Z-Cloud instances running on remote hosts.',
             <>
-                For remote access, we recommend using <code className={CODE}>rclone gui</code> on
-                your server or <strong className={STRONG}>Rclone Cloud</strong>. Both are free and
-                can be accessed remotely from a web browser.
+                For remote access, we recommend running a web-based interface on your server and
+                reaching it from a browser.
             </>,
         ],
     },
@@ -48,8 +46,8 @@ const LIMITS: { title: string; body: ReactNode[] }[] = [
                 to tools specifically designed for that purpose.
             </>,
             <>
-                If you need comprehensive workflow automation beyond what's available in current
-                rclone interfaces, we recommend <strong className={STRONG}>Rclone Cloud</strong>.
+                If you need comprehensive workflow automation beyond what's available here, a
+                dedicated automation tool is a better fit.
             </>,
         ],
     },

@@ -141,7 +141,7 @@ func TestBuildPlan(t *testing.T) {
 	}
 
 	if _, err := BuildPlan(ctx, CopyArgs{Sources: []string{"-bad:x"}, Destination: dir}.Form()); err == nil ||
-		!strings.HasPrefix(err.Error(), "Rclone cannot read this path: config name contains invalid characters") ||
+		!strings.HasPrefix(err.Error(), "Z-Cloud cannot read this path: config name contains invalid characters") ||
 		!errs.Is(err) {
 		t.Fatalf("a bad path: %v", err)
 	}

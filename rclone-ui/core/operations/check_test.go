@@ -18,7 +18,7 @@ func TestCheckForm(t *testing.T) {
 		{"a copy without a destination", CopyArgs{Sources: []string{"gdrive:a"}}.Form(), "",
 			"Please select a destination path"},
 		{"a path rclone refuses", SyncArgs{Source: "-bad:x", Destination: "/c"}.Form(), "",
-			"Rclone cannot read this path"},
+			"Z-Cloud cannot read this path"},
 		{"include rules with two sources", CopyArgs{Sources: []string{"/a/", "/b/"}, Destination: "/c",
 			Options: groups("filter", `{"include": ["*.jpg"]}`)}.Form(), "", "Include rules are not supported with multiple sources"},
 		{"a delete of a root", DeleteArgs{Sources: []string{"gdrive:a", "gdrive:"}}.Form(), "",

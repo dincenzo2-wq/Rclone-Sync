@@ -274,7 +274,7 @@ func TestRefusalsReachThePageTranslated(t *testing.T) {
 		want string
 	}{
 		{foreign(link), ErrForeign, "[Áñ rçlóñé thát ísñ't Rçlóñé ÚÍ's ís álréádý át " + link},
-		{unsupported(i18n.M("Z-Cloud doesn't add rclone to PATH on this system.")), ErrUnsupported, "[Rçlóñé ÚÍ dóésñ't ádd rçlóñé tó PÁTH óñ thís sýstém.]"},
+		{unsupported(i18n.M("Z-Cloud doesn't add its command to PATH on this system.")), ErrUnsupported, "[Z-Çlóúd dóésñ't ádd íts çómmáñd tó PÁTH óñ thís sýstém.]"},
 	} {
 		if !errors.Is(c.err, c.kind) {
 			t.Errorf("%v is not %v", c.err, c.kind)

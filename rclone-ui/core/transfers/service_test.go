@@ -938,7 +938,7 @@ func TestRecoverSaysARefusedResume(t *testing.T) {
 	if err := f.s.Recover(ctx, 5000); err != nil {
 		t.Fatal(err)
 	}
-	why := "Couldn't start again after the update: the transfer's plan: ‘no_such_option’ is not an rclone option"
+	why := "Couldn't start again after the update: the transfer's plan: ‘no_such_option’ is not an option here"
 	if tr := f.get("3000-aaaaaa"); tr.State != StateFailed || tr.Error != why || tr.Resume {
 		t.Fatalf("%s %q resume %v, want failed with why", tr.State, tr.Error, tr.Resume)
 	}
@@ -957,7 +957,7 @@ func TestRecoverSaysARefusedResume(t *testing.T) {
 	}
 
 	r, err := f.s.Retryable(ctx, "3000-aaaaaa")
-	if err != nil || len(r.Items) != 0 || r.Refused != "Copy can't run: ‘no_such_option’ is not an rclone option" {
+	if err != nil || len(r.Items) != 0 || r.Refused != "Copy can't run: ‘no_such_option’ is not an option here" {
 		t.Errorf("retryable %+v %v", r, err)
 	}
 	if d, err := f.s.Get(ctx, "3000-aaaaaa"); err != nil || d.Retryable != 0 {

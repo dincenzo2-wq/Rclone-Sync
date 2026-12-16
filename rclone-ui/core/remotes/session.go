@@ -152,7 +152,7 @@ func (ss *Sessions) prepare(ctx context.Context, req StartRequest) (*session, er
 			return nil, errs.Field("type", "Choose the remote's type.")
 		}
 		if _, err := fs.Find(req.Type); err != nil {
-			return nil, errs.Field("type", "Rclone has no backend called %s.", req.Type)
+			return nil, errs.Field("type", "Z-Cloud has no backend called %s.", req.Type)
 		}
 		x.typ = req.Type
 	case KindUpdate, KindReconnect:

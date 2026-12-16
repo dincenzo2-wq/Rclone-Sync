@@ -299,7 +299,7 @@ func TestSMTPSettingsRules(t *testing.T) {
 		{"port 0", func(in *SMTPInput) { in.Port = 0 }, "port", "Enter a port between 1 and 65535."},
 		{"port too high", func(in *SMTPInput) { in.Port = 65536 }, "port", "Enter a port between 1 and 65535."},
 		{"encryption", func(in *SMTPInput) { in.Encryption = "ssl" }, "encryption", "Choose STARTTLS, SSL / TLS or None for the encryption."},
-		{"no from", func(in *SMTPInput) { in.FromAddress = " " }, "fromAddress", "Enter the from address, as in rclone-ui@example.com."},
+		{"no from", func(in *SMTPInput) { in.FromAddress = " " }, "fromAddress", "Enter the from address, as in z-cloud@example.com."},
 		{"bad from", func(in *SMTPInput) { in.FromAddress = "not an address" }, "fromAddress", "‘not an address’ is not an email address."},
 		{"from with a name", func(in *SMTPInput) { in.FromAddress = "Ops <ops@example.com>" }, "fromAddress", "‘Ops <ops@example.com>’ is not an email address."},
 	} {

@@ -109,9 +109,9 @@ type transferOrigin struct {
 type transferProgress struct {
 	Percent        int    `json:"percent"`
 	Bytes          int64  `json:"bytes"`
-	TotalBytes     int64  `json:"total_bytes" jsonschema:"the bytes to transfer that rclone has found so far"`
+	TotalBytes     int64  `json:"total_bytes" jsonschema:"the bytes to transfer that the engine has found so far"`
 	BytesPerSecond int64  `json:"bytes_per_second"`
-	ETASeconds     *int64 `json:"eta_seconds,omitempty" jsonschema:"the time left, when rclone can tell"`
+	ETASeconds     *int64 `json:"eta_seconds,omitempty" jsonschema:"the time left, when the engine can tell"`
 	Files          int64  `json:"files"`
 	TotalFiles     int64  `json:"total_files"`
 	Errors         int64  `json:"errors,omitempty"`
@@ -389,7 +389,7 @@ func (s *Server) transferTools() {
 
 	add(s, &mcp.Tool{
 		Name: "list_templates",
-		Description: "Lists the user's saved templates: named sets of rclone options that the user made in the app, often with the paths to run them on. " +
+		Description: "Lists the user's saved templates: named sets of engine options that the user made in the app, often with the paths to run them on. " +
 			"Each has its id, its name, the operations it is for, its paths, and the operations that run_template can run it as.",
 		Annotations: reads("List templates"),
 	}, func(ctx context.Context, _ nothing) (transferTemplates, error) {

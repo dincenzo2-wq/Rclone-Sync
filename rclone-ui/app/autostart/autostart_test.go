@@ -13,7 +13,7 @@ func TestPortableIdentifier(t *testing.T) {
 	if a == b || a == Identifier || !strings.HasPrefix(a, Identifier+".portable-") {
 		t.Fatalf("names %q and %q", a, b)
 	}
-	if again := portableIdentifier(filepath.Join(root, "RCLONE UI")); again != a {
+	if again := portableIdentifier(filepath.Join(root, "Z-CLOUD")); again != a {
 		t.Errorf("the same folder in capitals: %q, want %q", again, a)
 	}
 	for _, r := range a {

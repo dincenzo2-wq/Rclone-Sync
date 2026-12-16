@@ -468,11 +468,11 @@ type optionsListed struct {
 func (s *Server) listOptionsTool() {
 	add(s, &mcp.Tool{
 		Name: "list_options",
-		Description: "Lists the rclone options that an operation takes, grouped as its window shows them: each option's name, its type, its default and a line of help. " +
+		Description: "Lists the engine's options that an operation takes, grouped as its window shows them: each option's name, its type, its default and a line of help. " +
 			"Pass options to the other tools by these names, flat, whatever their group. " +
 			"Types: bool, int, float, size (\"64M\"), duration (\"30s\", \"1h\"), time, text, list (a JSON array of strings), choice (one of choices), flags (choices joined by commas), tristate (true, false or unset). " +
-			"The config group also takes rclone's other per-run options that no window lists, such as max_depth. Use search to narrow the list.",
-		Annotations: reads("List rclone options"),
+			"The config group also takes the engine's other per-run options that no window lists, such as max_depth. Use search to narrow the list.",
+		Annotations: reads("List engine options"),
 	}, func(ctx context.Context, in listOptionsIn) (optionsListed, error) {
 		op := operations.Operation(in.Operation)
 		if !slices.Contains(optionOperations, op) {

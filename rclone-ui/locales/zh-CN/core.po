@@ -265,8 +265,8 @@ msgid "%s applies to the whole app and can't be set for a single mount or serve"
 msgstr "%s 适用于整个应用，不能为单个挂载或服务单独设置"
 
 #: core/operations/options.go
-msgid "%s can't be set for one transfer, because rclone sets it once: for the whole app, or when it first opens a remote."
-msgstr "%s 不能只为一次传输设置，因为 rclone 只设置一次：要么对整个应用生效，要么在首次打开远程存储时设置。"
+msgid "%s can't be set for one transfer, because Z-Cloud sets it once: for the whole app, or when it first opens a remote."
+msgstr ""
 
 #: core/operations/flags.go
 msgid "%s cannot be used here: Z-Cloud runs and watches the mount itself"
@@ -345,8 +345,8 @@ msgid "%s is inside %s, a mount of Z-Cloud. Choose a folder outside it."
 msgstr ""
 
 #: core/operations/options.go
-msgid "%s is not one of the options rclone takes here."
-msgstr "%s 不是 rclone 在此处接受的选项。"
+msgid "%s is not one of the options here."
+msgstr ""
 
 #: core/notifications/payloads.go
 msgid "%s is not reachable (network or sign-in problem) — not mounting to avoid an empty folder at %s"
@@ -1334,8 +1334,8 @@ msgid "Enter the chat ID as a number, as in 123456789 or -1001234567890, or @cha
 msgstr "请输入数字形式的聊天 ID，例如 123456789 或 -1001234567890；公开频道可输入 @channelname。"
 
 #: core/notifications/validate.go
-msgid "Enter the from address, as in rclone-ui@example.com."
-msgstr "请输入发件人地址，例如 rclone-ui@example.com。"
+msgid "Enter the from address, as in z-cloud@example.com."
+msgstr ""
 
 #: app/configunlock.go
 msgid "Enter the password of your Z-Cloud config."
@@ -2132,23 +2132,6 @@ msgstr "退出 %s"
 #: app/launcher/engine/providers/navigation.go
 msgid "Quit the application."
 msgstr "退出应用。"
-
-#. rclone's own reason follows, in English.
-#: core/location/location.go
-msgid "Rclone cannot read this path: %s."
-msgstr "Rclone 无法读取此路径：%s。"
-
-#: core/remotes/health.go
-msgid "Rclone did not answer within %s."
-msgstr "Rclone 在 %s 内没有响应。"
-
-#: core/remotes/session.go
-msgid "Rclone has no backend called %s."
-msgstr "Rclone 没有名为 %s 的后端。"
-
-#: core/catalog/catalog.go
-msgid "Rclone has no such backend: %s"
-msgstr "Rclone 没有这个后端：%s"
 
 #: app/menus/menus.go
 msgid "Redo"
@@ -3318,6 +3301,11 @@ msgstr ""
 msgid "Z-Cloud Needs WebView2"
 msgstr ""
 
+#. rclone's own reason follows, in English.
+#: core/location/location.go
+msgid "Z-Cloud cannot read this path: %s."
+msgstr ""
+
 #: app/updateflow.go
 msgid "Z-Cloud could not check for the update: %s\n\nPlease try again, or tap \"Download\" to download the update manually."
 msgstr ""
@@ -3340,6 +3328,10 @@ msgstr ""
 msgid "Z-Cloud crashed"
 msgstr ""
 
+#: core/remotes/health.go
+msgid "Z-Cloud did not answer within %s."
+msgstr ""
+
 #: app/pathlink/link_other.go
 msgid "Z-Cloud doesn't add its command to PATH on this system."
 msgstr ""
@@ -3350,6 +3342,14 @@ msgstr ""
 
 #: core/mounts/support.go
 msgid "Z-Cloud has no WinFsp installer here. Download it from %s."
+msgstr ""
+
+#: core/remotes/session.go
+msgid "Z-Cloud has no backend called %s."
+msgstr ""
+
+#: core/catalog/catalog.go
+msgid "Z-Cloud has no such backend: %s"
 msgstr ""
 
 #: core/catalog/command.go
@@ -3992,7 +3992,7 @@ msgstr "配置未保存，密码也未更改：%s"
 #. Why the remote tunnel did not start. The value is the keychain's error.
 #: core/tunnel/service.go
 msgid "the config's password: %w"
-msgstr "rclone 配置的密码：%w"
+msgstr "配置密码：%w"
 
 #: app/launcher/engine/providers/completion.go
 #: app/trayrunning.go
@@ -4143,27 +4143,23 @@ msgstr "“%s”和“%s”是同一个选项"
 msgid "‘%s’ cannot be an option of %s"
 msgstr "“%s”不能作为 %s 的选项"
 
+#: core/operations/options.go
+msgid "‘%s’ is not a filter option here"
+msgstr ""
+
 #: core/notifications/validate.go
 msgid "‘%s’ is not an email address."
 msgstr "“%s”不是有效的邮箱地址。"
+
+#: core/operations/options.go
+msgid "‘%s’ is not an option here"
+msgstr ""
 
 #: core/operations/connstr.go
 msgid "‘%s’ is not an option of %s (a %s remote)"
 msgstr "“%s”不是 %s（%s 远程存储）的选项"
 
-#: core/operations/options.go
-msgid "‘%s’ is not an rclone filter option"
-msgstr "“%s”不是 rclone 的筛选选项"
-
-#: core/operations/options.go
-msgid "‘%s’ is not an rclone option"
-msgstr "“%s”不是 rclone 选项"
-
 #. An option's name, then the name of one of rclone's blocks of options, such as main or filter.
-#: core/operations/sdk.go
-msgid "‘%s’ is not one of rclone's %s options"
-msgstr "“%s”不属于 rclone 的 %s 选项"
-
 #. An option's name, then the name of the group of options in the form, such as vfs.
 #: core/operations/flags.go
 #: core/operations/sdk.go
@@ -4171,8 +4167,8 @@ msgid "‘%s’ is not one of the %s options"
 msgstr "“%s”不属于 %s 选项"
 
 #: core/operations/connstr.go
-msgid "‘%s’ would change rclone’s options for everything the app runs; override.%s changes them for %s alone"
-msgstr "“%s”会更改 rclone 用于整个应用的选项；override.%s 只更改 %s 的选项"
+msgid "‘%s’ would change the options for everything the app runs; override.%s changes them for %s alone"
+msgstr ""
 
 #. The end of a list that is cut short.
 #: app/quit.go

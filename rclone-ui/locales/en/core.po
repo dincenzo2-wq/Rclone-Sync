@@ -290,7 +290,7 @@ msgid "%s applies to the whole app and can't be set for a single mount or serve"
 msgstr ""
 
 #: core/operations/options.go
-msgid "%s can't be set for one transfer, because rclone sets it once: for the whole app, or when it first opens a remote."
+msgid "%s can't be set for one transfer, because Z-Cloud sets it once: for the whole app, or when it first opens a remote."
 msgstr ""
 
 #: core/operations/flags.go
@@ -370,7 +370,7 @@ msgid "%s is inside %s, a mount of Z-Cloud. Choose a folder outside it."
 msgstr ""
 
 #: core/operations/options.go
-msgid "%s is not one of the options rclone takes here."
+msgid "%s is not one of the options here."
 msgstr ""
 
 #: core/notifications/payloads.go
@@ -1367,7 +1367,7 @@ msgid "Enter the chat ID as a number, as in 123456789 or -1001234567890, or @cha
 msgstr ""
 
 #: core/notifications/validate.go
-msgid "Enter the from address, as in rclone-ui@example.com."
+msgid "Enter the from address, as in z-cloud@example.com."
 msgstr ""
 
 #: app/configunlock.go
@@ -2165,23 +2165,6 @@ msgstr ""
 
 #: app/launcher/engine/providers/navigation.go
 msgid "Quit the application."
-msgstr ""
-
-#. rclone's own reason follows, in English.
-#: core/location/location.go
-msgid "Rclone cannot read this path: %s."
-msgstr ""
-
-#: core/remotes/health.go
-msgid "Rclone did not answer within %s."
-msgstr ""
-
-#: core/remotes/session.go
-msgid "Rclone has no backend called %s."
-msgstr ""
-
-#: core/catalog/catalog.go
-msgid "Rclone has no such backend: %s"
 msgstr ""
 
 #: app/menus/menus.go
@@ -3359,6 +3342,11 @@ msgstr ""
 msgid "Z-Cloud Needs WebView2"
 msgstr ""
 
+#. rclone's own reason follows, in English.
+#: core/location/location.go
+msgid "Z-Cloud cannot read this path: %s."
+msgstr ""
+
 #: app/updateflow.go
 msgid "Z-Cloud could not check for the update: %s\n\nPlease try again, or tap \"Download\" to download the update manually."
 msgstr ""
@@ -3381,6 +3369,10 @@ msgstr ""
 msgid "Z-Cloud crashed"
 msgstr ""
 
+#: core/remotes/health.go
+msgid "Z-Cloud did not answer within %s."
+msgstr ""
+
 #: app/pathlink/link_other.go
 msgid "Z-Cloud doesn't add its command to PATH on this system."
 msgstr ""
@@ -3391,6 +3383,14 @@ msgstr ""
 
 #: core/mounts/support.go
 msgid "Z-Cloud has no WinFsp installer here. Download it from %s."
+msgstr ""
+
+#: core/remotes/session.go
+msgid "Z-Cloud has no backend called %s."
+msgstr ""
+
+#: core/catalog/catalog.go
+msgid "Z-Cloud has no such backend: %s"
 msgstr ""
 
 #: core/catalog/command.go
@@ -4190,27 +4190,23 @@ msgstr ""
 msgid "‘%s’ cannot be an option of %s"
 msgstr ""
 
+#: core/operations/options.go
+msgid "‘%s’ is not a filter option here"
+msgstr ""
+
 #: core/notifications/validate.go
 msgid "‘%s’ is not an email address."
+msgstr ""
+
+#: core/operations/options.go
+msgid "‘%s’ is not an option here"
 msgstr ""
 
 #: core/operations/connstr.go
 msgid "‘%s’ is not an option of %s (a %s remote)"
 msgstr ""
 
-#: core/operations/options.go
-msgid "‘%s’ is not an rclone filter option"
-msgstr ""
-
-#: core/operations/options.go
-msgid "‘%s’ is not an rclone option"
-msgstr ""
-
 #. An option's name, then the name of one of rclone's blocks of options, such as main or filter.
-#: core/operations/sdk.go
-msgid "‘%s’ is not one of rclone's %s options"
-msgstr ""
-
 #. An option's name, then the name of the group of options in the form, such as vfs.
 #: core/operations/flags.go
 #: core/operations/sdk.go
@@ -4218,7 +4214,7 @@ msgid "‘%s’ is not one of the %s options"
 msgstr ""
 
 #: core/operations/connstr.go
-msgid "‘%s’ would change rclone’s options for everything the app runs; override.%s changes them for %s alone"
+msgid "‘%s’ would change the options for everything the app runs; override.%s changes them for %s alone"
 msgstr ""
 
 #. The end of a list that is cut short.

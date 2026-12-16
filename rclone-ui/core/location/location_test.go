@@ -27,7 +27,7 @@ type pathCase struct {
 	Problem string  `json:"problem"`
 }
 
-const rclonePrefix = "Rclone cannot read this path: "
+const rclonePrefix = "Z-Cloud cannot read this path: "
 
 func TestPathCases(t *testing.T) {
 	raw, err := os.ReadFile("../../testdata/paths_cases.json")

@@ -207,7 +207,7 @@ export function CommandModal({
                                 note={
                                     <>
                                         <Trans>
-                                            rclone-sdk is a typed client for rclone's API, in
+                                            The SDK is a typed client for Z-Cloud's API, in
                                             TypeScript and Rust.
                                         </Trans>{' '}
                                         {SDK_LINKS.map((link, index) => (

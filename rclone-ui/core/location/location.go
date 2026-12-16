@@ -15,7 +15,7 @@ import (
 )
 
 const (
-	unreadable   = "Rclone cannot read this path: %s."
+	unreadable   = "Z-Cloud cannot read this path: %s."
 	notWindows   = "This host is not Windows, so %[1]s: would be read as a remote called %[1]s. Use a path that starts with /."
 	notFull      = "This is not a full path. Use one that starts with /."
 	notFullDrive = `This is not a full path. Use one that starts with a drive, as in C:\.`

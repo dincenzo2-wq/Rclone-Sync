@@ -168,9 +168,9 @@ func TestOptionsCheckedForEachTag(t *testing.T) {
 		{[]operations.Operation{"copy", "sync"}, `{"transfers": 4, "max_age": "1d", "metadata": true}`, ""},
 		{[]operations.Operation{"mount", "serve"}, `{"vfs_cache_mode": "full", "no_such": 1}`, ""},
 		{[]operations.Operation{"copy", "mount"}, `{"vfs_cache_mode": "full"}`, ""},
-		{[]operations.Operation{"copy", "delete"}, `{"vfs_cache_mode": "full"}`, "Copy: vfs_cache_mode is not one of the options rclone takes here."},
+		{[]operations.Operation{"copy", "delete"}, `{"vfs_cache_mode": "full"}`, "Copy: vfs_cache_mode is not one of the options here."},
 		{[]operations.Operation{"move"}, `{"--transfers": 4}`, "Move: --transfers is written transfers here."},
-		{[]operations.Operation{"purge"}, `{"no_such": 1}`, "Purge: no_such is not one of the options rclone takes here."},
+		{[]operations.Operation{"purge"}, `{"no_such": 1}`, "Purge: no_such is not one of the options here."},
 		{[]operations.Operation{"bisync"}, `{"bwlimit": "1M"}`, "bwlimit can't be set for one transfer"},
 		{[]operations.Operation{"copy"}, `{"vfs_cache_mode": null, "no_such": " "}`, ""},
 	} {

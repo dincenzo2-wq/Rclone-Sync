@@ -177,7 +177,7 @@ type scheduleItem struct {
 	Operation         string         `json:"operation" jsonschema:"copy, move, sync, bisync, delete or purge"`
 	Sources           []string       `json:"sources"`
 	Destination       string         `json:"destination,omitempty"`
-	Options           map[string]any `json:"options,omitempty" jsonschema:"rclone's options that each run uses, by name"`
+	Options           map[string]any `json:"options,omitempty" jsonschema:"the engine's options that each run uses, by name"`
 	When              string         `json:"when" jsonschema:"the cron expression, in this computer's time zone"`
 	WhenInWords       string         `json:"when_in_words,omitempty" jsonschema:"the same in words, for the common shapes"`
 	Paused            bool           `json:"paused"`
@@ -242,7 +242,7 @@ type saveScheduleIn struct {
 	Sources     []string       `json:"sources,omitempty" jsonschema:"the paths that a run reads, such as [\"gdrive:Photos\"]: one for a sync or a bisync, one or more for the others"`
 	Destination string         `json:"destination,omitempty" jsonschema:"where a copy, move, sync or bisync writes, such as /Users/me/Backup/Photos. A delete and a purge take none."`
 	When        string         `json:"when,omitempty" jsonschema:"when it runs, in this computer's time zone: a cron expression of 5 fields (minute, hour, day of month, month, day of week), or @hourly, @daily, @weekly or @monthly. Examples: \"0 2 * * *\" every day at 02:00, \"30 18 * * 1-5\" Monday to Friday at 18:30, \"0 9 * * MON\" every Monday at 09:00, \"0 3 1 * *\" the 1st of each month at 03:00, \"*/15 * * * *\" every 15 minutes."`
-	Options     map[string]any `json:"options,omitempty" jsonschema:"rclone's options for each run, by name, such as {\"max_age\": \"7d\", \"exclude\": [\"*.tmp\"]}. When changing a schedule, these replace its saved options."`
+	Options     map[string]any `json:"options,omitempty" jsonschema:"the engine's options for each run, by name, such as {\"max_age\": \"7d\", \"exclude\": [\"*.tmp\"]}. When changing a schedule, these replace its saved options."`
 }
 
 type scheduleSaved struct {

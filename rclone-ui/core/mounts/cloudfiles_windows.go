@@ -74,7 +74,7 @@ func cloudFilesDisplayName(source, mountPoint string) string {
 	if base == "" || base == "." || base == string(filepath.Separator) {
 		return strings.TrimSuffix(source, ":")
 	}
-	return fmt.Sprintf("Rclone - %s", base)
+	return fmt.Sprintf("Z-Cloud - %s", base)
 }
 
 func cloudFilesPipeName(syncRoot string) string {

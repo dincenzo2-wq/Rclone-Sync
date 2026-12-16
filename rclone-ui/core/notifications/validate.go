@@ -227,7 +227,7 @@ func (in SMTPInput) problems() map[string]error {
 		p["encryption"] = errs.Field("encryption", "Choose STARTTLS, SSL / TLS or None for the encryption.")
 	}
 	if from := strings.TrimSpace(in.FromAddress); from == "" {
-		p["fromAddress"] = errs.Field("fromAddress", "Enter the from address, as in rclone-ui@example.com.")
+		p["fromAddress"] = errs.Field("fromAddress", "Enter the from address, as in z-cloud@example.com.")
 	} else if _, err := mailbox(from); err != nil {
 		p["fromAddress"] = errs.Field("fromAddress", notAnAddress, from)
 	}

@@ -153,7 +153,7 @@ func (s *Service) Backend(typ, provider string) (*BackendOptions, error) {
 func (s *Service) backend(typ, provider string, t *texts) (*BackendOptions, error) {
 	ri, err := fs.Find(typ)
 	if err != nil {
-		return nil, errs.NotFound("backend", "Rclone has no such backend: %s", typ)
+		return nil, errs.NotFound("backend", "Z-Cloud has no such backend: %s", typ)
 	}
 	providerOption := ri.Options.Get(fs.ConfigProvider)
 	if provider == "" && providerOption != nil {

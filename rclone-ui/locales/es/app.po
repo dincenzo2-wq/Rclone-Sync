@@ -6057,10 +6057,6 @@ msgstr "Salir"
 msgid "Quitting"
 msgstr "Al salir"
 
-#: src/components/operation/CommandModal.tsx
-msgid "rclone-sdk is a typed client for rclone's API, in TypeScript and Rust."
-msgstr "rclone-sdk es un cliente tipado de la API de rclone, en TypeScript y Rust."
-
 #: lib/mounts.ts
 msgid "Read how"
 msgstr "Ver cómo"
@@ -8257,6 +8253,10 @@ msgstr "La tarea programada se crea en la ventana de la operación, donde tambi�
 #: src/pages/Guides/guides.ts
 msgid "The Schedules window lists them with their next run and their last result. The switch pauses one, and the play button, **Run now**, runs it at once."
 msgstr "La ventana Tareas programadas las muestra con su próxima ejecución y su último resultado. El interruptor pausa una tarea, y el botón de reproducir, **Ejecutar ahora**, la ejecuta al instante."
+
+#: src/components/operation/CommandModal.tsx
+msgid "The SDK is a typed client for Z-Cloud's API, in TypeScript and Rust."
+msgstr ""
 
 #: src/pages/Settings/sections.tsx
 msgid "The search that opens from any app, to start anything in Z-Cloud."

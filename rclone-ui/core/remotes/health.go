@@ -93,7 +93,7 @@ func (h *healthCache) noAnswerLocked(e *healthEntry) HealthResult {
 	if e.answer != nil {
 		return *e.answer
 	}
-	return HealthResult{State: HealthUnknown, problem: errs.Errorf("Rclone did not answer within %s.", h.timeout)}
+	return HealthResult{State: HealthUnknown, problem: errs.Errorf("Z-Cloud did not answer within %s.", h.timeout)}
 }
 
 func fresh(e *healthEntry, now time.Time) bool {

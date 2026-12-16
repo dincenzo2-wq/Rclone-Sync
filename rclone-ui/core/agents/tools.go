@@ -21,7 +21,7 @@ Before anything that can delete or overwrite files (sync, move, delete, purge, b
 
 sync makes the destination identical to the source, deleting what is only in the destination. copy never deletes. Use copy unless the user asked for a mirror.
 
-Options are rclone's own, by their rclone names with underscores ("max_age", "transfers"). Call list_options to see which an operation takes.`
+Options are the engine's own, by their engine names with underscores ("max_age", "transfers"). Call list_options to see which an operation takes.`
 
 func (s *Server) tools() {
 	s.infoTools()

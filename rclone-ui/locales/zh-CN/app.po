@@ -6057,10 +6057,6 @@ msgstr "退出"
 msgid "Quitting"
 msgstr "退出时"
 
-#: src/components/operation/CommandModal.tsx
-msgid "rclone-sdk is a typed client for rclone's API, in TypeScript and Rust."
-msgstr "rclone-sdk 是 rclone API 的类型化客户端，提供 TypeScript 和 Rust 版本。"
-
 #: lib/mounts.ts
 msgid "Read how"
 msgstr "查看方法"
@@ -8257,6 +8253,10 @@ msgstr "定时任务在操作页面中创建，你也可以在那里为它命名
 #: src/pages/Guides/guides.ts
 msgid "The Schedules window lists them with their next run and their last result. The switch pauses one, and the play button, **Run now**, runs it at once."
 msgstr "“定时任务”窗口会列出所有定时任务，以及它们的下次运行时间和上次结果。开关可以暂停任务，播放按钮（**立即运行**）可以马上运行。"
+
+#: src/components/operation/CommandModal.tsx
+msgid "The SDK is a typed client for Z-Cloud's API, in TypeScript and Rust."
+msgstr ""
 
 #: src/pages/Settings/sections.tsx
 msgid "The search that opens from any app, to start anything in Z-Cloud."

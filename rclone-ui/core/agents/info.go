@@ -18,7 +18,7 @@ type about struct {
 
 type remote struct {
 	Name        string `json:"name" jsonschema:"the remote's name: its root is the path name followed by a colon"`
-	Type        string `json:"type" jsonschema:"rclone's backend, such as drive, s3 or sftp"`
+	Type        string `json:"type" jsonschema:"the remote's type, such as drive, s3 or sftp"`
 	State       string `json:"state,omitempty" jsonschema:"ok (reachable), checking (being checked now), unknown (it didn't answer in time) or faulty (it failed: see error); empty when it hasn't been checked yet"`
 	Error       string `json:"error,omitempty" jsonschema:"why the remote can't be used, when it can't"`
 	NeedsSignIn bool   `json:"needs_sign_in,omitempty" jsonschema:"true when the user must sign in to the remote again, in the app's Remotes window; an agent can't do it for them"`
@@ -36,7 +36,7 @@ type nothing struct{}
 func (s *Server) infoTools() {
 	add(s, &mcp.Tool{
 		Name:        "about",
-		Description: "Z-Cloud's and rclone's versions, this computer's OS, and whether it can mount remotes as drives.",
+		Description: "Z-Cloud's and its engine's versions, this computer's OS, and whether it can mount remotes as drives.",
 		Annotations: reads("About Z-Cloud"),
 	}, func(ctx context.Context, _ nothing) (about, error) {
 		info, err := s.o.APIs.App.Info(ctx)

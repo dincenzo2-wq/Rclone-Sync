@@ -132,16 +132,16 @@ func TestOptionRefusals(t *testing.T) {
 	for _, tc := range []struct {
 		name, group, json, want string
 	}{
-		{"an unknown option", "config", `{"transfer": 4}`, "transfer is not one of the options rclone takes here."},
-		{"an unknown filter", "filter", `{"files_fromx": ["a"]}`, "files_fromx is not one of the options rclone takes here."},
-		{"a filter in the config", "config", `{"include": "*.jpg"}`, "include is not one of the options rclone takes here."},
-		{"not rclone's option, though rclone's struct has it", "config", `{"disable": "copy"}`, "disable is not one of the options rclone takes here."},
+		{"an unknown option", "config", `{"transfer": 4}`, "transfer is not one of the options here."},
+		{"an unknown filter", "filter", `{"files_fromx": ["a"]}`, "files_fromx is not one of the options here."},
+		{"a filter in the config", "config", `{"include": "*.jpg"}`, "include is not one of the options here."},
+		{"not rclone's option, though rclone's struct has it", "config", `{"disable": "copy"}`, "disable is not one of the options here."},
 		{"a flag's spelling", "config", `{"--dry-run": true}`, "--dry-run is written dry_run here."},
 		{"a dashed spelling", "filter", `{"max-age": "1h"}`, "max-age is written max_age here."},
-		{"a dashed spelling of an unknown option", "config", `{"dry-runs": true}`, "dry-runs is not one of the options rclone takes here."},
+		{"a dashed spelling of an unknown option", "config", `{"dry-runs": true}`, "dry-runs is not one of the options here."},
 		{"two spellings", "config", `{"dry-run": true, "dry_run": false}`, "dry-run is written dry_run here."},
 		{"an option rclone sets once", "config", `{"bwlimit": "1M"}`,
-			"bwlimit can't be set for one transfer, because rclone sets it once: for the whole app, or when it first opens a remote."},
+			"bwlimit can't be set for one transfer, because Z-Cloud sets it once: for the whole app, or when it first opens a remote."},
 		{"an option read when a remote opens", "metadata", `{"timeout": "1m"}`, "timeout can't be set for one transfer"},
 		{"a bad duration", "filter", `{"max_age": "soon"}`, "max_age"},
 		{"a bad number", "config", `{"transfers": "many"}`, "transfers"},
@@ -189,8 +189,8 @@ func TestCheckOption(t *testing.T) {
 		{"delete", "max_age", ""},
 		{"bisync", "metadata_mapper", ""},
 		{"copy", "--transfers", "--transfers is written transfers here."},
-		{"purge", "no_such_option", "no_such_option is not one of the options rclone takes here."},
-		{"move", "vfs_cache_mode", "vfs_cache_mode is not one of the options rclone takes here."},
+		{"purge", "no_such_option", "no_such_option is not one of the options here."},
+		{"move", "vfs_cache_mode", "vfs_cache_mode is not one of the options here."},
 		{"mount", "no_such_option", ""},
 		{"serve", "--bwlimit", ""},
 	} {
@@ -269,7 +269,7 @@ func TestOverridesChecked(t *testing.T) {
 		{"sftp:/in", `{"sftp": {"port": "twenty-two"}}`, `port of sftp: parsing "twenty-two" as int failed`},
 		{"/tmp/in", `{":local": {"override.timeout": "soon"}}`, `override.timeout of :local: parsing "soon" as time.Duration failed`},
 		{"/tmp/in", `{":local": {"override.no_such_option": "1"}}`, "‘override.no_such_option’ is not an option of :local (a local remote)"},
-		{"/tmp/in", `{":local": {"global.timeout": "30s"}}`, "‘global.timeout’ would change rclone’s options for everything the app runs; override.timeout changes them for :local alone"},
+		{"/tmp/in", `{":local": {"global.timeout": "30s"}}`, "‘global.timeout’ would change the options for everything the app runs; override.timeout changes them for :local alone"},
 		{"gone:in", `{"gone": {"x": "1"}}`, "didn't find section in config file"},
 	} {
 		err := copyTo(tc.destination, tc.remotes)
@@ -616,7 +616,7 @@ func TestBuilderRefusals(t *testing.T) {
 		}, ""},
 		{"a path rclone refuses", func() (Plan, error) {
 			return checkThenBuild(OperationCopy, CopyArgs{Sources: []string{"-bad:x"}, Destination: "/c"}, settings{}, nil)
-		}, "Rclone cannot read this path: config name contains invalid characters"},
+		}, "Z-Cloud cannot read this path: config name contains invalid characters"},
 		{"a batch rename to nothing", func() (Plan, error) {
 			return checkThenBuild(OperationRename, RenameArgs{Items: []RenameItem{{Path: "gdrive:a.txt", NewName: " "}}}, settings{}, nil)
 		}, "Name cannot be empty"},

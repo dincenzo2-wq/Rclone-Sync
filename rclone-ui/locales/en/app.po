@@ -6057,10 +6057,6 @@ msgstr "Quit"
 msgid "Quitting"
 msgstr "Quitting"
 
-#: src/components/operation/CommandModal.tsx
-msgid "rclone-sdk is a typed client for rclone's API, in TypeScript and Rust."
-msgstr "rclone-sdk is a typed client for rclone's API, in TypeScript and Rust."
-
 #: lib/mounts.ts
 msgid "Read how"
 msgstr "Read how"
@@ -8257,6 +8253,10 @@ msgstr "The schedule is created on the operation page, where you can also give i
 #: src/pages/Guides/guides.ts
 msgid "The Schedules window lists them with their next run and their last result. The switch pauses one, and the play button, **Run now**, runs it at once."
 msgstr "The Schedules window lists them with their next run and their last result. The switch pauses one, and the play button, **Run now**, runs it at once."
+
+#: src/components/operation/CommandModal.tsx
+msgid "The SDK is a typed client for Z-Cloud's API, in TypeScript and Rust."
+msgstr "The SDK is a typed client for Z-Cloud's API, in TypeScript and Rust."
 
 #: src/pages/Settings/sections.tsx
 msgid "The search that opens from any app, to start anything in Z-Cloud."

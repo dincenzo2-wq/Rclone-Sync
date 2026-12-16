@@ -71,9 +71,9 @@ func blockOf(name string) (fs.OptionsInfo, map[string]configstruct.Item, error) 
 
 func unknownOption(block, name string) error {
 	if block == blockFilter {
-		return errs.Errorf("‘%s’ is not an rclone filter option", name)
+		return errs.Errorf("‘%s’ is not a filter option here", name)
 	}
-	return errs.Errorf("‘%s’ is not an rclone option", name)
+	return errs.Errorf("‘%s’ is not an option here", name)
 }
 
 func checkKey(field, key string, blocks []string) error {
@@ -84,7 +84,7 @@ func checkKey(field, key string, blocks []string) error {
 	})
 	switch {
 	case !known:
-		return errs.Field(field, "%s is not one of the options rclone takes here.", key)
+		return errs.Field(field, "%s is not one of the options here.", key)
 	case name != key:
 		// i18n: An option's name as it was written, then as rclone writes it, such as "dry-run is written dry_run here."
 		return errs.Field(field, "%s is written %s here.", key, name)
@@ -95,7 +95,7 @@ func checkKey(field, key string, blocks []string) error {
 }
 
 func notPerOperation(field, name string) error {
-	return errs.Field(field, "%s can't be set for one transfer, because rclone sets it once: for the whole app, or when it first opens a remote.", name)
+	return errs.Field(field, "%s can't be set for one transfer, because Z-Cloud sets it once: for the whole app, or when it first opens a remote.", name)
 }
 
 var transferTags = []Operation{

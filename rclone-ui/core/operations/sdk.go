@@ -218,7 +218,7 @@ func apiObject(block string, o options, exe string) (jsObject, error) {
 		option, ok := blockOption(block, name)
 		if !ok || paths[option.Name] == nil {
 			// i18n: An option's name, then the name of one of rclone's blocks of options, such as main or filter.
-			return nil, errs.Errorf("‘%s’ is not one of rclone's %s options", name, block)
+			return nil, errs.Errorf("‘%s’ is not one of the %s options", name, block)
 		}
 		value, err := apiValue(option, v, exe)
 		if err != nil {
@@ -321,7 +321,7 @@ func sdkProgram(calls []sdkCall, goos, config string) string {
 	}
 	var b strings.Builder
 	b.WriteString("import createRCDClient from 'rclone-sdk'\n\n")
-	b.WriteString("// rclone's API on this computer, started with: " + start + "\n")
+	b.WriteString("// Z-Cloud's API on this computer, started with: " + start + "\n")
 	b.WriteString("const rcd = createRCDClient({ baseUrl: 'http://localhost:5572' })\n")
 	if slices.ContainsFunc(calls, func(c sdkCall) bool { return c.job }) {
 		b.WriteString(waitForJob)

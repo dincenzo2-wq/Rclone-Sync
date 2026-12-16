@@ -85,7 +85,7 @@ func checkOverrides(at location.Fs, overrides map[string]any) error {
 		case isOverride:
 			opt = fs.ConfigOptionsInfo.Get(name)
 		case strings.HasPrefix(key, "global."):
-			return errs.Errorf("‘%s’ would change rclone’s options for everything the app runs; override.%s changes them for %s alone",
+			return errs.Errorf("‘%s’ would change the options for everything the app runs; override.%s changes them for %s alone",
 				key, strings.TrimPrefix(key, "global."), at.Name)
 		default:
 			opt = backend.Options.Get(key)
