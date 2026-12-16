@@ -76,6 +76,7 @@ jobs:
         id: ver
         shell: pwsh
         run: |
+          $tags = @(git tag -l 'v*' | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' })
           $v = "${{ inputs.version }}".Trim()
           if ([string]::IsNullOrWhiteSpace($v) -and "${{ github.ref_type }}" -eq "tag") {
             $v = "${{ github.ref_name }}".TrimStart("v")
@@ -85,7 +86,6 @@ jobs:
             $pkgVer = [version](($pkg.version.TrimStart("v")) -split '[-+]')[0]
 
             # Find highest existing semver tag vX.Y.Z
-            $tags = git tag -l 'v*' | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' }
             $latestTagVer = $null
             foreach ($t in $tags) {
               $parsed = [version]$t.TrimStart("v")
@@ -105,9 +105,20 @@ jobs:
             }
           }
           $v = $v.TrimStart("v")
+          $targetVer = [version]$v
+          $prevTag = ""
+          $prevVer = $null
+          foreach ($t in $tags) {
+            $parsed = [version]$t.TrimStart("v")
+            if ($parsed -lt $targetVer -and ($null -eq $prevVer -or $parsed -gt $prevVer)) {
+              $prevVer = $parsed
+              $prevTag = $t
+            }
+          }
           Write-Host "Resolved release version: $v"
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "tag=v$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "prev_tag=$prevTag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Build Windows NSIS Setup & Update Feed
         shell: pwsh
@@ -117,6 +128,70 @@ jobs:
             -BuildFrontend `
             -Repo "${{ github.repository }}"
 
+      - name: Build release notes
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          PREV_TAG: ${{ steps.ver.outputs.prev_tag }}
+        run: |
+          $notesFile = Join-Path $env:RUNNER_TEMP "release-notes.md"
+          $range = if ([string]::IsNullOrWhiteSpace($env:PREV_TAG)) { "HEAD" } else { "$($env:PREV_TAG)..HEAD" }
+          Write-Host "Collecting changes from $range"
+          $subjects = @(git log $range --no-merges --reverse --format=%s)
+          $order = @("Tính năng mới", "Sửa lỗi", "Hiệu năng", "Cải tiến", "Tài liệu", "Khác")
+          $groups = [ordered]@{}
+          foreach ($label in $order) { $groups[$label] = @() }
+          $typeMap = @{
+            feat = "Tính năng mới"
+            fix = "Sửa lỗi"
+            perf = "Hiệu năng"
+            refactor = "Cải tiến"
+            docs = "Tài liệu"
+            test = "Khác"
+            chore = "Khác"
+            ci = "Khác"
+            build = "Khác"
+            style = "Khác"
+          }
+          foreach ($subject in $subjects) {
+            if ([string]::IsNullOrWhiteSpace($subject)) { continue }
+            if ($subject -match '^chore\(release\)') { continue }
+            if ($subject -match '^(?<type>[a-zA-Z]+)(?:\([^)]+\))?!?:\s*(?<text>.+)$') {
+              $type = $Matches.type.ToLowerInvariant()
+              $text = $Matches.text.Trim()
+              $label = if ($typeMap.ContainsKey($type)) { $typeMap[$type] } else { "Khác" }
+            } else {
+              $label = "Khác"
+              $text = $subject.Trim()
+            }
+            $groups[$label] += "- $text"
+          }
+
+          $out = @()
+          $out += "Windows x64 NSIS Setup installer cho Z-Cloud, gồm engine, OpenCfDrive Cloud Files sidecar, WinFsp, WebView2 bootstrapper, gỡ Cloud Files sạch khi uninstall, tùy chọn dọn AppData và feed tự cập nhật."
+          $out += ""
+          $out += "### Có gì mới trong $($env:TAG)"
+          $hasChanges = $false
+          foreach ($label in $order) {
+            if ($groups[$label].Count -gt 0) {
+              $hasChanges = $true
+              $out += ""
+              $out += "**$label**"
+              $out += $groups[$label]
+            }
+          }
+          if (-not $hasChanges) {
+            $out += ""
+            $out += "- Bản dựng mới, không có thay đổi nào khác."
+          }
+          if (-not [string]::IsNullOrWhiteSpace($env:PREV_TAG)) {
+            $out += ""
+            $out += "_So sánh thay đổi: https://github.com/$($env:GITHUB_REPOSITORY)/compare/$($env:PREV_TAG)...$($env:TAG)_"
+          }
+          $out | Set-Content -Path $notesFile -Encoding utf8
+          Write-Host (Get-Content $notesFile -Raw)
+
       - name: Publish GitHub Release
         shell: pwsh
         env:
@@ -125,14 +200,15 @@ jobs:
           $tag = "${{ steps.ver.outputs.tag }}"
           $setup = "rclone-ui\build\dist\Z-Cloud-${{ steps.ver.outputs.version }}-windows-x64-setup.exe"
           $feed = "rclone-ui\build\dist\rclone-ui-update.json"
-          $notes = "Windows x64 NSIS Setup installer for Z-Cloud, bundling its engine, OpenCfDrive Cloud Files sidecar, WinFsp, WebView2 bootstrapper, clean Cloud Files unregistration + optional AppData cleanup on uninstall, and auto-update feed."
+          $notesFile = Join-Path $env:RUNNER_TEMP "release-notes.md"
 
           gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $setup $feed --clobber
+            gh release edit $tag --notes-file $notesFile
           } else {
             gh release create $tag $setup $feed `
               --title "Z-Cloud $tag" `
-              --notes $notes `
+              --notes-file $notesFile `
               --target main
           }
