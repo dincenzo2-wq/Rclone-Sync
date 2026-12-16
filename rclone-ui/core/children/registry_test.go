@@ -270,6 +270,26 @@ func TestRegistryFirstStartFails(t *testing.T) {
 	}
 }
 
+func TestReadyTimeoutPerLaunch(t *testing.T) {
+	sup := newSupervisor(t, Options{})
+	r, ch := newRegistry(t, sup, func(o *RegistryOptions[string]) { o.ReadyTimeout = time.Hour })
+	c := newChild("late")
+	if err := r.Reserve(c, "", func([]*Child[string]) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.Spawn(c, Launch{
+		Spec:         Spec{Rclone: []string{"helper", "sleep"}},
+		Ready:        func(context.Context) (bool, error) { return false, nil },
+		Late:         func(d time.Duration) i18n.Text { return i18n.M("it never answered within %s", d) },
+		ReadyTimeout: 100 * time.Millisecond,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if got := ch.wait(t, c.ID, 1, StatusFailed, StatusRunning); got.st != StatusFailed || !strings.HasSuffix(got.msg, "it never answered within 100ms") {
+		t.Fatalf("got %+v", got)
+	}
+}
+
 func TestRegistryRestart(t *testing.T) {
 	sup := newSupervisor(t, Options{})
 	r, ch := newRegistry(t, sup, nil)

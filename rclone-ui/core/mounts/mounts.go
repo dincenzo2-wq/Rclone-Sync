@@ -27,9 +27,14 @@ import (
 )
 
 const (
-	readyTimeout = 30 * time.Second
-	queueWait    = 5 * time.Second
-	stopWait     = 30 * time.Second
+	// readyTimeout is how long a mount may take to appear. A large VFS cache makes rclone
+	// load thousands of entries before it mounts, so the wait is longer than a bare mount needs.
+	readyTimeout = 90 * time.Second
+	// dirtyReadyTimeout is how long a mount may take when the VFS cache has uploads waiting:
+	// rclone sends them before it finishes mounting, and a slow remote takes a while.
+	dirtyReadyTimeout = 5 * time.Minute
+	queueWait         = 5 * time.Second
+	stopWait          = 30 * time.Second
 )
 
 // ErrNotFound is returned for a mount that isn't in the registry (stopped, failed, or never
@@ -241,6 +246,7 @@ func (s *Service) start(ctx context.Context, a operations.MountArgs, so startOpt
 			return failed(errs.Errorf("Something is already mounted at %s.", m.MountPoint))
 		}
 	}
+	var readyWithin time.Duration
 	if m.CloudFiles {
 		if err := prepareCloudFilesDir(m.MountPoint); err != nil {
 			s.reg.Drop(c)
@@ -252,7 +258,9 @@ func (s *Service) start(ctx context.Context, a operations.MountArgs, so startOpt
 			return failed(err)
 		}
 		s.preservePinnedCacheBeforeMount(m.CacheDir, a.Source, c.Own.mountPoint)
-		s.guardStaleDirtyCacheBeforeMount(ctx, m.CacheDir, a.Source)
+		if dirty := s.guardStaleDirtyCacheBeforeMount(ctx, m.CacheDir, a.Source); dirty > 0 {
+			readyWithin = dirtyReadyTimeout
+		}
 		m = s.adjustMountForOfflinePins(m, a, c.Own.mountPoint)
 	}
 	raw, err := json.Marshal(meta{Args: a, Automount: so.automount})
@@ -333,8 +341,9 @@ func (s *Service) start(ctx context.Context, a operations.MountArgs, so startOpt
 	err = s.reg.Spawn(c, children.Launch{
 		Spec:  spec,
 		Ready: readyFn,
-		// i18n: Why a mount failed to start. The value is how long the app waited, as in "30s".
-		Late: func(d time.Duration) i18n.Text { return i18n.M("it was not mounted within %s", d) },
+		// i18n: Why a mount failed to start. The value is how long the app waited, as in "90s".
+		Late:         func(d time.Duration) i18n.Text { return i18n.M("it was not mounted within %s", d) },
+		ReadyTimeout: readyWithin,
 	})
 	if err != nil {
 		if errors.Is(err, children.ErrClosed) {

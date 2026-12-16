@@ -34,17 +34,17 @@ type dirtyMetaEntry struct {
 // version to the cloud in the meantime. If the cloud version is strictly newer than the
 // local dirty ModTime, we back up the stale local copy under <cacheDir>/conflicts and
 // remove the stale cache+meta so rclone fetches the latest version from the cloud.
-func (s *Service) guardStaleDirtyCacheBeforeMount(ctx context.Context, cacheDir, source string) {
+func (s *Service) guardStaleDirtyCacheBeforeMount(ctx context.Context, cacheDir, source string) int {
 	if cacheDir == "" || source == "" {
-		return
+		return 0
 	}
 	vfsRoot, metaRoot := vfsCacheTargets(cacheDir, source, "")
 	if metaRoot == "" {
-		return
+		return 0
 	}
 	dirty := findDirtyMetaEntries(vfsRoot, metaRoot)
 	if len(dirty) == 0 {
-		return
+		return 0
 	}
 
 	qctx, cancel := context.WithTimeout(ctx, dirtyGuardTimeout)
@@ -84,6 +84,7 @@ func (s *Service) guardStaleDirtyCacheBeforeMount(ctx context.Context, cacheDir,
 			)
 		}
 	}
+	return len(dirty) - len(resolved)
 }
 
 type staleResolved struct {

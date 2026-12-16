@@ -105,10 +105,11 @@ type Report struct {
 }
 
 type Launch struct {
-	Spec  Spec
-	Ready func(ctx context.Context) (bool, error)
-	Late  func(within time.Duration) i18n.Text
-	Check func(ctx context.Context) error
+	Spec         Spec
+	Ready        func(ctx context.Context) (bool, error)
+	Late         func(within time.Duration) i18n.Text
+	Check        func(ctx context.Context) error
+	ReadyTimeout time.Duration
 }
 
 func NewRegistry[T any](o RegistryOptions[T]) *Registry[T] {
@@ -202,7 +203,7 @@ func (r *Registry[T]) Spawn(c *Child[T], l Launch) error {
 	spec := l.Spec
 	spec.ID, spec.Name, spec.Kind, spec.ConfigPath = c.ID, c.Name, r.o.Kind, r.o.Configs.Path()
 	spec.Component, spec.Subcomponent = r.o.Component, c.Name
-	spec.Parse, spec.Ready = r.parser(c, spec.Program != ""), r.ready(c, l.Ready, l.Late)
+	spec.Parse, spec.Ready = r.parser(c, spec.Program != ""), r.ready(c, l.Ready, l.Late, l.ReadyTimeout)
 	spec.Before = r.before(c, l.Check)
 	spec.Backoff = r.o.Backoff
 	spec.OnUp = func(u *Unit) { r.up(c, u) }
@@ -246,9 +247,12 @@ func (r *Registry[T]) before(c *Child[T], check func(ctx context.Context) error)
 	}
 }
 
-func (r *Registry[T]) ready(c *Child[T], probe func(ctx context.Context) (bool, error), late func(time.Duration) i18n.Text) func(ctx context.Context, p *Process) error {
+func (r *Registry[T]) ready(c *Child[T], probe func(ctx context.Context) (bool, error), late func(time.Duration) i18n.Text, timeout time.Duration) func(ctx context.Context, p *Process) error {
+	if timeout <= 0 {
+		timeout = r.o.ReadyTimeout
+	}
 	return func(ctx context.Context, p *Process) error {
-		deadline := time.NewTimer(time.Until(p.Started().Add(r.o.ReadyTimeout)))
+		deadline := time.NewTimer(time.Until(p.Started().Add(timeout)))
 		defer deadline.Stop()
 		tick := time.NewTicker(readyEvery)
 		defer tick.Stop()
@@ -264,7 +268,7 @@ func (r *Registry[T]) ready(c *Child[T], probe func(ctx context.Context) (bool, 
 			case <-ctx.Done():
 				return ctx.Err()
 			case <-deadline.C:
-				return TextError(late(r.o.ReadyTimeout), nil)
+				return TextError(late(timeout), nil)
 			case <-tick.C:
 			}
 		}
