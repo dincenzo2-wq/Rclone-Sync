@@ -156,7 +156,7 @@ jobs:
           }
           foreach ($subject in $subjects) {
             if ([string]::IsNullOrWhiteSpace($subject)) { continue }
-            if ($subject -match '^chore\(release\)') { continue }
+            if ($subject -match '^(chore|ci)\(release\)') { continue }
             if ($subject -match '^(?<type>[a-zA-Z]+)(?:\([^)]+\))?!?:\s*(?<text>.+)$') {
               $type = $Matches.type.ToLowerInvariant()
               $text = $Matches.text.Trim()
