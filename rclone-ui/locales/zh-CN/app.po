@@ -1995,10 +1995,6 @@ msgstr "开始之前，“复制”和“移动”会在**目标**下方显示�
 msgid "Copy command"
 msgstr "复制命令"
 
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Copy debug info"
-msgstr "复制调试信息"
-
 #: src/pages/Wizard/flow.ts
 msgid "Copy in the docs"
 msgstr ""
@@ -2250,10 +2246,6 @@ msgstr "自定义"
 #: src/pages/Settings/AppearanceGroup.tsx
 msgid "Dark"
 msgstr "深色"
-
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Debug info copied"
-msgstr "调试信息已复制"
 
 #: src/pages/Settings/StartupGroup.tsx
 msgid "Decide what Z-Cloud does when you log in or open the app."
@@ -3725,10 +3717,6 @@ msgstr "为远程存储上的文件或文件夹生成链接，任何人无需账
 msgid "Get a message when a transfer fails or finishes, a mount or serve stops, or an update is out."
 msgstr "在传输失败或完成、挂载或服务停止，或有新版本时收到消息。"
 
-#: src/pages/Settings/sections.tsx
-msgid "Get help, report a problem and view the licenses."
-msgstr ""
-
 #: src/pages/Settings/useUpdates.tsx
 msgid "Get new releases before they're marked stable."
 msgstr "在新版本标记为稳定版之前抢先获取。"
@@ -3802,10 +3790,6 @@ msgstr "通过 Slack、Discord、Telegram、邮件或任意 Webhook，及时获�
 #: src/pages/Guides/guides.ts
 msgid "help"
 msgstr "帮助"
-
-#: src/pages/Settings/sections.tsx
-msgid "Help & about"
-msgstr ""
 
 #: src/components/navigator/PlacesMenu.tsx
 msgid "Hidden files"
@@ -4383,10 +4367,6 @@ msgstr "已锁定。输入密码即可解锁。"
 msgid "log"
 msgstr "日志"
 
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Logs"
-msgstr "日志"
-
 #: src/pages/Guides/guides.ts
 msgid "Look over your plan, then open the operation. Nothing runs until you start it there."
 msgstr "检查一下计划，然后打开对应的操作。在那里点击开始之前，什么都不会运行。"
@@ -4695,11 +4675,6 @@ msgstr "挂载"
 #: src/pages/Automounts/AutomountDrawer.tsx
 msgid "Mounts a folder of a remote each time Z-Cloud starts."
 msgstr ""
-
-#. {notice} is WinFsp's legal notice and {link} is the address of its repository. Both must stay in the sentence, as they are.
-#: src/pages/Settings/Licenses.tsx
-msgid "Mounts use {notice}, {link}."
-msgstr "挂载功能使用了 {notice}，{link}。"
 
 #: src/pages/Automounts/AutomountRow.tsx
 msgid "Mounts when Z-Cloud starts"
@@ -5660,10 +5635,6 @@ msgstr "打开启动器"
 msgid "Open the launcher with [[shortcut]] and choose **Run**, or use the button below."
 msgstr "按 [[shortcut]] 打开启动器，选择**运行**；也可以使用下方的按钮。"
 
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Open the logs folder"
-msgstr "打开日志文件夹"
-
 #: src/pages/History/TransferDetails.tsx
 msgid "Open the operation"
 msgstr "打开操作页面"
@@ -5728,10 +5699,6 @@ msgstr "在 Telegram 中打开你的机器人，点击“开始”（或随便�
 #: src/pages/Settings/StartupGroup.tsx
 msgid "Open Z-Cloud automatically when you log in to this computer."
 msgstr ""
-
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Opens a GitHub issue with your debug info and recent logs."
-msgstr "在 GitHub 上提交 Issue，并附上调试信息和最近的日志。"
 
 #. Copy or move: what a drop does.
 #. The tabs that show the templates of one operation.
@@ -6648,14 +6615,6 @@ msgstr "替换为"
 msgid "Replacement"
 msgstr "替换文本"
 
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Report a problem"
-msgstr "报告问题"
-
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Request a feature"
-msgstr "提出功能建议"
-
 #: src/components/navigator/DiskUsageDrawer.tsx
 msgid "Rescan"
 msgstr "重新扫描"
@@ -7287,10 +7246,6 @@ msgstr "第二个位置"
 #: src/pages/Guides/guides.ts
 msgid "See what it did"
 msgstr "查看它做了什么"
-
-#: src/pages/Settings/HelpGroup.tsx
-msgid "See what Z-Cloud recorded as it ran."
-msgstr ""
 
 #: src/pages/History/HistoryList.tsx
 msgid "See your transfers with their progress and result."
@@ -8007,18 +7962,6 @@ msgstr "成功"
 msgid "Suffix"
 msgstr "后缀"
 
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Suggest an idea on GitHub."
-msgstr "在 GitHub 上提出想法。"
-
-#: src/pages/Settings/sections.tsx
-msgid "Support"
-msgstr ""
-
-#: src/pages/Settings/sections.tsx
-msgid "Support & licenses"
-msgstr ""
-
 #: src/components/PathFinder.tsx
 msgid "Swap paths"
 msgstr "交换路径"
@@ -8363,10 +8306,6 @@ msgstr "启动器"
 msgid "The launcher is the fastest way around Z-Cloud. It opens over whatever you are doing, and closes again when you pick something."
 msgstr ""
 
-#: src/pages/Settings/Licenses.tsx
-msgid "The licenses did not load ({status})."
-msgstr "无法加载许可证（{status}）。"
-
 #: src/pages/Guides/guides.ts
 msgid "The link is copied, and **Link Copied** confirms it. Paste it in a message or an email."
 msgstr "链接会被复制，并显示**链接已复制**。把它粘贴到消息或邮件中即可。"
@@ -8666,10 +8605,6 @@ msgstr "没有名为 {name} 的远程存储。"
 #: src/components/operation/CommandModal.tsx
 msgid "They use the Z-Cloud command on your PATH. Settings for the whole app, such as the bandwidth limit, are left out."
 msgstr ""
-
-#: src/pages/Settings/Licenses.tsx
-msgid "Third-party licenses"
-msgstr "第三方许可证"
 
 #: src/components/navigator/preview/PreviewDrawer.tsx
 msgid "This audio can’t be played here."
@@ -9247,10 +9182,6 @@ msgstr ""
 msgid "Version"
 msgstr "版本"
 
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Versions and folders, to paste into a report."
-msgstr "版本和文件夹路径，方便粘贴到问题报告中。"
-
 #. The name of an option group: rclone's virtual file system, which mounts use.
 #: src/components/operation/OptionsAccordion.tsx
 msgid "VFS"
@@ -9669,10 +9600,6 @@ msgstr ""
 msgid "Z-Cloud couldn't connect through this proxy. Save it anyway?"
 msgstr ""
 
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Z-Cloud couldn't find its logs folder."
-msgstr ""
-
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "Z-Cloud for iPhone and Android connects to this computer, so you can control it from your phone."
 msgstr ""
@@ -9683,10 +9610,6 @@ msgstr ""
 
 #: src/pages/Startup.tsx
 msgid "Z-Cloud is initializing…"
-msgstr ""
-
-#: src/pages/Settings/Licenses.tsx
-msgid "Z-Cloud is open source under the Apache License 2.0, and is built on rclone and other open source software, each under its own license."
 msgstr ""
 
 #: src/pages/Guides/guides.ts

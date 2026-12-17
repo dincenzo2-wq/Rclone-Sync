@@ -3,7 +3,6 @@ import {
     GlobeSimple as GlobeSimpleIcon,
     HardDrive as HardDriveIcon,
     House as HouseIcon,
-    LifeRing as LifeRingIcon,
     PowerOff as PowerOffIcon,
     Shield as ShieldIcon,
     SparklesAi as SparklesAiIcon,
@@ -69,12 +68,6 @@ export const SECTIONS = {
         icon: ShieldIcon,
         tone: 'cyan',
     },
-    help: {
-        title: t`Help & about`,
-        description: t`Get help, report a problem and view the licenses.`,
-        icon: LifeRingIcon,
-        tone: 'pink',
-    },
 } as const satisfies Record<string, Section>
 
 export type SectionId = keyof typeof SECTIONS
@@ -88,7 +81,6 @@ export const SECTION_ORDER = [
     'rclone',
     'agents',
     'privacy',
-    'help',
 ] as const satisfies readonly SectionId[]
 
 /** Legacy list used by links that name a section in the URL. */
@@ -103,10 +95,6 @@ export const NAV_GROUPS: { label: string; ids: SectionId[] }[] = [
         label: t`Advanced`,
         ids: ['rclone', 'agents', 'privacy'],
     },
-    {
-        label: t`Support`,
-        ids: ['help'],
-    },
 ]
 
 /** A plain-language hint shown next to a section in the sidebar navigation. */
@@ -119,5 +107,4 @@ export const NAV_HINTS: Record<SectionId, string> = {
     rclone: t`Terminal command`,
     agents: t`Connect Claude or ChatGPT`,
     privacy: t`Usage data`,
-    help: t`Support & licenses`,
 }

@@ -1993,10 +1993,6 @@ msgstr ""
 msgid "Copy command"
 msgstr ""
 
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Copy debug info"
-msgstr ""
-
 #: src/pages/Wizard/flow.ts
 msgid "Copy in the docs"
 msgstr ""
@@ -2247,10 +2243,6 @@ msgstr ""
 
 #: src/pages/Settings/AppearanceGroup.tsx
 msgid "Dark"
-msgstr ""
-
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Debug info copied"
 msgstr ""
 
 #: src/pages/Settings/StartupGroup.tsx
@@ -3723,10 +3715,6 @@ msgstr ""
 msgid "Get a message when a transfer fails or finishes, a mount or serve stops, or an update is out."
 msgstr ""
 
-#: src/pages/Settings/sections.tsx
-msgid "Get help, report a problem and view the licenses."
-msgstr ""
-
 #: src/pages/Settings/useUpdates.tsx
 msgid "Get new releases before they're marked stable."
 msgstr ""
@@ -3799,10 +3787,6 @@ msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "help"
-msgstr ""
-
-#: src/pages/Settings/sections.tsx
-msgid "Help & about"
 msgstr ""
 
 #: src/components/navigator/PlacesMenu.tsx
@@ -4381,10 +4365,6 @@ msgstr ""
 msgid "log"
 msgstr ""
 
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Logs"
-msgstr ""
-
 #: src/pages/Guides/guides.ts
 msgid "Look over your plan, then open the operation. Nothing runs until you start it there."
 msgstr ""
@@ -4692,11 +4672,6 @@ msgstr ""
 
 #: src/pages/Automounts/AutomountDrawer.tsx
 msgid "Mounts a folder of a remote each time Z-Cloud starts."
-msgstr ""
-
-#. {notice} is WinFsp's legal notice and {link} is the address of its repository. Both must stay in the sentence, as they are.
-#: src/pages/Settings/Licenses.tsx
-msgid "Mounts use {notice}, {link}."
 msgstr ""
 
 #: src/pages/Automounts/AutomountRow.tsx
@@ -5658,10 +5633,6 @@ msgstr ""
 msgid "Open the launcher with [[shortcut]] and choose **Run**, or use the button below."
 msgstr ""
 
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Open the logs folder"
-msgstr ""
-
 #: src/pages/History/TransferDetails.tsx
 msgid "Open the operation"
 msgstr ""
@@ -5725,10 +5696,6 @@ msgstr ""
 
 #: src/pages/Settings/StartupGroup.tsx
 msgid "Open Z-Cloud automatically when you log in to this computer."
-msgstr ""
-
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Opens a GitHub issue with your debug info and recent logs."
 msgstr ""
 
 #. Copy or move: what a drop does.
@@ -6644,14 +6611,6 @@ msgstr ""
 msgid "Replacement"
 msgstr ""
 
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Report a problem"
-msgstr ""
-
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Request a feature"
-msgstr ""
-
 #: src/components/navigator/DiskUsageDrawer.tsx
 msgid "Rescan"
 msgstr ""
@@ -7282,10 +7241,6 @@ msgstr ""
 
 #: src/pages/Guides/guides.ts
 msgid "See what it did"
-msgstr ""
-
-#: src/pages/Settings/HelpGroup.tsx
-msgid "See what Z-Cloud recorded as it ran."
 msgstr ""
 
 #: src/pages/History/HistoryList.tsx
@@ -8003,18 +7958,6 @@ msgstr ""
 msgid "Suffix"
 msgstr ""
 
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Suggest an idea on GitHub."
-msgstr ""
-
-#: src/pages/Settings/sections.tsx
-msgid "Support"
-msgstr ""
-
-#: src/pages/Settings/sections.tsx
-msgid "Support & licenses"
-msgstr ""
-
 #: src/components/PathFinder.tsx
 msgid "Swap paths"
 msgstr ""
@@ -8357,10 +8300,6 @@ msgstr ""
 msgid "The launcher is the fastest way around Z-Cloud. It opens over whatever you are doing, and closes again when you pick something."
 msgstr ""
 
-#: src/pages/Settings/Licenses.tsx
-msgid "The licenses did not load ({status})."
-msgstr ""
-
 #: src/pages/Guides/guides.ts
 msgid "The link is copied, and **Link Copied** confirms it. Paste it in a message or an email."
 msgstr ""
@@ -8659,10 +8598,6 @@ msgstr ""
 
 #: src/components/operation/CommandModal.tsx
 msgid "They use the Z-Cloud command on your PATH. Settings for the whole app, such as the bandwidth limit, are left out."
-msgstr ""
-
-#: src/pages/Settings/Licenses.tsx
-msgid "Third-party licenses"
 msgstr ""
 
 #: src/components/navigator/preview/PreviewDrawer.tsx
@@ -9241,10 +9176,6 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Versions and folders, to paste into a report."
-msgstr ""
-
 #. The name of an option group: rclone's virtual file system, which mounts use.
 #: src/components/operation/OptionsAccordion.tsx
 msgid "VFS"
@@ -9663,10 +9594,6 @@ msgstr ""
 msgid "Z-Cloud couldn't connect through this proxy. Save it anyway?"
 msgstr ""
 
-#: src/pages/Settings/HelpGroup.tsx
-msgid "Z-Cloud couldn't find its logs folder."
-msgstr ""
-
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "Z-Cloud for iPhone and Android connects to this computer, so you can control it from your phone."
 msgstr ""
@@ -9677,10 +9604,6 @@ msgstr ""
 
 #: src/pages/Startup.tsx
 msgid "Z-Cloud is initializing…"
-msgstr ""
-
-#: src/pages/Settings/Licenses.tsx
-msgid "Z-Cloud is open source under the Apache License 2.0, and is built on rclone and other open source software, each under its own license."
 msgstr ""
 
 #: src/pages/Guides/guides.ts

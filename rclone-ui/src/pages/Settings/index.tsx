@@ -8,8 +8,6 @@ import { usePageQuery, useSetPageQuery } from '../../route'
 import AboutHeader, { AppIcon } from './AboutHeader'
 import AgentsGroup from './AgentsGroup'
 import AppearanceGroup from './AppearanceGroup'
-import HelpGroup from './HelpGroup'
-import Licenses from './Licenses'
 import MountCacheGroup from './MountCacheGroup'
 import PrivacyGroup from './PrivacyGroup'
 import RcloneGroup, { NetworkGroup } from './RcloneGroup'
@@ -233,12 +231,5 @@ function SectionContent({
             return <AgentsGroup />
         case 'privacy':
             return <PrivacyGroup />
-        case 'help':
-            return (
-                <>
-                    <HelpGroup />
-                    <Licenses />
-                </>
-            )
     }
 }
