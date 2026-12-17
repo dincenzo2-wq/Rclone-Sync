@@ -346,7 +346,7 @@ function renderInline(text: string): ReactNode[] {
                             e.preventDefault()
                             void openUrl(url)
                         }}
-                        className="text-primary hover:underline break-all"
+                        className="text-primary-700 dark:text-primary-300 underline decoration-primary/40 dark:decoration-primary-300/40 underline-offset-2 hover:decoration-primary dark:hover:decoration-primary-300 break-all"
                     >
                         {link[1]}
                     </a>
@@ -368,7 +368,7 @@ function renderInline(text: string): ReactNode[] {
                         e.preventDefault()
                         void openUrl(url)
                     }}
-                    className="text-primary hover:underline break-all"
+                    className="text-primary-700 dark:text-primary-300 underline decoration-primary/40 dark:decoration-primary-300/40 underline-offset-2 hover:decoration-primary dark:hover:decoration-primary-300 break-all"
                 >
                     {label}
                 </a>
@@ -388,15 +388,15 @@ function ReleaseNotes({ notes }: { notes: string }) {
     const flushList = () => {
         if (list.length === 0) return
         blocks.push(
-            <ul key={`list-${key++}`} className="flex flex-col gap-1.5">
+            <ul key={`list-${key++}`} className="flex flex-col gap-2">
                 {list.map((item, index) => (
                     <li
                         key={`item-${index}`}
-                        className="flex gap-2 text-xs leading-relaxed text-default-600 dark:text-default-300"
+                        className="flex gap-2.5 text-[13px] leading-relaxed text-default-700 dark:text-default-200"
                     >
                         <span
                             aria-hidden={true}
-                            className="mt-[7px] size-1 shrink-0 rounded-full bg-default-400"
+                            className="mt-[7px] size-1.5 shrink-0 rounded-full bg-default-400 dark:bg-default-500"
                         />
                         <span className="min-w-0 text-pretty">{renderInline(item)}</span>
                     </li>
@@ -418,14 +418,17 @@ function ReleaseNotes({ notes }: { notes: string }) {
             blocks.push(
                 <h3
                     key={`head-${key++}`}
-                    className="text-[13px] font-semibold leading-snug text-foreground"
+                    className="text-sm font-semibold leading-snug text-foreground"
                 >
                     {renderInline(line.replace(/^#{1,6}\s+/, ''))}
                 </h3>
             )
         } else if (/^\*\*[^*]+\*\*$/.test(line)) {
             blocks.push(
-                <p key={`group-${key++}`} className="text-xs font-medium text-default-500">
+                <p
+                    key={`group-${key++}`}
+                    className="text-xs font-medium text-default-600 dark:text-default-300"
+                >
                     {renderInline(line)}
                 </p>
             )
@@ -434,7 +437,7 @@ function ReleaseNotes({ notes }: { notes: string }) {
             blocks.push(
                 <p
                     key={`text-${key++}`}
-                    className="text-[11.5px] leading-relaxed text-default-500 text-pretty"
+                    className="text-xs leading-relaxed text-default-500 dark:text-default-400 text-pretty"
                 >
                     {renderInline(clean)}
                 </p>
@@ -444,5 +447,5 @@ function ReleaseNotes({ notes }: { notes: string }) {
     flushList()
 
     if (blocks.length === 0) return null
-    return <div className="flex flex-col gap-2 max-h-72 overflow-y-auto pr-1.5">{blocks}</div>
+    return <div className="flex flex-col gap-2.5 max-h-72 overflow-y-auto pr-1.5">{blocks}</div>
 }
