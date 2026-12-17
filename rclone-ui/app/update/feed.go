@@ -68,7 +68,8 @@ type FeedFile struct {
 type Policy struct {
 	// Minimum is the oldest version that may still be used. An older one must update.
 	Minimum string `json:"minimum,omitempty"`
-	// Recommended is the oldest version that isn't offered the update at start.
+	// Recommended is the oldest version the feed recommends. The app shows available updates in
+	// its own window and never in a startup dialog.
 	Recommended string `json:"recommended,omitempty"`
 }
 

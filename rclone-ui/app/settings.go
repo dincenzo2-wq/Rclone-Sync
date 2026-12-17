@@ -78,12 +78,6 @@ func trayAppearance(icon settings.TrayIcon) string {
 	return "system"
 }
 
-func (u *ui) skipVersion(ctx context.Context, v string) {
-	if _, err := u.apis.Settings.Update(ctx, settings.Patch{SkippedVersion: &v}); err != nil {
-		u.log.Warn("could not record the skipped version", "version", v, "error", err)
-	}
-}
-
 func (u *ui) hideStartupFromNow(ctx context.Context) {
 	hide := true
 	if _, err := u.apis.Settings.Update(ctx, settings.Patch{HideStartup: &hide}); err != nil {

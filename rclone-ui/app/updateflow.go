@@ -33,8 +33,7 @@ type UpdateRelease struct {
 	// Required means the running version is below the policy's minimum, and the app can't be used
 	// without updating.
 	Required bool `json:"required"`
-	// Recommended means the running version is below the policy's recommended version, so the app
-	// offers the update at start. Otherwise only "Check for updates" in Settings offers it.
+	// Recommended means the running version is below the policy's recommended version.
 	Recommended bool `json:"recommended"`
 	// Page is the release's page on GitHub, with its downloads.
 	Page string `json:"page"`
@@ -62,10 +61,10 @@ type updateFlow struct {
 
 	running   sync.Mutex
 	startOnce sync.Once
-	mu       sync.Mutex
-	last     *offer
-	reported string
-	notified string
+	mu        sync.Mutex
+	last      *offer
+	reported  string
+	notified  string
 
 	installing  sync.Mutex
 	quitWaiting atomic.Bool
@@ -182,7 +181,6 @@ const (
 
 func (f *updateFlow) startUp() {
 	f.startOnce.Do(func() {
-		go f.atStart(context.Background())
 		go f.watchUpdates(context.Background())
 	})
 }
@@ -283,88 +281,6 @@ func notesSummary(notes string) string {
 		summary = string(runes[:limit-1]) + "…"
 	}
 	return summary
-}
-
-// notesPlain converts release notes markdown into readable text for native dialogs.
-func notesPlain(notes string) string {
-	var lines []string
-	for _, raw := range strings.Split(strings.ReplaceAll(notes, "\r\n", "\n"), "\n") {
-		line := strings.TrimSpace(raw)
-		if line == "" {
-			continue
-		}
-		if strings.HasPrefix(line, "#") {
-			continue
-		}
-		if strings.HasPrefix(line, "_") && strings.HasSuffix(line, "_") {
-			continue
-		}
-		if strings.HasPrefix(line, "- ") || strings.HasPrefix(line, "* ") {
-			line = "• " + strings.TrimSpace(line[2:])
-		}
-		line = strings.Trim(line, "_")
-		line = strings.ReplaceAll(line, "**", "")
-		line = strings.ReplaceAll(line, "`", "")
-		if line != "" {
-			lines = append(lines, line)
-		}
-	}
-	text := strings.Join(lines, "\n")
-	const limit = 1500
-	if utf8.RuneCountInString(text) > limit {
-		runes := []rune(text)
-		text = string(runes[:limit-1]) + "…"
-	}
-	return text
-}
-
-func (f *updateFlow) atStart(ctx context.Context) {
-	o, err := f.check(ctx, UpdateRequest{})
-	if err != nil {
-		f.u.log.Warn("could not check for updates", "error", err)
-		return
-	}
-	rel := o.release()
-	if rel == nil || (!rel.Required && !rel.Recommended) {
-		return
-	}
-	if !rel.Required && rel.Version == f.u.settings().Updates.SkippedVersion {
-		return
-	}
-	title, cancel := updateTitle(rel), i18n.T("Skip This Version")
-	if rel.Required {
-		// i18n: The button that quits the app instead of installing a required update.
-		cancel = i18n.T("Exit")
-	}
-	// i18n: %s is the new version, such as 4.0.2.
-	msg := i18n.T("You are running an outdated version of Z-Cloud. Please update to the latest version (%s).", rel.Version)
-	if notes := notesPlain(rel.Notes); notes != "" {
-		msg += "\n\nCó gì mới:\n" + notes
-	}
-	avail := f.available()
-	// i18n: The button that installs an update.
-	button := i18n.T("Update")
-	if avail.Manual {
-		msg += "\n\n" + avail.Why
-		// i18n: The button that opens the release's page, to download the update by hand.
-		button = i18n.T("Download")
-	}
-	if !interaction.Ask(interaction.Info, title, msg, button, cancel) {
-		if rel.Required {
-			f.u.quit(true)
-			return
-		}
-		f.u.skipVersion(ctx, rel.Version)
-		return
-	}
-	if avail.Manual {
-		f.openPage(rel)
-		if rel.Required {
-			f.u.quit(true)
-		}
-		return
-	}
-	f.install(ctx, o)
 }
 
 func updateTitle(rel *UpdateRelease) string {

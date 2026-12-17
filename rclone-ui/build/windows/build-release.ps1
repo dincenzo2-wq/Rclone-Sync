@@ -108,7 +108,9 @@ try {
         "build\windows\nsis\project.nsi"
     if ($LASTEXITCODE -ne 0) { throw "makensis failed with $LASTEXITCODE" }
 
-    # 5. Generate rclone-ui-update.json feed for GitHub Releases
+    # 5. Generate rclone-ui-update.json feed for GitHub Releases.
+    # No policy.recommended: older builds showed a separate "Update Available" dialog at startup
+    # when the running version was below it. Updates are offered inside the app window instead.
     $feedPath = Join-Path $distDir "rclone-ui-update.json"
     $feedObj = [ordered]@{
         format = 1
@@ -122,9 +124,6 @@ try {
             }
         }
         rclone = $rcloneVersion
-        policy = [ordered]@{
-            recommended = $Version
-        }
     }
     if (-not [string]::IsNullOrWhiteSpace($Notes)) {
         $feedObj.release.notes = $Notes

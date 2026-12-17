@@ -250,8 +250,7 @@ export class UpdateRelease {
     "required": boolean;
 
     /**
-     * Recommended means the running version is below the policy's recommended version, so the app
-     * offers the update at start. Otherwise only "Check for updates" in Settings offers it.
+     * Recommended means the running version is below the policy's recommended version.
      */
     "recommended": boolean;
 
