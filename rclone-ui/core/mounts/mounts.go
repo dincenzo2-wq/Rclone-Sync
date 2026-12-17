@@ -566,6 +566,9 @@ func (s *Service) SetPaused(ctx context.Context, id string, paused bool) error {
 	if c.Own.paused != nil {
 		c.Own.paused.Store(paused)
 	}
+	if !c.Own.cloudFiles && !paused {
+		go s.resumeDownloadingPins()
+	}
 	r, _ := s.reg.View(c)
 	s.publish(c, r.Status, nil)
 	return nil

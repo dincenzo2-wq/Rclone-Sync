@@ -18,6 +18,7 @@ import {
     unpinOffline,
     useCloudFilesLogs,
     useCloudFilesTransfers,
+    useMounts,
     useOfflinePins,
 } from '../../../lib/mounts'
 import { revealPath } from '../../../lib/shell'
@@ -216,6 +217,17 @@ export default function TaskManager({
     const { transfers: cf, query: cfQuery } = useCloudFilesTransfers(hasCloudFiles)
     const { logs: rcloneLogs } = useCloudFilesLogs(hasCloudFiles || filter === 'logs', 100)
     const { pins: offlinePins, query: offlineQuery } = useOfflinePins(true)
+    const { mounts } = useMounts()
+    const pausedMounts = useMemo(
+        () =>
+            new Set(
+                mounts
+                    .filter((mount) => mount.paused)
+                    .map((mount) => mount.mountPoint.trim().toLowerCase())
+            ),
+        [mounts]
+    )
+    const isPinPaused = (pin: OfflinePin) => pausedMounts.has(pin.mountPoint.trim().toLowerCase())
     const { transfers: activeRclone } = useActiveTransfers()
     const live = useLiveNumbers()
     const ended = useEndedTransfers({ state: '', search: search.trim() })
@@ -487,9 +499,11 @@ export default function TaskManager({
                         <div className={cn(SURFACE, 'flex flex-col divide-y divide-divider')}>
                             {filteredOfflinePins.map((pin) => {
                                 const isDownloading = pin.state === 'downloading'
-                                const activity = isDownloading
-                                    ? offlinePinActivity(pin, pinNow)
-                                    : null
+                                const paused = isDownloading && isPinPaused(pin)
+                                const activity =
+                                    isDownloading && !paused
+                                        ? offlinePinActivity(pin, pinNow)
+                                        : null
                                 return (
                                     <div
                                         key={pin.path}
@@ -503,7 +517,7 @@ export default function TaskManager({
                                                     color={
                                                         !isDownloading
                                                             ? 'success'
-                                                            : activity?.stalled
+                                                            : paused || activity?.stalled
                                                               ? 'warning'
                                                               : 'primary'
                                                     }
@@ -511,9 +525,11 @@ export default function TaskManager({
                                                 >
                                                     {!isDownloading
                                                         ? 'Đã giữ Offline'
-                                                        : activity?.stalled
-                                                          ? 'Chưa có cập nhật'
-                                                          : 'Đang tải vào Cache...'}
+                                                        : paused
+                                                          ? 'Tạm dừng'
+                                                          : activity?.stalled
+                                                            ? 'Chưa có cập nhật'
+                                                            : 'Đang tải vào Cache...'}
                                                 </Chip>
                                                 <span className="font-semibold text-foreground truncate">
                                                     {pin.name || baseName(pin.path)}
@@ -523,7 +539,11 @@ export default function TaskManager({
                                                         · {offlinePinProgressText(pin)}
                                                     </span>
                                                 )}
-                                                {isDownloading && activity?.label && (
+                                                {paused ? (
+                                                    <span className="shrink-0 text-warning">
+                                                        · Tạm dừng theo ổ đĩa
+                                                    </span>
+                                                ) : isDownloading && activity?.label ? (
                                                     <span
                                                         className={cn(
                                                             'shrink-0',
@@ -532,7 +552,7 @@ export default function TaskManager({
                                                     >
                                                         · {activity.label}
                                                     </span>
-                                                )}
+                                                ) : null}
                                             </div>
                                             <div className="flex flex-wrap items-center gap-2 text-[11px] text-default-500">
                                                 <span className="font-mono truncate">
@@ -772,7 +792,8 @@ export default function TaskManager({
                         <div className={cn(SURFACE, 'flex flex-col divide-y divide-divider')}>
                             {showOfflineDownloads &&
                                 offlineDownloadingPins.map((pin) => {
-                                    const activity = offlinePinActivity(pin, pinNow)
+                                    const paused = isPinPaused(pin)
+                                    const activity = paused ? null : offlinePinActivity(pin, pinNow)
                                     return (
                                         <div
                                             key={`offline-dl-${pin.path}`}
@@ -780,7 +801,11 @@ export default function TaskManager({
                                         >
                                             <div className="flex items-center gap-3 min-w-0">
                                                 <StatusDot
-                                                    kind={activity.stalled ? 'warning' : 'active'}
+                                                    kind={
+                                                        paused || activity?.stalled
+                                                            ? 'warning'
+                                                            : 'active'
+                                                    }
                                                 />
                                                 <div className="min-w-0">
                                                     <div className="flex flex-wrap items-center gap-2 min-w-0">
@@ -788,15 +813,17 @@ export default function TaskManager({
                                                             size="sm"
                                                             variant="flat"
                                                             color={
-                                                                activity.stalled
+                                                                paused || activity?.stalled
                                                                     ? 'warning'
                                                                     : 'primary'
                                                             }
                                                             className="shrink-0 h-5 text-[11px]"
                                                         >
-                                                            {activity.stalled
-                                                                ? 'Chưa có cập nhật'
-                                                                : 'Đang tải vào Cache...'}
+                                                            {paused
+                                                                ? 'Tạm dừng'
+                                                                : activity?.stalled
+                                                                  ? 'Chưa có cập nhật'
+                                                                  : 'Đang tải vào Cache...'}
                                                         </Chip>
                                                         <span className="font-semibold text-foreground truncate">
                                                             {pin.name || baseName(pin.path)}
@@ -804,7 +831,11 @@ export default function TaskManager({
                                                         <span className="text-default-500 tabular-nums shrink-0">
                                                             · {offlinePinProgressText(pin)}
                                                         </span>
-                                                        {activity.label && (
+                                                        {paused ? (
+                                                            <span className="shrink-0 text-warning">
+                                                                · Tạm dừng theo ổ đĩa
+                                                            </span>
+                                                        ) : activity?.label ? (
                                                             <span
                                                                 className={cn(
                                                                     'shrink-0',
@@ -815,7 +846,7 @@ export default function TaskManager({
                                                             >
                                                                 · {activity.label}
                                                             </span>
-                                                        )}
+                                                        ) : null}
                                                     </div>
                                                     <div className="text-xs text-default-500 font-mono truncate mt-0.5">
                                                         {pin.path}

@@ -286,7 +286,8 @@ func (s *Service) resumeDownloadingPins() {
 		if s.offline.downloadActive(pin.Path) {
 			continue
 		}
-		if c, _ := s.findWinFspMountForPath(pin.Path); c == nil {
+		c, _ := s.findWinFspMountForPath(pin.Path)
+		if c == nil || c.Own.isPaused() {
 			continue
 		}
 		if s.log != nil {
@@ -374,7 +375,7 @@ func (s *Service) refreshPinnedOffline() {
 		default:
 		}
 		c, _ := s.findWinFspMountForPath(pin.Path)
-		if c == nil {
+		if c == nil || c.Own.isPaused() {
 			continue
 		}
 		if !syncedMounts[c.ID] {
@@ -415,6 +416,9 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 	c, rel := s.findWinFspMountForPath(cleaned)
 	if c == nil {
 		return OfflineResult{}, errors.New("Đường dẫn này không nằm trong ổ đĩa WinFsp đang gắn kết.")
+	}
+	if c.Own.isPaused() {
+		return OfflineResult{}, errors.New("Ổ đĩa đang tạm dừng. Tiếp tục ổ đĩa rồi thử lại.")
 	}
 	info, err := os.Stat(cleaned)
 	if err != nil {
@@ -504,7 +508,10 @@ func (s *Service) PinOffline(ctx context.Context, localPath string) (OfflineResu
 		}
 	}()
 
-	files, totalBytes, err := preloadPathCached(ctx, cleaned, info.IsDir(), cachedSize, onTotals, onProgress)
+	gateCtx := withOfflineGate(ctx, func(gctx context.Context) error {
+		return waitMountResumed(gctx, c)
+	})
+	files, totalBytes, err := preloadPathCached(gateCtx, cleaned, info.IsDir(), cachedSize, onTotals, onProgress)
 	close(progressDone)
 	progressWG.Wait()
 	if err != nil {
@@ -735,6 +742,10 @@ func preloadPathCached(
 			case <-ctx.Done():
 				return
 			}
+			if err := waitOfflineGate(ctx); err != nil {
+				<-sem
+				return
+			}
 			entries, err := os.ReadDir(dir)
 			<-sem
 			if err != nil {
@@ -742,6 +753,9 @@ func preloadPathCached(
 			}
 			for _, entry := range entries {
 				if ctx.Err() != nil {
+					return
+				}
+				if err := waitOfflineGate(ctx); err != nil {
 					return
 				}
 				p := filepath.Join(dir, entry.Name())
@@ -790,6 +804,9 @@ func preloadPathCached(
 			buf := make([]byte, 1024*1024)
 			for p := range files {
 				if ctx.Err() != nil {
+					return
+				}
+				if err := waitOfflineGate(ctx); err != nil {
 					return
 				}
 				if cachedSize != nil {
@@ -848,6 +865,9 @@ func streamFileWithBufProgress(ctx context.Context, path string, buf []byte, onR
 		if ctx.Err() != nil {
 			return total, ctx.Err()
 		}
+		if err := waitOfflineGate(ctx); err != nil {
+			return total, err
+		}
 		n, rerr := f.Read(buf)
 		if n > 0 {
 			total += int64(n)
@@ -862,6 +882,39 @@ func streamFileWithBufProgress(ctx context.Context, path string, buf []byte, onR
 			return total, rerr
 		}
 	}
+}
+
+type offlineGateFunc func(context.Context) error
+
+type offlineGateKey struct{}
+
+func withOfflineGate(ctx context.Context, gate offlineGateFunc) context.Context {
+	return context.WithValue(ctx, offlineGateKey{}, gate)
+}
+
+func waitOfflineGate(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if gate, ok := ctx.Value(offlineGateKey{}).(offlineGateFunc); ok && gate != nil {
+		return gate(ctx)
+	}
+	return nil
+}
+
+// waitMountResumed blocks offline preloads while a mount is paused, then lets them continue.
+func waitMountResumed(ctx context.Context, c *child) error {
+	for c != nil && c.Own.isPaused() {
+		if u := c.Unit(); u == nil || u.Process() == nil {
+			return errors.New("Ổ đĩa đã dừng.")
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(150 * time.Millisecond):
+		}
+	}
+	return ctx.Err()
 }
 
 func normalizeSourceKey(source string) string {

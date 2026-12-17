@@ -7,12 +7,69 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/rclone/rclone-ui/core/children"
 )
+
+func TestPreloadPathWaitsWhileGatePaused(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "movie.bin")
+	data := []byte(strings.Repeat("x", 2*1024*1024))
+	if err := os.WriteFile(file, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	entered := make(chan struct{}, 1)
+	release := make(chan struct{})
+	var calls atomic.Int32
+	gate := offlineGateFunc(func(ctx context.Context) error {
+		if calls.Add(1) == 1 {
+			entered <- struct{}{}
+			select {
+			case <-release:
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		}
+		return ctx.Err()
+	})
+	ctx := withOfflineGate(context.Background(), gate)
+	type result struct {
+		files int
+		bytes int64
+		err   error
+	}
+	done := make(chan result, 1)
+	go func() {
+		files, bytes, err := preloadPathCached(ctx, file, false, nil, nil, nil)
+		done <- result{files, bytes, err}
+	}()
+
+	select {
+	case <-entered:
+	case <-time.After(2 * time.Second):
+		t.Fatal("the gate was never called")
+	}
+	select {
+	case got := <-done:
+		t.Fatalf("preload finished while paused: %+v", got)
+	case <-time.After(100 * time.Millisecond):
+	}
+	close(release)
+	select {
+	case got := <-done:
+		if got.err != nil || got.files != 1 || got.bytes != int64(len(data)) {
+			t.Fatalf("preload after resume = %+v", got)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("preload did not resume")
+	}
+}
 
 func TestPreloadPathStreamsNestedFilesAndReportsProgress(t *testing.T) {
 	root := t.TempDir()
