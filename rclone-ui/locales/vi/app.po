@@ -9758,7 +9758,7 @@ msgstr "Cấu hình Z-Cloud của bạn đã được mã hóa. Nhập mật kh�
 
 #: src/routes.ts
 msgid "Z-Cloud"
-msgstr "Đám mây Z"
+msgstr "Z-Cloud"
 
 #. A kind of file in the save dialog: a Z-Cloud config file.
 #: src/pages/Remotes/Config/ConfigPanel.tsx
