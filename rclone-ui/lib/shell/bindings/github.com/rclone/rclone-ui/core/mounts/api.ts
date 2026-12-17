@@ -156,6 +156,15 @@ export function PinOffline(localPath: string): $CancellablePromise<$models.Offli
     });
 }
 
+/**
+ * Restart stops a mount and starts it again with the same settings, keeping waiting uploads.
+ */
+export function Restart(id: string): $CancellablePromise<$models.MountRow> {
+    return $Call.ByID(62940760, id).then(($result: any) => {
+        return $$createType7($result);
+    });
+}
+
 export function Resume(id: string): $CancellablePromise<void> {
     return $Call.ByID(2032678598, id);
 }

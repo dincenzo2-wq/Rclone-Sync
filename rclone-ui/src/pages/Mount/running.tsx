@@ -2,6 +2,7 @@ import { Button, Chip, cn, Link, Tooltip } from '@heroui/react'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import {
+    ArrowsRotate as ArrowsRotateIcon,
     CloudArrowUp as CloudArrowUpIcon,
     ExclamationTriangle as ExclamationTriangleIcon,
     Folder as FolderIcon,
@@ -18,6 +19,7 @@ import {
     installWinFsp,
     mountAgain,
     pauseMount,
+    restartMount,
     resumeMount,
     stopMount,
     useMountSupport,
@@ -214,6 +216,7 @@ export function MountList() {
     const { mounts, query } = useMounts()
     const [stopping, setStopping] = useState<string | null>(null)
     const [toggling, setToggling] = useState<string | null>(null)
+    const [restarting, setRestarting] = useState<string | null>(null)
     const titleId = useId()
     const error = query.isError ? (
         <LoadFailedNotice
@@ -251,6 +254,18 @@ export function MountList() {
             await said(t`Unmount`, error)
         } finally {
             setStopping(null)
+        }
+    }
+    const restart = async (mount: Mounts.MountRow) => {
+        setRestarting(mount.id)
+        try {
+            await restartMount(mount.id)
+            const place = mount.mountPoint
+            toastSuccess(t`Restarted ${place}`)
+        } catch (error) {
+            await said(t`Restart`, error)
+        } finally {
+            setRestarting(null)
         }
     }
     return (
@@ -361,7 +376,10 @@ export function MountList() {
                                     isDisabled={
                                         mount.state !== 'running' ||
                                         stopping === mount.id ||
-                                        (toggling !== null && toggling !== mount.id)
+                                        restarting === mount.id ||
+                                        (toggling !== null && toggling !== mount.id) ||
+                                        (stopping !== null && stopping !== mount.id) ||
+                                        (restarting !== null && restarting !== mount.id)
                                     }
                                     onPress={() => togglePause(mount)}
                                     data-focus-visible="false"
@@ -372,11 +390,31 @@ export function MountList() {
                             <Button
                                 size="sm"
                                 variant="flat"
+                                startContent={<ArrowsRotateIcon className="size-4" />}
+                                isLoading={restarting === mount.id}
+                                isDisabled={
+                                    toggling === mount.id ||
+                                    stopping === mount.id ||
+                                    (restarting !== null && restarting !== mount.id) ||
+                                    (toggling !== null && toggling !== mount.id) ||
+                                    (stopping !== null && stopping !== mount.id)
+                                }
+                                onPress={() => restart(mount)}
+                                data-focus-visible="false"
+                            >
+                                <Trans>Restart</Trans>
+                            </Button>
+                            <Button
+                                size="sm"
+                                variant="flat"
                                 color="danger"
                                 isLoading={stopping === mount.id}
                                 isDisabled={
                                     toggling === mount.id ||
-                                    (stopping !== null && stopping !== mount.id)
+                                    restarting === mount.id ||
+                                    (stopping !== null && stopping !== mount.id) ||
+                                    (toggling !== null && toggling !== mount.id) ||
+                                    (restarting !== null && restarting !== mount.id)
                                 }
                                 onPress={() => unmount(mount)}
                                 data-focus-visible="false"

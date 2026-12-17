@@ -901,6 +901,27 @@ func isLocalFsPath(fsLower string) bool {
 // stopped.
 func (s *Service) Stop(ctx context.Context, id string) error { return s.reg.Stop(ctx, id) }
 
+// Restart stops a mount and mounts it again with the same arguments, at the same place and with
+// the same cache folder, so uploads still waiting there keep going. It is how a stuck drive is
+// reset without losing its settings.
+func (s *Service) Restart(ctx context.Context, id string) (Mount, error) {
+	c := s.reg.Get(id)
+	if c == nil {
+		return Mount{}, ErrNotFound
+	}
+	_, own := s.reg.View(c)
+	args := own.args
+	if args.Destination == "*" && own.mountPoint != "" {
+		// Keep the drive letter the app picked last time instead of letting the new start choose
+		// another free one.
+		args.Destination = own.mountPoint
+	}
+	if err := s.Stop(ctx, id); err != nil {
+		return Mount{}, err
+	}
+	return s.start(ctx, args, startOpts{automount: own.automount})
+}
+
 // StopAll stops every mount. It returns how many it stopped, and joins the errors of the mounts
 // that couldn't be stopped.
 func (s *Service) StopAll(ctx context.Context) (int, error) {

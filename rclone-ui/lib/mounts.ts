@@ -292,6 +292,16 @@ export async function stopMount(id: string): Promise<void> {
     await api.Stop(id)
 }
 
+/** Stops a mount and starts it again with the same settings, keeping waiting uploads. */
+export async function restartMount(id: string): Promise<Mounts.MountRow> {
+    return await followStart(
+        'mounts.changed',
+        () => api.Restart(id),
+        mountRow,
+        (message, cannot) => new MountFailedError(message, cannot)
+    )
+}
+
 export async function pauseMount(id: string): Promise<void> {
     await api.Pause(id)
 }

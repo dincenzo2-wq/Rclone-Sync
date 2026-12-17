@@ -25,6 +25,7 @@ import {
     deleteAutomount,
     mountAutomount,
     pauseMount,
+    restartMount,
     resumeMount,
     saveAutomount,
     stopMount,
@@ -914,6 +915,30 @@ export default function Studio() {
                                                     }
                                                 >
                                                     {m.paused ? 'Tiếp tục' : 'Tạm dừng'}
+                                                </Button>
+                                                <Button
+                                                    size="sm"
+                                                    variant="flat"
+                                                    startContent={
+                                                        <ArrowsRotateIcon className="size-3.5" />
+                                                    }
+                                                    isLoading={busyId === `${m.id}:restart`}
+                                                    isDisabled={
+                                                        busyId !== null &&
+                                                        busyId !== `${m.id}:restart`
+                                                    }
+                                                    onPress={() =>
+                                                        runAction(
+                                                            `${m.id}:restart`,
+                                                            () =>
+                                                                restartMount(m.id).then(
+                                                                    () => undefined
+                                                                ),
+                                                            `Đã khởi động lại ổ ${m.mountPoint}`
+                                                        )
+                                                    }
+                                                >
+                                                    Khởi động lại
                                                 </Button>
                                                 <Button
                                                     size="sm"

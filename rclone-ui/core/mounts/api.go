@@ -166,6 +166,11 @@ func (a *API) Stop(ctx context.Context, id string) error {
 	return a.s.Do(ctx, func(s *Service) error { return s.Stop(ctx, id) })
 }
 
+// Restart stops a mount and starts it again with the same settings, keeping waiting uploads.
+func (a *API) Restart(ctx context.Context, id string) (MountRow, error) {
+	return late.Call(ctx, a.s, func(s *Service) (MountRow, error) { return row(s.Restart(ctx, id)) })
+}
+
 func (a *API) Pause(ctx context.Context, id string) error {
 	return a.s.Do(ctx, func(s *Service) error { return s.SetPaused(ctx, id, true) })
 }

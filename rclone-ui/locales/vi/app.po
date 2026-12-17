@@ -6649,6 +6649,14 @@ msgstr "Thay đổi kích thước cột Tên"
 msgid "Restart to apply"
 msgstr "Khởi động lại để áp dụng"
 
+#: src/pages/Mount/running.tsx
+msgid "Restart"
+msgstr "Khởi động lại"
+
+#: src/pages/Mount/running.tsx
+msgid "Restarted {place}"
+msgstr "Đã khởi động lại {place}"
+
 #: src/pages/MobileRemoteControl/index.tsx
 #: src/pages/Mount/running.tsx
 #: src/pages/Serve/running.tsx

@@ -564,6 +564,43 @@ func TestUploadsAndBusy(t *testing.T) {
 	}
 }
 
+func TestRestart(t *testing.T) {
+	f := newFixture(t)
+	src, mp := f.place("restart")
+	args := operations.MountArgs{Source: src, Destination: mp, Options: writeBack}
+	first, got := f.start(args)
+	if got.State != string(children.StatusRunning) {
+		t.Fatalf("start: %+v\n%s", got, f.lines.dump())
+	}
+	firstFolder := f.folderOf(t, first.ID)
+
+	second, err := f.s.Restart(f.ctx, first.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if second.ID == first.ID || second.Source != src || second.MountPoint != mp {
+		t.Fatalf("restart answered %+v, first %+v", second, first)
+	}
+	if got := f.ev.wait(t, first.ID, children.StatusStopped); got.MountPoint != mp {
+		t.Fatalf("stopped event %+v", got)
+	}
+	if got := f.ev.wait(t, second.ID, children.StatusRunning, children.StatusFailed); got.State != string(children.StatusRunning) {
+		t.Fatalf("restarted mount: %+v\n%s", got, f.lines.dump())
+	}
+	if list := f.s.List(); len(list) != 1 || list[0].ID != second.ID || list[0].State != children.StatusRunning {
+		t.Fatalf("list after restart: %+v", list)
+	}
+	if !exists(markerOf(mp)) {
+		t.Fatal("the restarted mount is not mounted")
+	}
+	if folder := f.folderOf(t, second.ID); folder != firstFolder {
+		t.Fatalf("restart used cache folder %s, want the same as before %s", folder, firstFolder)
+	}
+	if _, err := f.s.Restart(f.ctx, "missing"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("restart of an unknown mount: %v, want ErrNotFound", err)
+	}
+}
+
 func TestStopWithAFileOpen(t *testing.T) {
 	f := newFixture(t)
 	f.fake("--fake-open=open.txt")
