@@ -50,6 +50,7 @@ type ListRow = VirtualizedEntry & {
     canShare: boolean
     canRename: boolean
     canDelete: boolean
+    isCurrent: boolean
 }
 
 // HeroUI passes this option on to react-aria, even though its types don't declare it.
@@ -177,6 +178,7 @@ export default function FileList({
     onRetry,
     empty,
     selectedKeys,
+    currentKey,
     onToggleSelect,
     onNavigate,
     allowMultiple,
@@ -200,6 +202,7 @@ export default function FileList({
     onRetry?: () => void
     empty?: EmptyListing
     selectedKeys: Set<string>
+    currentKey?: string | null
     onToggleSelect: (entry: Entry) => void
     onNavigate: (entry: Entry) => void
     allowMultiple: boolean
@@ -303,10 +306,12 @@ export default function FileList({
                           canShare: !!onShare && !(foldersOnly && !item.isDir),
                           canRename: !!onRename && !(foldersOnly && !item.isDir),
                           canDelete: !!onDelete && !(foldersOnly && !item.isDir),
+                          isCurrent: !!currentKey && item.key === currentKey,
                       }
             ),
         [
             items,
+            currentKey,
             allowMultiple,
             anySelected,
             foldersOnly,
@@ -518,8 +523,10 @@ export default function FileList({
                                     'relative grid items-center w-full h-full rounded-lg group cursor-pointer',
                                     ROW_GRID,
                                     entry.isSelected
-                                        ? 'bg-default-200/70 dark:bg-white/10 group-data-[focused=true]/panel:bg-primary/12 dark:group-data-[focused=true]/panel:bg-primary/25'
-                                        : 'hover:bg-default-100 dark:hover:bg-white/6',
+                                        ? 'bg-primary/10 dark:bg-primary/[0.18]'
+                                        : entry.isCurrent
+                                          ? 'bg-default-100/80 dark:bg-white/[0.06]'
+                                          : 'hover:bg-default-100/70 dark:hover:bg-white/[0.04]',
                                     entry.folderOnly && 'opacity-disabled cursor-not-allowed',
                                     'group-data-[focus-visible=true]/row:ring-2 group-data-[focus-visible=true]/row:ring-inset group-data-[focus-visible=true]/row:ring-primary'
                                 )}
@@ -528,6 +535,12 @@ export default function FileList({
                                 onDragStart={(e) => latest.current.handleDragStart(entry, e)}
                                 onDragEnd={handleDragEnd}
                             >
+                                {entry.isCurrent && (
+                                    <span
+                                        aria-hidden={true}
+                                        className="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-4 rounded-full bg-primary"
+                                    />
+                                )}
                                 <div
                                     className="flex items-center justify-end cursor-default"
                                     onPointerDown={(e) => e.stopPropagation()}
@@ -587,8 +600,8 @@ export default function FileList({
                                 {hasActions && (
                                     <div
                                         className={cn(
-                                            'absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-px p-0.5 rounded-[10px]',
-                                            'bg-content1 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_8px_-2px_rgb(0_0_0/0.16)] dark:bg-zinc-800 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_2px_8px_-2px_rgb(0_0_0/0.6)]',
+                                            'absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-px p-0.5 rounded-lg',
+                                            'bg-content1 shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_2px_8px_-4px_rgb(0_0_0/0.2)] dark:bg-zinc-800 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_2px_8px_-4px_rgb(0_0_0/0.5)]',
                                             'opacity-0 pointer-events-none transition-opacity duration-100',
                                             'group-hover:opacity-100 group-hover:pointer-events-auto group-has-focus-visible:opacity-100 group-has-focus-visible:pointer-events-auto'
                                         )}

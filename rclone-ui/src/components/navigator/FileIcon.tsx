@@ -263,21 +263,20 @@ const ICON_SIZE_MAP = {
     lg: 'size-6',
 } as const
 
-const KIND: Record<
-    Exclude<FileType, 'folder'>,
-    { icon: typeof PlainFileIcon; className: string }
-> = {
-    image: { icon: ImageIcon, className: 'text-emerald-500' },
-    video: { icon: FilmIcon, className: 'text-rose-500' },
-    audio: { icon: MusicIcon, className: 'text-fuchsia-500' },
-    archive: { icon: FileZipIcon, className: 'text-amber-500' },
-    code: { icon: CodeIcon, className: 'text-sky-500' },
-    config: { icon: BrowserCodeSimpleIcon, className: 'text-default-500' },
-    document: { icon: MemoIcon, className: 'text-red-500' },
-    spreadsheet: { icon: ChartColumnIcon, className: 'text-green-600 dark:text-green-500' },
-    presentation: { icon: PresentationScreenIcon, className: 'text-orange-500' },
-    text: { icon: FileTextIcon, className: 'text-default-500' },
-    unknown: { icon: PlainFileIcon, className: 'text-default-400' },
+// File kinds are told apart by shape, not by hue: the list stays quiet so selection, status and
+// the one signal accent keep their meaning.
+const KIND: Record<Exclude<FileType, 'folder'>, { icon: typeof PlainFileIcon }> = {
+    image: { icon: ImageIcon },
+    video: { icon: FilmIcon },
+    audio: { icon: MusicIcon },
+    archive: { icon: FileZipIcon },
+    code: { icon: CodeIcon },
+    config: { icon: BrowserCodeSimpleIcon },
+    document: { icon: MemoIcon },
+    spreadsheet: { icon: ChartColumnIcon },
+    presentation: { icon: PresentationScreenIcon },
+    text: { icon: FileTextIcon },
+    unknown: { icon: PlainFileIcon },
 }
 
 export default function FileIcon({
@@ -294,16 +293,16 @@ export default function FileIcon({
             <FolderIcon
                 variant="filled"
                 aria-hidden={true}
-                className={`${sizeClass} shrink-0 text-sky-500 dark:text-sky-400`}
+                className={`${sizeClass} shrink-0 text-default-500`}
             />
         )
     }
-    const { icon: Icon, className } = KIND[type]
+    const { icon: Icon } = KIND[type]
     return (
         <Icon
             variant="duotone"
             aria-hidden={true}
-            className={`${sizeClass} shrink-0 ${className}`}
+            className={`${sizeClass} shrink-0 text-default-400`}
         />
     )
 }

@@ -34,7 +34,6 @@ import { baseName, configNameOf } from '../../../lib/paths'
 import { hasFeature, useFsInfo, useRemoteHealth } from '../../../lib/remotes'
 import { macosMajor } from '../../../lib/shell'
 import { IconTile } from '../look/IconTile'
-import { SURFACE } from '../look/Panel'
 import { StatusDot } from '../look/Status'
 import { ToneProgress } from '../look/ToneProgress'
 import { TIP } from '../look/tip'
@@ -69,6 +68,11 @@ export interface PanelKeys {
     refresh?: string
     search?: string
 }
+
+const TRAY =
+    'rounded-2xl bg-content1 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.07)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]'
+const TRAY_FOCUSED =
+    'shadow-[inset_0_0_0_1px_hsl(var(--heroui-primary)/0.55)] dark:shadow-[inset_0_0_0_1px_hsl(var(--heroui-primary)/0.55)]'
 
 const MIN_NAME_WIDTH = 96
 const MAX_NAME_WIDTH = 1200
@@ -171,6 +175,8 @@ const FilePanel = forwardRef<
         allowFiles?: boolean
         allowMultiple?: boolean
         onSelectionChange?: (selected: SelectItem[]) => void
+        onFileOpen?: (entry: Entry) => void
+        previewKey?: string | null
         onNavigate?: (remote: string, path: string) => void
         onDrop?: (items: SelectItem[], destination: string) => void
         onDownload?: (item: Entry) => void
@@ -200,6 +206,8 @@ const FilePanel = forwardRef<
         allowFiles = true,
         allowMultiple = true,
         onSelectionChange,
+        onFileOpen,
+        previewKey,
         onNavigate,
         onDrop,
         onDownload,
@@ -434,9 +442,14 @@ const FilePanel = forwardRef<
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropState('none')
     }, [])
 
-    const handlePreviewClick = useCallback((entry: Entry) => {
-        if (!entry.isDir) setPreviewItem(entry)
-    }, [])
+    const handlePreviewClick = useCallback(
+        (entry: Entry) => {
+            if (entry.isDir) return
+            if (onFileOpen) onFileOpen(entry)
+            else setPreviewItem(entry)
+        },
+        [onFileOpen]
+    )
 
     const selectable = allowFiles ? nav.visibleItems : nav.visibleItems.filter((item) => item.isDir)
     const selectableCount = selectable.length
@@ -507,13 +520,11 @@ const FilePanel = forwardRef<
 
     return (
         <div
-            className={cn('relative flex flex-row w-full h-full gap-2 p-2', className)}
+            className={cn('relative flex w-full h-full min-w-0', className)}
             onDrop={handleDrop}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
         >
-            {sidebarPosition === 'left' && sidebar}
-
             <section
                 aria-label={sidebarPosition === 'left' ? t`Left panel` : t`Right panel`}
                 data-focused={isFocused !== false}
@@ -527,219 +538,235 @@ const FilePanel = forwardRef<
                     } as CSSProperties
                 }
                 className={cn(
-                    'group/panel @container relative flex flex-col flex-1 min-w-0 h-full overflow-hidden',
-                    SURFACE,
-                    'transition-[box-shadow] duration-150',
-                    isFocused &&
-                        'shadow-[0_0_0_1px_rgb(0_111_238/0.45),0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-6px_rgb(0_111_238/0.18)] dark:shadow-[0_0_0_1px_rgb(56_189_248/0.4),0_8px_24px_-6px_rgb(0_0_0/0.6)]',
+                    'group/panel @container relative flex w-full h-full min-w-0 overflow-hidden',
+                    TRAY,
+                    'transition-[box-shadow] duration-150 ease-out',
+                    isFocused && TRAY_FOCUSED,
                     notched && 'rounded-tl-none'
                 )}
             >
-                <header
-                    className={cn(
-                        'flex items-center gap-1 px-2 border-b h-11 shrink-0 border-divider',
-                        notched && 'pl-3'
-                    )}
-                >
-                    {inHeader && showControls && (
-                        <>
-                            <BackButton
+                {sidebarPosition === 'left' && sidebar}
+
+                <div className="flex flex-col flex-1 min-w-0 min-h-0">
+                    <header
+                        className={cn(
+                            'flex items-center gap-1 px-2.5 border-b h-12 shrink-0 border-divider/70',
+                            notched && 'pl-3'
+                        )}
+                    >
+                        {inHeader && showControls && (
+                            <>
+                                <BackButton
+                                    onBack={nav.navigateUp}
+                                    isDisabled={nav.isUpDisabled || nav.isLoading}
+                                    placement="header"
+                                    keys={keys?.back}
+                                />
+                                <RefreshButton
+                                    onRefresh={nav.refresh}
+                                    isDisabled={nav.isLoading || nav.isRefreshing}
+                                    isSpinning={nav.isLoading || nav.isRefreshing}
+                                    placement="header"
+                                    keys={keys?.refresh}
+                                />
+                            </>
+                        )}
+                        <PathBreadcrumb
+                            remote={nav.selectedRemote}
+                            path={nav.cwd}
+                            pathInput={nav.pathInput}
+                            onNavigate={nav.navigateTo}
+                            onPathInputChange={nav.setPathInput}
+                            isReadOnly={isFavorites}
+                            className="flex-1"
+                        />
+                        {inHeader && showControls && (
+                            <>
+                                <SearchField
+                                    searchTerm={nav.searchTerm}
+                                    onSearchChange={nav.setSearchTerm}
+                                    searchInSubfolders={nav.searchInSubfolders}
+                                    onSearchInSubfoldersChange={nav.setSearchInSubfolders}
+                                    placement="header"
+                                    inputRef={searchRef}
+                                />
+                                {newFolderButton}
+                            </>
+                        )}
+                    </header>
+
+                    <div className="relative flex flex-col flex-1 w-full min-h-0 overflow-hidden">
+                        <div className="flex flex-col flex-1 min-h-0 overflow-x-auto overflow-y-hidden">
+                            <div
+                                className={cn(
+                                    'sticky top-0 z-10 grid items-stretch h-8 px-1.5 border-b shrink-0 border-divider box-content',
+                                    ROW_GRID,
+                                    ROWS_MIN_WIDTH
+                                )}
+                            >
+                                <div className="flex items-center justify-end">
+                                    {allowMultiple && (
+                                        <Checkbox
+                                            size="sm"
+                                            isSelected={allSelected}
+                                            isIndeterminate={someSelected}
+                                            isDisabled={selectableCount === 0}
+                                            onValueChange={() =>
+                                                allSelected
+                                                    ? nav.clearSelection()
+                                                    : nav.selectAll('all')
+                                            }
+                                            aria-label={t`Select all items`}
+                                            classNames={{ wrapper: 'me-0' }}
+                                        />
+                                    )}
+                                </div>
+                                {COLUMNS.map(({ column, label, className: cell }) => {
+                                    const isSorted = nav.sortDescriptor.column === column
+                                    return (
+                                        <div
+                                            key={column}
+                                            ref={
+                                                column === 'name' ? columns.nameCellRef : undefined
+                                            }
+                                            className={cn(
+                                                'relative',
+                                                column === 'modTime' && '@max-lg:hidden'
+                                            )}
+                                        >
+                                            <button
+                                                type="button"
+                                                className={cn(
+                                                    'flex items-center w-full h-full gap-1 text-xs font-medium text-left outline-hidden',
+                                                    'transition-colors duration-100 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary rounded-md',
+                                                    isSorted
+                                                        ? 'text-foreground'
+                                                        : 'text-default-500',
+                                                    cell
+                                                )}
+                                                aria-pressed={isSorted}
+                                                aria-label={sortLabel(
+                                                    label,
+                                                    isSorted ? nav.sortDescriptor.direction : null
+                                                )}
+                                                onClick={() => nav.handleSort(column)}
+                                            >
+                                                <span>{label}</span>
+                                                {isSorted &&
+                                                    (nav.sortDescriptor.direction ===
+                                                    'ascending' ? (
+                                                        <AngleUpSmallIcon
+                                                            className="size-3.5 text-primary"
+                                                            aria-hidden="true"
+                                                        />
+                                                    ) : (
+                                                        <AngleDownSmallIcon
+                                                            className="size-3.5 text-primary"
+                                                            aria-hidden="true"
+                                                        />
+                                                    ))}
+                                            </button>
+                                            {column === 'name' && (
+                                                // biome-ignore lint/a11y/useSemanticElements: a splitter that takes focus and pointer drags, which an <hr> isn't for.
+                                                <div
+                                                    role="separator"
+                                                    aria-orientation="vertical"
+                                                    aria-label={t`Resize Name column`}
+                                                    aria-valuemin={MIN_NAME_WIDTH}
+                                                    aria-valuemax={MAX_NAME_WIDTH}
+                                                    aria-valuenow={
+                                                        columns.nameWidth ?? MIN_NAME_WIDTH
+                                                    }
+                                                    aria-valuetext={
+                                                        columns.nameWidth === null
+                                                            ? t`Fills the panel`
+                                                            : plural(columns.nameWidth, {
+                                                                  one: '# pixel',
+                                                                  other: '# pixels',
+                                                              })
+                                                    }
+                                                    tabIndex={0}
+                                                    data-column-resize="name"
+                                                    className={cn(
+                                                        'absolute inset-y-0 z-10 w-2 -right-1 cursor-col-resize touch-none rounded-full outline-hidden',
+                                                        'after:absolute after:inset-y-2 after:left-1/2 after:w-px after:bg-divider',
+                                                        'hover:after:inset-y-1 hover:after:w-0.5 hover:after:bg-primary active:after:bg-primary focus-visible:after:bg-primary focus-visible:after:w-0.5'
+                                                    )}
+                                                    {...columns.handleProps}
+                                                />
+                                            )}
+                                        </div>
+                                    )
+                                })}
+                                <div />
+                            </div>
+
+                            <div
+                                ref={listRef}
+                                className={cn(
+                                    'relative flex-1 w-full overflow-hidden',
+                                    ROWS_MIN_WIDTH
+                                )}
+                            >
+                                <FileList
+                                    items={nav.virtualizedItems}
+                                    isLoading={nav.isLoading || nav.isSearching}
+                                    error={nav.recursiveSearchActive ? nav.searchError : nav.error}
+                                    onRetry={nav.refresh}
+                                    empty={empty}
+                                    selectedKeys={nav.selectedPaths}
+                                    currentKey={previewKey ?? null}
+                                    onToggleSelect={nav.handleToggleSelect}
+                                    onNavigate={nav.handleNavigate}
+                                    allowMultiple={allowMultiple}
+                                    foldersOnly={!allowFiles}
+                                    onPreviewClick={handlePreviewClick}
+                                    onDownload={isFavorites ? undefined : onDownload}
+                                    onShare={canShare ? onShare : undefined}
+                                    onRename={isFavorites ? undefined : onRename}
+                                    onDelete={isFavorites ? undefined : onDelete}
+                                    draggable={selectionMode === 'both' && !isFavorites}
+                                    showFullPath={isFavorites}
+                                    onToggleFavorite={handleToggleFavorite}
+                                    listHeight={listHeight}
+                                    folder={`${nav.selectedRemote}\n${nav.cwd}`}
+                                    restoreScrollTop={restored?.scrollTop}
+                                    onScrollTopChange={onScrollTopChange}
+                                />
+                            </div>
+                        </div>
+
+                        {!inHeader && (
+                            <PanelToolbar
                                 onBack={nav.navigateUp}
-                                isDisabled={nav.isUpDisabled || nav.isLoading}
-                                placement="header"
-                                keys={keys?.back}
-                            />
-                            <RefreshButton
                                 onRefresh={nav.refresh}
-                                isDisabled={nav.isLoading || nav.isRefreshing}
-                                isSpinning={nav.isLoading || nav.isRefreshing}
-                                placement="header"
-                                keys={keys?.refresh}
-                            />
-                        </>
-                    )}
-                    <PathBreadcrumb
-                        remote={nav.selectedRemote}
-                        path={nav.cwd}
-                        pathInput={nav.pathInput}
-                        onNavigate={nav.navigateTo}
-                        onPathInputChange={nav.setPathInput}
-                        isReadOnly={isFavorites}
-                        className="flex-1"
-                    />
-                    {inHeader && showControls && (
-                        <>
-                            <SearchField
+                                isBackDisabled={nav.isUpDisabled}
+                                isLoading={nav.isLoading}
+                                isRefreshing={nav.isRefreshing}
                                 searchTerm={nav.searchTerm}
                                 onSearchChange={nav.setSearchTerm}
                                 searchInSubfolders={nav.searchInSubfolders}
                                 onSearchInSubfoldersChange={nav.setSearchInSubfolders}
-                                placement="header"
-                                inputRef={searchRef}
+                                renderToolbar={renderToolbar}
+                                visible={showControls}
+                                newFolderButton={newFolderButton}
                             />
-                            {newFolderButton}
-                        </>
-                    )}
-                </header>
-
-                <div className="relative flex flex-col flex-1 w-full min-h-0 overflow-hidden">
-                    <div className="flex flex-col flex-1 min-h-0 overflow-x-auto overflow-y-hidden">
-                        <div
-                            className={cn(
-                                'sticky top-0 z-10 grid items-stretch h-8 px-1.5 border-b shrink-0 border-divider box-content',
-                                ROW_GRID,
-                                ROWS_MIN_WIDTH
-                            )}
-                        >
-                            <div className="flex items-center justify-end">
-                                {allowMultiple && (
-                                    <Checkbox
-                                        size="sm"
-                                        isSelected={allSelected}
-                                        isIndeterminate={someSelected}
-                                        isDisabled={selectableCount === 0}
-                                        onValueChange={() =>
-                                            allSelected
-                                                ? nav.clearSelection()
-                                                : nav.selectAll('all')
-                                        }
-                                        aria-label={t`Select all items`}
-                                        classNames={{ wrapper: 'me-0' }}
-                                    />
-                                )}
-                            </div>
-                            {COLUMNS.map(({ column, label, className: cell }) => {
-                                const isSorted = nav.sortDescriptor.column === column
-                                return (
-                                    <div
-                                        key={column}
-                                        ref={column === 'name' ? columns.nameCellRef : undefined}
-                                        className={cn(
-                                            'relative',
-                                            column === 'modTime' && '@max-lg:hidden'
-                                        )}
-                                    >
-                                        <button
-                                            type="button"
-                                            className={cn(
-                                                'flex items-center w-full h-full gap-1 text-xs font-medium text-left outline-hidden',
-                                                'transition-colors duration-100 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary rounded-md',
-                                                isSorted ? 'text-foreground' : 'text-default-500',
-                                                cell
-                                            )}
-                                            aria-pressed={isSorted}
-                                            aria-label={sortLabel(
-                                                label,
-                                                isSorted ? nav.sortDescriptor.direction : null
-                                            )}
-                                            onClick={() => nav.handleSort(column)}
-                                        >
-                                            <span>{label}</span>
-                                            {isSorted &&
-                                                (nav.sortDescriptor.direction === 'ascending' ? (
-                                                    <AngleUpSmallIcon
-                                                        className="size-3.5 text-primary"
-                                                        aria-hidden="true"
-                                                    />
-                                                ) : (
-                                                    <AngleDownSmallIcon
-                                                        className="size-3.5 text-primary"
-                                                        aria-hidden="true"
-                                                    />
-                                                ))}
-                                        </button>
-                                        {column === 'name' && (
-                                            // biome-ignore lint/a11y/useSemanticElements: a splitter that takes focus and pointer drags, which an <hr> isn't for.
-                                            <div
-                                                role="separator"
-                                                aria-orientation="vertical"
-                                                aria-label={t`Resize Name column`}
-                                                aria-valuemin={MIN_NAME_WIDTH}
-                                                aria-valuemax={MAX_NAME_WIDTH}
-                                                aria-valuenow={columns.nameWidth ?? MIN_NAME_WIDTH}
-                                                aria-valuetext={
-                                                    columns.nameWidth === null
-                                                        ? t`Fills the panel`
-                                                        : plural(columns.nameWidth, {
-                                                              one: '# pixel',
-                                                              other: '# pixels',
-                                                          })
-                                                }
-                                                tabIndex={0}
-                                                data-column-resize="name"
-                                                className={cn(
-                                                    'absolute inset-y-0 z-10 w-2 -right-1 cursor-col-resize touch-none rounded-full outline-hidden',
-                                                    'after:absolute after:inset-y-2 after:left-1/2 after:w-px after:bg-divider',
-                                                    'hover:after:inset-y-1 hover:after:w-0.5 hover:after:bg-primary active:after:bg-primary focus-visible:after:bg-primary focus-visible:after:w-0.5'
-                                                )}
-                                                {...columns.handleProps}
-                                            />
-                                        )}
-                                    </div>
-                                )
-                            })}
-                            <div />
-                        </div>
-
-                        <div
-                            ref={listRef}
-                            className={cn('relative flex-1 w-full overflow-hidden', ROWS_MIN_WIDTH)}
-                        >
-                            <FileList
-                                items={nav.virtualizedItems}
-                                isLoading={nav.isLoading || nav.isSearching}
-                                error={nav.recursiveSearchActive ? nav.searchError : nav.error}
-                                onRetry={nav.refresh}
-                                empty={empty}
-                                selectedKeys={nav.selectedPaths}
-                                onToggleSelect={nav.handleToggleSelect}
-                                onNavigate={nav.handleNavigate}
-                                allowMultiple={allowMultiple}
-                                foldersOnly={!allowFiles}
-                                onPreviewClick={handlePreviewClick}
-                                onDownload={isFavorites ? undefined : onDownload}
-                                onShare={canShare ? onShare : undefined}
-                                onRename={isFavorites ? undefined : onRename}
-                                onDelete={isFavorites ? undefined : onDelete}
-                                draggable={selectionMode === 'both' && !isFavorites}
-                                showFullPath={isFavorites}
-                                onToggleFavorite={handleToggleFavorite}
-                                listHeight={listHeight}
-                                folder={`${nav.selectedRemote}\n${nav.cwd}`}
-                                restoreScrollTop={restored?.scrollTop}
-                                onScrollTopChange={onScrollTopChange}
-                            />
-                        </div>
+                        )}
                     </div>
 
-                    {!inHeader && (
-                        <PanelToolbar
-                            onBack={nav.navigateUp}
-                            onRefresh={nav.refresh}
-                            isBackDisabled={nav.isUpDisabled}
-                            isLoading={nav.isLoading}
-                            isRefreshing={nav.isRefreshing}
-                            searchTerm={nav.searchTerm}
-                            onSearchChange={nav.setSearchTerm}
-                            searchInSubfolders={nav.searchInSubfolders}
-                            onSearchInSubfoldersChange={nav.setSearchInSubfolders}
-                            renderToolbar={renderToolbar}
-                            visible={showControls}
-                            newFolderButton={newFolderButton}
-                        />
-                    )}
+                    <PanelStatusBar
+                        items={nav.visibleItems}
+                        selectedPaths={nav.selectedPaths}
+                        status={nav.status}
+                        isFavorites={isFavorites}
+                        isSearch={!!term}
+                        remote={nav.isRemote ? configNameOf(nav.selectedRemote as string) : null}
+                        onMount={onMount}
+                        onDiskUsage={onDiskUsage}
+                    />
                 </div>
 
-                <PanelStatusBar
-                    items={nav.visibleItems}
-                    selectedPaths={nav.selectedPaths}
-                    status={nav.status}
-                    isFavorites={isFavorites}
-                    isSearch={!!term}
-                    remote={nav.isRemote ? configNameOf(nav.selectedRemote as string) : null}
-                    onMount={onMount}
-                    onDiskUsage={onDiskUsage}
-                />
+                {sidebarPosition === 'right' && sidebar}
 
                 {dropState !== 'none' && <DropHint state={dropState} folder={folderName} />}
             </section>
@@ -757,14 +784,12 @@ const FilePanel = forwardRef<
                         className={cn(
                             'transition-[stroke] duration-150',
                             isFocused
-                                ? 'stroke-[rgb(0_111_238/0.45)] dark:stroke-[rgb(56_189_248/0.4)]'
-                                : 'stroke-black/6 dark:stroke-white/7'
+                                ? 'stroke-[hsl(var(--heroui-primary)/0.55)]'
+                                : 'stroke-black/7 dark:stroke-white/8'
                         )}
                     />
                 </svg>
             )}
-
-            {sidebarPosition === 'right' && sidebar}
 
             <PreviewDrawer item={previewItem} onClose={() => setPreviewItem(null)} />
         </div>

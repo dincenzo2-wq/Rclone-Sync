@@ -1,12 +1,24 @@
-import { Button, cn } from '@heroui/react'
+import { cn, Tooltip } from '@heroui/react'
 import { t } from '@lingui/core/macro'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Group, Panel, Separator } from 'react-resizable-panels'
+import {
+    ArrowLeftSmall as ArrowLeftSmallIcon,
+    ArrowRightSmall as ArrowRightSmallIcon,
+} from '@zappicon/react'
+import {
+    type KeyboardEvent as ReactKeyboardEvent,
+    type PointerEvent as ReactPointerEvent,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react'
 import { coreError, reportError } from '../../../lib/errors'
 import { formOf } from '../../../lib/operations'
 import { clipboard, dataDir, openWindow, platform, save } from '../../../lib/shell'
 import { track } from '../../../lib/telemetry'
 import { startTransfer } from '../../../lib/transfers'
+import { TIP } from '../../components/look/tip'
 import {
     BatchRenameDrawer,
     CompareDrawer,
@@ -26,11 +38,14 @@ import type { Entry, SelectItem, Sort } from '../../components/navigator/types'
 import { BY_NAME, panelFolder, placeOf } from '../../components/navigator/utils'
 import { toastSuccess } from '../../components/toast'
 import { usePageQuery } from '../../route'
+import BrowserBar from './BrowserBar'
 import Intro from './Intro'
 import OperationDialog from './OperationDialog'
+import ReaderStage from './ReaderStage'
 import {
     loadSnapshot,
     openingOf,
+    type PaneMode,
     type Place,
     samePlace,
     saveSnapshot,
@@ -65,6 +80,7 @@ function useSnapshot() {
                 parsePanelTarget(query.get('right') ?? query.get('path')),
                 snapshot.right
             ),
+            mode: snapshot.mode,
             tracked: snapshot.tracked,
             barOpen: snapshot.barOpen,
         }
@@ -74,6 +90,7 @@ function useSnapshot() {
         left: opening.left.place,
         right: opening.right.place,
     })
+    const [mode, setMode] = useState<PaneMode>(opening.mode ?? 'dual')
     const [sorts, setSorts] = useState<Record<Side, Sort>>({
         left: opening.left.restore?.sort ?? BY_NAME,
         right: opening.right.restore?.sort ?? BY_NAME,
@@ -89,7 +106,7 @@ function useSnapshot() {
         right: opening.right.restore?.scrollTop ?? 0,
     })
 
-    const kept = useRef({ places, sorts, selections, tracked, barOpen })
+    const kept = useRef({ places, sorts, selections, mode, tracked, barOpen })
     const save = useCallback(() => {
         const now = kept.current
         const panel = (side: Side) => {
@@ -105,14 +122,15 @@ function useSnapshot() {
         saveSnapshot(key, {
             left: panel('left'),
             right: panel('right'),
+            mode: now.mode,
             tracked: now.tracked,
             barOpen: now.barOpen,
         })
     }, [key])
     useEffect(() => {
-        kept.current = { places, sorts, selections, tracked, barOpen }
+        kept.current = { places, sorts, selections, mode, tracked, barOpen }
         save()
-    }, [places, sorts, selections, tracked, barOpen, save])
+    }, [places, sorts, selections, mode, tracked, barOpen, save])
 
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
     useEffect(
@@ -145,14 +163,26 @@ function useSnapshot() {
         setSelections((was) => ({ ...was, [side]: selection }))
     }, [])
 
-    return { opening, tracked, setTracked, barOpen, setBarOpen, moved, sorted, selected, scrolled }
+    return {
+        opening,
+        tracked,
+        setTracked,
+        barOpen,
+        setBarOpen,
+        mode,
+        setMode,
+        moved,
+        sorted,
+        selected,
+        scrolled,
+    }
 }
 
 export default function Commander({ embedded = false }: { embedded?: boolean } = {}) {
     const leftPanelRef = useRef<FilePanelHandle>(null)
     const rightPanelRef = useRef<FilePanelHandle>(null)
     const memory = useSnapshot()
-    const { opening, moved, sorted, selected, scrolled } = memory
+    const { opening, moved, sorted, selected, scrolled, mode, setMode } = memory
 
     const [dropOperation, setDropOperation] = useState<{
         items: SelectItem[]
@@ -176,10 +206,12 @@ export default function Commander({ embedded = false }: { embedded?: boolean } =
 
     const [leftLoc, setLeftLoc] = useState<PanelLocation | null>(null)
     const [rightLoc, setRightLoc] = useState<PanelLocation | null>(null)
+    const [readerItem, setReaderItem] = useState<{ side: Side; entry: Entry } | null>(null)
     const handleLeftNavigate = useCallback(
         (remote: string, path: string) => {
             setLeftLoc({ remote, path })
             moved('left', { remote, path })
+            setReaderItem((prev) => (prev?.side === 'left' ? null : prev))
         },
         [moved]
     )
@@ -187,8 +219,13 @@ export default function Commander({ embedded = false }: { embedded?: boolean } =
         (remote: string, path: string) => {
             setRightLoc({ remote, path })
             moved('right', { remote, path })
+            setReaderItem((prev) => (prev?.side === 'right' ? null : prev))
         },
         [moved]
+    )
+    const handleFileOpen = useCallback(
+        (side: Side, entry: Entry) => setReaderItem({ side, entry }),
+        []
     )
     const [leftSel, setLeftSel] = useState<SelectItem[]>([])
     const [rightSel, setRightSel] = useState<SelectItem[]>([])
@@ -303,6 +340,74 @@ export default function Commander({ embedded = false }: { embedded?: boolean } =
 
     const [active, setActive] = useState<Side>('left')
 
+    // Dual mode: a hand-rolled splitter so both trays stay mounted when switching to one pane.
+    const [split, setSplit] = useState(50)
+    const splitAreaRef = useRef<HTMLDivElement>(null)
+    const startSplitDrag = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+        if (event.button !== 0) return
+        event.preventDefault()
+        const area = splitAreaRef.current
+        if (!area) return
+        const move = (e: PointerEvent) => {
+            const rect = area.getBoundingClientRect()
+            if (rect.width <= 0) return
+            const pct = ((e.clientX - rect.left) / rect.width) * 100
+            setSplit(Math.min(76, Math.max(24, pct)))
+        }
+        const stop = () => {
+            window.removeEventListener('pointermove', move)
+            window.removeEventListener('pointerup', stop)
+            window.removeEventListener('pointercancel', stop)
+        }
+        window.addEventListener('pointermove', move)
+        window.addEventListener('pointerup', stop)
+        window.addEventListener('pointercancel', stop)
+    }, [])
+    const nudgeSplit = useCallback((event: ReactKeyboardEvent<HTMLDivElement>) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return
+        const step = event.key === 'ArrowLeft' ? -2 : event.key === 'ArrowRight' ? 2 : 0
+        if (step === 0) return
+        event.preventDefault()
+        setSplit((value) => Math.min(76, Math.max(24, value + step)))
+    }, [])
+
+    const transferSource: Side =
+        leftSel.length > 0 && rightSel.length === 0
+            ? 'left'
+            : rightSel.length > 0 && leftSel.length === 0
+              ? 'right'
+              : active
+    const transferTarget: Side = transferSource === 'left' ? 'right' : 'left'
+    const transferSelection = transferSource === 'left' ? leftSel : rightSel
+    const transferSourceLoc = transferSource === 'left' ? leftLoc : rightLoc
+    const transferTargetLoc = transferSource === 'left' ? rightLoc : leftLoc
+    const transferDestination = transferTargetLoc
+        ? panelFolder(transferTargetLoc.remote, transferTargetLoc.path)
+        : null
+    const transferOrigin = transferSourceLoc
+        ? panelFolder(transferSourceLoc.remote, transferSourceLoc.path)
+        : null
+    const sameTransferFolder =
+        transferDestination !== null &&
+        transferOrigin !== null &&
+        transferDestination === transferOrigin
+    const transferBlocked =
+        transferSelection.length === 0
+            ? 'Chọn tệp ở một khung để chép sang khung kia'
+            : transferDestination === null
+              ? 'Mở một thư mục ở cả hai khung để chép tệp'
+              : sameTransferFolder
+                ? 'Hai khung đang mở cùng một thư mục'
+                : undefined
+    const canTransfer = transferBlocked === undefined
+    const targetWords = transferTarget === 'left' ? 'trái' : 'phải'
+    const transferHint =
+        transferBlocked ?? `Sao chép ${transferSelection.length} mục sang khung ${targetWords}`
+    const handleTransfer = useCallback(() => {
+        if (!canTransfer || transferDestination === null) return
+        setDropOperation({ items: transferSelection, destination: transferDestination })
+    }, [canTransfer, transferDestination, transferSelection])
+
     const diskUsage = useDiskUsage()
     const [diskUsageOpen, setDiskUsageOpen] = useState(false)
     const [usageSide, setUsageSide] = useState<Side>('left')
@@ -399,123 +504,182 @@ export default function Commander({ embedded = false }: { embedded?: boolean } =
         const from = side === 'left' ? leftFrom : rightFrom
         const onRemote = remoteOf(side === 'left' ? leftLoc : rightLoc) !== null
         return (
-            <div
-                className="h-full"
-                onPointerDownCapture={() => setActive(side)}
-                onFocusCapture={() => setActive(side)}
-            >
-                <FilePanel
-                    ref={side === 'left' ? leftPanelRef : rightPanelRef}
-                    sidebarPosition={side}
-                    initialRemote={opening[side].place?.remote}
-                    initialPath={opening[side].place?.path}
-                    startAtFirstRemote={side === 'right'}
-                    restore={opening[side].restore}
-                    onSortChange={side === 'left' ? handleLeftSort : handleRightSort}
-                    onScrollTopChange={side === 'left' ? handleLeftScroll : handleRightScroll}
-                    selectionMode="both"
-                    allowFiles={true}
-                    allowMultiple={true}
-                    onSelectionChange={side === 'left' ? handleLeftSelection : handleRightSelection}
-                    onNavigate={side === 'left' ? handleLeftNavigate : handleRightNavigate}
-                    onDrop={handleDrop}
-                    onDownload={handleDownload}
-                    onShare={handleShare}
-                    onRename={handleRename}
-                    onDelete={handleDelete}
-                    onMount={from !== null && onRemote ? () => handleMount(from) : undefined}
-                    onDiskUsage={from === null ? undefined : () => handleOpenDiskUsage(side)}
-                    allowedKeys={['REMOTES', 'LOCAL_FS', 'LOCAL_FS_EXTRA', 'FAVORITES']}
-                    isActive={true}
-                    isFocused={active === side}
-                    keys={keys}
-                    className={side === 'left' ? 'pr-0' : 'pl-0'}
-                />
-            </div>
+            <FilePanel
+                ref={side === 'left' ? leftPanelRef : rightPanelRef}
+                sidebarPosition={side}
+                initialRemote={opening[side].place?.remote}
+                initialPath={opening[side].place?.path}
+                startAtFirstRemote={side === 'right'}
+                restore={opening[side].restore}
+                onSortChange={side === 'left' ? handleLeftSort : handleRightSort}
+                onScrollTopChange={side === 'left' ? handleLeftScroll : handleRightScroll}
+                selectionMode="both"
+                allowFiles={true}
+                allowMultiple={true}
+                onSelectionChange={side === 'left' ? handleLeftSelection : handleRightSelection}
+                onFileOpen={
+                    mode === 'single' ? (entry: Entry) => handleFileOpen(side, entry) : undefined
+                }
+                previewKey={
+                    mode === 'single' && active === side && readerItem?.side === side
+                        ? readerItem.entry.key
+                        : null
+                }
+                onNavigate={side === 'left' ? handleLeftNavigate : handleRightNavigate}
+                onDrop={handleDrop}
+                onDownload={handleDownload}
+                onShare={handleShare}
+                onRename={handleRename}
+                onDelete={handleDelete}
+                onMount={from !== null && onRemote ? () => handleMount(from) : undefined}
+                onDiskUsage={from === null ? undefined : () => handleOpenDiskUsage(side)}
+                allowedKeys={['REMOTES', 'LOCAL_FS', 'LOCAL_FS_EXTRA', 'FAVORITES']}
+                isActive={true}
+                isFocused={active === side}
+                keys={keys}
+            />
         )
     }
+
+    const sideWrapClass = (side: Side) =>
+        cn(
+            'h-full min-w-0',
+            mode === 'single'
+                ? active === side
+                    ? 'w-[380px] xl:w-[420px] 2xl:w-[460px] shrink-0'
+                    : 'hidden'
+                : 'flex'
+        )
+
+    const openCompare = () => {
+        setCompareOpen(true)
+        track('compare_opened', {})
+    }
+    const shownReaderItem =
+        mode === 'single' && readerItem?.side === active ? readerItem.entry : null
 
     return (
         <div
             className={cn(
                 'flex flex-col overflow-hidden',
-                embedded
-                    ? 'w-full h-full min-h-0 rounded-2xl border border-default-200/60 dark:border-white/[0.07] bg-content1/40 dark:bg-[#121212]/70'
-                    : 'w-screen h-screen'
+                embedded ? 'w-full h-full min-h-0' : 'w-screen h-screen'
             )}
         >
-            {embedded && (
-                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-default-200/60 dark:border-white/[0.07] bg-content1/60 dark:bg-[#161616]/80 shrink-0">
-                    <span className="text-xs text-default-500">
-                        Kéo thả file giữa 2 khung để sao chép hoặc di chuyển trực tiếp giữa máy và
-                        Cloud
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                        <Button
-                            size="sm"
-                            variant="flat"
-                            className="h-7 px-2.5 text-xs"
-                            isDisabled={!!compareDisabledReason}
-                            onPress={() => {
-                                setCompareOpen(true)
-                                track('compare_opened', {})
-                            }}
-                        >
-                            So sánh 2 khung
-                        </Button>
-                        <Button
-                            size="sm"
-                            variant="flat"
-                            className="h-7 px-2.5 text-xs"
-                            isDisabled={!!renameDisabledReason}
-                            onPress={handleOpenBatchRename}
-                        >
-                            {renameSel.length > 0
-                                ? `Đổi tên (${renameSel.length})`
-                                : 'Đổi tên hàng loạt'}
-                        </Button>
-                        <Button
-                            size="sm"
-                            variant="light"
-                            className="h-7 px-2.5 text-xs text-default-500"
-                            onPress={() => openWindow('/commander')}
-                        >
-                            Mở cửa sổ riêng
-                        </Button>
-                    </div>
-                </div>
-            )}
+            <div className={cn(!embedded && 'px-4 pt-4')}>
+                <BrowserBar
+                    embedded={embedded}
+                    mode={mode}
+                    onModeChange={setMode}
+                    compareDisabledReason={
+                        mode === 'single'
+                            ? 'Chuyển sang hai khung để so sánh'
+                            : compareDisabledReason
+                    }
+                    onOpenCompare={openCompare}
+                    renameCount={renameSel.length}
+                    renameDisabledReason={renameDisabledReason}
+                    onOpenRename={handleOpenBatchRename}
+                    onOpenWindow={embedded ? () => openWindow('/commander') : undefined}
+                />
+            </div>
 
-            <Group orientation="horizontal" className="flex-1 min-h-0">
-                <Panel defaultSize={50} minSize={25}>
+            <div
+                ref={splitAreaRef}
+                className={cn(
+                    'flex flex-1 min-h-0 min-w-0',
+                    mode === 'single' ? 'gap-3' : 'gap-0',
+                    !embedded && 'px-4 pb-2'
+                )}
+            >
+                <div
+                    key="left"
+                    onPointerDownCapture={() => setActive('left')}
+                    onFocusCapture={() => setActive('left')}
+                    className={sideWrapClass('left')}
+                    style={mode === 'dual' ? { flex: `${split} 1 0%` } : undefined}
+                >
                     {panel('left')}
-                </Panel>
-                <Separator className="relative w-3 group/split outline-hidden">
-                    <span
-                        aria-hidden={true}
-                        className={cn(
-                            'absolute w-1 h-10 -translate-x-1/2 -translate-y-1/2 rounded-full left-1/2 top-1/2',
-                            'bg-default-300 opacity-0 transition-[opacity,background-color,height] duration-150',
-                            'group-data-[separator=hover]/split:opacity-100 group-data-[separator=focus]/split:opacity-100',
-                            'group-data-[separator=active]/split:opacity-100 group-data-[separator=active]/split:bg-primary group-data-[separator=active]/split:h-16',
-                            'group-data-[separator=focus]/split:bg-primary'
-                        )}
-                    />
-                </Separator>
-                <Panel defaultSize={50} minSize={25}>
+                </div>
+
+                {mode === 'dual' && (
+                    <div
+                        key="spine"
+                        className="relative flex flex-col items-center justify-center w-14 h-full shrink-0 select-none"
+                    >
+                        <span
+                            aria-hidden={true}
+                            className="absolute left-1/2 w-px -translate-x-1/2 rounded-full inset-y-4 bg-divider/80"
+                        />
+                        {/* biome-ignore lint/a11y/useSemanticElements: a splitter that takes focus and pointer drags, which an <hr> isn't for. */}
+                        <div
+                            role="separator"
+                            aria-orientation="vertical"
+                            aria-label="Kéo để đổi độ rộng hai khung"
+                            aria-valuemin={24}
+                            aria-valuemax={76}
+                            aria-valuenow={Math.round(split)}
+                            tabIndex={0}
+                            onPointerDown={startSplitDrag}
+                            onDoubleClick={() => setSplit(50)}
+                            onKeyDown={nudgeSplit}
+                            className="absolute z-0 left-1/2 w-6 -translate-x-1/2 rounded-full outline-hidden cursor-col-resize inset-y-2 touch-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                        />
+                        <div className="relative z-10 flex flex-col items-center gap-2">
+                            <Tooltip content={transferHint} {...TIP} closeDelay={0}>
+                                <span className="inline-flex rounded-full">
+                                    <button
+                                        type="button"
+                                        disabled={!canTransfer}
+                                        aria-label={transferHint}
+                                        onClick={handleTransfer}
+                                        className={cn(
+                                            'grid rounded-full size-9 place-items-center outline-hidden transition-colors duration-150 ease-out',
+                                            canTransfer
+                                                ? 'bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] hover:bg-primary/90 cursor-pointer focus-visible:ring-2 focus-visible:ring-primary/60'
+                                                : 'bg-content1 text-default-400 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.07)] dark:bg-white/[0.04] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)] cursor-default'
+                                        )}
+                                    >
+                                        {transferSource === 'left' ? (
+                                            <ArrowRightSmallIcon className="size-4" />
+                                        ) : (
+                                            <ArrowLeftSmallIcon className="size-4" />
+                                        )}
+                                    </button>
+                                </span>
+                            </Tooltip>
+                            <span
+                                className={cn(
+                                    'text-[11px] font-medium leading-4 tabular-nums',
+                                    canTransfer ? 'text-primary' : 'text-default-400'
+                                )}
+                            >
+                                {transferSelection.length > 0
+                                    ? `${transferSelection.length} mục`
+                                    : 'Chép'}
+                            </span>
+                        </div>
+                    </div>
+                )}
+
+                <div
+                    key="right"
+                    onPointerDownCapture={() => setActive('right')}
+                    onFocusCapture={() => setActive('right')}
+                    className={sideWrapClass('right')}
+                    style={mode === 'dual' ? { flex: `${100 - split} 1 0%` } : undefined}
+                >
                     {panel('right')}
-                </Panel>
-            </Group>
+                </div>
+
+                {mode === 'single' && <ReaderStage key="reader" item={shownReaderItem} />}
+            </div>
 
             {!embedded && (
                 <TransfersBar
                     trackedIds={trackedIds}
                     isExpanded={memory.barOpen}
                     onExpandedChange={memory.setBarOpen}
-                    onOpenCompare={() => {
-                        setCompareOpen(true)
-                        track('compare_opened', {})
-                    }}
+                    onOpenCompare={openCompare}
                     compareDisabledReason={compareDisabledReason}
                     onOpenBatchRename={handleOpenBatchRename}
                     renameDisabledReason={renameDisabledReason}

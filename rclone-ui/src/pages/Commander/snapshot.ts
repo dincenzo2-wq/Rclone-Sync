@@ -14,9 +14,12 @@ export interface PanelSnapshot {
     scrollTop: number
 }
 
+export type PaneMode = 'single' | 'dual'
+
 export interface CommanderSnapshot {
     left?: PanelSnapshot
     right?: PanelSnapshot
+    mode?: PaneMode
     tracked: string[]
     barOpen: boolean
 }
@@ -77,9 +80,11 @@ export function readSnapshot(stored: unknown): CommanderSnapshot {
     const tracked = Array.isArray(stored.tracked)
         ? stored.tracked.filter((id): id is string => typeof id === 'string' && id !== '')
         : []
+    const mode = stored.mode === 'single' || stored.mode === 'dual' ? stored.mode : undefined
     return {
         left: readPanel(stored.left),
         right: readPanel(stored.right),
+        ...(mode ? { mode } : {}),
         tracked: tracked.slice(-TRACKED_MAX),
         barOpen: stored.barOpen === true,
     }

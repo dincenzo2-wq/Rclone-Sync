@@ -363,7 +363,7 @@ export default function Studio() {
         },
         {
             id: 'commander',
-            label: 'Trình duyệt 2 khung',
+            label: 'Trình duyệt tệp',
             icon: Layout1Icon,
             tone: 'blue',
         },
@@ -470,106 +470,105 @@ export default function Studio() {
             {/* Main content */}
             <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden">
                 {/* Header */}
-                <header className={cn('shrink-0 px-7 pt-6', tab === 'commander' ? 'pb-3' : 'pb-4')}>
-                    <div className="flex flex-wrap items-center justify-between gap-4">
-                        <div>
-                            <h1 className="text-xl font-semibold tracking-tight">
-                                {tab === 'sync' && 'Đồng bộ thư mục'}
-                                {tab === 'mounts' && 'Ổ đĩa ảo'}
-                                {tab === 'commander' && 'Trình duyệt 2 khung'}
-                                {tab === 'remotes' && 'Tài khoản Cloud'}
-                                {tab === 'history' && 'Lịch sử đồng bộ'}
-                            </h1>
-                            <p className="text-small text-default-500 mt-0.5">
-                                {tab === 'sync' &&
-                                    'Giữ đồng bộ 2 chiều giữa thư mục trên máy và Google Drive / Dropbox.'}
-                                {tab === 'mounts' &&
-                                    'Gắn tài khoản Cloud thành ổ đĩa Windows với VFS Cache.'}
-                                {tab === 'commander' &&
-                                    'Duyệt, kéo thả sao chép và quản lý file trực tiếp giữa máy tính và Cloud.'}
-                                {tab === 'remotes' &&
-                                    'Các kết nối trong rclone.conf (sử dụng Client ID riêng tốc độ cao).'}
-                                {tab === 'history' &&
-                                    'Theo dõi trạng thái các phiên đồng bộ và chi tiết lỗi.'}
-                            </p>
-                        </div>
+                {tab !== 'commander' && (
+                    <header className="shrink-0 px-7 pt-6 pb-4">
+                        <div className="flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <h1 className="text-xl font-semibold tracking-tight">
+                                    {tab === 'sync' && 'Đồng bộ thư mục'}
+                                    {tab === 'mounts' && 'Ổ đĩa ảo'}
+                                    {tab === 'remotes' && 'Tài khoản Cloud'}
+                                    {tab === 'history' && 'Lịch sử đồng bộ'}
+                                </h1>
+                                <p className="text-small text-default-500 mt-0.5">
+                                    {tab === 'sync' &&
+                                        'Giữ đồng bộ 2 chiều giữa thư mục trên máy và Google Drive / Dropbox.'}
+                                    {tab === 'mounts' &&
+                                        'Gắn tài khoản Cloud thành ổ đĩa Windows với VFS Cache.'}
+                                    {tab === 'remotes' &&
+                                        'Các kết nối trong rclone.conf (sử dụng Client ID riêng tốc độ cao).'}
+                                    {tab === 'history' &&
+                                        'Theo dõi trạng thái các phiên đồng bộ và chi tiết lỗi.'}
+                                </p>
+                            </div>
 
-                        <div className="flex items-center gap-2.5">
-                            {tab !== 'history' && tab !== 'commander' && (
-                                <Input
-                                    size="sm"
-                                    value={search}
-                                    onValueChange={setSearch}
-                                    placeholder="Tìm kiếm..."
-                                    startContent={
-                                        <SearchIcon className="size-4 text-default-400" />
-                                    }
-                                    className="w-56"
-                                    isClearable={true}
-                                    onClear={() => setSearch('')}
-                                />
-                            )}
-                            {hasSyncTargets && (
-                                <Button
-                                    size="sm"
-                                    variant="flat"
-                                    color={allSyncPaused ? 'primary' : 'warning'}
-                                    startContent={
-                                        allSyncPaused ? (
-                                            <PlayIcon className="size-3.5" />
-                                        ) : (
-                                            <PauseIcon className="size-3.5" />
-                                        )
-                                    }
-                                    isLoading={busyId === '__sync_all__'}
-                                    isDisabled={busyId !== null && busyId !== '__sync_all__'}
-                                    onPress={toggleAllSync}
-                                >
-                                    {allSyncPaused ? 'Tiếp tục đồng bộ' : 'Tạm dừng đồng bộ'}
-                                </Button>
-                            )}
-                            {tab === 'sync' && (
-                                <Button
-                                    color="primary"
-                                    size="sm"
-                                    className={toneButton('green')}
-                                    startContent={<PlusIcon className="size-4" />}
-                                    onPress={() => openWindow('/watchers?action=create')}
-                                >
-                                    Thêm cặp đồng bộ
-                                </Button>
-                            )}
-                            {tab === 'mounts' && (
-                                <Button
-                                    color="primary"
-                                    size="sm"
-                                    className={toneButton('violet')}
-                                    startContent={<PlusIcon className="size-4" />}
-                                    onPress={() => openWindow('/automounts?action=create')}
-                                >
-                                    Thêm ổ đĩa ảo
-                                </Button>
-                            )}
-                            {tab === 'remotes' && (
-                                <Button
-                                    color="primary"
-                                    size="sm"
-                                    className={toneButton('blue')}
-                                    startContent={<PlusIcon className="size-4" />}
-                                    onPress={() => openWindow('/remotes?action=create')}
-                                >
-                                    Thêm tài khoản
-                                </Button>
-                            )}
+                            <div className="flex items-center gap-2.5">
+                                {tab !== 'history' && (
+                                    <Input
+                                        size="sm"
+                                        value={search}
+                                        onValueChange={setSearch}
+                                        placeholder="Tìm kiếm..."
+                                        startContent={
+                                            <SearchIcon className="size-4 text-default-400" />
+                                        }
+                                        className="w-56"
+                                        isClearable={true}
+                                        onClear={() => setSearch('')}
+                                    />
+                                )}
+                                {hasSyncTargets && (
+                                    <Button
+                                        size="sm"
+                                        variant="flat"
+                                        color={allSyncPaused ? 'primary' : 'warning'}
+                                        startContent={
+                                            allSyncPaused ? (
+                                                <PlayIcon className="size-3.5" />
+                                            ) : (
+                                                <PauseIcon className="size-3.5" />
+                                            )
+                                        }
+                                        isLoading={busyId === '__sync_all__'}
+                                        isDisabled={busyId !== null && busyId !== '__sync_all__'}
+                                        onPress={toggleAllSync}
+                                    >
+                                        {allSyncPaused ? 'Tiếp tục đồng bộ' : 'Tạm dừng đồng bộ'}
+                                    </Button>
+                                )}
+                                {tab === 'sync' && (
+                                    <Button
+                                        color="primary"
+                                        size="sm"
+                                        className={toneButton('green')}
+                                        startContent={<PlusIcon className="size-4" />}
+                                        onPress={() => openWindow('/watchers?action=create')}
+                                    >
+                                        Thêm cặp đồng bộ
+                                    </Button>
+                                )}
+                                {tab === 'mounts' && (
+                                    <Button
+                                        color="primary"
+                                        size="sm"
+                                        className={toneButton('violet')}
+                                        startContent={<PlusIcon className="size-4" />}
+                                        onPress={() => openWindow('/automounts?action=create')}
+                                    >
+                                        Thêm ổ đĩa ảo
+                                    </Button>
+                                )}
+                                {tab === 'remotes' && (
+                                    <Button
+                                        color="primary"
+                                        size="sm"
+                                        className={toneButton('blue')}
+                                        startContent={<PlusIcon className="size-4" />}
+                                        onPress={() => openWindow('/remotes?action=create')}
+                                    >
+                                        Thêm tài khoản
+                                    </Button>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                </header>
+                    </header>
+                )}
 
                 {/* Scrollable Body */}
                 <div
                     className={cn(
                         'flex-1 min-h-0 px-7',
-                        tab === 'commander' ? 'overflow-hidden pb-4' : 'overflow-y-auto pb-7'
+                        tab === 'commander' ? 'overflow-hidden pb-4 pt-5' : 'overflow-y-auto pb-7'
                     )}
                 >
                     {tab === 'commander' && <Commander embedded={true} />}

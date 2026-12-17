@@ -70,17 +70,26 @@ function tooLargeWords(bytes: number): string {
     })
 }
 
-export default function PreviewDrawer({
+export function downloadPreviewItem(item: Entry) {
+    mediaUrl(item.fullPath, false)
+        .then(openUrl)
+        .catch((error: unknown) =>
+            reportError(error, {
+                title: DOWNLOAD,
+                fallback: t`Could not get a download link for this file.`,
+                log: ['[preview] download link'],
+            })
+        )
+}
+
+export function PreviewSurface({
     item,
-    onClose,
+    onDownload,
 }: {
     item: Entry | null
-    onClose: () => void
+    onDownload: () => void
 }) {
-    const [expanded, setExpanded] = useState(false)
-
     const fileType = item ? getFileType(item) : 'unknown'
-    const typeName = fileTypeName(fileType)
     const canPreview = item ? isPreviewable(item) : false
     const ext = item ? getFileExtension(item.name) : ''
     const DocumentViewer: LazyExoticComponent<ComponentType<PreviewViewerProps>> | undefined =
@@ -92,17 +101,136 @@ export default function PreviewDrawer({
 
     const [failedUrl, setFailedUrl] = useState<string | null>(null)
 
+    if (!item) {
+        return (
+            <div className="flex flex-col items-center justify-center h-full gap-3 text-sm text-default-500">
+                <PlainFileIcon className="size-12 text-default-300" />
+                <p>
+                    <Trans>Select a file to preview</Trans>
+                </p>
+            </div>
+        )
+    }
+
+    const unsupportedFallback = (
+        <PreviewNotice
+            visual={<FileTile entry={item} />}
+            title={t`Preview not available for this file type`}
+            description={t`Download the file to access it locally.`}
+            onDownload={onDownload}
+        />
+    )
+
+    if (!canPreview) {
+        return unsupportedFallback
+    }
+
+    if (isTooLarge) {
+        return (
+            <PreviewNotice
+                visual={<FileTile entry={item} />}
+                title={t`File is too large to preview`}
+                description={tooLargeWords(item.size ?? 0)}
+                onDownload={onDownload}
+            />
+        )
+    }
+
+    if (media.error) {
+        return (
+            <PreviewError
+                message={formatErrorMessage(media.error, t`The file could not be opened.`)}
+                onDownload={onDownload}
+            />
+        )
+    }
+
+    if (DocumentViewer) {
+        return <DocumentViewer url={previewUrl} name={item.name} onDownload={onDownload} />
+    }
+
+    if (CODE_VIEWER_TYPES.has(fileType) || ext === 'csv') {
+        return <CodeMirrorPreview url={previewUrl} name={item.name} onDownload={onDownload} />
+    }
+
+    if (MEDIA_TYPES.has(fileType)) {
+        if (!previewUrl) return <PreviewLoading />
+        if (failedUrl === previewUrl) return <PreviewError onDownload={onDownload} />
+    }
+    const onMediaError = () => setFailedUrl(previewUrl)
+
+    switch (fileType) {
+        case 'image':
+            return (
+                <div className="flex items-center justify-center w-full h-full p-4">
+                    <img
+                        src={previewUrl ?? undefined}
+                        alt={item.name}
+                        className="object-contain max-w-full max-h-full rounded-lg"
+                        onError={onMediaError}
+                    />
+                </div>
+            )
+
+        case 'video':
+            return (
+                <div className="flex items-center justify-center w-full h-full p-4">
+                    {/* biome-ignore lint/a11y/useMediaCaption: the user's own files have no captions to offer */}
+                    <video
+                        src={previewUrl ?? undefined}
+                        controls={true}
+                        className="max-w-full max-h-full rounded-lg"
+                        autoPlay={false}
+                        onError={onMediaError}
+                    >
+                        <Trans>This video can’t be played here.</Trans>
+                    </video>
+                </div>
+            )
+
+        case 'audio':
+            return (
+                <div className="flex flex-col items-center justify-center w-full h-full gap-4 p-6">
+                    <FileTile entry={item} />
+                    <p className="text-sm font-semibold text-center">{item.name}</p>
+                    {/* biome-ignore lint/a11y/useMediaCaption: the user's own files have no captions to offer */}
+                    <audio
+                        src={previewUrl ?? undefined}
+                        controls={true}
+                        className="w-full max-w-md"
+                        onError={onMediaError}
+                    >
+                        <Trans>This audio can’t be played here.</Trans>
+                    </audio>
+                </div>
+            )
+
+        default:
+            return (
+                <PreviewNotice
+                    visual={<FileTile entry={item} />}
+                    title={t`Preview not available`}
+                    onDownload={onDownload}
+                />
+            )
+    }
+}
+
+export default function PreviewDrawer({
+    item,
+    onClose,
+}: {
+    item: Entry | null
+    onClose: () => void
+}) {
+    const [expanded, setExpanded] = useState(false)
+
+    const fileType = item ? getFileType(item) : 'unknown'
+    const typeName = fileTypeName(fileType)
+
     const handleDownload = useCallback(() => {
         if (!item) return
-        mediaUrl(item.fullPath, false)
-            .then(openUrl)
-            .catch((error: unknown) =>
-                reportError(error, {
-                    title: DOWNLOAD,
-                    fallback: t`Could not get a download link for this file.`,
-                    log: ['[preview] download link'],
-                })
-            )
+        downloadPreviewItem(item)
     }, [item])
 
     const handleClose = useCallback(() => {
@@ -110,123 +238,9 @@ export default function PreviewDrawer({
         onClose()
     }, [onClose])
 
-    const renderPreview = () => {
-        if (!item) {
-            return (
-                <div className="flex flex-col items-center justify-center h-full gap-3 text-sm text-default-500">
-                    <PlainFileIcon className="size-12 text-default-300" />
-                    <p>
-                        <Trans>Select a file to preview</Trans>
-                    </p>
-                </div>
-            )
-        }
-
-        const unsupportedFallback = (
-            <PreviewNotice
-                visual={<FileTile entry={item} />}
-                title={t`Preview not available for this file type`}
-                description={t`Download the file to access it locally.`}
-                onDownload={handleDownload}
-            />
-        )
-
-        if (!canPreview) {
-            return unsupportedFallback
-        }
-
-        if (isTooLarge) {
-            return (
-                <PreviewNotice
-                    visual={<FileTile entry={item} />}
-                    title={t`File is too large to preview`}
-                    description={tooLargeWords(item.size ?? 0)}
-                    onDownload={handleDownload}
-                />
-            )
-        }
-
-        if (media.error) {
-            return (
-                <PreviewError
-                    message={formatErrorMessage(media.error, t`The file could not be opened.`)}
-                    onDownload={handleDownload}
-                />
-            )
-        }
-
-        if (DocumentViewer) {
-            return <DocumentViewer url={previewUrl} name={item.name} onDownload={handleDownload} />
-        }
-
-        if (CODE_VIEWER_TYPES.has(fileType) || ext === 'csv') {
-            return (
-                <CodeMirrorPreview url={previewUrl} name={item.name} onDownload={handleDownload} />
-            )
-        }
-
-        if (MEDIA_TYPES.has(fileType)) {
-            if (!previewUrl) return <PreviewLoading />
-            if (failedUrl === previewUrl) return <PreviewError onDownload={handleDownload} />
-        }
-        const onMediaError = () => setFailedUrl(previewUrl)
-
-        switch (fileType) {
-            case 'image':
-                return (
-                    <div className="flex items-center justify-center w-full h-full p-4">
-                        <img
-                            src={previewUrl ?? undefined}
-                            alt={item.name}
-                            className="object-contain max-w-full max-h-full rounded-lg"
-                            onError={onMediaError}
-                        />
-                    </div>
-                )
-
-            case 'video':
-                return (
-                    <div className="flex items-center justify-center w-full h-full p-4">
-                        {/* biome-ignore lint/a11y/useMediaCaption: the user's own files have no captions to offer */}
-                        <video
-                            src={previewUrl ?? undefined}
-                            controls={true}
-                            className="max-w-full max-h-full rounded-lg"
-                            autoPlay={false}
-                            onError={onMediaError}
-                        >
-                            <Trans>This video can’t be played here.</Trans>
-                        </video>
-                    </div>
-                )
-
-            case 'audio':
-                return (
-                    <div className="flex flex-col items-center justify-center w-full h-full gap-4 p-6">
-                        <FileTile entry={item} />
-                        <p className="text-sm font-semibold text-center">{item.name}</p>
-                        {/* biome-ignore lint/a11y/useMediaCaption: the user's own files have no captions to offer */}
-                        <audio
-                            src={previewUrl ?? undefined}
-                            controls={true}
-                            className="w-full max-w-md"
-                            onError={onMediaError}
-                        >
-                            <Trans>This audio can’t be played here.</Trans>
-                        </audio>
-                    </div>
-                )
-
-            default:
-                return (
-                    <PreviewNotice
-                        visual={<FileTile entry={item} />}
-                        title={t`Preview not available`}
-                        onDownload={handleDownload}
-                    />
-                )
-        }
-    }
+    const renderPreview = () => (
+        <PreviewSurface key={item?.fullPath ?? ''} item={item} onDownload={handleDownload} />
+    )
 
     return (
         <ContentDrawer

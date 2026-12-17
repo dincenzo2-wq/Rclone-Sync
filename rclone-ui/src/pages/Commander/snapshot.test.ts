@@ -133,6 +133,16 @@ test('bad stored data is fixed on read', () => {
     expect(loadSnapshot('k', storage)).toEqual({ tracked: [], barOpen: false })
 })
 
+test('the one-pane or two-pane choice comes back, and an unknown one falls back to two', () => {
+    const storage = memoryStorage()
+    saveSnapshot('k', { mode: 'single', tracked: [], barOpen: false }, storage)
+    expect(loadSnapshot('k', storage).mode).toBe('single')
+    expect(readSnapshot({ mode: 'triple', tracked: [], barOpen: false })).toEqual({
+        tracked: [],
+        barOpen: false,
+    })
+})
+
 test('the scroll position resets when a panel changes folder', () => {
     const photosPlace = { remote: 'gdrive', path: 'photos' }
     expect(scrollAfterMove(undefined, photosPlace, 500)).toBe(500)

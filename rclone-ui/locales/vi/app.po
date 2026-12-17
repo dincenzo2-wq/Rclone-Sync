@@ -8952,7 +8952,7 @@ msgstr "Nhập một vài chữ cái bạn muốn: một remote (`gdrive`), mộ
 
 #: src/components/navigator/PanelToolbar.tsx
 msgid "Type here to search"
-msgstr "Nhập vào đây để tìm kiếm"
+msgstr "Tìm kiếm"
 
 #: src/components/OptionGroupEditor.tsx
 msgid "Type here, or tap an option on the right to add it."

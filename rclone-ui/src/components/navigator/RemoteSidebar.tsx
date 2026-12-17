@@ -9,7 +9,6 @@ import { usePref } from '../../../lib/prefs'
 import { type HealthResult, useRemoteHealth, useRemotes } from '../../../lib/remotes'
 import { platform } from '../../../lib/shell'
 import BackendIcon from '../BackendIcon'
-import { IconTile } from '../look/IconTile'
 import { TIP } from '../look/tip'
 import { usePeek } from './peek'
 import type { AllowedKey, RemoteString } from './types'
@@ -79,12 +78,12 @@ function Place({
                 aria-current={isSelected ? 'true' : undefined}
                 onClick={onPress}
                 className={cn(
-                    'relative grid shrink-0 size-10 place-items-center rounded-xl outline-none',
-                    'transition-[background-color,scale] duration-150 ease-out active:scale-[0.94] motion-reduce:active:scale-100',
+                    'relative grid shrink-0 size-8 place-items-center rounded-lg outline-none',
+                    'transition-colors duration-150 ease-out',
                     'focus-visible:ring-2 focus-visible:ring-primary',
                     isSelected
-                        ? 'bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_3px_rgb(0_0_0/0.1)] dark:bg-white/12 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08)]'
-                        : 'hover:bg-black/5 dark:hover:bg-white/8'
+                        ? 'bg-default-100 text-foreground shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)] dark:bg-white/[0.09] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]'
+                        : 'text-default-500 hover:bg-default-100/70 hover:text-foreground dark:hover:bg-white/[0.05]'
                 )}
             >
                 {children}
@@ -92,8 +91,8 @@ function Place({
                     <span
                         aria-hidden={true}
                         className={cn(
-                            'absolute top-1/2 -translate-y-1/2 w-1 h-5 rounded-full bg-primary',
-                            position === 'left' ? '-right-1' : '-left-1'
+                            'absolute top-1/2 -translate-y-1/2 w-[2px] h-4 rounded-full bg-primary',
+                            position === 'left' ? '-right-[9px]' : '-left-[9px]'
                         )}
                     />
                 )}
@@ -162,15 +161,13 @@ function RemotePlace({
             isSelected={isSelected}
             onPress={() => onSelect(remote)}
         >
-            <span className="relative grid size-7 place-items-center rounded-lg bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_1px_2px_rgb(0_0_0/0.08)] dark:bg-zinc-800 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]">
-                <BackendIcon type={type} alt={type} className="size-[18px]" />
-                {isFaulty && (
-                    <span
-                        aria-hidden={true}
-                        className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-danger ring-2 ring-background"
-                    />
-                )}
-            </span>
+            <BackendIcon type={type} className="size-5" />
+            {isFaulty && (
+                <span
+                    aria-hidden={true}
+                    className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-danger ring-2 ring-content1"
+                />
+            )}
         </Place>
     )
 }
@@ -219,17 +216,17 @@ export default function RemoteSidebar({
         <nav
             aria-label={t`Places`}
             className={cn(
-                'flex flex-col items-center w-12 h-full shrink-0',
-                position === 'right' ? 'order-last' : 'order-first'
+                'flex flex-col items-center w-12 h-full shrink-0 border-divider/70',
+                position === 'left' ? 'order-first border-r' : 'order-last border-l'
             )}
         >
             <ScrollShadow
                 data-peek-clip={true}
                 className={cn(
-                    'flex flex-col items-center w-full h-full gap-1 pb-3 overflow-y-auto',
-                    platform() === 'macos' ? 'pt-9' : 'pt-0.5'
+                    'flex flex-col items-center w-full h-full gap-1 p-2 overflow-y-auto',
+                    platform() === 'macos' ? 'pt-10' : ''
                 )}
-                size={40}
+                size={28}
             >
                 {canShowFavorites && (
                     <Place
@@ -239,13 +236,16 @@ export default function RemoteSidebar({
                         isSelected={selectedRemote === 'UI_FAVORITES'}
                         onPress={() => onRemoteSelect('UI_FAVORITES')}
                     >
-                        <IconTile icon={StarIcon} tone="orange" size="md" />
+                        <StarIcon
+                            variant={selectedRemote === 'UI_FAVORITES' ? 'filled' : 'regular'}
+                            className="size-[18px]"
+                        />
                     </Place>
                 )}
                 {canShowFavorites && (showsDisks || showsRemotes) && <GroupRule />}
                 {showsDisks &&
                     disks.map((disk) => {
-                        const { icon, tone } = getDiskIcon(disk)
+                        const { icon: DiskIcon } = getDiskIcon(disk)
                         return (
                             <Place
                                 key={disk}
@@ -254,7 +254,7 @@ export default function RemoteSidebar({
                                 isSelected={activeDisk === disk}
                                 onPress={() => onRemoteSelect('UI_LOCAL_FS', disk)}
                             >
-                                <IconTile icon={icon} tone={tone} size="md" />
+                                <DiskIcon className="size-[18px]" />
                             </Place>
                         )
                     })}
