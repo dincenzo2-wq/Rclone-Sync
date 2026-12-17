@@ -11,7 +11,7 @@ import { type ReactNode, startTransition, useEffect, useState } from 'react'
 import { formatErrorMessage } from '../../../lib/errors'
 import { formatBytes } from '../../../lib/format'
 import { saveSettings, useSettings } from '../../../lib/settings'
-import { message, openUrl, updater } from '../../../lib/shell'
+import { version as appVersion, message, openUrl, updater } from '../../../lib/shell'
 import { ToneProgress } from '../../components/look/ToneProgress'
 import { SwitchRow } from './SettingsGroup'
 
@@ -23,9 +23,45 @@ const UPDATE_FLOW_TEXT: Record<string, string> = {
 type Found =
     | { kind: 'none' }
     | { kind: 'checking' }
-    | { kind: 'current' }
+    | { kind: 'current'; version: string; notes?: string }
     | { kind: 'failed' }
     | { kind: 'release'; version: string; page: string; notes?: string }
+
+const releaseNotesCache = new Map<string, Promise<string>>()
+
+function loadReleaseNotes(version: string): Promise<string> {
+    let pending = releaseNotesCache.get(version)
+    if (!pending) {
+        pending = fetch(
+            `https://api.github.com/repos/dincenzo2-wq/Rclone-Sync/releases/tags/v${encodeURIComponent(version)}`,
+            { headers: { Accept: 'application/vnd.github+json' } }
+        )
+            .then(async (response) => {
+                if (!response.ok) throw new Error(`GitHub release ${response.status}`)
+                const data = (await response.json()) as { body?: unknown }
+                return typeof data.body === 'string' ? data.body : ''
+            })
+            .catch((error) => {
+                releaseNotesCache.delete(version)
+                throw error
+            })
+        releaseNotesCache.set(version, pending)
+    }
+    return pending
+}
+
+function foundRelease(release: { version: string; page: string; notes?: string }): Found {
+    return {
+        kind: 'release',
+        version: release.version,
+        page: release.page,
+        notes: release.notes?.trim() ? release.notes : undefined,
+    }
+}
+
+function foundCurrent(): Found {
+    return { kind: 'current', version: appVersion() }
+}
 
 function checkLabel(found: Found, manual: boolean): string {
     switch (found.kind) {
@@ -100,16 +136,7 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
             .then((release) => {
                 if (cancelled) return
                 startTransition(() => {
-                    setFound(
-                        release
-                            ? {
-                                  kind: 'release',
-                                  version: release.version,
-                                  page: release.page,
-                                  notes: release.notes ?? '',
-                              }
-                            : { kind: 'current' }
-                    )
+                    setFound(release ? foundRelease(release) : foundCurrent())
                 })
             })
             .catch(() => {
@@ -120,34 +147,38 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
         }
     }, [availableQuery.data?.ok, availableQuery.data?.manual])
 
-    // If the state event reported a release before its notes were fetched, fill them in.
+    // Fill in release notes for the available update, or for the running version when up to date.
     useEffect(() => {
-        if (found.kind !== 'release' || found.notes !== undefined) return
-        const version = found.version
+        if (found.kind !== 'release' && found.kind !== 'current') return
+        if (found.notes !== undefined) return
+        const version = found.version.trim().replace(/^v/i, '')
+        if (!version || version === 'dev') {
+            setFound((prev) =>
+                (prev.kind === 'release' || prev.kind === 'current') &&
+                prev.version === found.version
+                    ? { ...prev, notes: '' }
+                    : prev
+            )
+            return
+        }
         let cancelled = false
-        updater
-            .check()
-            .then((release) => {
+        loadReleaseNotes(version)
+            .then((notes) => {
                 if (cancelled) return
                 startTransition(() => {
-                    setFound((prev) => {
-                        if (prev.kind !== 'release' || prev.version !== version) return prev
-                        if (release && release.version === version) {
-                            return {
-                                kind: 'release',
-                                version,
-                                page: release.page,
-                                notes: release.notes ?? '',
-                            }
-                        }
-                        return { ...prev, notes: '' }
-                    })
+                    setFound((prev) =>
+                        (prev.kind === 'release' || prev.kind === 'current') &&
+                        prev.version === found.version
+                            ? { ...prev, notes }
+                            : prev
+                    )
                 })
             })
             .catch(() => {
                 if (cancelled) return
                 setFound((prev) =>
-                    prev.kind === 'release' && prev.version === version
+                    (prev.kind === 'release' || prev.kind === 'current') &&
+                    prev.version === found.version
                         ? { ...prev, notes: '' }
                         : prev
                 )
@@ -169,16 +200,7 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
             }
             setFound({ kind: 'checking' })
             const release = await updater.check()
-            setFound(
-                release
-                    ? {
-                          kind: 'release',
-                          version: release.version,
-                          page: release.page,
-                          notes: release.notes ?? '',
-                      }
-                    : { kind: 'current' }
-            )
+            setFound(release ? foundRelease(release) : foundCurrent())
         },
         onError: async (error) => {
             setFound({ kind: 'failed' })
@@ -271,7 +293,7 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
                         />
                     </div>
                 )}
-                {found.kind === 'release' && found.notes?.trim() && (
+                {(found.kind === 'release' || found.kind === 'current') && found.notes?.trim() && (
                     <div className="px-5 py-4 sm:px-6">
                         <ReleaseNotes notes={found.notes} />
                     </div>
