@@ -317,6 +317,12 @@ func IconFiles(appearance, goos string, mint bool) (light, dark string, template
 	if goos == "darwin" {
 		return "icons/icon.png", "", true
 	}
+	if goos == "windows" {
+		// Windows has no template icons, and the monochrome folder glyphs look like an
+		// ordinary local folder in the notification area. Use the colored Z-Cloud logo
+		// for the system appearance too; explicit dark and light choices stay as selected.
+		return name("icon-color"), "", false
+	}
 	return name("icon-light"), name("icon"), false
 }
 

@@ -157,7 +157,7 @@ func TestIconFiles(t *testing.T) {
 		template         bool
 	}{
 		{"system", "darwin", false, "icons/icon.png", "", true},
-		{"system", "windows", false, "icons/icon-light.png", "icons/icon.png", false},
+		{"system", "windows", false, "icons/icon-color.png", "", false},
 		{"system", "linux", true, "icons/icon-light-padded.png", "icons/icon-padded.png", false},
 		{"color", "linux", true, "icons/icon-color-padded.png", "", false},
 		{"color", "darwin", false, "icons/icon-color.png", "", false},
