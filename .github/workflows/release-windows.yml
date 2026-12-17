@@ -169,8 +169,6 @@ jobs:
           }
 
           $out = @()
-          $out += "Windows x64 NSIS Setup installer cho Z-Cloud, gồm engine, OpenCfDrive Cloud Files sidecar, WinFsp, WebView2 bootstrapper, gỡ Cloud Files sạch khi uninstall, tùy chọn dọn AppData và feed tự cập nhật."
-          $out += ""
           $out += "### Có gì mới trong $($env:TAG)"
           $hasChanges = $false
           foreach ($label in $order) {
