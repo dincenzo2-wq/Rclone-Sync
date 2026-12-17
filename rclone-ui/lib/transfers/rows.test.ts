@@ -30,6 +30,9 @@ test('a running transfer is transferring, checking or still getting going', () =
         'transferring'
     )
     expect(phaseOf('running', progress({ bytes: 5 }))).toBe('transferring')
+    expect(phaseOf('running', progress({ bytes: 10, totalBytes: 10 }))).toBe('verifying')
+    expect(phaseOf('running', progress({ bytes: 12, totalBytes: 10 }))).toBe('verifying')
+    expect(phaseOf('running', progress({ bytes: 9, totalBytes: 10 }))).toBe('transferring')
 })
 
 test('only a running transfer has a phase and live numbers', () => {

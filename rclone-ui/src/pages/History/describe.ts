@@ -191,6 +191,9 @@ export function statusOf(transfer: Transfer, live: TransferProgress | null | und
                 const checking = live?.checking.length ?? 0
                 return plural(checking, { one: 'Checking # file', other: 'Checking # files' })
             }
+            if (phase === 'verifying') {
+                return t`Verifying and finishing…`
+            }
             const bytes = live?.bytes ?? 0
             const total = live?.totalBytes ?? 0
             const parts = [total > 0 ? bytesOf(bytes, total) : formatBytes(bytes)]

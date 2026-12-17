@@ -1,4 +1,5 @@
 import { Button, Chip, cn, Tab, Tabs } from '@heroui/react'
+import { t } from '@lingui/core/macro'
 import {
     ArrowsRotate as ArrowsRotateIcon,
     Clock as ClockIcon,
@@ -26,6 +27,7 @@ import {
     useEndedTransfers,
     useLiveNumbers,
 } from '../../../lib/transfers'
+import { isVerifying } from '../../../lib/transfers/rows'
 import { Panel, SURFACE } from '../../components/look/Panel'
 import { StatusDot } from '../../components/look/Status'
 import { ToneProgress } from '../../components/look/ToneProgress'
@@ -1158,6 +1160,7 @@ function RcloneActiveRow({
     const startClock = formatClockTime(transfer.startedAt)
     const elapsed = formatElapsed(transfer.startedAt, now)
     const eta = progress?.eta && progress.eta > 0 ? formatDuration(progress.eta) : ''
+    const verifying = isVerifying(progress)
 
     return (
         <div className="flex flex-col gap-2 px-4 py-2.5">
@@ -1177,10 +1180,19 @@ function RcloneActiveRow({
                             {progress
                                 ? `${pct}% · ${formatBytes(progress.bytes)} / ${formatBytes(progress.totalBytes)}`
                                 : 'Đang chuẩn bị...'}
-                            {speed ? ` · ${speed}` : ''}
+                            {verifying ? (
+                                <span className="text-primary">
+                                    {' '}
+                                    · {t`Verifying and finishing…`}
+                                </span>
+                            ) : (
+                                <>
+                                    {speed ? ` · ${speed}` : ''}
+                                    {eta ? ` · còn ~${eta}` : ''}
+                                </>
+                            )}
                             {startClock ? ` · Bắt đầu ${startClock}` : ''}
                             {elapsed ? ` (${elapsed})` : ''}
-                            {eta ? ` · còn ~${eta}` : ''}
                         </div>
                     </div>
                 </div>
@@ -1217,7 +1229,14 @@ function RcloneActiveRow({
                             <span className="truncate font-mono">{f.name}</span>
                             <span className="shrink-0 tabular-nums text-default-500">
                                 {f.pct}% · {formatBytes(f.bytes)} / {formatBytes(f.size)}
-                                {f.speed > 0 ? ` · ${formatSpeed(f.speed)}` : ''}
+                                {verifying ? (
+                                    <span className="text-primary">
+                                        {' '}
+                                        · {t`Verifying and finishing…`}
+                                    </span>
+                                ) : f.speed > 0 ? (
+                                    ` · ${formatSpeed(f.speed)}`
+                                ) : null}
                             </span>
                         </div>
                     ))}

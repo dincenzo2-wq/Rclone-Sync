@@ -9237,6 +9237,12 @@ msgstr "Value"
 msgid "Values of {name}"
 msgstr "Values of {name}"
 
+#: src/pages/Commander/TransfersBar.tsx
+#: src/pages/History/describe.ts
+#: src/pages/Studio/TaskManager.tsx
+msgid "Verifying and finishing…"
+msgstr "Verifying and finishing…"
+
 #: src/pages/Settings/AboutHeader.tsx
 msgid "Version"
 msgstr "Version"

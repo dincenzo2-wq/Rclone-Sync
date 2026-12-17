@@ -28,13 +28,24 @@ export function isLive(state: string) {
     return state === 'running'
 }
 
-export type TransferPhase = 'preparing' | 'checking' | 'transferring'
+export type TransferPhase = 'preparing' | 'checking' | 'transferring' | 'verifying'
+
+/** True once every byte has moved but the job is still verifying or finalizing files. */
+export function isVerifying(progress: Bus.TransferProgress | null | undefined) {
+    return (
+        !!progress &&
+        progress.state === 'running' &&
+        progress.totalBytes > 0 &&
+        progress.bytes >= progress.totalBytes
+    )
+}
 
 export function phaseOf(
     state: string,
     progress: Bus.TransferProgress | null | undefined
 ): TransferPhase | null {
     if (!isLive(state)) return null
+    if (isVerifying(progress)) return 'verifying'
     if (progress && (progress.transferring.length > 0 || progress.bytes > 0)) return 'transferring'
     if (progress && progress.checking.length > 0) return 'checking'
     return 'preparing'

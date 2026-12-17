@@ -19,6 +19,7 @@ import { usePref, usePrefsLoaded } from '../../../lib/prefs'
 import { ask } from '../../../lib/shell'
 import { openHistory, useLiveNumbers, useTracked } from '../../../lib/transfers'
 import { splitFiles } from '../../../lib/transfers/details'
+import { isVerifying } from '../../../lib/transfers/rows'
 import { IconTile } from '../../components/look/IconTile'
 import { SURFACE } from '../../components/look/Panel'
 import { StatusDot } from '../../components/look/Status'
@@ -241,7 +242,8 @@ export default function TransfersBar({
     }, [])
 
     const isRunning = running.length > 0
-    const isChecking = isRunning && transferring.length === 0 && checking.length > 0
+    const verifying = isRunning && jobs.length > 0 && jobs.every(isVerifying)
+    const isChecking = isRunning && !verifying && transferring.length === 0 && checking.length > 0
 
     return (
         <section
@@ -279,15 +281,17 @@ export default function TransfersBar({
                             <span className="flex items-center min-w-0 gap-2 truncate">
                                 <StatusDot kind="active" />
                                 <span className="font-medium truncate text-foreground">
-                                    {isChecking
-                                        ? plural(checking.length, {
-                                              one: 'Checking # file',
-                                              other: 'Checking # files',
-                                          })
-                                        : plural(transferring.length, {
-                                              one: 'Transferring # file',
-                                              other: 'Transferring # files',
-                                          })}
+                                    {verifying
+                                        ? t`Verifying and finishing…`
+                                        : isChecking
+                                          ? plural(checking.length, {
+                                                one: 'Checking # file',
+                                                other: 'Checking # files',
+                                            })
+                                          : plural(transferring.length, {
+                                                one: 'Transferring # file',
+                                                other: 'Transferring # files',
+                                            })}
                                 </span>
                                 <Chip
                                     size="sm"
@@ -317,12 +321,12 @@ export default function TransfersBar({
                                     {partWords(bytes, totalBytes)}
                                 </span>
                             )}
-                            {speed > 0 && (
+                            {!verifying && speed > 0 && (
                                 <span className="shrink-0 text-default-500">
                                     {speedWords(speed)}
                                 </span>
                             )}
-                            {eta > 0 && (
+                            {!verifying && eta > 0 && (
                                 <span className="hidden shrink-0 text-default-500 lg:inline">
                                     {timeLeft(eta)}
                                 </span>

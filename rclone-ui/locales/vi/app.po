@@ -9237,6 +9237,12 @@ msgstr "Giá trị"
 msgid "Values of {name}"
 msgstr "Giá trị của {name}"
 
+#: src/pages/Commander/TransfersBar.tsx
+#: src/pages/History/describe.ts
+#: src/pages/Studio/TaskManager.tsx
+msgid "Verifying and finishing…"
+msgstr "Đang xác minh và hoàn tất…"
+
 #: src/pages/Settings/AboutHeader.tsx
 msgid "Version"
 msgstr "Phiên bản"
