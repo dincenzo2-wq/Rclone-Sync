@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro'
-import { TerminalSquare as TerminalSquareIcon } from '@zappicon/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { TerminalSquare as TerminalSquareIcon } from '@zappicon/react'
 import { reportError } from '../../../lib/errors'
 import { shellKeys } from '../../../lib/live'
 import { pathLink } from '../../../lib/shell'

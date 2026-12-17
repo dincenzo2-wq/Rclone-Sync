@@ -147,7 +147,7 @@ export default function Cloudlink() {
                     <IconTile icon={LinkSimpleIcon} tone="blue" size="xl" />
                     <div className="flex flex-col flex-1 min-w-0 gap-1">
                         <div className="flex items-center gap-2 min-w-0">
-                            <h1 className="text-lg font-semibold leading-tight tracking-tight truncate font-rounded">
+                            <h1 className="text-lg font-semibold leading-tight tracking-tight truncate">
                                 {itemName}
                             </h1>
                             {state.status === 'ready' && autoCopied && (
@@ -184,7 +184,7 @@ export default function Cloudlink() {
 
                 <Panel className="flex flex-col gap-3 p-4">
                     <div className="flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase text-default-500">
+                        <span className="flex items-center gap-1.5 text-xs font-medium text-default-500">
                             <FolderIcon className="size-3.5 text-default-400" />
                             Đường dẫn trên máy
                         </span>
@@ -225,7 +225,7 @@ export default function Cloudlink() {
 
                 <Panel className="flex flex-col gap-3 p-4">
                     <div className="flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase text-default-500">
+                        <span className="flex items-center gap-1.5 text-xs font-medium text-default-500">
                             <LinkSimpleIcon className="size-3.5 text-primary" />
                             Link Cloud
                         </span>
@@ -284,7 +284,7 @@ export default function Cloudlink() {
                 </Panel>
             </div>
 
-            <footer className="flex items-center justify-between gap-2 px-6 py-3.5 border-t border-divider/60 bg-content1/60 backdrop-blur-md">
+            <footer className="flex items-center justify-between gap-2 px-6 py-3.5 border-t border-divider/60 bg-content1">
                 <Button
                     variant="light"
                     size="sm"

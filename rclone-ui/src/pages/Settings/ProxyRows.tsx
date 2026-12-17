@@ -1,7 +1,11 @@
 import { Button, Chip, Input } from '@heroui/react'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { GlobeSimple as GlobeSimpleIcon, Plus as PlusIcon, Xmark as XmarkIcon } from '@zappicon/react'
+import {
+    GlobeSimple as GlobeSimpleIcon,
+    Plus as PlusIcon,
+    Xmark as XmarkIcon,
+} from '@zappicon/react'
 import { startTransition, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { formatErrorMessage } from '../../../lib/errors'
 import { testProxy, updateSettings, useSettings } from '../../../lib/settings'

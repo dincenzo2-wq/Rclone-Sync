@@ -267,7 +267,7 @@ function KeycapWell({ shortcut, isRecording }: { shortcut: string; isRecording: 
             {isRecording ? (
                 <span className="flex items-center gap-2 font-medium text-small text-primary">
                     <span className="relative flex size-2">
-                        <span className="absolute inline-flex w-full h-full rounded-full opacity-75 motion-safe:animate-ping bg-primary" />
+                        <span className="absolute inline-flex w-full h-full rounded-full bg-primary" />
                         <span className="relative inline-flex rounded-full size-2 bg-primary" />
                     </span>
                     <Trans>Press the new shortcut</Trans>
@@ -292,7 +292,7 @@ function Keycap({ label }: { label: string }) {
             className={cn(
                 'inline-grid place-items-center h-11 min-w-11 px-3 rounded-[10px] font-sans font-semibold text-default-700',
                 label.length > 1 ? 'text-sm' : 'text-lg',
-                'bg-linear-to-b from-white to-default-50',
+                'bg-default-50 dark:bg-white/[0.03]',
                 'shadow-[0_0_0_1px_rgb(0_0_0/0.09),0_2px_0_rgb(0_0_0/0.09),0_4px_8px_-2px_rgb(0_0_0/0.12),inset_0_1px_0_white]',
                 'dark:from-default-200 dark:to-default-100 dark:text-default-800',
                 'dark:shadow-[0_0_0_1px_rgb(255_255_255/0.06),0_2px_0_rgb(0_0_0/0.7),0_4px_8px_-2px_rgb(0_0_0/0.6),inset_0_1px_0_rgb(255_255_255/0.1)]'

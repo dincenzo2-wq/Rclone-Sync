@@ -111,7 +111,7 @@ export default function AutomountRow({
                         </span>
                     </span>
                     {a.options?.cloudFiles ? (
-                        <span className="px-1.5 py-0.5 text-[10px] font-medium rounded-md bg-primary/10 text-primary shrink-0">
+                        <span className="px-1.5 py-0.5 text-[11px] font-medium rounded-md bg-primary/10 text-primary shrink-0">
                             Cloud Files
                         </span>
                     ) : null}

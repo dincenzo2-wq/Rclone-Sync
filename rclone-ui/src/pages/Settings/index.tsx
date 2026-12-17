@@ -3,8 +3,8 @@ import { t } from '@lingui/core/macro'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { platform, version } from '../../../lib/shell'
-import { usePageQuery, useSetPageQuery } from '../../route'
 import { IconTile } from '../../components/look/IconTile'
+import { usePageQuery, useSetPageQuery } from '../../route'
 import AboutHeader, { AppIcon } from './AboutHeader'
 import AgentsGroup from './AgentsGroup'
 import AppearanceGroup from './AppearanceGroup'
@@ -15,13 +15,7 @@ import MountCacheGroup from './MountCacheGroup'
 import PrivacyGroup from './PrivacyGroup'
 import RcloneGroup, { NetworkGroup } from './RcloneGroup'
 import StartupGroup from './StartupGroup'
-import {
-    NAV_GROUPS,
-    NAV_HINTS,
-    SECTIONS,
-    SECTION_ORDER,
-    type SectionId,
-} from './sections'
+import { NAV_GROUPS, NAV_HINTS, SECTION_ORDER, SECTIONS, type SectionId } from './sections'
 
 function isSectionId(value: string | null): value is SectionId {
     return value !== null && (SECTION_ORDER as readonly string[]).includes(value)
@@ -53,35 +47,28 @@ export default function Settings() {
     return (
         <div
             className={cn(
-                'relative flex w-screen h-screen overflow-hidden bg-[#f3f5fa] text-foreground dark:bg-[#080b10]',
+                'relative flex w-screen h-screen overflow-hidden bg-[#f3f5fa] text-foreground dark:bg-[#0c0f14]',
                 'max-[819px]:flex-col',
                 platform() === 'macos' && 'pt-7'
             )}
         >
-            <div aria-hidden={true} className="pointer-events-none absolute inset-0 overflow-hidden">
-                <div className="absolute -left-32 -top-40 size-[460px] rounded-full bg-sky-400/[0.12] blur-3xl dark:bg-sky-500/[0.12]" />
-                <div className="absolute -bottom-48 right-[-12%] size-[520px] rounded-full bg-violet-400/[0.12] blur-3xl dark:bg-violet-500/[0.1]" />
-            </div>
-
             <aside
                 className={cn(
-                    'relative z-10 flex shrink-0 flex-col border-default-200/70 bg-white/70 backdrop-blur-xl',
-                    'dark:border-white/[0.07] dark:bg-white/[0.025]',
+                    'relative z-10 flex shrink-0 flex-col border-default-200/70 bg-white',
+                    'dark:border-white/[0.07] dark:bg-[#11151b]',
                     'max-[819px]:w-full max-[819px]:border-b',
                     'min-[820px]:h-full min-[820px]:w-[236px] min-[820px]:border-r'
                 )}
             >
                 <div className="flex items-center gap-3 px-5 pb-3 pt-4 max-[819px]:pb-3">
-                    <AppIcon className="size-10 rounded-[12px] shadow-[0_8px_18px_-8px_rgb(37_99_235/0.8),inset_0_1px_0_rgb(255_255_255/0.3),0_0_0_1px_rgb(0_0_0/0.08)] [&>div]:size-6" />
+                    <AppIcon className="size-10 rounded-xl [&>div]:size-6" />
                     <div className="flex flex-col flex-1 min-w-0">
-                        <span className="font-rounded text-[17px] font-semibold leading-tight tracking-tight">
+                        <span className="text-[17px] font-semibold leading-tight tracking-tight">
                             Z-Cloud
                         </span>
-                        <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-default-500">
-                            {t`Settings`}
-                        </span>
+                        <span className="text-xs font-medium text-default-500">{t`Settings`}</span>
                     </div>
-                    <span className="rounded-full bg-default-100 px-2.5 py-1 text-[10.5px] font-medium text-default-600 tabular-nums min-[820px]:hidden dark:bg-white/[0.06]">
+                    <span className="rounded-full bg-default-100 px-2.5 py-1 text-xs font-medium text-default-600 tabular-nums min-[820px]:hidden dark:bg-white/[0.06]">
                         v{version()}
                     </span>
                 </div>
@@ -94,17 +81,13 @@ export default function Settings() {
                         'min-[820px]:flex-col min-[820px]:gap-2.5 min-[820px]:overflow-y-auto min-[820px]:pb-3'
                     )}
                 >
-                    <NavItem
-                        id="about"
-                        active={active}
-                        onSelect={selectSection}
-                    />
+                    <NavItem id="about" active={active} onSelect={selectSection} />
                     {NAV_GROUPS.map((group) => (
                         <div
                             key={group.label}
                             className="contents min-[820px]:flex min-[820px]:flex-col min-[820px]:gap-0.5"
                         >
-                            <span className="hidden px-2.5 pb-0.5 pt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-default-400 min-[820px]:block">
+                            <span className="hidden px-2.5 pb-1 pt-2 text-xs font-medium text-default-500 min-[820px]:block">
                                 {group.label}
                             </span>
                             {group.ids.map((id) => (
@@ -126,7 +109,7 @@ export default function Settings() {
                             v{version()}
                         </span>
                     </div>
-                    <p className="text-[10.5px] leading-relaxed text-default-400">
+                    <p className="text-[11.5px] leading-relaxed text-default-500">
                         {t`Your choices stay on this computer.`}
                     </p>
                 </div>
@@ -141,10 +124,15 @@ export default function Settings() {
 
                 <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-none">
                     <div className="flex flex-col w-full max-w-[690px] gap-5 px-5 py-6 mx-auto sm:px-7 sm:py-7">
-                        <header className="flex items-start gap-4">
-                            <IconTile icon={section.icon} tone={section.tone} size="xl" />
+                        <header className="flex items-start gap-3.5">
+                            <IconTile
+                                icon={section.icon}
+                                tone={section.tone}
+                                size="lg"
+                                className="mt-0.5"
+                            />
                             <div className="flex flex-col min-w-0 gap-1">
-                                <h1 className="font-rounded text-[25px] font-semibold leading-tight tracking-tight text-foreground">
+                                <h1 className="text-[22px] font-semibold leading-tight tracking-tight text-foreground">
                                     {section.title}
                                 </h1>
                                 <p className="max-w-[60ch] text-[13px] leading-relaxed text-default-500 text-pretty">
@@ -202,10 +190,7 @@ function NavItem({
                 tone={section.tone}
                 size="sm"
                 className={cn(
-                    'transition-[opacity,filter] duration-150',
-                    selected
-                        ? 'opacity-100'
-                        : 'opacity-70 grayscale-[35%] group-hover:opacity-100 group-hover:grayscale-0'
+                    selected && 'bg-primary/10 text-primary dark:bg-primary/15 dark:text-primary'
                 )}
             />
             <span className="flex flex-col min-w-0">
@@ -214,8 +199,8 @@ function NavItem({
                 </span>
                 <span
                     className={cn(
-                        'hidden whitespace-nowrap text-[10.5px] leading-snug min-[820px]:block',
-                        selected ? 'text-primary/70 dark:text-primary/80' : 'text-default-500'
+                        'hidden whitespace-nowrap text-xs leading-snug min-[820px]:block',
+                        selected ? 'text-primary' : 'text-default-500'
                     )}
                 >
                     {NAV_HINTS[id]}

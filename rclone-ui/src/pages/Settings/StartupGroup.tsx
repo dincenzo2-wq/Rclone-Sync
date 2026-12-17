@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro'
-import { PowerOff as PowerOffIcon } from '@zappicon/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { PowerOff as PowerOffIcon } from '@zappicon/react'
 import { formatErrorMessage } from '../../../lib/errors'
 import { shellKeys } from '../../../lib/live'
 import { saveSettings, useSettings } from '../../../lib/settings'

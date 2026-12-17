@@ -6,6 +6,7 @@ import { startTransition, useEffect, useMemo, useState } from 'react'
 import { useFlags } from '../../../lib/catalog'
 import { formatErrorMessage, reportError } from '../../../lib/errors'
 import { getRemoteName } from '../../../lib/format'
+import { mountCacheDefaults } from '../../../lib/mountCache'
 import {
     cannotMount,
     explainMountSupport,
@@ -13,10 +14,9 @@ import {
     stopMount,
     useMounts,
 } from '../../../lib/mounts'
-import { mountCacheDefaults } from '../../../lib/mountCache'
 import { pathProblem } from '../../../lib/paths'
 import { pathsFromArgs } from '../../../lib/rclone/templatePaths'
-import { useSettings, type Settings } from '../../../lib/settings'
+import { type Settings, useSettings } from '../../../lib/settings'
 import { homeDir, message, platform, revealPath } from '../../../lib/shell'
 import { SectionTitle } from '../../components/look/SectionTitle'
 import OperationWindowContent, { OperationPage } from '../../components/OperationWindowContent'

@@ -14,7 +14,7 @@ import type { OperationName } from '../../../lib/operations'
 import { pathProblem } from '../../../lib/paths'
 import type { FlagValue } from '../../../types/rclone'
 import { parseOptions } from '../optionValues'
-import { difference, type SentOptions, mergeDefaults, seedGroups } from './defaults'
+import { difference, mergeDefaults, type SentOptions, seedGroups } from './defaults'
 import type { GroupKey } from './optionGroups'
 
 export interface OptionGroupState {

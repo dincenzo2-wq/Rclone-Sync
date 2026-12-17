@@ -37,9 +37,8 @@ export function SettingsCard({
         <section
             aria-labelledby={title ? headingId : undefined}
             className={cn(
-                'overflow-hidden rounded-[20px] bg-content1',
-                'ring-1 ring-black/[0.055] shadow-[0_1px_2px_rgb(0_0_0/0.04),0_18px_36px_-28px_rgb(0_0_0/0.3)]',
-                'dark:ring-white/[0.08] dark:shadow-[0_18px_36px_-24px_rgb(0_0_0/0.75)]',
+                'overflow-hidden rounded-xl bg-content1',
+                'ring-1 ring-black/[0.055] dark:ring-white/[0.08]',
                 className
             )}
         >
@@ -158,16 +157,16 @@ export function SwitchRow({
 }
 
 const CALLOUT_TONES = {
-    info: 'bg-sky-50/90 ring-sky-200/70 text-sky-900 dark:bg-sky-400/[0.08] dark:ring-sky-300/[0.16] dark:text-sky-100',
-    tip: 'bg-violet-50/90 ring-violet-200/70 text-violet-950 dark:bg-violet-400/[0.08] dark:ring-violet-300/[0.16] dark:text-violet-100',
+    info: 'bg-default-100/70 ring-default-200/70 text-foreground dark:bg-white/[0.04] dark:ring-white/[0.08]',
+    tip: 'bg-default-100/70 ring-default-200/70 text-foreground dark:bg-white/[0.04] dark:ring-white/[0.08]',
     warning:
-        'bg-amber-50/90 ring-amber-200/70 text-amber-950 dark:bg-amber-400/[0.08] dark:ring-amber-300/[0.16] dark:text-amber-100',
+        'bg-amber-50/80 ring-amber-200/70 text-amber-950 dark:bg-amber-400/[0.08] dark:ring-amber-300/[0.16] dark:text-amber-100',
 } as const
 
 const CALLOUT_ICONS = {
-    info: 'text-sky-600 dark:text-sky-300',
-    tip: 'text-violet-600 dark:text-violet-300',
-    warning: 'text-amber-600 dark:text-amber-300',
+    info: 'text-default-500',
+    tip: 'text-default-500',
+    warning: 'text-warning',
 } as const
 
 /** A short explanatory note that sits between cards. */
@@ -185,7 +184,7 @@ export function SettingsCallout({
     return (
         <div
             className={cn(
-                'flex items-start gap-3 rounded-2xl px-4 py-3.5 ring-1 sm:px-5',
+                'flex items-start gap-3 rounded-xl px-4 py-3.5 ring-1 sm:px-5',
                 CALLOUT_TONES[tone]
             )}
         >

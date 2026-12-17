@@ -1,4 +1,6 @@
-// The classes are spelled out per tone, because Tailwind only ships the classes it can read.
+// Tone names are still used by routes and data to describe meaning, but the interface itself
+// stays quiet: one signal accent (Z-Cloud blue) plus semantic colours for real states. The maps
+// below are flat and reserved for the few places that genuinely need a chart or a state colour.
 
 export const TONE_NAMES = [
     'blue',
@@ -17,34 +19,35 @@ export const TONE_NAMES = [
 
 export type Tone = (typeof TONE_NAMES)[number]
 
+/** Flat, low-chroma colours for charts and status marks. Never gradients. */
 export const TONE_GRADIENT: Record<Tone, string> = {
-    blue: 'from-sky-400 to-blue-600',
-    indigo: 'from-indigo-400 to-indigo-600',
-    violet: 'from-violet-400 to-violet-600',
-    fuchsia: 'from-fuchsia-400 to-fuchsia-600',
-    pink: 'from-pink-400 to-rose-600',
-    red: 'from-red-400 to-red-600',
-    orange: 'from-amber-400 to-orange-500',
-    lime: 'from-lime-400 to-lime-600',
-    green: 'from-emerald-400 to-emerald-600',
-    cyan: 'from-cyan-400 to-cyan-600',
-    sky: 'from-cyan-400 to-sky-600',
-    graphite: 'from-zinc-500 to-zinc-700',
+    blue: 'bg-sky-500',
+    indigo: 'bg-sky-600',
+    violet: 'bg-slate-400',
+    fuchsia: 'bg-slate-500',
+    pink: 'bg-slate-300',
+    red: 'bg-red-500',
+    orange: 'bg-amber-500',
+    lime: 'bg-slate-500',
+    green: 'bg-emerald-500',
+    cyan: 'bg-cyan-500',
+    sky: 'bg-sky-400',
+    graphite: 'bg-zinc-500',
 }
 
 export const TONE_TEXT: Record<Tone, string> = {
-    blue: 'text-sky-600 dark:text-sky-400',
-    indigo: 'text-indigo-600 dark:text-indigo-400',
-    violet: 'text-violet-600 dark:text-violet-400',
-    fuchsia: 'text-fuchsia-600 dark:text-fuchsia-400',
-    pink: 'text-pink-600 dark:text-pink-400',
-    red: 'text-red-600 dark:text-red-400',
-    orange: 'text-orange-600 dark:text-orange-400',
-    lime: 'text-lime-600 dark:text-lime-400',
-    green: 'text-emerald-600 dark:text-emerald-400',
-    cyan: 'text-cyan-600 dark:text-cyan-400',
-    sky: 'text-sky-600 dark:text-sky-400',
-    graphite: 'text-zinc-500 dark:text-zinc-400',
+    blue: 'text-primary',
+    indigo: 'text-primary',
+    violet: 'text-primary',
+    fuchsia: 'text-primary',
+    pink: 'text-primary',
+    red: 'text-danger',
+    orange: 'text-warning',
+    lime: 'text-primary',
+    green: 'text-success',
+    cyan: 'text-primary',
+    sky: 'text-primary',
+    graphite: 'text-default-500',
 }
 
 export const TONE_RGB: Record<Tone, string> = {
@@ -62,4 +65,5 @@ export const TONE_RGB: Record<Tone, string> = {
     graphite: '113 113 122',
 }
 
-export const GLOSS = 'shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_1px_2px_rgb(0_0_0/0.15)]'
+/** Retained for callers that still import it; surfaces are flat now, with no gloss. */
+export const GLOSS = ''

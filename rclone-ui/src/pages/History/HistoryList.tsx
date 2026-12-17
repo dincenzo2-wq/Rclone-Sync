@@ -417,7 +417,7 @@ function StartTransfer() {
 function Day({ day, count, children }: { day: string; count: number; children: ReactNode }) {
     return (
         <div className="flex flex-col gap-2.5">
-            <h3 className="flex items-baseline gap-2 px-1 text-xs font-semibold tracking-wide uppercase text-default-500">
+            <h3 className="flex items-baseline gap-2 px-1 text-xs font-semibold text-default-500">
                 {day}
                 <span className="font-medium tabular-nums text-default-400">{count}</span>
             </h3>

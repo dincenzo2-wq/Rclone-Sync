@@ -292,7 +292,7 @@ export default function PanelToolbar({
                             transition={{ type: 'spring', duration: 0.35, bounce: 0 }}
                             className={cn(
                                 'flex flex-row items-center gap-1.5 p-1.5 rounded-full pointer-events-auto',
-                                'bg-white/85 backdrop-blur-xl dark:bg-zinc-800/85',
+                                'bg-content1',
                                 'shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_10px_30px_-8px_rgb(0_0_0/0.3)]',
                                 'dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_10px_30px_-8px_rgb(0_0_0/0.7)]'
                             )}

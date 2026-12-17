@@ -268,16 +268,12 @@ export default function Launcher() {
                 {rows.map((row, i) => {
                     const top = (rowTops[i] ?? 0) - layout.rowsTop
                     const selected = i === s.selected
-                    const dim = selected
-                        ? row.danger
-                            ? 'text-danger-foreground/80'
-                            : 'text-primary-foreground/80'
-                        : 'text-default-500'
+                    const dim = 'text-default-500'
                     return (
                         <div key={i}>
                             {row.group && (
                                 <div
-                                    className="absolute truncate text-[11px] font-semibold text-default-500"
+                                    className="absolute truncate text-xs font-medium text-default-500"
                                     style={{
                                         left: 18,
                                         top: top - g.groupH + 5,
@@ -291,11 +287,11 @@ export default function Launcher() {
                             <div
                                 data-launcher-control={true}
                                 className={cn(
-                                    'absolute flex items-center gap-3 rounded-[10px]',
+                                    'absolute flex items-center gap-3 rounded-[10px] transition-colors',
                                     selected &&
                                         (row.danger
-                                            ? 'bg-danger text-danger-foreground'
-                                            : 'bg-primary text-primary-foreground')
+                                            ? 'bg-danger/10 text-danger dark:bg-danger/15'
+                                            : 'bg-default-100 text-foreground dark:bg-white/[0.07]')
                                 )}
                                 style={{
                                     left: g.padding,

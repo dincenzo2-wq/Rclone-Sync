@@ -97,12 +97,12 @@ export default function BandwidthRow() {
                 </div>
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] leading-relaxed text-default-500">
                     <span>{t`Examples:`}</span>
-                    <code className="rounded-md bg-default-100 px-1.5 py-0.5 font-mono text-[10.5px] text-foreground dark:bg-white/[0.06]">
+                    <code className="rounded-md bg-default-100 px-1.5 py-0.5 font-mono text-[11px] text-foreground dark:bg-white/[0.06]">
                         10M
                     </code>
                     <span>{t`= 10 MiB/s for upload and download`}</span>
                     <span className="text-default-300 dark:text-default-600">·</span>
-                    <code className="rounded-md bg-default-100 px-1.5 py-0.5 font-mono text-[10.5px] text-foreground dark:bg-white/[0.06]">
+                    <code className="rounded-md bg-default-100 px-1.5 py-0.5 font-mono text-[11px] text-foreground dark:bg-white/[0.06]">
                         10M:2M
                     </code>
                     <span>{t`= upload 10 MiB/s, download 2 MiB/s`}</span>

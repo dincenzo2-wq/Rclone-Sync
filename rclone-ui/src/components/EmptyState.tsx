@@ -1,11 +1,10 @@
 import { cn } from '@heroui/react'
 import type { ComponentType, ReactNode } from 'react'
 import { IconTile } from './look/IconTile'
-import { TONE_RGB, type Tone } from './look/tones'
+import type { Tone } from './look/tones'
 
 export default function EmptyState({
     icon,
-    tone = 'blue',
     eyebrow,
     title,
     description,
@@ -25,28 +24,19 @@ export default function EmptyState({
     return (
         <div
             className={cn(
-                'flex flex-col items-center justify-center w-full h-full min-h-[60vh] px-8 py-16',
+                'flex flex-col items-center justify-center w-full h-full min-h-[50vh] px-8 py-14',
                 className
             )}
         >
-            <div className="flex flex-col items-center w-full max-w-lg gap-6 text-center">
-                <div className="relative isolate">
-                    <div
-                        aria-hidden={true}
-                        className="absolute -z-10 -inset-10 blur-2xl opacity-60 dark:opacity-80"
-                        style={{
-                            background: `radial-gradient(closest-side, rgb(${TONE_RGB[tone]} / 0.45), transparent)`,
-                        }}
-                    />
-                    <IconTile icon={icon} tone={tone} size="2xl" />
-                </div>
-                <div className="flex flex-col items-center gap-3">
+            <div className="flex flex-col items-center w-full max-w-lg gap-4 text-center">
+                <IconTile icon={icon} size="xl" tone="graphite" />
+                <div className="flex flex-col items-center gap-2">
                     {eyebrow}
-                    <h1 className="text-[28px] font-semibold leading-tight tracking-tight font-rounded text-balance">
+                    <h1 className="text-xl font-semibold leading-tight tracking-tight text-balance">
                         {title}
                     </h1>
                     {description && (
-                        <p className="text-base leading-relaxed text-default-500 text-pretty">
+                        <p className="max-w-md text-sm leading-relaxed text-default-500 text-pretty">
                             {description}
                         </p>
                     )}

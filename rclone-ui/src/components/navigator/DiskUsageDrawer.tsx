@@ -241,10 +241,7 @@ function ColumnTitle({
     onSort: (by: UsageSort) => void
     align?: 'left' | 'right'
 }) {
-    const className = cn(
-        'text-[11px] font-medium uppercase tracking-wide text-default-400',
-        align === 'right' && 'text-right'
-    )
+    const className = cn('text-xs font-medium text-default-500', align === 'right' && 'text-right')
     if (!sort) return <span className={className}>{label}</span>
     return (
         <button
@@ -337,9 +334,7 @@ function UsageRowView({
                 <span
                     className={cn(
                         'block h-full origin-left rounded-full transition-transform ease-out motion-reduce:transition-none',
-                        item.isDir
-                            ? 'bg-linear-to-r from-violet-500 to-fuchsia-500'
-                            : 'bg-linear-to-r from-sky-500 to-cyan-400'
+                        item.isDir ? 'bg-primary/80' : 'bg-primary/45'
                     )}
                     style={{
                         transform: `scaleX(${barLength(item.bytes, largest)})`,

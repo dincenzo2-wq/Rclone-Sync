@@ -2,7 +2,7 @@ import { cn } from '@heroui/react'
 import { Check as CheckIcon } from '@zappicon/react'
 import { IconTile } from '../../components/look/IconTile'
 import { SURFACE, SURFACE_HOVER } from '../../components/look/Panel'
-import { TONE_GRADIENT, TONE_RGB, type Tone } from '../../components/look/tones'
+import type { Tone } from '../../components/look/tones'
 import type { Choice } from './flow'
 
 const NEUTRAL: Tone = 'blue'
@@ -29,16 +29,12 @@ export default function OptionCards<K extends string>({
                         type="button"
                         aria-pressed={picked}
                         onClick={() => onPick(choice.key)}
-                        style={{ '--pick': TONE_RGB[tone] } as React.CSSProperties}
                         className={cn(
                             SURFACE,
-                            'relative flex items-start gap-3.5 p-4 text-left outline-none',
-                            'transition-[translate,scale,box-shadow] duration-150 ease-out',
-                            'hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100',
+                            'relative flex items-start gap-3.5 p-4 text-left outline-none transition-colors duration-150',
                             'focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                             SURFACE_HOVER,
-                            picked &&
-                                'shadow-[0_0_0_2px_rgb(var(--pick)),0_8px_20px_-8px_rgb(var(--pick)/0.5)] hover:shadow-[0_0_0_2px_rgb(var(--pick)),0_12px_24px_-8px_rgb(var(--pick)/0.55)] dark:shadow-[0_0_0_2px_rgb(var(--pick)),0_8px_20px_-8px_rgb(var(--pick)/0.6)] dark:hover:shadow-[0_0_0_2px_rgb(var(--pick)),0_12px_24px_-8px_rgb(var(--pick)/0.7)]'
+                            picked && 'ring-2 ring-primary'
                         )}
                     >
                         {choice.icon && <IconTile icon={choice.icon} tone={tone} size="lg" />}
@@ -53,7 +49,7 @@ export default function OptionCards<K extends string>({
                             className={cn(
                                 'absolute grid rounded-full top-3 right-3 size-5 place-items-center',
                                 picked
-                                    ? `bg-linear-to-b text-white ${TONE_GRADIENT[tone]}`
+                                    ? 'bg-primary text-primary-foreground'
                                     : 'ring-1 ring-inset ring-default-300 dark:ring-default-200'
                             )}
                         >

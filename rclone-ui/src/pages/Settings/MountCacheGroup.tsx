@@ -118,8 +118,8 @@ export default function MountCacheGroup() {
             setDir(cacheDir)
             toastSuccess(
                 cacheDir
-                    ? t`Every drive now caches in ${cacheDir}`
-                    : t`Every drive has its own cache folder again`
+                    ? t`Cache moved to ${cacheDir}`
+                    : t`Cache moved; each drive has its own folder again`
             )
         } catch (error) {
             setProblem(refusedFields(error)[DIR_FIELD] ?? formatErrorMessage(error))
@@ -132,23 +132,23 @@ export default function MountCacheGroup() {
 
     return (
         <>
-            <div className="relative overflow-hidden rounded-[20px] bg-linear-to-br from-sky-500/[0.09] via-content1 to-violet-500/[0.07] p-4 ring-1 ring-black/[0.055] sm:p-5 dark:ring-white/[0.08]">
+            <div className="rounded-xl bg-content1 p-4 ring-1 ring-black/[0.055] sm:p-5 dark:ring-white/[0.08]">
                 <div className="mb-3 flex items-center gap-2 px-0.5">
-                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-primary/80">
+                    <span className="text-[13px] font-semibold text-foreground">
                         {t`How cache works`}
                     </span>
                 </div>
                 <ol className="grid grid-cols-1 gap-3.5 min-[560px]:grid-cols-3 min-[560px]:gap-3">
                     {STEPS.map((step, index) => (
                         <li key={step.title} className="flex items-start gap-2.5">
-                            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary ring-1 ring-primary/15 tabular-nums">
+                            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary tabular-nums">
                                 {index + 1}
                             </span>
                             <div className="flex flex-col min-w-0 gap-0.5">
-                                <span className="text-xs font-semibold leading-snug text-foreground">
+                                <span className="text-[13px] font-semibold leading-snug text-foreground">
                                     {step.title}
                                 </span>
-                                <span className="text-[11px] leading-relaxed text-default-500 text-pretty">
+                                <span className="text-xs leading-relaxed text-default-500 text-pretty">
                                     {step.description}
                                 </span>
                             </div>
@@ -159,7 +159,7 @@ export default function MountCacheGroup() {
 
             <SettingsCard
                 icon={FolderIcon}
-                tone="orange"
+                tone="blue"
                 title={t`Shared cache folder`}
                 description={t`Every mounted drive stores its cache here. Leave it empty to give each drive its own folder.`}
             >
@@ -185,7 +185,7 @@ export default function MountCacheGroup() {
                             isLoading={isSaving}
                             data-focus-visible="false"
                         >
-                            <Trans>Save folder</Trans>
+                            {isSaving ? <Trans>Moving cache...</Trans> : <Trans>Save folder</Trans>}
                         </Button>
                         {savedDir && (
                             <Button
@@ -198,22 +198,26 @@ export default function MountCacheGroup() {
                                 <Trans>Use a folder per drive</Trans>
                             </Button>
                         )}
-                        {isSaving && (
-                            <span className="text-[11.5px] leading-relaxed text-default-500">
-                                {savingDir ? (
-                                    <Trans>Moving the cache to the new folder...</Trans>
-                                ) : (
-                                    <Trans>Restarting the drives with their own cache folders...</Trans>
-                                )}
-                            </span>
-                        )}
                     </div>
+                    {isSaving && (
+                        <p
+                            role="status"
+                            className="flex items-start gap-2 rounded-xl bg-default-100/60 px-3 py-2 text-[11.5px] leading-relaxed text-default-500 dark:bg-white/[0.03]"
+                        >
+                            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
+                            <span className="text-pretty">
+                                {savingDir
+                                    ? t`Moving the cache to the new folder...`
+                                    : t`Restarting the drives with their own cache folders...`}
+                            </span>
+                        </p>
+                    )}
                 </div>
             </SettingsCard>
 
             <SettingsCard
                 icon={HardDriveIcon}
-                tone="orange"
+                tone="blue"
                 title={t`Cache mode`}
                 description={t`Choose how much Z-Cloud keeps on disk for each drive. Full is required for offline pins.`}
             >
@@ -235,11 +239,11 @@ export default function MountCacheGroup() {
                                         if (!selected) saveSettings({ mountCacheMode: key })
                                     }}
                                     className={cn(
-                                        'flex items-start gap-2.5 rounded-2xl border p-3 text-left transition-[border-color,background-color,box-shadow,transform] duration-150',
+                                        'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors duration-150',
                                         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
                                         selected
-                                            ? 'border-primary bg-primary/[0.055] shadow-[0_0_0_3px_hsl(var(--heroui-primary)/0.12)]'
-                                            : 'border-default-200/80 hover:-translate-y-0.5 hover:border-default-300 hover:bg-default-50 dark:border-white/[0.09] dark:hover:border-white/20 dark:hover:bg-white/[0.035]'
+                                            ? 'border-primary bg-primary/[0.055]'
+                                            : 'border-default-200/80 hover:border-default-300 hover:bg-default-50 dark:border-white/[0.09] dark:hover:border-white/20 dark:hover:bg-white/[0.035]'
                                     )}
                                 >
                                     <span className="flex flex-col flex-1 min-w-0 gap-1">
@@ -248,7 +252,7 @@ export default function MountCacheGroup() {
                                                 {label}
                                             </span>
                                             {recommended && (
-                                                <span className="rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">
+                                                <span className="rounded-full bg-success/10 px-1.5 py-0.5 text-[11px] font-medium text-success">
                                                     {t`Recommended`}
                                                 </span>
                                             )}
@@ -294,7 +298,7 @@ export default function MountCacheGroup() {
 
             <SettingsCard
                 icon={ClockIcon}
-                tone="orange"
+                tone="blue"
                 title={t`Automatic cleanup`}
                 description={t`Z-Cloud frees disk space on its own. Files pinned for offline use are never deleted.`}
             >
@@ -359,8 +363,8 @@ export default function MountCacheGroup() {
                 <span className="text-pretty">
                     <Trans>
                         A new shared folder moves the cache to it and restarts the drives that use
-                        it. Using a folder per drive leaves the old shared cache where it is.
-                        Other changes apply the next time a drive is mounted.
+                        it. Using a folder per drive leaves the old shared cache where it is. Other
+                        changes apply the next time a drive is mounted.
                     </Trans>
                 </span>
             </p>

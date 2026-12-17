@@ -1,8 +1,7 @@
 import { cn, DrawerFooter, DrawerHeader } from '@heroui/react'
-import { type ReactNode, type Ref, useLayoutEffect } from 'react'
+import { type ReactNode, type Ref } from 'react'
 import { platform } from '../../lib/shell'
 import type { WindowLook } from '../routes'
-import { TONE_RGB } from './look/tones'
 import { WindowHeader } from './look/WindowHeader'
 
 export default function SettingsWindow({
@@ -24,10 +23,6 @@ export default function SettingsWindow({
     scrollRef?: Ref<HTMLDivElement>
     className?: string
 }) {
-    useLayoutEffect(() => {
-        document.documentElement.style.setProperty('--tone', TONE_RGB[look.tone])
-    }, [look.tone])
-
     return (
         <div className={cn('flex flex-col w-screen h-screen', platform() === 'macos' && 'pt-7')}>
             <div className="px-6 pt-4 pb-4 shrink-0">
@@ -56,7 +51,7 @@ export default function SettingsWindow({
 export const SHEET_COLUMN = 'w-full max-w-2xl mx-auto'
 
 export function sheetClass(className?: string) {
-    return cn('bg-content1 tone-wash', platform() === 'macos' && 'pt-5', className)
+    return cn('bg-content1', platform() === 'macos' && 'pt-5', className)
 }
 
 export function SheetHeader({

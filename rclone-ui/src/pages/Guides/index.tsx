@@ -12,7 +12,7 @@ import { useSettings } from '../../../lib/settings'
 import { launcher, openWindow, platform } from '../../../lib/shell'
 import { IconTile } from '../../components/look/IconTile'
 import { SURFACE, SURFACE_HOVER } from '../../components/look/Panel'
-import { GLOSS, TONE_GRADIENT, TONE_TEXT, type Tone } from '../../components/look/tones'
+import type { Tone } from '../../components/look/tones'
 import { usePageQuery, useSetPageQuery } from '../../route'
 import { keycaps } from '../Settings/shortcut'
 import { GUIDES, guideById, matches } from './guides'
@@ -87,7 +87,7 @@ export default function Guides() {
                             if (inside.length === 0) return null
                             return (
                                 <div key={category.id} className="flex flex-col gap-0.5">
-                                    <p className="px-2 pb-1 font-medium tracking-wider uppercase text-tiny text-default-500">
+                                    <p className="px-2 pb-1 text-xs font-medium text-default-500">
                                         {category.title}
                                     </p>
                                     {inside.map((g) => (
@@ -147,8 +147,8 @@ function SidebarItem({
                 'flex items-center gap-2.5 px-1.5 py-1.5 text-left rounded-lg text-small outline-none',
                 'transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-primary',
                 selected
-                    ? 'bg-primary text-primary-foreground font-medium'
-                    : 'text-default-700 hover:bg-default-100'
+                    ? 'bg-primary/10 text-primary font-medium dark:bg-primary/15'
+                    : 'text-default-700 hover:bg-default-100 dark:text-default-300 dark:hover:bg-white/[0.05]'
             )}
         >
             <IconTile icon={icon} tone={tone} size="sm" />
@@ -163,7 +163,7 @@ function Overview({ onSelect }: { onSelect: (id: string) => void }) {
         <article className="flex flex-col max-w-3xl gap-10 px-8 pt-7 pb-12 mx-auto">
             <header className="flex flex-col gap-6">
                 <div className="flex flex-col gap-1.5">
-                    <h1 className="font-rounded text-[28px] font-semibold leading-tight tracking-tight">
+                    <h1 className="text-2xl font-semibold leading-tight tracking-tight">
                         <Trans>Guides</Trans>
                     </h1>
                     <p className="text-default-600 text-pretty">
@@ -187,7 +187,7 @@ function Overview({ onSelect }: { onSelect: (id: string) => void }) {
                 if (inside.length === 0) return null
                 return (
                     <section key={category.id} className="flex flex-col gap-3">
-                        <h2 className="font-semibold tracking-wider uppercase text-tiny text-default-500">
+                        <h2 className="text-[13px] font-semibold text-default-500">
                             {category.title}
                         </h2>
                         <CardGrid guides={inside} onSelect={onSelect} />
@@ -216,8 +216,8 @@ function GuideCard({ guide, onPress }: { guide: Guide; onPress: () => void }) {
             className={cn(
                 SURFACE,
                 'flex items-start gap-3.5 p-4 text-left outline-none',
-                'transition-[translate,scale,box-shadow] duration-150 ease-out',
-                'hover:-translate-y-0.5 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-primary',
+                'transition-colors duration-150 ease-out',
+                'focus-visible:ring-2 focus-visible:ring-primary',
                 SURFACE_HOVER
             )}
         >
@@ -245,16 +245,9 @@ function GuideView({ guide, onSelect }: { guide: Guide; onSelect: (id: string) =
                 <IconTile icon={guide.icon} tone={tone} size="xl" />
                 <div className="flex flex-col gap-1">
                     {category && (
-                        <p
-                            className={cn(
-                                'font-semibold tracking-wider uppercase text-tiny',
-                                TONE_TEXT[tone]
-                            )}
-                        >
-                            {category.title}
-                        </p>
+                        <p className="text-xs font-medium text-primary">{category.title}</p>
                     )}
-                    <h1 className="font-rounded text-[28px] font-semibold leading-tight tracking-tight text-balance">
+                    <h1 className="text-2xl font-semibold leading-tight tracking-tight text-balance">
                         {guide.title}
                     </h1>
                 </div>
@@ -272,11 +265,7 @@ function GuideView({ guide, onSelect }: { guide: Guide; onSelect: (id: string) =
                         </p>
                     ))}
                     {section.steps && (
-                        <Steps
-                            steps={forThisOs(section.steps)}
-                            tone={tone}
-                            ownRoute={guide.open?.route}
-                        />
+                        <Steps steps={forThisOs(section.steps)} ownRoute={guide.open?.route} />
                     )}
                     {section.tips?.map((tip) => (
                         <aside
@@ -293,7 +282,7 @@ function GuideView({ guide, onSelect }: { guide: Guide; onSelect: (id: string) =
             ))}
             {related.length > 0 && (
                 <section className="flex flex-col gap-3 pt-8 border-t border-divider">
-                    <h2 className="font-semibold tracking-wider uppercase text-tiny text-default-500">
+                    <h2 className="text-[13px] font-semibold text-default-500">
                         <Trans>Read next</Trans>
                     </h2>
                     <CardGrid guides={related} onSelect={onSelect} />
@@ -305,11 +294,9 @@ function GuideView({ guide, onSelect }: { guide: Guide; onSelect: (id: string) =
 
 function Steps({
     steps,
-    tone,
     ownRoute,
 }: {
     steps: NonNullable<Guide['sections'][number]['steps']>
-    tone: Tone
     ownRoute?: string
 }) {
     return (
@@ -322,14 +309,7 @@ function Steps({
                             className="absolute left-3 top-[30px] bottom-0.5 w-px -translate-x-1/2 bg-default-200"
                         />
                     )}
-                    <span
-                        className={cn(
-                            'grid shrink-0 place-items-center rounded-full bg-linear-to-b text-white size-6',
-                            'font-semibold tabular-nums text-tiny',
-                            GLOSS,
-                            TONE_GRADIENT[tone]
-                        )}
-                    >
+                    <span className="grid shrink-0 place-items-center rounded-full bg-default-100 text-default-600 ring-1 ring-default-200 size-6 text-xs font-semibold tabular-nums dark:bg-white/[0.06] dark:text-default-400 dark:ring-white/10">
                         {index + 1}
                     </span>
                     <div className="flex flex-col items-start gap-2 pt-px leading-relaxed text-default-700 text-pretty">

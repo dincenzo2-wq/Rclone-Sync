@@ -258,9 +258,8 @@ const CARD = cn(
     SURFACE,
     SURFACE_HOVER,
     'outline-none text-left',
-    'transition-[translate,scale,box-shadow] duration-150 ease-out',
-    'hover:-translate-y-0.5 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-primary',
-    'motion-reduce:transition-none motion-reduce:hover:translate-y-0'
+    'transition-colors duration-150 ease-out',
+    'focus-visible:ring-2 focus-visible:ring-primary'
 )
 
 function ProviderButton({

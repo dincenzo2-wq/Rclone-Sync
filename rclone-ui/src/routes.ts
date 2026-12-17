@@ -37,7 +37,6 @@ export interface RouteDef {
     look?: WindowLook
     form?: 'from-to' | 'one'
     frame?: 'bare' | 'edge'
-    wash?: false
     dev?: true
 }
 
@@ -49,7 +48,7 @@ export const ROUTES = {
     },
     settings: {
         page: () => import('./pages/Settings'),
-        look: { title: t`Settings`, icon: GearIcon, tone: 'graphite' },
+        look: { title: t`Settings`, icon: GearIcon, tone: 'blue' },
     },
     remotes: {
         page: () => import('./pages/Remotes'),
@@ -57,15 +56,15 @@ export const ROUTES = {
     },
     notifications: {
         page: () => import('./pages/Notifications'),
-        look: { title: t`Notifications`, icon: BellIcon, tone: 'red' },
+        look: { title: t`Notifications`, icon: BellIcon, tone: 'blue' },
     },
     mobileRemoteControl: {
         page: () => import('./pages/MobileRemoteControl'),
-        look: { title: t`Mobile & Remote Control`, icon: MobileIcon, tone: 'indigo' },
+        look: { title: t`Mobile & Remote Control`, icon: MobileIcon, tone: 'blue' },
     },
     sync: {
         page: () => import('./pages/Sync'),
-        look: { title: t`Sync`, icon: ArrowsRotateIcon, tone: 'green' },
+        look: { title: t`Sync`, icon: ArrowsRotateIcon, tone: 'blue' },
         form: 'from-to',
     },
     copy: {
@@ -90,17 +89,17 @@ export const ROUTES = {
     },
     download: {
         page: () => import('./pages/Download'),
-        look: { title: t`Download`, icon: DownloadBracketIcon, tone: 'orange' },
+        look: { title: t`Download`, icon: DownloadBracketIcon, tone: 'blue' },
         form: 'one',
     },
     serve: {
         page: () => import('./pages/Serve'),
-        look: { title: t`Serve`, icon: TowerBroadcastIcon, tone: 'cyan' },
+        look: { title: t`Serve`, icon: TowerBroadcastIcon, tone: 'blue' },
         form: 'one',
     },
     bisync: {
         page: () => import('./pages/Bisync'),
-        look: { title: t`Bisync`, icon: RepeatIcon, tone: 'lime' },
+        look: { title: t`Bisync`, icon: RepeatIcon, tone: 'blue' },
         form: 'from-to',
     },
     commander: {
@@ -110,28 +109,28 @@ export const ROUTES = {
     },
     mount: {
         page: () => import('./pages/Mount'),
-        look: { title: t`Mount`, icon: HardDriveIcon, tone: 'violet' },
+        look: { title: t`Mount`, icon: HardDriveIcon, tone: 'blue' },
         form: 'one',
     },
     history: {
         page: () => import('./pages/History'),
-        look: { title: t`History`, icon: InboxIcon, tone: 'indigo' },
+        look: { title: t`History`, icon: InboxIcon, tone: 'blue' },
     },
     templates: {
         page: () => import('./pages/Templates'),
-        look: { title: t`Templates`, icon: LayerGroupIcon, tone: 'fuchsia' },
+        look: { title: t`Templates`, icon: LayerGroupIcon, tone: 'blue' },
     },
     watchers: {
         page: () => import('./pages/Watchers'),
-        look: { title: t`Watchers`, icon: FolderConnectionIcon, tone: 'green' },
+        look: { title: t`Watchers`, icon: FolderConnectionIcon, tone: 'blue' },
     },
     schedules: {
         page: () => import('./pages/Schedules'),
-        look: { title: t`Schedules`, icon: ClockIcon, tone: 'orange' },
+        look: { title: t`Schedules`, icon: ClockIcon, tone: 'blue' },
     },
     automounts: {
         page: () => import('./pages/Automounts'),
-        look: { title: t`Automounts`, icon: PlayCircleIcon, tone: 'violet' },
+        look: { title: t`Automounts`, icon: PlayCircleIcon, tone: 'blue' },
     },
     wizard: {
         page: () => import('./pages/Wizard'),
@@ -139,8 +138,7 @@ export const ROUTES = {
     },
     guides: {
         page: () => import('./pages/Guides'),
-        look: { title: t`Guides`, icon: GraduationCapIcon, tone: 'graphite' },
-        wash: false,
+        look: { title: t`Guides`, icon: GraduationCapIcon, tone: 'blue' },
     },
     cloudlink: {
         page: () => import('./pages/Cloudlink'),

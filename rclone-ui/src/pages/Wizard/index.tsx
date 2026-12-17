@@ -5,15 +5,7 @@ import {
     ArrowLeftSmall as ArrowLeftSmallIcon,
     ArrowRightSmall as ArrowRightSmallIcon,
 } from '@zappicon/react'
-import {
-    type CSSProperties,
-    type ReactNode,
-    useEffect,
-    useId,
-    useReducer,
-    useRef,
-    useState,
-} from 'react'
+import { type ReactNode, useEffect, useId, useReducer, useRef, useState } from 'react'
 import { useFlags } from '../../../lib/catalog'
 import { reportError } from '../../../lib/errors'
 import { pathProblem } from '../../../lib/paths'
@@ -432,13 +424,13 @@ export default function Wizard() {
                         <div className="flex flex-col flex-1 min-w-0 gap-0.5">
                             <p
                                 className={cn(
-                                    'font-semibold tracking-wider uppercase text-tiny tabular-nums',
+                                    'text-xs font-medium tabular-nums',
                                     TONE_TEXT[look.tone]
                                 )}
                             >
                                 {where}
                             </p>
-                            <h1 className="text-2xl font-semibold leading-tight tracking-tight font-rounded">
+                            <h1 className="text-2xl font-semibold leading-tight tracking-tight">
                                 {WINDOWS.wizard.title}
                             </h1>
                         </div>
@@ -559,7 +551,6 @@ export default function Wizard() {
 function Progress({
     count,
     index,
-    tone,
 }: {
     count: number
     index: number
@@ -581,11 +572,8 @@ function Progress({
                     key={at}
                     className={cn(
                         'h-1.5 flex-1 rounded-full transition-colors duration-300',
-                        at <= index
-                            ? `bg-linear-to-r ${TONE_GRADIENT[tone]}`
-                            : 'bg-default-200/80 dark:bg-default-100'
+                        at <= index ? 'bg-primary' : 'bg-default-200/80 dark:bg-default-100'
                     )}
-                    style={at <= index ? sliceOfBar(at, segments) : undefined}
                 />
             ))}
         </div>
@@ -593,14 +581,6 @@ function Progress({
 }
 
 const SEGMENT_GAP = '0.375rem'
-
-/** The gradient is as wide as the whole bar, and each filled segment shows the part under it. */
-function sliceOfBar(at: number, segments: number): CSSProperties {
-    return {
-        backgroundSize: `calc(${segments} * 100% + ${segments - 1} * ${SEGMENT_GAP}) 100%`,
-        backgroundPositionX: segments > 1 ? `${(at / (segments - 1)) * 100}%` : '0%',
-    }
-}
 
 function usePlan(storageKey: string, answers: Answers, onReset: () => void) {
     const [opening, setOpening] = useState(false)

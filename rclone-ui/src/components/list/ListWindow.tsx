@@ -12,7 +12,7 @@ import { WINDOWS, type WindowLook } from '../../routes'
 import EmptyState from '../EmptyState'
 import { Panel } from '../look/Panel'
 import { StatusDot, type StatusKind } from '../look/Status'
-import { GLOSS, TONE_GRADIENT, type Tone } from '../look/tones'
+import type { Tone } from '../look/tones'
 import { WindowHeader } from '../look/WindowHeader'
 import { useListSearch } from './list'
 
@@ -349,7 +349,7 @@ export function NoMatch({
     )
 }
 
-export function Steps({ steps, tone }: { steps: readonly string[]; tone: Tone }) {
+export function Steps({ steps }: { steps: readonly string[]; tone: Tone }) {
     return (
         <ol className="grid gap-3 text-left sm:grid-cols-3">
             {steps.map((step, i) => (
@@ -357,13 +357,7 @@ export function Steps({ steps, tone }: { steps: readonly string[]; tone: Tone })
                     key={step}
                     className="flex flex-col gap-2.5 p-3.5 rounded-2xl bg-default-100/60"
                 >
-                    <span
-                        className={cn(
-                            'grid font-semibold text-white rounded-full size-6 place-items-center bg-linear-to-b text-tiny tabular-nums',
-                            GLOSS,
-                            TONE_GRADIENT[tone]
-                        )}
-                    >
+                    <span className="grid font-semibold rounded-full size-6 place-items-center bg-default-100 text-default-600 ring-1 ring-default-200 text-xs tabular-nums dark:bg-white/[0.06] dark:text-default-400 dark:ring-white/10">
                         {formatNumber(i + 1)}
                     </span>
                     <span className="leading-snug text-small text-default-600 text-pretty">

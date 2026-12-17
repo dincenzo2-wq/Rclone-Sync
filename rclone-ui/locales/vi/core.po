@@ -6,261 +6,261 @@ msgstr ""
 
 #: core/mounts/automounts.go
 msgid "\"%s\" on %s is a file, not a folder."
-msgstr ""
+msgstr "\"%s\" trên %s là một tệp, không phải thư mục."
 
 #. The values are a folder and the remote it was looked for on, as in "gdrive:".
 #: core/mounts/automounts.go
 msgid "\"%s\" was not found on %s."
-msgstr ""
+msgstr "Không tìm thấy \"%s\" trên %s."
 
 #. The time a transfer has left, in hours (%[1]d) and minutes (%[2]d).
 #: app/launcher/engine/providers/progress.go
 msgid "%[1]d h %[2]d min left"
-msgstr ""
+msgstr "%[1]d h %[2]d phút còn lại"
 
 #. How many transfers run, and how many wait for their turn.
 #: app/launcher/engine/providers/running.go
 msgid "%[1]d running, %[2]d queued"
-msgstr ""
+msgstr "%[1]d đang chạy, %[2]d xếp hàng đợi"
 
 #. A running transfer in a list: its operation's name ("Sync"), its sources, and where they go.
 #: core/services.go
 msgid "%[1]s %[2]s → %[3]s"
-msgstr ""
+msgstr "%[1]s %[2]s → %[3]s"
 
 #. A failed transfer. %[1]s is its operation, such as "Sync", and %[2]s its paths.
 #. The launcher's status when an action failed. %[1]s is the action's name, such as "Unmount", and %[2]s the error.
 #: app/launcher/engine/providers/running.go
 #: app/launcher/env.go
 msgid "%[1]s failed: %[2]s"
-msgstr ""
+msgstr "%[1]s thất bại: %[2]s"
 
 #: app/launcher/engine/providers/running.go
 msgid "%d Transfer"
 msgid_plural "%d Transfers"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d tác vụ truyền tải"
+msgstr[1] "%d tác vụ truyền tải"
 
 #. The grey count at the right of a launcher's row: how many of its items are running.
 #: app/launcher/engine/providers/common.go
 msgid "%d active"
 msgid_plural "%d active"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d đang hoạt động"
+msgstr[1] "%d đang hoạt động"
 
 #: core/transfers/service.go
 msgid "%d file couldn't be cleaned up from %s"
 msgid_plural "%d files couldn't be cleaned up from %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Không thể xóa tệp %d khỏi %s"
+msgstr[1] "Không thể xóa các tệp %d khỏi %s"
 
 #: core/transfers/service.go
 msgid "%d file couldn't be copied from %s"
 msgid_plural "%d files couldn't be copied from %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Không thể sao chép tệp %d từ %s"
+msgstr[1] "Không thể sao chép các tệp %d từ %s"
 
 #: core/transfers/service.go
 msgid "%d file couldn't be copied to %s"
 msgid_plural "%d files couldn't be copied to %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Không thể sao chép tệp %d sang %s"
+msgstr[1] "Không thể sao chép các tệp %d sang %s"
 
 #: core/transfers/service.go
 msgid "%d file couldn't be deleted from %s"
 msgid_plural "%d files couldn't be deleted from %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Không thể xóa tệp %d khỏi %s"
+msgstr[1] "Không thể xóa các tệp %d khỏi %s"
 
 #: core/transfers/service.go
 msgid "%d file couldn't be downloaded to %s"
 msgid_plural "%d files couldn't be downloaded to %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Không thể tải tệp %d xuống %s"
+msgstr[1] "Không thể tải tệp %d xuống %s"
 
 #: core/transfers/service.go
 msgid "%d file couldn't be moved to %s"
 msgid_plural "%d files couldn't be moved to %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Không thể chuyển tệp %d sang %s"
+msgstr[1] "Không thể chuyển các tệp %d sang %s"
 
 #: core/transfers/service.go
 msgid "%d file couldn't be synced to %s"
 msgid_plural "%d files couldn't be synced to %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Không thể đồng bộ tệp %d với %s"
+msgstr[1] "Không thể đồng bộ các tệp %d với %s"
 
 #. Why a transfer failed. The values are how many files failed, and the first one's error.
 #: core/transfers/failure.go
 msgid "%d file failed. The first error: %s"
 msgid_plural "%d files failed. The first error: %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Tệp %d không thành công. Lỗi đầu tiên: %s"
+msgstr[1] "Tệp %d không thành công. Lỗi đầu tiên: %s"
 
 #: core/services.go
 msgid "%d file not uploaded yet"
 msgid_plural "%d files not uploaded yet"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Tệp %d chưa được tải lên"
+msgstr[1] "Tệp %d chưa được tải lên"
 
 #: app/launcher/engine/providers/progress.go
 msgid "%d h ago"
 msgid_plural "%d h ago"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d giờ trước"
+msgstr[1] "%d giờ trước"
 
 #. The time a transfer has left, in hours.
 #: app/launcher/engine/providers/progress.go
 msgid "%d h left"
 msgid_plural "%d h left"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d h còn lại"
+msgstr[1] "%d h còn lại"
 
 #. What was dropped on the launcher, inside a longer line such as "Copy 3 items to gdrive:".
 #: app/launcher/engine/providers/dropped.go
 msgid "%d item"
 msgid_plural "%d items"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Vật phẩm %d"
+msgstr[1] "Vật phẩm %d"
 
 #. The line above the launcher's rows while files are dropped on it. The last value is their names.
 #: app/launcher/launcher.go
 msgid "%d item dropped: %s"
 msgid_plural "%d items dropped: %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Vật phẩm %d bị rơi: %s"
+msgstr[1] "Vật phẩm %d bị rơi: %s"
 
 #: app/launcher/engine/providers/progress.go
 msgid "%d min ago"
 msgid_plural "%d min ago"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d phút trước"
+msgstr[1] "%d phút trước"
 
 #. The time a transfer has left, in minutes.
 #: app/launcher/engine/providers/progress.go
 msgid "%d min left"
 msgid_plural "%d min left"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d phút còn lại"
+msgstr[1] "%d phút còn lại"
 
 #: app/launcher/engine/providers/running.go
 msgid "%d more running."
 msgid_plural "%d more running."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d chạy nhiều hơn."
+msgstr[1] "%d chạy nhiều hơn."
 
 #. A transfer's error when some of its steps failed: how many failed, of how many. The plural form follows the first number. In English, "operations" is plural in both forms.
 #: core/transfers/status.go
 msgid "%d of %d operations failed"
 msgid_plural "%d of %d operations failed"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Hoạt động %d của %d không thành công"
+msgstr[1] "Hoạt động %d của %d không thành công"
 
 #: app/launcher/engine/providers/running.go
 msgid "%d queued"
 msgid_plural "%d queued"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d đang xếp hàng"
+msgstr[1] "%d đang xếp hàng"
 
 #: app/launcher/engine/providers/running.go
 msgid "%d running"
 msgid_plural "%d running"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d đang chạy"
+msgstr[1] "%d đang chạy"
 
 #: app/quit.go
 msgid "%d schedule"
 msgid_plural "%d schedules"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "lịch trình %d"
+msgstr[1] "lịch trình %d"
 
 #: app/core.go
 msgid "%d transfer was interrupted."
 msgid_plural "%d transfers were interrupted."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Quá trình truyền %d bị gián đoạn."
+msgstr[1] "Quá trình chuyển %d bị gián đoạn."
 
 #: app/quit.go
 msgid "%d watcher"
 msgid_plural "%d watchers"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Trình theo dõi %d"
+msgstr[1] "Trình theo dõi %d"
 
 #: core/files/service.go
 #: core/operations/rename.go
 msgid "%q already exists"
-msgstr ""
+msgstr "%q đã tồn tại"
 
 #: core/files/service.go
 msgid "%q and %q differ only in case, which a provider that ignores case treats as one name. Rename them in separate batches."
-msgstr ""
+msgstr "%q và %q chỉ khác nhau về trường hợp, nhà cung cấp nào bỏ qua trường hợp này sẽ coi đó là một tên. Đổi tên chúng theo từng đợt riêng biệt."
 
 #: core/files/service.go
 msgid "%q and %q would be the same name"
-msgstr ""
+msgstr "%q và %q sẽ có cùng tên"
 
 #: core/settings/service.go
 msgid "%q is not a cache mode"
-msgstr ""
+msgstr "%q không phải là chế độ bộ đệm"
 
 #: core/settings/service.go
 msgid "%q is not a cache size"
-msgstr ""
+msgstr "%q không phải là kích thước bộ đệm"
 
 #: core/settings/service.go
 msgid "%q is not a duration"
-msgstr ""
+msgstr "%q không phải là thời lượng"
 
 #: core/settings/service.go
 msgid "%q is not a host"
-msgstr ""
+msgstr "%q không phải là máy chủ"
 
 #: app/launcher/shortcut.go
 msgid "%q is not a key"
-msgstr ""
+msgstr "%q không phải là khóa"
 
 #. The value is an event's id, such as "job.failed".
 #: core/notifications/validate.go
 msgid "%q is not a notification event."
-msgstr ""
+msgstr "%q không phải là một sự kiện thông báo."
 
 #: core/settings/service.go
 msgid "%q is not a tray icon"
-msgstr ""
+msgstr "%q không phải là biểu tượng khay"
 
 #: core/settings/service.go
 msgid "%q is not one of the app's languages"
-msgstr ""
+msgstr "%q không phải là một trong những ngôn ngữ của ứng dụng"
 
 #. The folder, its temporary name, its new name, rclone's error, then the temporary and the new name again.
 #: core/operations/rename.go
 msgid "%q is now %q: renaming it to %q failed: %w. Retry, or rename %q to %q, to finish."
-msgstr ""
+msgstr "%q hiện là %q: đổi tên thành %q không thành công: %w. Hãy thử lại hoặc đổi tên %q thành %q để hoàn tất."
 
 #. The file's name, the start of its temporary name, its new name, and rclone's error.
 #: core/operations/rename.go
 msgid "%q was moved to a temporary name starting %q and not renamed to %q: %w"
-msgstr ""
+msgstr "%q đã được chuyển sang tên tạm thời bắt đầu từ %q và không được đổi tên thành %q: %w"
 
 #. The folder, its temporary name, and rclone's error.
 #: core/operations/rename.go
 msgid "%q was partly moved to %q: %w"
-msgstr ""
+msgstr "%q đã được chuyển một phần sang %q: %w"
 
 #. A Cloud Files mount or folder sync in the tray menu that is paused, as in "gdrive: → F:\Drive (paused)".
 #: app/trayrunning.go
 msgid "%s (paused)"
-msgstr ""
+msgstr "%s (tạm dừng)"
 
 #. A mount or a serve in the tray menu that is still starting, as in "gdrive: → M: (starting)".
 #: app/trayrunning.go
 msgid "%s (starting)"
-msgstr ""
+msgstr "%s (bắt đầu)"
 
 #. Why an automount was not mounted at start. The value is a sentence that says what is wrong with its folder.
 #: core/mounts/boot.go
 msgid "%s Fix its folder in the Automounts window."
-msgstr ""
+msgstr "%s Sửa thư mục của nó trong cửa sổ Automounts."
 
 #. A transfer's sources in a notification: the first two, then how many more there are.
 #. The sources of a transfer. %s is the first one's path.
@@ -269,226 +269,226 @@ msgstr ""
 #: core/transfers/service.go
 msgid "%s and %d more"
 msgid_plural "%s and %d more"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%s và %d thêm"
+msgstr[1] "%s và %d thêm"
 
 #. Joins the last item of a list: "2 transfers and a serve".
 #: core/i18n/i18n.go
 msgid "%s and %s"
-msgstr ""
+msgstr "%s và %s"
 
 #. Two sources, then the path in the destination that both would get.
 #: core/operations/builders.go
 msgid "%s and %s would both go to %s. Copy them separately."
-msgstr ""
+msgstr "%s và %s đều sẽ chuyển sang %s. Sao chép chúng một cách riêng biệt."
 
 #. Two sources, then the path in the destination that both would get.
 #: core/operations/builders.go
 msgid "%s and %s would both go to %s. Move them separately."
-msgstr ""
+msgstr "%s và %s đều sẽ chuyển sang %s. Di chuyển chúng một cách riêng biệt."
 
 #. Two sources, then the path in the destination that both would get.
 #: core/operations/builders.go
 msgid "%s and %s would both go to %s. Their names differ only in case, which a provider that ignores case treats as one name. Copy them separately."
-msgstr ""
+msgstr "%s và %s đều sẽ chuyển sang %s. Tên của họ chỉ khác nhau trong trường hợp nhà cung cấp bỏ qua trường hợp này coi như một tên. Sao chép chúng một cách riêng biệt."
 
 #. Two sources, then the path in the destination that both would get.
 #: core/operations/builders.go
 msgid "%s and %s would both go to %s. Their names differ only in case, which a provider that ignores case treats as one name. Move them separately."
-msgstr ""
+msgstr "%s và %s đều sẽ chuyển sang %s. Tên của họ chỉ khác nhau trong trường hợp nhà cung cấp bỏ qua trường hợp này coi như một tên. Di chuyển chúng một cách riêng biệt."
 
 #: core/operations/flags.go
 msgid "%s applies to the whole app and can't be set for a single mount or serve"
-msgstr ""
+msgstr "%s áp dụng cho toàn bộ ứng dụng và không thể được đặt cho một lần gắn hoặc chia sẻ"
 
 #: core/operations/options.go
 msgid "%s can't be set for one transfer, because Z-Cloud sets it once: for the whole app, or when it first opens a remote."
-msgstr ""
+msgstr "Không thể đặt %s cho một lần chuyển vì Z-Cloud đặt nó một lần: cho toàn bộ ứng dụng hoặc khi lần đầu tiên mở remote."
 
 #: core/operations/flags.go
 msgid "%s cannot be used here: Z-Cloud runs and watches the mount itself"
-msgstr ""
+msgstr "Không thể sử dụng %s ở đây: Z-Cloud chạy và tự giám sát giá treo"
 
 #: core/operations/flags.go
 msgid "%s cannot be used here: Z-Cloud runs and watches the serve itself"
-msgstr ""
+msgstr "Không thể sử dụng %s ở đây: Z-Cloud chạy và tự xem quả chia sẻ"
 
 #: app/launcher/engine/providers/running.go
 #: app/trayrunning.go
 msgid "%s copied to clipboard"
-msgstr ""
+msgstr "%s được sao chép vào khay nhớ tạm"
 
 #. The name of a duplicated schedule. "copy" means a duplicate here, not the operation.
 #: core/schedules/service.go
 msgid "%s copy"
-msgstr ""
+msgstr "bản sao %s"
 
 #. The name of a duplicated schedule, when "{name} copy" is taken. "copy" means a duplicate here, not the operation.
 #: core/schedules/service.go
 msgid "%s copy %d"
-msgstr ""
+msgstr "%s sao chép %d"
 
 #. Why a serve failed to start. The values are its address and how long the app waited, as in "30s".
 #: core/serves/serves.go
 msgid "%s did not answer within %s"
-msgstr ""
+msgstr "%s không trả lời trong %s"
 
 #: core/files/service.go
 msgid "%s doesn't exist."
-msgstr ""
+msgstr "%s không tồn tại."
 
 #. Why a mount or a serve could not start. The first value is its mount point or address, the second how its process ended.
 #: core/children/unit.go
 msgid "%s exited before it was ready: %w"
-msgstr ""
+msgstr "%s đã thoát trước khi sẵn sàng: %w"
 
 #. A failed transfer. %s is its operation, such as "Sync".
 #. The title of the notification for a schedule's failed run. The value is the schedule's name.
 #: app/launcher/engine/providers/running.go
 #: core/schedules/scheduler.go
 msgid "%s failed"
-msgstr ""
+msgstr "%s thất bại"
 
 #: core/browse/listing.go
 msgid "%s is a file, not a folder"
-msgstr ""
+msgstr "%s là một tệp, không phải thư mục"
 
 #: core/operations/builders.go
 msgid "%s is a file; a bisync needs two folders"
-msgstr ""
+msgstr "%s là một tệp; một bisync cần hai thư mục"
 
 #: core/operations/builders.go
 msgid "%s is a file; a sync needs a folder"
-msgstr ""
+msgstr "%s là một tệp; đồng bộ cần một thư mục"
 
 #: core/operations/builders.go
 msgid "%s is a file; only folders can be purged"
-msgstr ""
+msgstr "%s là một tệp; chỉ có thể xóa các thư mục"
 
 #: core/operations/builders.go
 msgid "%s is a root: everything in it goes straight into %s, so it can’t be combined with other sources."
-msgstr ""
+msgstr "%s là root: mọi thứ trong đó đều đi thẳng vào %s nên không thể kết hợp với các nguồn khác."
 
 #: core/mounts/mounts.go
 msgid "%s is already a mount of Z-Cloud."
-msgstr ""
+msgstr "%s đã là một phần của Z-Cloud."
 
 #: core/mounts/mounts.go
 msgid "%s is already mounted on a drive Z-Cloud picked. Stop that mount first, or choose a drive letter for this one."
-msgstr ""
+msgstr "%s đã được gắn trên ổ đĩa Z-Cloud đã chọn. Trước tiên hãy dừng gắn đó hoặc chọn ký tự ổ đĩa cho cái này."
 
 #: core/mounts/mounts.go
 msgid "%s is inside %s, a mount of Z-Cloud. Choose a folder outside it."
-msgstr ""
+msgstr "%s nằm bên trong %s, một phần của Z-Cloud. Chọn một thư mục bên ngoài nó."
 
 #: core/operations/options.go
 msgid "%s is not one of the options here."
-msgstr ""
+msgstr "%s không phải là một trong những lựa chọn ở đây."
 
 #: core/notifications/payloads.go
 msgid "%s is not reachable (network or sign-in problem) — not mounting to avoid an empty folder at %s"
-msgstr ""
+msgstr "Không thể truy cập %s (sự cố mạng hoặc đăng nhập) - không cài đặt để tránh thư mục trống tại %s"
 
 #. Why a mount or a serve could not start. The first value is its mount point or address, the second the reason.
 #: core/children/unit.go
 msgid "%s is not ready: %w"
-msgstr ""
+msgstr "%s chưa sẵn sàng: %w"
 
 #: core/schedules/service.go
 msgid "%s is running already."
-msgstr ""
+msgstr "%s đang chạy rồi."
 
 #: core/operations/flags.go
 msgid "%s is set by Z-Cloud for every mount and serve"
-msgstr ""
+msgstr "%s được Z-Cloud thiết lập cho mọi lần gắn và chia sẻ"
 
 #: core/operations/builders.go
 msgid "%s is the root of a remote. Choose the folders inside it."
-msgstr ""
+msgstr "%s là root của remote. Chọn các thư mục bên trong nó."
 
 #. An option's name as it was written, then as rclone writes it, such as "dry-run is written dry_run here."
 #: core/operations/options.go
 msgid "%s is written %s here."
-msgstr ""
+msgstr "%s được viết %s ở đây."
 
 #. %s is a folder. A login shell is a terminal session that reads the user's profile.
 #: app/pathlink/linker.go
 msgid "%s isn't on your PATH yet: add it, or open a new login shell."
-msgstr ""
+msgstr "%s chưa có trên PATH của bạn: thêm nó hoặc mở shell đăng nhập mới."
 
 #. The values are an automount's source and its mount point.
 #: core/mounts/boot.go
 msgid "%s mounted at %s, but listing it failed. The folder may appear empty until the connection recovers."
-msgstr ""
+msgstr "%s được gắn tại %s, nhưng việc liệt kê nó không thành công. Thư mục có thể trống cho đến khi kết nối được phục hồi."
 
 #: core/operations/options.go
 msgid "%s must be at least 1"
-msgstr ""
+msgstr "%s phải có ít nhất 1"
 
 #. A transfer in a notification. The first value is the operation, as rclone names it.
 #: core/notifications/payloads.go
 msgid "%s of %s"
-msgstr ""
+msgstr "%s của %s"
 
 #. A transfer in a notification. The first value is the operation, as rclone names it.
 #: core/notifications/payloads.go
 msgid "%s of %s to %s"
-msgstr ""
+msgstr "%s của %s đến %s"
 
 #. An option's name, a remote's name, then why the option's value can't be read.
 #: core/operations/connstr.go
 msgid "%s of %s: %w"
-msgstr ""
+msgstr "%s của %s: %w"
 
 #. A notification target's error. The values are the service (Slack, Discord, Telegram) and the HTTP status.
 #: core/notifications/webhooks.go
 msgid "%s responded with status %d"
-msgstr ""
+msgstr "%s phản hồi với trạng thái %d"
 
 #. A notification target's error. The values are the service (Slack, Discord, Telegram), the HTTP status and the reason it gave.
 #: core/notifications/webhooks.go
 msgid "%s responded with status %d: %s"
-msgstr ""
+msgstr "%s đã phản hồi với trạng thái %d: %s"
 
 #. The address that was requested through the proxy, then the HTTP status, such as "407 Proxy Authentication Required".
 #: core/settings/proxytest.go
 msgid "%s responded with status %s"
-msgstr ""
+msgstr "%s phản hồi với trạng thái %s"
 
 #. A transfer in a notification, when only its destination is known. The first value is the operation, as rclone names it (copy, sync).
 #: core/notifications/payloads.go
 msgid "%s to %s"
-msgstr ""
+msgstr "%s tới %s"
 
 #. The start of the quit dialog, followed by a list. %s names what is running: "2 transfers, a serve and 3 mounts".
 #: app/quit.go
 msgid "%s will be stopped:"
-msgstr ""
+msgstr "%s sẽ bị dừng:"
 
 #. A failed transfer's notification: its sources and destination, and the error.
 #. A failed transfer's notification: what ran, and the error it failed with.
 #: core/notifications/payloads.go
 #: core/transfers/service.go
 msgid "%s — %s"
-msgstr ""
+msgstr "%s — %s"
 
 #. Joins the items of a list, before its last one: "a transfer, 2 mounts".
 #. Joins two items of a list, as in "Mount gdrive: at /mnt, Serve photos: over HTTP".
 #: core/config/service.go
 #: core/i18n/i18n.go
 msgid "%s, %s"
-msgstr ""
+msgstr "%s, %s"
 
 #: core/mounts/mounts.go
 msgid "%s, a mount of Z-Cloud, is inside %s. Stop that mount first, or choose another folder."
-msgstr ""
+msgstr "%s, một phần của Z-Cloud, nằm bên trong %s. Trước tiên hãy dừng quá trình gắn đó hoặc chọn một thư mục khác."
 
 #. The first refused item of a batch rename, then how many more were refused.
 #: core/files/service.go
 msgid "%s, and %d more"
 msgid_plural "%s, and %d more"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%s và %d hơn thế nữa"
+msgstr[1] "%s và %d hơn thế nữa"
 
 #. A notification about a schedule's run: the schedule's name, and what ran.
 #. A path, then why it can't be renamed to the name given.
@@ -501,444 +501,444 @@ msgstr[1] ""
 #: core/templates/service.go
 #: core/transfers/failure.go
 msgid "%s: %s"
-msgstr ""
+msgstr "%s: %s"
 
 #. A setting's path, such as proxy.url, then why its value is refused.
 #: core/operations/options.go
 #: core/settings/service.go
 msgid "%s: %w"
-msgstr ""
+msgstr "%s: %w"
 
 #: app/launcher/shortcut.go
 msgid "%w (and the previous shortcut could not be restored: %v)"
-msgstr ""
+msgstr "%w (và không thể khôi phục phím tắt trước đó: %v)"
 
 #: app/update/feed.go
 msgid "%w: the update feed is in format %d, and this Z-Cloud reads format %d. Download the latest release from %s"
-msgstr ""
+msgstr "%w: nguồn cấp dữ liệu cập nhật có định dạng %d và Z-Cloud này đọc định dạng %d. Tải xuống bản phát hành mới nhất từ %s"
 
 #. Why a transfer failed. The value is the file's error.
 #: core/transfers/failure.go
 msgid "1 file failed: %s"
-msgstr ""
+msgstr "1 file bị lỗi: %s"
 
 #: core/templates/service.go
 msgid "A Bisync takes one source. Remove the other sources, or the Bisync tag."
-msgstr ""
+msgstr "Bisync lấy một nguồn. Xóa các nguồn khác hoặc thẻ Bisync."
 
 #: core/templates/service.go
 msgid "A Mount takes one source. Remove the other sources, or the Mount tag."
-msgstr ""
+msgstr "Mount lấy một nguồn. Xóa các nguồn khác hoặc thẻ Mount."
 
 #: core/templates/service.go
 msgid "A Serve takes one source. Remove the other sources, or the Serve tag."
-msgstr ""
+msgstr "Một Serve lấy một nguồn. Xóa các nguồn khác hoặc thẻ Chia sẻ."
 
 #: core/templates/service.go
 msgid "A Sync takes one source. Remove the other sources, or the Sync tag."
-msgstr ""
+msgstr "Đồng bộ có một nguồn. Xóa các nguồn khác hoặc thẻ Đồng bộ."
 
 #. The flag is one of a storage backend's options, such as --drive-chunk-size.
 #: core/catalog/command.go
 msgid "A backend's option: set it on the remote."
-msgstr ""
+msgstr "Tùy chọn của backend: đặt trên remote."
 
 #: core/operations/template.go
 msgid "A bisync doesn't use this option."
-msgstr ""
+msgstr "Bisync không sử dụng tùy chọn này."
 
 #: core/notifications/validate.go
 msgid "A bot token is required"
-msgstr ""
+msgstr "Cần có mã thông báo bot"
 
 #: core/notifications/validate.go
 msgid "A chat ID is required"
-msgstr ""
+msgstr "Cần có ID trò chuyện"
 
 #: core/operations/template.go
 msgid "A copy doesn't use this option."
-msgstr ""
+msgstr "Một bản sao không sử dụng tùy chọn này."
 
 #: core/notifications/catalog.go
 msgid "A copy, move, sync, bisync, delete or purge job was started manually"
-msgstr ""
+msgstr "Công việc sao chép, di chuyển, đồng bộ, bisync, xóa hoặc xóa sạch đã được bắt đầu theo cách thủ công"
 
 #: core/operations/template.go
 msgid "A delete doesn't use this option."
-msgstr ""
+msgstr "Việc xóa không sử dụng tùy chọn này."
 
 #. --immutable is an rclone option, which forbids changing files that exist.
 #: core/rclone/errors.go
 msgid "A file changed, which --immutable doesn't allow. (%s)"
-msgstr ""
+msgstr "Một tệp đã thay đổi, điều này --immutable không cho phép. (%s)"
 
 #: core/rclone/errors.go
 msgid "A folder with that name already exists at the destination. (%s)"
-msgstr ""
+msgstr "Một thư mục có tên đó đã tồn tại ở đích. (%s)"
 
 #: core/notifications/catalog.go
 msgid "A job finished successfully, whether you or a schedule started it"
-msgstr ""
+msgstr "Một công việc đã hoàn thành thành công, cho dù bạn hay lịch trình đã bắt đầu công việc đó"
 
 #: core/notifications/catalog.go
 msgid "A job finished with errors, whether you or a schedule started it"
-msgstr ""
+msgstr "Một công việc đã hoàn thành có lỗi, cho dù bạn hay lịch trình đã bắt đầu công việc đó"
 
 #: core/operations/template.go
 msgid "A mount doesn't use this option."
-msgstr ""
+msgstr "Một thú cưỡi không sử dụng tùy chọn này."
 
 #: core/mounts/stopped.go
 msgid "A mount of this source at this place is running and sending these uploads."
-msgstr ""
+msgstr "Một phần của nguồn này tại địa điểm này đang chạy và gửi những nội dung tải lên này."
 
 #: core/operations/template.go
 msgid "A move doesn't use this option."
-msgstr ""
+msgstr "Một nước đi không sử dụng tùy chọn này."
 
 #: core/rclone/names.go
 msgid "A name can't be a single letter: on Windows that is a drive."
-msgstr ""
+msgstr "Tên không thể là một chữ cái: trên Windows đó là một ổ đĩa."
 
 #: core/files/service.go
 #: core/operations/builders.go
 msgid "A name cannot contain / or \\"
-msgstr ""
+msgstr "Tên không thể chứa / hoặc \\"
 
 #: core/rclone/names.go
 msgid "A name may contain letters, digits, spaces and _ - . + @, and cannot start with - or a space, or end with one."
-msgstr ""
+msgstr "Tên có thể chứa các chữ cái, chữ số, dấu cách và _ -. + @ và không thể bắt đầu bằng - hoặc dấu cách hoặc kết thúc bằng dấu cách."
 
 #: core/notifications/catalog.go
 msgid "A new version of Z-Cloud is available"
-msgstr ""
+msgstr "Đã có phiên bản mới của Z-Cloud"
 
 #: core/notifications/targets.go
 msgid "A notification's provider cannot change."
-msgstr ""
+msgstr "Nhà cung cấp thông báo không thể thay đổi."
 
 #: core/services.go
 msgid "A paired phone loses its connection"
-msgstr ""
+msgstr "Điện thoại được ghép nối bị mất kết nối"
 
 #: core/operations/builders.go
 msgid "A path is missing"
-msgstr ""
+msgstr "Một con đường bị thiếu"
 
 #: core/files/service.go
 msgid "A path is missing."
-msgstr ""
+msgstr "Một con đường bị thiếu."
 
 #: core/prefs/service.go
 msgid "A preference's key is 1 to 128 letters, digits and ._:-"
-msgstr ""
+msgstr "Khóa của tùy chọn là từ 1 đến 128 chữ cái, chữ số và._:-"
 
 #: core/prefs/service.go
 msgid "A preference's value is JSON."
-msgstr ""
+msgstr "Giá trị của tùy chọn là JSON."
 
 #: core/prefs/service.go
 msgid "A preference's value is at most 64 KiB."
-msgstr ""
+msgstr "Giá trị của tùy chọn tối đa là 64 KiB."
 
 #: core/operations/template.go
 msgid "A purge doesn't use this option."
-msgstr ""
+msgstr "Một cuộc xóa sạch không sử dụng tùy chọn này."
 
 #: core/rclone/names.go
 #: core/remotes/rename.go
 msgid "A remote called %s already exists."
-msgstr ""
+msgstr "Remote có tên %s đã tồn tại."
 
 #: core/notifications/catalog.go
 msgid "A remote could not be mounted"
-msgstr ""
+msgstr "Không thể gắn remote"
 
 #: core/operations/builders.go
 msgid "A remote’s root cannot be deleted here"
-msgstr ""
+msgstr "Không thể xóa root của remote ở đây"
 
 #: core/schedules/service.go
 msgid "A schedule called %s exists already."
-msgstr ""
+msgstr "Lịch trình có tên %s đã tồn tại."
 
 #: core/schedules/service.go
 msgid "A schedule can run a copy, move, sync, bisync, delete or purge."
-msgstr ""
+msgstr "Lịch trình có thể chạy sao chép, di chuyển, đồng bộ, bisync, xóa hoặc xóa sạch."
 
 #: core/operations/template.go
 msgid "A serve doesn't use this option."
-msgstr ""
+msgstr "Một cú chia sẻ không sử dụng tùy chọn này."
 
 #: core/serves/serves.go
 msgid "A serve of Z-Cloud listens on %s already."
-msgstr ""
+msgstr "Đã có một phần của Z-Cloud nghe trên %s."
 
 #: core/notifications/catalog.go
 msgid "A serve stopped unexpectedly"
-msgstr ""
+msgstr "Một cú chia sẻ bị dừng đột ngột"
 
 #: core/remotes/session.go
 msgid "A session creates, updates or reconnects a remote."
-msgstr ""
+msgstr "Một phiên tạo, cập nhật hoặc kết nối lại một remote."
 
 #: core/operations/template.go
 msgid "A sync doesn't use this option."
-msgstr ""
+msgstr "Đồng bộ không sử dụng tùy chọn này."
 
 #: core/operations/template.go
 msgid "A template does not run %s: apply it in its form."
-msgstr ""
+msgstr "Mẫu không chạy %s: áp dụng mẫu đó ở dạng của nó."
 
 #: core/templates/service.go
 msgid "A template is not for %q."
-msgstr ""
+msgstr "Mẫu không dành cho %q."
 
 #: core/operations/template.go
 msgid "A template is not for %s."
-msgstr ""
+msgstr "Mẫu không dành cho %s."
 
 #: core/templates/service.go
 msgid "A template's ID is a short token of letters, digits and dashes."
-msgstr ""
+msgstr "ID của mẫu là mã thông báo ngắn gồm các chữ cái, chữ số và dấu gạch ngang."
 
 #. The value is the address that the test email went to.
 #: core/notifications/smtp.go
 msgid "A test email went to %s."
-msgstr ""
+msgstr "Một email kiểm tra đã được gửi tới %s."
 
 #: core/notifications/catalog.go
 msgid "A test notification, sent from the Notifications window"
-msgstr ""
+msgstr "Thông báo kiểm tra, được gửi từ cửa sổ Thông báo"
 
 #: core/transfers/api.go
 msgid "A transfer starts from a page or the Commander."
-msgstr ""
+msgstr "Việc chuyển giao bắt đầu từ một trang hoặc Chỉ huy."
 
 #: core/schedules/service.go
 msgid "A watcher already keeps these two folders the same."
-msgstr ""
+msgstr "Trình theo dõi đã giữ hai thư mục này giống nhau."
 
 #: core/watchers/service.go
 msgid "A watcher called %s exists already."
-msgstr ""
+msgstr "Một trình theo dõi có tên %s đã tồn tại."
 
 #: core/notifications/catalog.go
 msgid "A watcher could not keep its two folders the same"
-msgstr ""
+msgstr "Trình theo dõi không thể giữ hai thư mục giống nhau"
 
 #: core/notifications/validate.go
 msgid "A webhook URL is required"
-msgstr ""
+msgstr "Cần có URL webhook"
 
 #: core/notifications/validate.go
 msgid "A webhook with this URL is already configured."
-msgstr ""
+msgstr "Một webhook có URL này đã được định cấu hình."
 
 #. A menu item that shows the app's About panel. %s is the app's name.
 #: app/menus/menus.go
 msgid "About %s"
-msgstr ""
+msgstr "Giới thiệu về %s"
 
 #: app/app.go
 msgid "Access to GNOME's extensions to place the Launcher"
-msgstr ""
+msgstr "Truy cập vào các tiện ích mở rộng của Gnome để đặt trình khởi chạy"
 
 #: app/app.go
 msgid "Access to the session bus, for the tray icon"
-msgstr ""
+msgstr "Truy cập vào bus phiên, cho biểu tượng khay"
 
 #: app/app.go
 msgid "Access to your autostart folder, to start when you log in"
-msgstr ""
+msgstr "Truy cập vào thư mục tự khởi động của bạn, để bắt đầu khi bạn đăng nhập"
 
 #. A hint at the launcher's foot, after its key: it lists the row's actions.
 #: app/launcher/launcher.go
 msgid "Actions"
-msgstr ""
+msgstr "hành động"
 
 #. The header of the list of a row's actions. %s is the row's title.
 #: app/launcher/launcher.go
 msgid "Actions for %s"
-msgstr ""
+msgstr "Các hành động dành cho %s"
 
 #. A group of the launcher's rows: what is running now.
 #: app/launcher/engine/types.go
 msgid "Active"
-msgstr ""
+msgstr "Đang chạy"
 
 #: core/rclone/errors.go
 msgid "Add a bucket or a container to the path, as in remote:bucket. (%s)"
-msgstr ""
+msgstr "Thêm bucket hoặc container vào đường dẫn, như trong remote:bucket. (%s)"
 
 #: app/launcher/engine/providers/remotes.go
 msgid "Add a remote to browse its files."
-msgstr ""
+msgstr "Thêm một remote để duyệt các tệp của nó."
 
 #: app/launcher/engine/providers/running.go
 #: app/trayrunning.go
 msgid "Address Copied"
-msgstr ""
+msgstr "Đã sao chép địa chỉ"
 
 #: core/notifications/validate.go
 msgid "An email notification to these addresses is already configured."
-msgstr ""
+msgstr "Thông báo qua email tới các địa chỉ này đã được định cấu hình."
 
 #. %[1]s is the path of the command, and %[2]s where its broken link points.
 #: app/pathlink/link_unix.go
 msgid "Another program that isn't Z-Cloud's is already at %[1]s (a link to %[2]s, which no longer exists). Z-Cloud leaves it as it is: remove it first to use Z-Cloud's."
-msgstr ""
+msgstr "Một chương trình khác không phải của Z-Cloud đã có sẵn tại %[1]s (một liên kết đến %[2]s, không còn tồn tại). Z-Cloud để nguyên như vậy: trước tiên hãy xóa nó để sử dụng Z-Cloud."
 
 #: app/pathlink/link_unix.go
 msgid "Another program that isn't Z-Cloud's is already at %s. Z-Cloud leaves it as it is: remove it first to use Z-Cloud's."
-msgstr ""
+msgstr "Một chương trình khác không phải của Z-Cloud đã có tại %s. Z-Cloud để nguyên như vậy: trước tiên hãy xóa nó để sử dụng Z-Cloud."
 
 #. %s is the path of another program on PATH.
 #: app/pathlink/linker.go
 msgid "Another program, at %s, comes first on your PATH: the command in a terminal runs that one."
-msgstr ""
+msgstr "Một chương trình khác, tại %s, xuất hiện đầu tiên trên PATH của bạn: lệnh trong thiết bị đầu cuối sẽ chạy chương trình đó."
 
 #. A group of the launcher's rows: the app's own screens.
 #: app/launcher/engine/types.go
 msgid "App"
-msgstr ""
+msgstr "Ứng dụng"
 
 #: app/launcher/engine/providers/navigation.go
 msgid "Appearance, language, updates, proxy and more."
-msgstr ""
+msgstr "Ngoại hình, ngôn ngữ, cập nhật, proxy và hơn thế nữa."
 
 #. The flag is one of the app's settings, such as --bwlimit, which applies to every run.
 #: core/catalog/command.go
 msgid "Applies to the whole app, not to a single operation."
-msgstr ""
+msgstr "Áp dụng cho toàn bộ ứng dụng, không phải cho một thao tác nào."
 
 #: core/transfers/service.go
 msgid "At least %d file couldn't be cleaned up from %s"
 msgid_plural "At least %d files couldn't be cleaned up from %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ít nhất không thể xóa tệp %d khỏi %s"
+msgstr[1] "Ít nhất không thể xóa các tệp %d khỏi %s"
 
 #: core/transfers/service.go
 msgid "At least %d file couldn't be copied from %s"
 msgid_plural "At least %d files couldn't be copied from %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ít nhất không thể sao chép tệp %d từ %s"
+msgstr[1] "Ít nhất không thể sao chép các tệp %d từ %s"
 
 #: core/transfers/service.go
 msgid "At least %d file couldn't be copied to %s"
 msgid_plural "At least %d files couldn't be copied to %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ít nhất không thể sao chép tệp %d sang %s"
+msgstr[1] "Ít nhất không thể sao chép các tệp %d sang %s"
 
 #: core/transfers/service.go
 msgid "At least %d file couldn't be deleted from %s"
 msgid_plural "At least %d files couldn't be deleted from %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ít nhất không thể xóa tệp %d khỏi %s"
+msgstr[1] "Ít nhất không thể xóa các tệp %d khỏi %s"
 
 #: core/transfers/service.go
 msgid "At least %d file couldn't be downloaded to %s"
 msgid_plural "At least %d files couldn't be downloaded to %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ít nhất không thể tải tệp %d xuống %s"
+msgstr[1] "Ít nhất không thể tải các tệp %d xuống %s"
 
 #: core/transfers/service.go
 msgid "At least %d file couldn't be moved to %s"
 msgid_plural "At least %d files couldn't be moved to %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ít nhất không thể chuyển tệp %d sang %s"
+msgstr[1] "Ít nhất không thể chuyển các tệp %d sang %s"
 
 #: core/transfers/service.go
 msgid "At least %d file couldn't be synced to %s"
 msgid_plural "At least %d files couldn't be synced to %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ít nhất không thể đồng bộ tệp %d với %s"
+msgstr[1] "Ít nhất các tệp %d không thể được đồng bộ với %s"
 
 #: core/files/service.go
 msgid "At most %d items can be renamed at once."
-msgstr ""
+msgstr "Hầu hết các mục %d có thể được đổi tên cùng một lúc."
 
 #: core/mounts/boot.go
 msgid "Automount failed"
-msgstr ""
+msgstr "Tự động gắn thất bại"
 
 #: core/mounts/boot.go
 msgid "Automount may look empty"
-msgstr ""
+msgstr "Tự động đếm có thể trông trống"
 
 #. The values are an automount's source and its mount point.
 #: core/notifications/payloads.go
 msgid "Automount skipped"
-msgstr ""
+msgstr "Tự động bỏ qua"
 
 #: app/launcher/engine/providers/navigation.go
 #: app/windows/titles.go
 msgid "Automounts"
-msgstr ""
+msgstr "Tự động gắn"
 
 #. The launcher's row that goes back from a list to the first one.
 #: app/launcher/engine/providers/common.go
 #: app/launcher/launcher.go
 msgid "Back"
-msgstr ""
+msgstr "Quay lại"
 
 #. An operation's name, as History shows it.
 #: app/launcher/engine/providers/operations.go
 #: app/windows/titles.go
 #: core/transfers/names.go
 msgid "Bisync"
-msgstr ""
+msgstr "Bisync"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Bisync %s"
-msgstr ""
+msgstr "Bisync %s"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Bisync %s ↔ %s"
-msgstr ""
+msgstr "Bisync %s ↔ %s"
 
 #: app/launcher/engine/providers/paths.go
 msgid "Bisync From"
-msgstr ""
+msgstr "Đồng bộ từ"
 
 #: core/transfers/retry.go
 msgid "Bisync can't run: %v"
-msgstr ""
+msgstr "Bisync không chạy được: %v"
 
 #: core/transfers/service.go
 msgid "Bisync failed"
-msgstr ""
+msgstr "Bisync không thành công"
 
 #: core/transfers/service.go
 msgid "Bisync finished"
-msgstr ""
+msgstr "Bisync đã hoàn tất"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Bisync from %s"
-msgstr ""
+msgstr "Bisync từ %s"
 
 #: core/schedules/scheduler.go
 msgid "Bisync needs a merge. Choose Merge again in the schedule's menu."
-msgstr ""
+msgstr "Bisync cần hợp nhất. Chọn Hợp nhất lại trong menu của lịch trình."
 
 #: app/launcher/engine/providers/operations.go
 msgid "Bisync to %s"
-msgstr ""
+msgstr "Đồng bộ với %s"
 
 #. An operation of a template, then why it can't take one of the template's options.
 #: core/templates/service.go
 msgid "Bisync: %s"
-msgstr ""
+msgstr "Đồng bộ: %s"
 
 #: app/menus/menus.go
 msgid "Bring All to Front"
-msgstr ""
+msgstr "Đưa tất cả lên phía trước"
 
 #. An action that shows a folder's files in the Commander.
 #: app/launcher/engine/providers/common.go
 #: app/launcher/engine/providers/remotes.go
 msgid "Browse"
-msgstr ""
+msgstr "Duyệt qua"
 
 #. %s is a path that was copied to the clipboard.
 #. %s is a path.
@@ -947,76 +947,76 @@ msgstr ""
 #: app/launcher/engine/providers/paths.go
 #: app/launcher/engine/providers/remotes.go
 msgid "Browse %s"
-msgstr ""
+msgstr "Duyệt qua %s"
 
 #. %s is a remote's name.
 #: app/launcher/engine/providers/paths.go
 msgid "Browse files and folders in %s."
-msgstr ""
+msgstr "Duyệt các tệp và thư mục trong %s."
 
 #: app/launcher/engine/providers/paths.go
 msgid "Browse files and folders on this machine."
-msgstr ""
+msgstr "Duyệt các tệp và thư mục trên máy này."
 
 #: app/launcher/engine/providers/navigation.go
 msgid "Browse remotes and this computer side by side."
-msgstr ""
+msgstr "Duyệt remote và máy tính này cạnh nhau."
 
 #: app/interaction/prompt_zenity.go
 #: app/launcher/launcher.go
 #: app/quit.go
 #: app/updateflow.go
 msgid "Cancel"
-msgstr ""
+msgstr "Hủy"
 
 #. The value is why the remote's top folder couldn't be listed.
 #: core/remotes/health.go
 msgid "Cannot list: %s"
-msgstr ""
+msgstr "Không thể liệt kê: %s"
 
 #. Hints at the launcher's foot, after their keys, while it asks a question: Enter chooses the answer, Esc cancels.
 #: app/launcher/launcher.go
 msgid "Choose"
-msgstr ""
+msgstr "chọn"
 
 #: core/notifications/validate.go
 msgid "Choose STARTTLS, SSL / TLS or None for the encryption."
-msgstr ""
+msgstr "Chọn STARTTLS, SSL / TLS hoặc Không có để mã hóa."
 
 #. Follows the request that an update link made.
 #: app/updateflow.go
 msgid "Choose Update only if you asked for this, for example with the rcui update command."
-msgstr ""
+msgstr "Chọn Chỉ cập nhật nếu bạn yêu cầu điều này, ví dụ như với lệnh cập nhật RCui."
 
 #: core/remotes/session.go
 msgid "Choose the remote's type."
-msgstr ""
+msgstr "Chọn loại remote."
 
 #: app/launcher/engine/providers/dropped.go
 msgid "Choose where, in the Copy window."
-msgstr ""
+msgstr "Chọn vị trí trong cửa sổ Sao chép."
 
 #: app/launcher/engine/providers/dropped.go
 msgid "Choose where, in the Move window."
-msgstr ""
+msgstr "Chọn vị trí trong cửa sổ Di chuyển."
 
 #: app/launcher/engine/providers/dropped.go
 msgid "Choose where, in the Sync window."
-msgstr ""
+msgstr "Chọn vị trí trong cửa sổ Đồng bộ."
 
 #. %s is a remote's name.
 #: app/launcher/engine/providers/operations.go
 #: app/launcher/engine/providers/running.go
 msgid "Clean up %s"
-msgstr ""
+msgstr "Dọn dẹp %s"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Clean up %s? Trash and old file versions will be removed for good."
-msgstr ""
+msgstr "Dọn dẹp %s? Các phiên bản rác và tệp cũ sẽ bị xóa vĩnh viễn."
 
 #: app/launcher/engine/providers/operations.go
 msgid "Clean up a remote: empty its trash, or delete old versions of files."
-msgstr ""
+msgstr "Dọn dẹp remote: dọn sạch thùng rác hoặc xóa các phiên bản cũ của tệp."
 
 #. An operation's name, as History shows it.
 #. The cleanup operation, which empties a remote's trash and removes old file versions.
@@ -1024,75 +1024,75 @@ msgstr ""
 #: app/launcher/engine/providers/running.go
 #: core/transfers/names.go
 msgid "Cleanup"
-msgstr ""
+msgstr "Dọn dẹp"
 
 #. Why a cleanup (emptying a remote's trash) can't be retried. The value is the reason.
 #: core/transfers/retry.go
 msgid "Cleanup can't run: %v"
-msgstr ""
+msgstr "Dọn dẹp không thể chạy: %v"
 
 #. A notification's title: emptying a remote's trash has failed.
 #: core/transfers/service.go
 msgid "Cleanup failed"
-msgstr ""
+msgstr "Dọn dẹp không thành công"
 
 #. A notification's title: emptying a remote's trash has finished.
 #: core/transfers/service.go
 msgid "Cleanup finished"
-msgstr ""
+msgstr "Dọn dẹp xong"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Cleanup of %s: started."
-msgstr ""
+msgstr "Dọn dẹp %s: đã bắt đầu."
 
 #. The Window menu's item that closes the window.
 #: app/menus/menus.go
 msgid "Close"
-msgstr ""
+msgstr "Đóng"
 
 #: core/mounts/mounts.go
 msgid "Cloud Files isn't supported on this computer: %s"
-msgstr ""
+msgstr "Tệp đám mây không được hỗ trợ trên máy tính này: %s"
 
 #. The app's two-pane file manager.
 #: app/launcher/engine/providers/navigation.go
 #: app/windows/titles.go
 msgid "Commander"
-msgstr ""
+msgstr "chỉ huy"
 
 #. A hint at the launcher's foot, after the Tab key: it completes the typed path.
 #: app/launcher/launcher.go
 msgid "Complete"
-msgstr ""
+msgstr "Hoàn thành"
 
 #. %s is a remote's root, such as "gdrive:". Tab puts it in the search box.
 #: app/launcher/engine/providers/remotes.go
 msgid "Complete to %s"
-msgstr ""
+msgstr "Hoàn thành %s"
 
 #. The title of the prompt for the password that encrypts the rclone config file.
 #: app/configunlock.go
 msgid "Config Password"
-msgstr ""
+msgstr "Mật khẩu cấu hình"
 
 #. The address that was requested through the proxy, then the start of its answer.
 #: core/settings/proxytest.go
 msgid "Connected via proxy. Endpoint: %s. Snippet: %s"
-msgstr ""
+msgstr "Đã kết nối qua proxy. Điểm cuối: %s. Đoạn mã: %s"
 
 #. The button that quits the app, in the dialog that says the proxy failed to connect.
 #: app/settings.go
 msgid "Continue"
-msgstr ""
+msgstr "Tiếp tục"
 
 #. The title of the notification that something was copied to the clipboard.
 #: app/launcher/engine/providers/common.go
 msgid "Copied"
-msgstr ""
+msgstr "Đã sao chép"
 
 #: app/launcher/engine/providers/clipboard.go
 msgid "Copied: %s"
-msgstr ""
+msgstr "Đã sao chép: %s"
 
 #. An operation's name, as History shows it.
 #. The Copy operation, which copies files from a source to a destination.
@@ -1101,102 +1101,102 @@ msgstr ""
 #: app/windows/titles.go
 #: core/transfers/names.go
 msgid "Copy"
-msgstr ""
+msgstr "Sao chép"
 
 #. %[1]s is what was dropped on the launcher (a file's name, or "3 items"), and %[2]s where it goes.
 #: app/launcher/engine/providers/dropped.go
 msgid "Copy %[1]s to %[2]s"
-msgstr ""
+msgstr "Sao chép %[1]s sang %[2]s"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Copy %s"
-msgstr ""
+msgstr "Sao chép %s"
 
 #. Under a folder, as a place for what was dropped on the launcher. %s is a file's name, or "3 items".
 #: app/launcher/engine/providers/completion.go
 msgid "Copy %s here"
-msgstr ""
+msgstr "Sao chép %s vào đây"
 
 #. %s is what was dropped on the launcher: a file's name, or "3 items". The window that opens asks where it goes.
 #: app/launcher/engine/providers/dropped.go
 msgid "Copy %s to…"
-msgstr ""
+msgstr "Sao chép %s vào…"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Copy %s → %s"
-msgstr ""
+msgstr "Sao chép %s → %s"
 
 #: app/launcher/engine/providers/running.go
 #: app/trayrunning.go
 msgid "Copy Address"
-msgstr ""
+msgstr "Sao chép địa chỉ"
 
 #. A button that copies the command that grants the Flatpak's permissions, then quits the app.
 #: app/app.go
 msgid "Copy Command & Exit"
-msgstr ""
+msgstr "Sao chép lệnh và thoát"
 
 #. Actions on a path, which open the operation's window with the path as its source.
 #: app/launcher/engine/providers/clipboard.go
 #: app/launcher/engine/providers/paths.go
 msgid "Copy From"
-msgstr ""
+msgstr "Sao chép từ"
 
 #. An action that copies the files that were dropped on the launcher into the selected folder.
 #: app/launcher/engine/providers/dropped.go
 msgid "Copy Here"
-msgstr ""
+msgstr "Sao chép ở đây"
 
 #: app/launcher/engine/providers/running.go
 msgid "Copy Mount Point"
-msgstr ""
+msgstr "Sao chép điểm gắn"
 
 #: app/launcher/engine/providers/remotes.go
 msgid "Copy Name"
-msgstr ""
+msgstr "Sao chép tên"
 
 #: app/launcher/engine/providers/clipboard.go
 #: app/launcher/engine/providers/completion.go
 #: app/launcher/engine/providers/paths.go
 msgid "Copy Path"
-msgstr ""
+msgstr "Sao chép đường dẫn"
 
 #: app/launcher/engine/providers/running.go
 msgid "Copy Source"
-msgstr ""
+msgstr "Sao chép nguồn"
 
 #: core/transfers/retry.go
 msgid "Copy can't run: %v"
-msgstr ""
+msgstr "Copy không chạy được: %v"
 
 #: core/transfers/service.go
 msgid "Copy failed"
-msgstr ""
+msgstr "Sao chép không thành công"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Copy files from a source to a destination without deleting destination files."
-msgstr ""
+msgstr "Sao chép tệp từ nguồn sang đích mà không xóa tệp đích."
 
 #: core/transfers/service.go
 msgid "Copy finished"
-msgstr ""
+msgstr "Sao chép xong"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Copy from %s"
-msgstr ""
+msgstr "Sao chép từ %s"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Copy to %s"
-msgstr ""
+msgstr "Sao chép vào %s"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Copy, Sync, Move, Bisync, and other operations."
-msgstr ""
+msgstr "Sao chép, Đồng bộ, Di chuyển, Bisync và các hoạt động khác."
 
 #. An operation of a template, then why it can't take one of the template's options.
 #: core/templates/service.go
 msgid "Copy: %s"
-msgstr ""
+msgstr "Bản sao: %s"
 
 #: core/mounts/cachemove.go
 msgid "Could not create the new cache folder: %v"
@@ -1216,7 +1216,7 @@ msgstr "Không thể chuẩn bị thư mục bộ nhớ đệm mới: %v"
 
 #: core/filen/filen.go
 msgid "Could not reach Filen: %v"
-msgstr ""
+msgstr "Không thể truy cập Filen: %v"
 
 #: core/mounts/cachemove.go
 msgid "Could not read the new cache folder: %v"
@@ -1240,29 +1240,29 @@ msgstr "Không thể ghi vào thư mục bộ nhớ đệm mới: %v"
 
 #: core/rclone/errors.go
 msgid "Couldn't connect to the server. Check the internet connection. (%s)"
-msgstr ""
+msgstr "Không thể kết nối với máy chủ. Kiểm tra kết nối internet. (%s)"
 
 #. Why a transfer that was running before an update failed. The value is the reason.
 #: core/transfers/service.go
 msgid "Couldn't start again after the update: %v"
-msgstr ""
+msgstr "Không thể bắt đầu lại sau khi cập nhật: %v"
 
 #: core/favorites/service.go
 msgid "Couldn’t update the favorite %s: %s is already a favorite."
-msgstr ""
+msgstr "Không thể cập nhật %s yêu thích: %s đã được yêu thích."
 
 #: app/launcher/engine/providers/remotes.go
 msgid "Create a new remote."
-msgstr ""
+msgstr "Tạo một remote mới."
 
 #: app/app.go
 msgid "Cross-platform GUI for cloud storage & S3"
-msgstr ""
+msgstr "GUI đa nền tảng để lưu trữ đám mây & S3"
 
 #. The Edit menu's item that cuts the selection.
 #: app/menus/menus.go
 msgid "Cut"
-msgstr ""
+msgstr "Cắt"
 
 #. An operation's name, as History shows it.
 #. The Edit menu's item that deletes the selection.
@@ -1272,54 +1272,54 @@ msgstr ""
 #: app/windows/titles.go
 #: core/transfers/names.go
 msgid "Delete"
-msgstr ""
+msgstr "Xóa"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Delete %s"
-msgstr ""
+msgstr "Xóa %s"
 
 #. An operation's name, as History shows it.
 #: app/launcher/engine/providers/running.go
 #: core/transfers/names.go
 msgid "Delete Folder"
-msgstr ""
+msgstr "Xóa thư mục"
 
 #: app/launcher/engine/providers/running.go
 msgid "Delete Folder %s"
-msgstr ""
+msgstr "Xóa thư mục %s"
 
 #: core/transfers/retry.go
 msgid "Delete can't run: %v"
-msgstr ""
+msgstr "Xóa không chạy được: %v"
 
 #: core/transfers/service.go
 msgid "Delete failed"
-msgstr ""
+msgstr "Xóa không thành công"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Delete files or folders from a remote or local path."
-msgstr ""
+msgstr "Xóa tệp hoặc thư mục khỏi đường dẫn remote hoặc cục bộ."
 
 #: core/transfers/service.go
 msgid "Delete finished"
-msgstr ""
+msgstr "Xóa xong"
 
 #. An operation of a template, then why it can't take one of the template's options.
 #: core/templates/service.go
 msgid "Delete: %s"
-msgstr ""
+msgstr "Xóa: %s"
 
 #: core/operations/mount.go
 msgid "Destination and source are required"
-msgstr ""
+msgstr "Đích và nguồn là bắt buộc"
 
 #: app/app.go
 msgid "Disk access to manage your files"
-msgstr ""
+msgstr "Truy cập đĩa để quản lý tệp của bạn"
 
 #: app/configunlock.go
 msgid "Don't save"
-msgstr ""
+msgstr "Đừng lưu"
 
 #. A button in a plain Windows message box, which keeps its width: keep it short.
 #. An operation's name, as History shows it.
@@ -1330,119 +1330,119 @@ msgstr ""
 #: app/windows/titles.go
 #: core/transfers/names.go
 msgid "Download"
-msgstr ""
+msgstr "Tải xuống"
 
 #. %[1]s is the file that a link points to, and %[2]s where it goes.
 #: app/launcher/engine/providers/operations.go
 msgid "Download %[1]s to %[2]s"
-msgstr ""
+msgstr "Tải %[1]s về %[2]s"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Download %s"
-msgstr ""
+msgstr "Tải xuống %s"
 
 #. An action on a folder, which opens the Download window with the folder as where the file goes.
 #: app/launcher/engine/providers/paths.go
 msgid "Download Here"
-msgstr ""
+msgstr "Tải xuống tại đây"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Download a URL directly into a remote or local path."
-msgstr ""
+msgstr "Tải URL trực tiếp vào đường dẫn remote hoặc cục bộ."
 
 #: core/transfers/retry.go
 msgid "Download can't run: %v"
-msgstr ""
+msgstr "Tải về không chạy được: %v"
 
 #: core/transfers/service.go
 msgid "Download failed"
-msgstr ""
+msgstr "Tải xuống không thành công"
 
 #: core/transfers/service.go
 msgid "Download finished"
-msgstr ""
+msgstr "Tải xuống đã hoàn tất"
 
 #: app/launcher/engine/providers/clipboard.go
 msgid "Download the Link You Copied"
-msgstr ""
+msgstr "Tải xuống liên kết bạn đã sao chép"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Download to %s"
-msgstr ""
+msgstr "Tải xuống %s"
 
 #. The line above the launcher's rows while a file is dropped on it. %s is its name.
 #: app/launcher/launcher.go
 msgid "Dropped: %s"
-msgstr ""
+msgstr "Đã bỏ: %s"
 
 #. An option of a transfer: it only shows what would change.
 #: core/schedules/api.go
 msgid "Dry run"
-msgstr ""
+msgstr "Chạy khô"
 
 #. An action that opens a remote's settings, to change them.
 #: app/launcher/engine/providers/remotes.go
 msgid "Edit"
-msgstr ""
+msgstr "Chỉnh sửa"
 
 #. %s is a remote's name.
 #: app/launcher/engine/providers/remotes.go
 msgid "Edit %s"
-msgstr ""
+msgstr "Chỉnh sửa %s"
 
 #: app/launcher/engine/providers/paths.go
 msgid "Edit Remote"
-msgstr ""
+msgstr "Chỉnh sửa remote"
 
 #: app/launcher/engine/providers/remotes.go
 msgid "Edit a remote."
-msgstr ""
+msgstr "Chỉnh sửa remote."
 
 #: core/notifications/validate.go
 msgid "Enter a port between 1 and 65535."
-msgstr ""
+msgstr "Nhập một cổng từ 1 đến 65535."
 
 #: core/notifications/validate.go
 msgid "Enter at least one email address."
-msgstr ""
+msgstr "Nhập ít nhất một địa chỉ email."
 
 #: core/notifications/validate.go
 msgid "Enter one or more email addresses, separated by commas."
-msgstr ""
+msgstr "Nhập một hoặc nhiều địa chỉ email, phân tách bằng dấu phẩy."
 
 #: core/notifications/validate.go
 msgid "Enter the chat ID as a number, as in 123456789 or -1001234567890, or @channelname for a public channel."
-msgstr ""
+msgstr "Nhập ID trò chuyện dưới dạng số, chẳng hạn như 123456789 hoặc -1001234567890 hoặc @channelname cho kênh công khai."
 
 #: core/notifications/validate.go
 msgid "Enter the from address, as in z-cloud@example.com."
-msgstr ""
+msgstr "Nhập địa chỉ từ, như trong z-cloud@example.com."
 
 #: app/configunlock.go
 msgid "Enter the password of your Z-Cloud config."
-msgstr ""
+msgstr "Nhập mật khẩu cấu hình Z-Cloud của bạn."
 
 #: core/filen/filen.go
 msgid "Enter your Filen email and password above, then press Generate."
-msgstr ""
+msgstr "Nhập email và mật khẩu Filen của bạn ở trên, sau đó nhấn Tạo."
 
 #. The title of the dialog that says the proxy failed to connect at start.
 #: app/settings.go
 msgid "Error"
-msgstr ""
+msgstr "Lỗi"
 
 #. A scheduled bisync's error. The value is a folder.
 #: core/schedules/scheduler.go
 msgid "Every file in %s is gone, so the bisync stopped. If the folder is on a drive, check that it is connected. To bring the files back, choose Merge again."
-msgstr ""
+msgstr "Mọi tệp trong %s đều biến mất nên bisync đã dừng. Nếu thư mục nằm trên ổ đĩa, hãy kiểm tra xem nó đã được kết nối chưa. Để đưa các tệp trở lại, hãy chọn Hợp nhất lại."
 
 #: app/launcher/engine/providers/running.go
 msgid "Every mount is stopped."
-msgstr ""
+msgstr "Mọi ổ đĩa ảo đều đã dừng."
 
 #: app/launcher/engine/providers/running.go
 msgid "Every serve is stopped."
-msgstr ""
+msgstr "Mọi cú chia sẻ đều bị dừng lại."
 
 #. The button that quits the app instead of installing a required update.
 #. The title of the dialog that asks before the app quits while it has work running.
@@ -1451,221 +1451,221 @@ msgstr ""
 #: app/settings.go
 #: app/updateflow.go
 msgid "Exit"
-msgstr ""
+msgstr "Thoát"
 
 #. When a transfer failed, and why. %[1]s is how long ago, such as "10 min ago", and %[2]s the error.
 #: app/launcher/engine/providers/running.go
 msgid "Failed %[1]s: %[2]s"
-msgstr ""
+msgstr "%[1]s thất bại: %[2]s"
 
 #. When a transfer failed. %s is how long ago, such as "10 min ago".
 #: app/launcher/engine/providers/running.go
 msgid "Failed %s."
-msgstr ""
+msgstr "%s không thành công."
 
 #: core/notifications/payloads.go
 msgid "Failed to mount %s: %s"
-msgstr ""
+msgstr "Không thể gắn %s: %s"
 
 #: core/notifications/payloads.go
 msgid "Failed to serve %s over %s on %s: %s"
-msgstr ""
+msgstr "Không thể chia sẻ %s qua %s trên %s: %s"
 
 #: core/filen/filen.go
 msgid "Filen answered in a way this version cannot read (%v)."
-msgstr ""
+msgstr "Filen đã trả lời theo cách mà phiên bản này không thể đọc được (%v)."
 
 #: core/filen/filen.go
 msgid "Filen did not answer in time."
-msgstr ""
+msgstr "Filen không trả lời kịp."
 
 #: core/filen/filen.go
 msgid "Filen did not return an API key."
-msgstr ""
+msgstr "Filen không trả lại khóa API."
 
 #: core/filen/filen.go
 msgid "Filen refused the login: %s"
-msgstr ""
+msgstr "Filen từ chối đăng nhập: %s"
 
 #. A group of the launcher's rows: typed paths and their folders.
 #: app/launcher/engine/types.go
 msgid "Files"
-msgstr ""
+msgstr "Tệp"
 
 #: core/operations/builders.go
 msgid "Filters are only supported when every selected source is a folder"
-msgstr ""
+msgstr "Bộ lọc chỉ được hỗ trợ khi mỗi nguồn được chọn là một thư mục"
 
 #. The title of the dialog that asks for the Flatpak's permissions.
 #: app/app.go
 msgid "Flatpak Permissions Required"
-msgstr ""
+msgstr "Yêu cầu quyền Flatpak"
 
 #: core/watchers/service.go
 msgid "Folder A and Folder B are the same folder."
-msgstr ""
+msgstr "Thư mục A và Thư mục B là cùng một thư mục."
 
 #: core/watchers/service.go
 msgid "Folder A and Folder B can't be inside each other."
-msgstr ""
+msgstr "Thư mục A và Thư mục B không thể ở bên nhau."
 
 #. The tray menu's submenu of folder sync watchers, with their number.
 #: app/trayrunning.go
 msgid "Folder Syncs (%d)"
-msgstr ""
+msgstr "Đồng bộ thư mục (%d)"
 
 #. An option of a bisync: it runs even when many files were deleted.
 #: core/schedules/api.go
 msgid "Force"
-msgstr ""
+msgstr "Lực lượng"
 
 #. The action that clears a VFS cache.
 #: app/launcher/engine/providers/running.go
 msgid "Forget"
-msgstr ""
+msgstr "quên đi"
 
 #: app/launcher/engine/providers/running.go
 msgid "Forget Every VFS Cache"
-msgstr ""
+msgstr "Quên mọi bộ đệm VFS"
 
 #. %s is the remote whose cache it is, such as "gdrive:".
 #: app/launcher/engine/providers/running.go
 msgid "Forget the VFS cache of %s"
-msgstr ""
+msgstr "Quên bộ đệm VFS của %s"
 
 #: app/launcher/engine/providers/running.go
 msgid "Forget the local cache for one or all remotes."
-msgstr ""
+msgstr "Quên bộ đệm cục bộ cho một hoặc tất cả các remote."
 
 #: app/launcher/engine/providers/running.go
 msgid "Forgetting every VFS cache…"
-msgstr ""
+msgstr "Quên mọi bộ đệm VFS…"
 
 #. %s is the remote whose cache it is, such as "gdrive:".
 #: app/launcher/engine/providers/running.go
 msgid "Forgetting the VFS cache of %s…"
-msgstr ""
+msgstr "Quên bộ đệm VFS của %s…"
 
 #: app/launcher/engine/providers/running.go
 msgid "Forgot every VFS cache."
-msgstr ""
+msgstr "Quên mọi bộ đệm VFS."
 
 #: app/launcher/engine/providers/running.go
 msgid "Forgot the VFS cache of %s."
-msgstr ""
+msgstr "Quên bộ đệm VFS của %s."
 
 #: app/launcher/engine/providers/clipboard.go
 msgid "From the clipboard."
-msgstr ""
+msgstr "Từ bảng nhớ tạm."
 
 #: app/launcher/engine/providers/navigation.go
 msgid "Get notified on Slack, Discord, Telegram, email or a webhook."
-msgstr ""
+msgstr "Nhận thông báo trên Slack, Discord, Telegram, email hoặc webhook."
 
 #: app/update/feed.go
 msgid "GitHub is answering no more requests from this network for now, so the newest beta can't be looked up. Try again in an hour."
-msgstr ""
+msgstr "GitHub hiện không trả lời thêm yêu cầu nào từ mạng này, vì vậy không thể tra cứu bản beta mới nhất. Hãy thử lại sau một giờ nữa."
 
 #: app/update/feed.go
 msgid "GitHub's list of releases answered %s (%s)"
-msgstr ""
+msgstr "Danh sách phát hành của GitHub đã trả lời %s (%s)"
 
 #: app/update/feed.go
 msgid "GitHub's list of releases isn't valid (%s): %w"
-msgstr ""
+msgstr "Danh sách phát hành của GitHub không hợp lệ (%s): %w"
 
 #: core/rclone/names.go
 msgid "Give the remote a name."
-msgstr ""
+msgstr "Đặt tên cho remote."
 
 #: app/tray/tray.go
 msgid "Guide"
-msgstr ""
+msgstr "hướng dẫn"
 
 #: app/launcher/engine/providers/navigation.go
 #: app/windows/titles.go
 msgid "Guides"
-msgstr ""
+msgstr "Hướng dẫn"
 
 #. A menu item that hides the app's windows. %s is the app's name.
 #: app/menus/menus.go
 msgid "Hide %s"
-msgstr ""
+msgstr "Ẩn %s"
 
 #: app/menus/menus.go
 msgid "Hide Others"
-msgstr ""
+msgstr "Ẩn người khác"
 
 #: app/launcher/engine/providers/navigation.go
 #: app/windows/titles.go
 msgid "History"
-msgstr ""
+msgstr "Lịch sử"
 
 #. The tray menu's History item while transfers run: their number, and how far along they are.
 #: app/traystate.go
 msgid "History (%d running · %d%%)"
-msgstr ""
+msgstr "Lịch sử (%d đang chạy · %d%%)"
 
 #. The tray menu's History item while transfers run, with their number.
 #: app/traystate.go
 msgid "History (%d running)"
-msgstr ""
+msgstr "Lịch sử (%d đang chạy)"
 
 #: core/operations/builders.go
 msgid "Include rules are not supported with multiple sources"
-msgstr ""
+msgstr "Bao gồm các quy tắc không được hỗ trợ với nhiều nguồn"
 
 #. The body of the notification that Z-Cloud quit unexpectedly: it is running again.
 #: app/core.go
 msgid "It was started again."
-msgstr ""
+msgstr "Nó đã được bắt đầu một lần nữa."
 
 #: core/notifications/targets.go
 msgid "Its events can't be read. Choose them again and save it."
-msgstr ""
+msgstr "Sự kiện của nó không thể được đọc. Chọn chúng một lần nữa và lưu nó."
 
 #: app/launcher/engine/providers/navigation.go
 msgid "Keep two folders the same, like Dropbox."
-msgstr ""
+msgstr "Giữ hai thư mục giống nhau, như Dropbox."
 
 #: app/launcher/engine/providers/operations.go
 msgid "Keeps two folders the same, in both directions."
-msgstr ""
+msgstr "Giữ hai thư mục giống nhau, theo cả hai hướng."
 
 #: app/launcher/view/darwin/view.go
 #: app/launcher/view/windows/view.go
 msgid "Launcher"
-msgstr ""
+msgstr "Trình khởi chạy"
 
 #: app/launcher/engine/providers/navigation.go
 msgid "Learn more about what you can do with Z-Cloud."
-msgstr ""
+msgstr "Tìm hiểu thêm về những gì bạn có thể làm với Z-Cloud."
 
 #: app/launcher/launcher.go
 msgid "Loading…"
-msgstr ""
+msgstr "Đang tải…"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Make destination match source (deletes extra files)."
-msgstr ""
+msgstr "Tạo nguồn khớp đích (xóa các tệp bổ sung)."
 
 #. A scheduled bisync's error. The value is a folder.
 #: core/schedules/scheduler.go
 msgid "Many files were deleted in %s, so the bisync stopped. If that was meant, run the Bisync page once with Force. To bring them back, choose Merge again."
-msgstr ""
+msgstr "Nhiều tệp đã bị xóa trong %s, do đó bisync đã dừng. Nếu điều đó có nghĩa là, hãy chạy trang Bisync một lần bằng Force. Để đưa chúng trở lại, hãy chọn Hợp nhất lại."
 
 #. %[1]s is the error from WebView2, and %[2]s the path of the app's log file.
 #: app/webview2_windows.go
 msgid "Microsoft Edge WebView2, which Z-Cloud draws its windows with, failed to start, so Z-Cloud will quit.\n\n%[1]s\n\nThe log has the details: %[2]s"
-msgstr ""
+msgstr "Microsoft Edge WebView2 mà Z-Cloud dùng để vẽ các cửa sổ của nó không khởi động được nên Z-Cloud sẽ thoát.\n\n%[1]s\n\nNhật ký có thông tin chi tiết: %[2]s"
 
 #: app/menus/menus.go
 msgid "Minimize"
-msgstr ""
+msgstr "Giảm thiểu"
 
 #: app/windows/titles.go
 msgid "Mobile & Remote Control"
-msgstr ""
+msgstr "remote và di động"
 
 #. An operation's name, as History shows it.
 #. The Mount operation, which mounts a remote as a local folder or drive.
@@ -1674,55 +1674,55 @@ msgstr ""
 #: app/windows/titles.go
 #: core/transfers/names.go
 msgid "Mount"
-msgstr ""
+msgstr "Gắn"
 
 #. A running mount in a list: its source, and its mount point.
 #: core/services.go
 msgid "Mount %[1]s at %[2]s"
-msgstr ""
+msgstr "Gắn %[1]s tại %[2]s"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Mount %s"
-msgstr ""
+msgstr "Núi %s"
 
 #. A running mount that uses the config file, as in "Mount gdrive: at /Volumes/gdrive".
 #: core/services.go
 msgid "Mount %s at %s"
-msgstr ""
+msgstr "Gắn %s tại %s"
 
 #: app/launcher/engine/providers/navigation.go
 msgid "Mount a remote each time Z-Cloud starts."
-msgstr ""
+msgstr "Gắn remote mỗi khi Z-Cloud khởi động."
 
 #: app/launcher/engine/providers/operations.go
 msgid "Mount a remote to the local filesystem with VFS options."
-msgstr ""
+msgstr "Gắn remote vào hệ thống tệp cục bộ với các tùy chọn VFS."
 
 #. A notification event, and the title of its notification.
 #. The values are a mount's source and the error.
 #: core/notifications/catalog.go
 #: core/notifications/payloads.go
 msgid "Mount failed"
-msgstr ""
+msgstr "Gắn thất bại"
 
 #: app/launcher/engine/providers/remotes.go
 msgid "Mount it each time Z-Cloud starts."
-msgstr ""
+msgstr "Gắn nó mỗi khi Z-Cloud khởi động."
 
 #. The state of a mount that is ready.
 #: app/launcher/engine/providers/running.go
 msgid "Mounted"
-msgstr ""
+msgstr "Đã gắn"
 
 #. A group of notification events, in the Notifications window.
 #: core/notifications/catalog.go
 msgid "Mounts & serves"
-msgstr ""
+msgstr "Gắn & chia sẻ"
 
 #. The tray menu's submenu of running mounts, with their number.
 #: app/trayrunning.go
 msgid "Mounts (%d)"
-msgstr ""
+msgstr "Giá đỡ (%d)"
 
 #. An operation's name, as History shows it.
 #: app/launcher/engine/providers/dropped.go
@@ -1730,434 +1730,434 @@ msgstr ""
 #: app/windows/titles.go
 #: core/transfers/names.go
 msgid "Move"
-msgstr ""
+msgstr "Di chuyển"
 
 #: app/launcher/engine/providers/dropped.go
 msgid "Move %[1]s to %[2]s"
-msgstr ""
+msgstr "Di chuyển %[1]s sang %[2]s"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Move %s"
-msgstr ""
+msgstr "Di chuyển %s"
 
 #: app/launcher/engine/providers/dropped.go
 msgid "Move %s to…"
-msgstr ""
+msgstr "Di chuyển %s tới…"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Move %s → %s"
-msgstr ""
+msgstr "Di chuyển %s → %s"
 
 #: app/launcher/engine/providers/paths.go
 msgid "Move From"
-msgstr ""
+msgstr "Di chuyển từ"
 
 #. An action that moves the files that were dropped on the launcher into the selected folder.
 #: app/launcher/engine/providers/dropped.go
 msgid "Move Here"
-msgstr ""
+msgstr "Di chuyển đến đây"
 
 #: core/transfers/retry.go
 msgid "Move can't run: %v"
-msgstr ""
+msgstr "Di chuyển không chạy được: %v"
 
 #: core/transfers/service.go
 msgid "Move failed"
-msgstr ""
+msgstr "Di chuyển không thành công"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Move files from a source to a destination and delete them from the source."
-msgstr ""
+msgstr "Di chuyển tệp từ nguồn đến đích và xóa chúng khỏi nguồn."
 
 #: core/transfers/service.go
 msgid "Move finished"
-msgstr ""
+msgstr "Di chuyển xong"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Move from %s"
-msgstr ""
+msgstr "Di chuyển từ %s"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Move to %s"
-msgstr ""
+msgstr "Di chuyển đến %s"
 
 #. An operation of a template, then why it can't take one of the template's options.
 #: core/templates/service.go
 msgid "Move: %s"
-msgstr ""
+msgstr "Di chuyển: %s"
 
 #: core/notifications/validate.go
 msgid "Name and at least one address are required."
-msgstr ""
+msgstr "Tên và ít nhất một địa chỉ là bắt buộc."
 
 #: core/notifications/validate.go
 msgid "Name and webhook URL are required."
-msgstr ""
+msgstr "Tên và URL webhook là bắt buộc."
 
 #: core/files/service.go
 #: core/operations/builders.go
 msgid "Name cannot be empty"
-msgstr ""
+msgstr "Tên không thể trống"
 
 #: core/media/api.go
 #: core/media/read.go
 msgid "Name the file."
-msgstr ""
+msgstr "Đặt tên cho tệp."
 
 #: core/notifications/validate.go
 msgid "Name, bot token and chat ID are required."
-msgstr ""
+msgstr "Cần có tên, mã thông báo bot và ID trò chuyện."
 
 #: app/launcher/engine/providers/remotes.go
 msgid "New Automount"
-msgstr ""
+msgstr "Tự động mới"
 
 #: app/launcher/engine/providers/remotes.go
 msgid "New Remote"
-msgstr ""
+msgstr "remote mới"
 
 #. %s is a remote's name. An automount mounts it each time Z-Cloud starts.
 #: app/launcher/engine/providers/remotes.go
 msgid "New automount for %s"
-msgstr ""
+msgstr "Tự động gắn mới cho %s"
 
 #: app/launcher/engine/providers/running.go
 msgid "No VFS cache in use."
-msgstr ""
+msgstr "Không có bộ đệm VFS nào được sử dụng."
 
 #. A notification target's error. The value is how long the app waited, as in "15s".
 #: core/notifications/webhooks.go
 msgid "No answer within %s."
-msgstr ""
+msgstr "Không có câu trả lời trong %s."
 
 #: core/mounts/mounts.go
 msgid "No drive letter is free for the mount."
-msgstr ""
+msgstr "Không còn ký tự ổ đĩa trống cho ổ đĩa ảo."
 
 #: core/rclone/errors.go
 msgid "No folders were deleted, because other files failed to transfer. (%s)"
-msgstr ""
+msgstr "Không có thư mục nào bị xóa vì các tệp khác không thể truyền được. (%s)"
 
 #. %[1]s is where Z-Cloud runs from, and %[2]s the page of its releases.
 #: app/update/update.go
 msgid "No installer put %[1]s there, so it can't update itself. Download the latest release from %[2]s."
-msgstr ""
+msgstr "Không có trình cài đặt nào đặt %[1]s ở đó nên nó không thể tự cập nhật. Tải xuống bản phát hành mới nhất từ ​​%[2]s."
 
 #: app/update/update.go
 msgid "No installer put this copy there, so it can't update itself. Download the latest release from %s."
-msgstr ""
+msgstr "Không có trình cài đặt nào đặt bản sao này ở đó nên nó không thể tự cập nhật. Tải xuống bản phát hành mới nhất từ ​​%s."
 
 #: core/catalog/command.go
 msgid "No page sets this option."
-msgstr ""
+msgstr "Không có trang nào đặt tùy chọn này."
 
 #: core/notifications/service.go
 #: core/notifications/validate.go
 msgid "No such provider."
-msgstr ""
+msgstr "Không có nhà cung cấp như vậy."
 
 #: core/transfers/service.go
 msgid "No such transfer"
-msgstr ""
+msgstr "Không có tác vụ truyền tải như vậy"
 
 #: app/launcher/engine/providers/operations.go
 msgid "None of the remotes here can be cleaned up."
-msgstr ""
+msgstr "Không có remote nào ở đây có thể được làm sạch."
 
 #: core/transfers/reads.go
 msgid "Not a state that a transfer ends in"
-msgstr ""
+msgstr "Không phải là trạng thái mà việc chuyển giao kết thúc vào"
 
 #: core/remotes/session.go
 msgid "Nothing happened for too long, so the session was stopped."
-msgstr ""
+msgstr "Không có gì xảy ra quá lâu nên phiên họp đã bị dừng lại."
 
 #: app/launcher/launcher.go
 msgid "Nothing is running."
-msgstr ""
+msgstr "Không có gì đang chạy."
 
 #: core/operations/builders.go
 msgid "Nothing to rename"
-msgstr ""
+msgstr "Không có gì để đổi tên"
 
 #: core/files/service.go
 msgid "Nothing to rename."
-msgstr ""
+msgstr "Không có gì để đổi tên."
 
 #: core/transfers/service.go
 msgid "Nothing to retry"
-msgstr ""
+msgstr "Không có gì để thử lại"
 
 #: core/browse/api.go
 msgid "Nothing to search for."
-msgstr ""
+msgstr "Không có gì để tìm kiếm."
 
 #: core/rclone/errors.go
 msgid "Nothing was deleted, because other files failed to transfer. (%s)"
-msgstr ""
+msgstr "Không có gì bị xóa vì các tệp khác không thể truyền được. (%s)"
 
 #: core/services.go
 msgid "Nothing was running."
-msgstr ""
+msgstr "Không có gì đang chạy."
 
 #: core/notifications/targets.go
 msgid "Notification target not found."
-msgstr ""
+msgstr "Mục tiêu thông báo không được tìm thấy."
 
 #: app/launcher/engine/providers/navigation.go
 #: app/windows/titles.go
 msgid "Notifications"
-msgstr ""
+msgstr "Thông báo"
 
 #. The default button of a dialog that only informs.
 #: app/interaction/interaction.go
 #: app/interaction/prompt_zenity.go
 #: app/updateflow.go
 msgid "OK"
-msgstr ""
+msgstr "được rồi"
 
 #: core/remotes/service.go
 msgid "Only Google Drive remotes support Shared Drives."
-msgstr ""
+msgstr "Chỉ remote của Google Drive mới hỗ trợ Bộ nhớ dùng chung."
 
 #: core/mounts/support_other.go
 msgid "Only Windows installs WinFsp."
-msgstr ""
+msgstr "Chỉ Windows cài đặt WinFsp."
 
 #: core/schedules/service.go
 msgid "Only a bisync's folders can be merged."
-msgstr ""
+msgstr "Chỉ có thể hợp nhất các thư mục của bisync."
 
 #: core/transfers/api.go
 msgid "Only a copy or a move has landings."
-msgstr ""
+msgstr "Chỉ một bản sao hoặc một nước đi mới có điểm hạ cánh."
 
 #: core/transfers/api.go
 msgid "Only an operation page's form has a command."
-msgstr ""
+msgstr "Chỉ có biểu mẫu của trang hoạt động có lệnh."
 
 #: core/catalog/command.go
 msgid "Only the command line reads it."
-msgstr ""
+msgstr "Chỉ có dòng lệnh đọc nó."
 
 #: core/transfers/service.go
 msgid "Only the failed items of a transfer that has ended can be retried"
-msgstr ""
+msgstr "Chỉ có thể thử lại các mục không thành công của quá trình chuyển đã kết thúc"
 
 #. An action that opens a mounted folder in the file manager.
 #: app/launcher/engine/providers/running.go
 #: app/tray/tray.go
 #: app/trayrunning.go
 msgid "Open"
-msgstr ""
+msgstr "Mở"
 
 #. An action that opens a window. %s is the window's name, for a window that has no message of its own.
 #: app/launcher/engine/providers/common.go
 msgid "Open %s"
-msgstr ""
+msgstr "Mở %s"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Automounts"
-msgstr ""
+msgstr "Mở Automounts"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Bisync"
-msgstr ""
+msgstr "Mở Bisync"
 
 #: app/launcher/engine/providers/navigation.go
 msgid "Open Commander"
-msgstr ""
+msgstr "Chỉ huy mở"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Copy"
-msgstr ""
+msgstr "Mở bản sao"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Delete"
-msgstr ""
+msgstr "Mở Xóa"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Download"
-msgstr ""
+msgstr "Mở Tải xuống"
 
 #: app/launcher/engine/providers/navigation.go
 msgid "Open GitHub"
-msgstr ""
+msgstr "Mở GitHub"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Guides"
-msgstr ""
+msgstr "Hướng dẫn mở"
 
 #: app/launcher/engine/providers/common.go
 #: app/tray/tray.go
 msgid "Open History"
-msgstr ""
+msgstr "Lịch sử mở"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Mount"
-msgstr ""
+msgstr "Núi mở"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Move"
-msgstr ""
+msgstr "Mở Di chuyển"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Notifications"
-msgstr ""
+msgstr "Mở thông báo"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Purge"
-msgstr ""
+msgstr "Mở xóa sạch"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Remote Control"
-msgstr ""
+msgstr "Mở remote"
 
 #: app/launcher/engine/providers/remotes.go
 msgid "Open Remotes"
-msgstr ""
+msgstr "Mở remote"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Schedules"
-msgstr ""
+msgstr "Lịch mở"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Serve"
-msgstr ""
+msgstr "Mở chia sẻ"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Settings"
-msgstr ""
+msgstr "Mở Cài đặt"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Sync"
-msgstr ""
+msgstr "Mở Đồng bộ"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Templates"
-msgstr ""
+msgstr "Mở mẫu"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Watchers"
-msgstr ""
+msgstr "Trình theo dõi mở"
 
 #: app/launcher/engine/providers/common.go
 msgid "Open Wizard"
-msgstr ""
+msgstr "Mở trình hướng dẫn"
 
 #: app/launcher/engine/providers/navigation.go
 msgid "Open an issue or star the GitHub repo (we appreciate it)."
-msgstr ""
+msgstr "Mở một vấn đề hoặc gắn dấu sao cho kho lưu trữ GitHub (chúng tôi đánh giá cao điều đó)."
 
 #: app/launcher/engine/providers/running.go
 msgid "Open in Browser"
-msgstr ""
+msgstr "Mở trong trình duyệt"
 
 #: app/launcher/engine/providers/dropped.go
 msgid "Open it in the Commander."
-msgstr ""
+msgstr "Mở nó trong Chỉ huy."
 
 #. The description of the launcher's shortcut, which the desktop shows in its keyboard settings.
 #: app/launcher/shortcut_linux.go
 msgid "Open the Z-Cloud launcher"
-msgstr ""
+msgstr "Mở trình khởi chạy Z-Cloud"
 
 #: core/mounts/cloudfiles_windows.go
 msgid "OpenCfDrive.Service.exe was not found next to the app."
-msgstr ""
+msgstr "Không tìm thấy OpenCfDrive.Service.exe bên cạnh ứng dụng."
 
 #. A group of the launcher's rows: copy, sync, mount, and so on.
 #: app/launcher/engine/types.go
 msgid "Operations"
-msgstr ""
+msgstr "Thao tác"
 
 #: app/launcher/engine/providers/dropped.go
 msgid "Over HTTP, WebDAV, SFTP and more."
-msgstr ""
+msgstr "Qua HTTP, WebDAV, SFTP và hơn thế nữa."
 
 #: app/menus/menus.go
 msgid "Paste"
-msgstr ""
+msgstr "Dán"
 
 #: app/menus/menus.go
 msgid "Paste and Match Style"
-msgstr ""
+msgstr "Dán và kết hợp kiểu"
 
 #: app/trayrunning.go
 msgid "Pause Sync"
-msgstr ""
+msgstr "Tạm dừng đồng bộ"
 
 #: core/browse/api.go
 msgid "Pick an entry inside the folder."
-msgstr ""
+msgstr "Chọn một mục trong thư mục."
 
 #: core/mounts/automounts.go
 msgid "Please choose a mount point"
-msgstr ""
+msgstr "Vui lòng chọn điểm gắn"
 
 #: core/mounts/automounts.go
 msgid "Please choose a remote"
-msgstr ""
+msgstr "Vui lòng chọn remote"
 
 #: core/operations/builders.go
 msgid "Please choose a remote to clean up"
-msgstr ""
+msgstr "Vui lòng chọn một remote để dọn dẹp"
 
 #: core/schedules/cron.go
 msgid "Please choose when the schedule runs."
-msgstr ""
+msgstr "Vui lòng chọn thời điểm chạy lịch trình."
 
 #: core/operations/builders.go
 msgid "Please enter a URL"
-msgstr ""
+msgstr "Vui lòng nhập một URL"
 
 #: core/operations/builders.go
 msgid "Please enter a filename"
-msgstr ""
+msgstr "Vui lòng nhập tên tệp"
 
 #: core/schedules/service.go
 msgid "Please enter a name for the schedule"
-msgstr ""
+msgstr "Vui lòng nhập tên cho lịch trình"
 
 #: core/templates/service.go
 msgid "Please enter a name for the template"
-msgstr ""
+msgstr "Vui lòng nhập tên cho mẫu"
 
 #: core/watchers/service.go
 msgid "Please enter a name for the watcher"
-msgstr ""
+msgstr "Vui lòng nhập tên cho người xem"
 
 #. Followed by the command. "It" or "them" are the permissions listed above.
 #: app/app.go
 msgid "Please grant it with this command, in your terminal:"
 msgid_plural "Please grant them with this command, in your terminal:"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Vui lòng cấp nó bằng lệnh này, trong thiết bị đầu cuối của bạn:"
+msgstr[1] "Vui lòng cấp cho họ lệnh này, trong thiết bị đầu cuối của bạn:"
 
 #: core/watchers/service.go
 msgid "Please select Folder A"
-msgstr ""
+msgstr "Vui lòng chọn Thư mục A"
 
 #: core/watchers/service.go
 msgid "Please select Folder B"
-msgstr ""
+msgstr "Vui lòng chọn Thư mục B"
 
 #: core/operations/builders.go
 msgid "Please select a destination path"
-msgstr ""
+msgstr "Vui lòng chọn đường dẫn đến"
 
 #: core/operations/builders.go
 msgid "Please select a source path"
-msgstr ""
+msgstr "Vui lòng chọn đường dẫn nguồn"
 
 #: core/operations/serve.go
 msgid "Please select both a source and serve type"
-msgstr ""
+msgstr "Vui lòng chọn cả loại nguồn và loại phân phát"
 
 #. %d is a port number. Another program on this computer already listens on it.
 #: core/agents/server.go
 msgid "Port %d is in use by another program. Choose another port."
-msgstr ""
+msgstr "Cổng %d đang được sử dụng bởi một chương trình khác. Chọn một cổng khác."
 
 #. An operation's name, as History shows it.
 #: app/launcher/engine/providers/operations.go
@@ -2165,37 +2165,37 @@ msgstr ""
 #: app/windows/titles.go
 #: core/transfers/names.go
 msgid "Purge"
-msgstr ""
+msgstr "Xóa sạch"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Purge %s"
-msgstr ""
+msgstr "Xóa sạch %s"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Purge an entire path from a remote, deleting everything."
-msgstr ""
+msgstr "Lọc toàn bộ đường dẫn khỏi remote, xóa mọi thứ."
 
 #: core/transfers/retry.go
 msgid "Purge can't run: %v"
-msgstr ""
+msgstr "Xóa sạch không thể chạy: %v"
 
 #: core/transfers/service.go
 msgid "Purge failed"
-msgstr ""
+msgstr "Xóa sạch không thành công"
 
 #: core/transfers/service.go
 msgid "Purge finished"
-msgstr ""
+msgstr "Xóa sạch đã hoàn tất"
 
 #. An operation of a template, then why it can't take one of the template's options.
 #: core/templates/service.go
 msgid "Purge: %s"
-msgstr ""
+msgstr "Xóa sạch: %s"
 
 #. The state of a transfer that waits for its turn.
 #: app/launcher/engine/providers/running.go
 msgid "Queued"
-msgstr ""
+msgstr "Đã xếp hàng"
 
 #. The button that quits the app.
 #: app/core.go
@@ -2204,68 +2204,68 @@ msgstr ""
 #: app/tray/tray.go
 #: app/webview2_windows.go
 msgid "Quit"
-msgstr ""
+msgstr "Thoát"
 
 #. A menu item that quits the app. %s is the app's name.
 #: app/menus/menus.go
 msgid "Quit %s"
-msgstr ""
+msgstr "Thoát khỏi %s"
 
 #: app/launcher/engine/providers/navigation.go
 msgid "Quit the application."
-msgstr ""
+msgstr "Thoát khỏi ứng dụng."
 
 #: app/menus/menus.go
 msgid "Redo"
-msgstr ""
+msgstr "Làm lại"
 
 #. The screen that lets a phone use Z-Cloud: the Mobile & Remote Control window, by its short name.
 #: app/launcher/engine/providers/navigation.go
 msgid "Remote Control"
-msgstr ""
+msgstr "remote"
 
 #. A group of the launcher's rows: the configured remotes.
 #: app/launcher/engine/types.go
 #: app/windows/titles.go
 msgid "Remotes"
-msgstr ""
+msgstr "Remote"
 
 #. An operation's name, as History shows it.
 #: app/launcher/engine/providers/running.go
 #: core/transfers/names.go
 msgid "Rename"
-msgstr ""
+msgstr "Đổi tên"
 
 #: app/launcher/engine/providers/running.go
 msgid "Rename %s"
-msgstr ""
+msgstr "Đổi tên %s"
 
 #. The title and the button of the dialog that asks before a restart stops what is running.
 #: app/services.go
 msgid "Restart"
-msgstr ""
+msgstr "Khởi động lại"
 
 #: app/app.go
 msgid "Restart Z-Cloud afterwards."
-msgstr ""
+msgstr "Khởi động lại Z-Cloud sau đó."
 
 #: app/trayrunning.go
 msgid "Resume Sync"
-msgstr ""
+msgstr "Tiếp tục đồng bộ"
 
 #. An option of a bisync: it merges the two folders again.
 #: core/schedules/api.go
 msgid "Resync"
-msgstr ""
+msgstr "Đồng bộ lại"
 
 #: app/launcher/engine/providers/common.go
 msgid "Return to the menu."
-msgstr ""
+msgstr "Quay trở lại thực đơn."
 
 #. An action that shows a file or folder in the file manager (Finder, Explorer).
 #: app/launcher/engine/providers/paths.go
 msgid "Reveal"
-msgstr ""
+msgstr "Tiết lộ"
 
 #. Hints at the launcher's foot, after their keys: Enter runs the action, Esc goes back.
 #. The launcher's row that opens the Wizard, which asks what to do and finds the operation for it.
@@ -2274,24 +2274,24 @@ msgstr ""
 #: app/launcher/launcher.go
 #: app/windows/titles.go
 msgid "Run"
-msgstr ""
+msgstr "Chạy"
 
 #: app/launcher/engine/providers/navigation.go
 msgid "Run a copy, a sync or another operation at set times."
-msgstr ""
+msgstr "Chạy bản sao, đồng bộ hoặc thao tác khác vào thời gian đã đặt."
 
 #. The state of a transfer that runs.
 #: app/launcher/engine/providers/running.go
 msgid "Running"
-msgstr ""
+msgstr "Đang chạy"
 
 #: core/services.go
 msgid "Runs again when Z-Cloud starts."
-msgstr ""
+msgstr "Chạy lại khi Z-Cloud khởi động."
 
 #: core/notifications/smtp.go
 msgid "SMTP is not set up. Save the mail server in the Notifications window first."
-msgstr ""
+msgstr "SMTP chưa được thiết lập. Trước tiên hãy lưu máy chủ thư trong cửa sổ Thông báo."
 
 #. An operation's name, as History shows it.
 #. The operation that saves a file that was edited in the app.
@@ -2299,50 +2299,50 @@ msgstr ""
 #: app/launcher/engine/providers/running.go
 #: core/transfers/names.go
 msgid "Save"
-msgstr ""
+msgstr "Lưu"
 
 #: app/launcher/engine/providers/running.go
 msgid "Save %s"
-msgstr ""
+msgstr "Lưu %s"
 
 #. Asked after the config was unlocked. The buttons are "Save" and "Don't save".
 #: app/configunlock.go
 msgid "Save the password in the system keychain?"
-msgstr ""
+msgstr "Lưu mật khẩu vào móc khóa hệ thống?"
 
 #: app/launcher/engine/providers/navigation.go
 msgid "Save your settings and apply them quickly."
-msgstr ""
+msgstr "Lưu cài đặt của bạn và áp dụng chúng một cách nhanh chóng."
 
 #: app/launcher/engine/providers/navigation.go
 #: app/windows/titles.go
 msgid "Schedules"
-msgstr ""
+msgstr "Lịch trình"
 
 #: app/launcher/launcher.go
 msgid "Search actions…"
-msgstr ""
+msgstr "Hành động tìm kiếm…"
 
 #. The placeholder of the launcher's search box.
 #: app/launcher/launcher.go
 msgid "Search commands, remotes, or paste a URL"
-msgstr ""
+msgstr "Tìm kiếm lệnh, remote hoặc dán URL"
 
 #: app/menus/menus.go
 msgid "Select All"
-msgstr ""
+msgstr "Chọn tất cả"
 
 #: core/browse/usage.go
 msgid "Select a folder on the remote or disk to scan."
-msgstr ""
+msgstr "Chọn một thư mục trên remote hoặc đĩa để quét."
 
 #: core/notifications/validate.go
 msgid "Select at least one event. To keep these addresses without notifications, use the Enabled switch instead."
-msgstr ""
+msgstr "Chọn ít nhất một sự kiện. Để giữ những địa chỉ này mà không có thông báo, thay vào đó hãy sử dụng nút chuyển Đã bật."
 
 #: core/notifications/validate.go
 msgid "Select at least one event. To keep this webhook without notifications, use the Enabled switch instead."
-msgstr ""
+msgstr "Chọn ít nhất một sự kiện. Để giữ webhook này mà không có thông báo, thay vào đó hãy sử dụng nút chuyển Đã bật."
 
 #. An operation's name, as History shows it.
 #. The Serve operation, which serves a remote over HTTP, WebDAV, SFTP and more.
@@ -2352,261 +2352,261 @@ msgstr ""
 #: app/windows/titles.go
 #: core/transfers/names.go
 msgid "Serve"
-msgstr ""
+msgstr "Chia sẻ"
 
 #. %[1]s is a path, and %[2]s a protocol such as WEBDAV.
 #: app/launcher/engine/providers/operations.go
 msgid "Serve %[1]s over %[2]s"
-msgstr ""
+msgstr "Chia sẻ %[1]s qua %[2]s"
 
 #. A running serve in a list: its source, its protocol (HTTP, WebDAV…) and its address.
 #: core/services.go
 msgid "Serve %[1]s over %[2]s at %[3]s"
-msgstr ""
+msgstr "Chia sẻ %[1]s qua %[2]s tại %[3]s"
 
 #. %s is the name of the folder that was dropped on the launcher.
 #: app/launcher/engine/providers/dropped.go
 #: app/launcher/engine/providers/operations.go
 msgid "Serve %s"
-msgstr ""
+msgstr "Chia sẻ %s"
 
 #. A running serve that uses the config file, as in "Serve gdrive: over HTTP at 127.0.0.1:8080".
 #: core/services.go
 msgid "Serve %s over %s at %s"
-msgstr ""
+msgstr "Chia sẻ %s qua %s tại %s"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Serve a remote over HTTP, WebDAV, SFTP, FTP and Restic."
-msgstr ""
+msgstr "Chia sẻ remote qua HTTP, WebDAV, SFTP, FTP và Restic."
 
 #. A notification event, and the title of its notification.
 #. The values are what is served, the protocol (webdav, http), the address and the error.
 #: core/notifications/catalog.go
 #: core/notifications/payloads.go
 msgid "Serve failed"
-msgstr ""
+msgstr "Chia sẻ không thành công"
 
 #. The tray menu's submenu of running serves, with their number.
 #: app/trayrunning.go
 msgid "Serves (%d)"
-msgstr ""
+msgstr "Chia sẻ (%d)"
 
 #: app/menus/menus.go
 msgid "Services"
-msgstr ""
+msgstr "Dịch vụ"
 
 #. The state of a serve that is ready.
 #: app/launcher/engine/providers/running.go
 msgid "Serving"
-msgstr ""
+msgstr "Chia sẻ"
 
 #: core/operations/serve.go
 msgid "Serving over %s isn't available on this computer"
-msgstr ""
+msgstr "Việc chia sẻ qua %s không khả dụng trên máy tính này"
 
 #: core/operations/mapper.go
 #: core/operations/options.go
 msgid "Set \"metadata\": true to use the metadata mapper"
-msgstr ""
+msgstr "Đặt \"siêu dữ liệu\": true để sử dụng trình ánh xạ siêu dữ liệu"
 
 #: app/launcher/engine/providers/navigation.go
 #: app/windows/titles.go
 msgid "Settings"
-msgstr ""
+msgstr "Cài đặt"
 
 #: app/launcher/engine/providers/running.go
 #: app/menus/menus.go
 msgid "Show All"
-msgstr ""
+msgstr "Hiển thị tất cả"
 
 #: app/launcher/engine/providers/running.go
 msgid "Show All Running"
-msgstr ""
+msgstr "Hiển thị tất cả đang chạy"
 
 #: app/launcher/engine/providers/running.go
 msgid "Show Caches"
-msgstr ""
+msgstr "Hiển thị bộ nhớ đệm"
 
 #: app/core.go
 msgid "Show Data Folder"
-msgstr ""
+msgstr "Hiển thị thư mục dữ liệu"
 
 #: app/launcher/engine/providers/remotes.go
 msgid "Show Remotes"
-msgstr ""
+msgstr "Hiển thị remote"
 
 #: app/launcher/engine/providers/remotes.go
 msgid "Show all configured remotes."
-msgstr ""
+msgstr "Hiển thị tất cả các remote được cấu hình."
 
 #: app/updateflow.go
 msgid "Skip This Version"
-msgstr ""
+msgstr "Bỏ qua phiên bản này"
 
 #: core/serves/serves.go
 msgid "Something already listens on %s."
-msgstr ""
+msgstr "Nội dung nào đó đã được nghe trên %s."
 
 #: core/mounts/mounts.go
 msgid "Something is already mounted at %s."
-msgstr ""
+msgstr "Một cái gì đó đã được gắn ở %s."
 
 #: core/operations/describe.go
 msgid "Source does not exist, %s is missing"
-msgstr ""
+msgstr "Nguồn không tồn tại, %s bị thiếu"
 
 #: core/browse/api.go
 msgid "Specify the folder to count."
-msgstr ""
+msgstr "Chỉ định thư mục để đếm."
 
 #: core/browse/api.go
 msgid "Specify the folder to list."
-msgstr ""
+msgstr "Chỉ định thư mục để liệt kê."
 
 #: core/browse/api.go
 msgid "Specify the folder to search."
-msgstr ""
+msgstr "Chỉ định thư mục để tìm kiếm."
 
 #: app/menus/menus.go
 msgid "Speech"
-msgstr ""
+msgstr "Bài phát biểu"
 
 #: app/menus/menus.go
 msgid "Start Speaking"
-msgstr ""
+msgstr "Bắt đầu nói"
 
 #. The state of a mount or a serve that is starting.
 #: app/launcher/engine/providers/running.go
 msgid "Starting"
-msgstr ""
+msgstr "Bắt đầu"
 
 #: core/services.go
 msgid "Starts again after an update."
-msgstr ""
+msgstr "Bắt đầu lại sau khi cập nhật."
 
 #. The action that stops a serve.
 #: app/launcher/engine/providers/running.go
 #: app/trayrunning.go
 msgid "Stop"
-msgstr ""
+msgstr "Dừng lại"
 
 #: app/launcher/engine/providers/running.go
 msgid "Stop %d transfer?"
 msgid_plural "Stop %d transfers?"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Dừng chuyển %d?"
+msgstr[1] "Dừng chuyển %d?"
 
 #. %s is a serve: its protocol and what it serves, such as "HTTP gdrive:".
 #: app/launcher/engine/providers/running.go
 msgid "Stop %s"
-msgstr ""
+msgstr "Dừng %s"
 
 #. %s names what is running: "2 transfers, a serve and 3 mounts".
 #: app/launcher/engine/providers/running.go
 msgid "Stop %s."
-msgstr ""
+msgstr "Dừng %s."
 
 #. %s is a transfer, such as "Copy gdrive:Photos → /Users/me/Photos".
 #. %s names what is running: "2 transfers, a serve and 3 mounts".
 #: app/launcher/engine/providers/running.go
 msgid "Stop %s?"
-msgstr ""
+msgstr "Dừng %s?"
 
 #: app/trayrunning.go
 msgid "Stop All"
-msgstr ""
+msgstr "Dừng tất cả"
 
 #: app/launcher/engine/providers/running.go
 msgid "Stop All Serves"
-msgstr ""
+msgstr "Dừng tất cả các lần chia sẻ"
 
 #: app/launcher/engine/providers/running.go
 msgid "Stop All Transfers"
-msgstr ""
+msgstr "Dừng tất cả các giao dịch chuyển tiền"
 
 #. The launcher's row and action that stop everything that is running.
 #: app/launcher/engine/providers/running.go
 msgid "Stop Everything"
-msgstr ""
+msgstr "Dừng mọi thứ"
 
 #: app/menus/menus.go
 msgid "Stop Speaking"
-msgstr ""
+msgstr "Ngừng nói"
 
 #: app/launcher/engine/providers/running.go
 msgid "Stop Transfer"
-msgstr ""
+msgstr "Dừng chuyển"
 
 #: app/launcher/engine/providers/running.go
 msgid "Stop all %d serves?"
 msgid_plural "Stop all %d serves?"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Dừng tất cả các cú chia sẻ của %d?"
+msgstr[1] "Dừng tất cả các cú chia sẻ của %d?"
 
 #: app/launcher/view/darwin/view.go
 msgid "Stop everything"
-msgstr ""
+msgstr "Dừng mọi thứ"
 
 #: app/launcher/view/darwin/view.go
 msgid "Stop everything (⌘.)"
-msgstr ""
+msgstr "Dừng mọi thứ lại (⌘.)"
 
 #. %[1]s is what is served, such as "gdrive:", and %[2]s its protocol, such as HTTP.
 #: app/launcher/engine/providers/running.go
 msgid "Stop serving %[1]s over %[2]s?"
-msgstr ""
+msgstr "Dừng chia sẻ %[1]s qua %[2]s?"
 
 #. The value lists the mounts, serves and other things that use the config file.
 #: core/config/service.go
 msgid "Stop these first. They use this config and would undo the change: %s"
-msgstr ""
+msgstr "Hãy dừng những việc này lại trước. Họ sử dụng cấu hình này và sẽ hoàn tác thay đổi: %s"
 
 #: app/launcher/engine/providers/running.go
 msgid "Stopped %d transfer."
 msgid_plural "Stopped %d transfers."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Đã dừng chuyển %d."
+msgstr[1] "Đã dừng chuyển %d."
 
 #. %s names what was stopped: "2 transfers, a serve and 3 mounts".
 #: core/services.go
 msgid "Stopped %s."
-msgstr ""
+msgstr "Đã dừng %s."
 
 #: app/launcher/engine/providers/running.go
 msgid "Stopped a transfer."
-msgstr ""
+msgstr "Đã dừng tác vụ truyền tải."
 
 #: app/launcher/engine/providers/running.go
 msgid "Stopped the serve at %s."
-msgstr ""
+msgstr "Đã dừng chia sẻ ở %s."
 
 #: app/launcher/engine/providers/running.go
 msgid "Stopping %d transfer…"
 msgid_plural "Stopping %d transfers…"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Đang dừng chuyển %d…"
+msgstr[1] "Đang dừng chuyển %d…"
 
 #: app/launcher/engine/providers/running.go
 msgid "Stopping a transfer…"
-msgstr ""
+msgstr "Đang dừng quá trình chuyển…"
 
 #: app/launcher/engine/providers/running.go
 msgid "Stopping every serve…"
-msgstr ""
+msgstr "Dừng mỗi lần chia sẻ…"
 
 #: app/launcher/engine/providers/running.go
 msgid "Stopping everything…"
-msgstr ""
+msgstr "Dừng lại mọi thứ…"
 
 #. %s is the address that a serve listens at, such as 127.0.0.1:8080.
 #: app/launcher/engine/providers/running.go
 msgid "Stopping the serve at %s…"
-msgstr ""
+msgstr "Dừng chia sẻ ở %s…"
 
 #. A group of the launcher's rows: what the clipboard suggests.
 #: app/launcher/engine/types.go
 msgid "Suggested"
-msgstr ""
+msgstr "Gợi ý"
 
 #. An operation's name, as History shows it.
 #: app/launcher/engine/providers/dropped.go
@@ -2614,183 +2614,183 @@ msgstr ""
 #: app/windows/titles.go
 #: core/transfers/names.go
 msgid "Sync"
-msgstr ""
+msgstr "Đồng bộ"
 
 #: app/launcher/engine/providers/dropped.go
 msgid "Sync %[1]s to %[2]s"
-msgstr ""
+msgstr "Đồng bộ %[1]s với %[2]s"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Sync %s"
-msgstr ""
+msgstr "Đồng bộ %s"
 
 #: app/launcher/engine/providers/dropped.go
 msgid "Sync %s to…"
-msgstr ""
+msgstr "Đồng bộ %s với…"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Sync %s → %s"
-msgstr ""
+msgstr "Đồng bộ %s → %s"
 
 #: app/launcher/engine/providers/paths.go
 msgid "Sync From"
-msgstr ""
+msgstr "Đồng bộ từ"
 
 #: app/launcher/engine/providers/dropped.go
 msgid "Sync Here"
-msgstr ""
+msgstr "Đồng bộ tại đây"
 
 #: app/trayrunning.go
 msgid "Sync Now"
-msgstr ""
+msgstr "Đồng bộ ngay bây giờ"
 
 #: core/transfers/retry.go
 msgid "Sync can't run: %v"
-msgstr ""
+msgstr "Đồng bộ không thể chạy: %v"
 
 #: core/transfers/service.go
 msgid "Sync failed"
-msgstr ""
+msgstr "Đồng bộ không thành công"
 
 #: core/transfers/service.go
 msgid "Sync finished"
-msgstr ""
+msgstr "Đồng bộ đã hoàn tất"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Sync from %s"
-msgstr ""
+msgstr "Đồng bộ từ %s"
 
 #: app/launcher/engine/providers/operations.go
 msgid "Sync to %s"
-msgstr ""
+msgstr "Đồng bộ với %s"
 
 #. An operation of a template, then why it can't take one of the template's options.
 #: core/templates/service.go
 msgid "Sync: %s"
-msgstr ""
+msgstr "Đồng bộ: %s"
 
 #. A group of notification events, in the Notifications window: the app itself.
 #: core/notifications/catalog.go
 msgid "System"
-msgstr ""
+msgstr "Hệ thống"
 
 #: app/launcher/engine/providers/navigation.go
 #: app/windows/titles.go
 msgid "Templates"
-msgstr ""
+msgstr "Mẫu"
 
 #. The title of the notification that "Send Test" sends.
 #: core/notifications/catalog.go
 msgid "Test notification"
-msgstr ""
+msgstr "Thông báo kiểm tra"
 
 #: core/notifications/service.go
 msgid "Test notification sent successfully."
-msgstr ""
+msgstr "Thông báo kiểm tra đã được gửi thành công."
 
 #: core/config/service.go
 msgid "That command can't be read."
-msgstr ""
+msgstr "Lệnh đó không thể đọc được."
 
 #. rclone's own words follow in brackets, in English.
 #: core/rclone/errors.go
 msgid "That file doesn't exist. (%s)"
-msgstr ""
+msgstr "Tệp đó không tồn tại. (%s)"
 
 #: core/rclone/errors.go
 msgid "That file or folder doesn't exist. (%s)"
-msgstr ""
+msgstr "Tệp hoặc thư mục đó không tồn tại. (%s)"
 
 #. rclone's own words follow in brackets, in English.
 #: core/rclone/errors.go
 msgid "That folder doesn't exist. (%s)"
-msgstr ""
+msgstr "Thư mục đó không tồn tại. (%s)"
 
 #: core/rclone/errors.go
 msgid "That folder isn't empty. (%s)"
-msgstr ""
+msgstr "Thư mục đó không trống. (%s)"
 
 #: core/rclone/errors.go
 msgid "That is a file, not a folder. (%s)"
-msgstr ""
+msgstr "Đó là một tệp, không phải một thư mục. (%s)"
 
 #: core/rclone/errors.go
 msgid "That is a folder, not a file. (%s)"
-msgstr ""
+msgstr "Đó là một thư mục, không phải là một tệp. (%s)"
 
 #: core/remotes/rename.go
 msgid "That is the remote's name already."
-msgstr ""
+msgstr "Đó là tên của remote rồi."
 
 #: core/rclone/errors.go
 msgid "That isn't a regular file. (%s)"
-msgstr ""
+msgstr "Đó không phải là một tệp thông thường. (%s)"
 
 #: core/rclone/configstore.go
 msgid "That password doesn't open the config."
-msgstr ""
+msgstr "Mật khẩu đó không mở được config."
 
 #: core/remotes/service.go
 msgid "That remote doesn’t exist."
-msgstr ""
+msgstr "remote đó không tồn tại."
 
 #: core/rclone/errors.go
 msgid "That remote isn't in the config file. (%s)"
-msgstr ""
+msgstr "remote đó không có trong tệp cấu hình. (%s)"
 
 #: core/filen/filen.go
 msgid "That two-factor code was not accepted. Enter the current one."
-msgstr ""
+msgstr "Mã hai yếu tố đó không được chấp nhận. Nhập cái hiện tại."
 
 #: core/config/service.go
 msgid "That's the config file itself. Choose another file."
-msgstr ""
+msgstr "Đó chính là tệp cấu hình. Chọn một tệp khác."
 
 #: core/operations/form.go
 msgid "The %s form can’t be read: %v"
-msgstr ""
+msgstr "Không thể đọc được biểu mẫu %s: %v"
 
 #. The name of a group of options (such as vfs), an option's name, and the error from the JSON reader.
 #: core/operations/args.go
 msgid "The %s option %s is not valid JSON: %v"
-msgstr ""
+msgstr "Tùy chọn %s %s không hợp lệ JSON: %v"
 
 #: core/mounts/support.go
 msgid "The Flatpak can't mount: install Z-Cloud's deb, rpm or AppImage to mount remotes."
-msgstr ""
+msgstr "Flatpak không thể gắn: cài đặt deb, vòng/phút hoặc AppImage của Z-Cloud để gắn remote."
 
 #: core/notifications/validate.go
 msgid "The URL must use http:// or https://"
-msgstr ""
+msgstr "URL phải sử dụng http:// hoặc https://"
 
 #: core/mounts/support_windows.go
 msgid "The WinFsp installer could not start: %v."
-msgstr ""
+msgstr "Trình cài đặt WinFsp không thể khởi động: %v."
 
 #: core/mounts/support_windows.go
 msgid "The WinFsp installer failed with code %d."
-msgstr ""
+msgstr "Trình cài đặt WinFsp không thành công với mã %d."
 
 #: app/pathlink/link_darwin.go
 msgid "The administrator prompt failed: %s"
-msgstr ""
+msgstr "Lời nhắc của quản trị viên không thành công: %s"
 
 #: app/pathlink/link_darwin.go
 msgid "The administrator prompt was cancelled."
-msgstr ""
+msgstr "Lời nhắc của quản trị viên đã bị hủy."
 
 #: core/agents/server.go
 msgid "The agents' token is missing. Make a new one in Settings."
-msgstr ""
+msgstr "Mã thông báo của đại lý bị thiếu. Tạo một cái mới trong Cài đặt."
 
 #: core/notifications/catalog.go
 msgid "The app quit unexpectedly, and was started again"
-msgstr ""
+msgstr "Ứng dụng thoát đột ngột và được khởi động lại"
 
 #. The value is the other automount's source, as in "gdrive:Photos".
 #: core/mounts/automounts.go
 msgid "The automount of %s:%s already uses this mount point."
-msgstr ""
+msgstr "Tính năng tự động gắn của %s:%s đã sử dụng điểm gắn này."
 
 #: core/mounts/cachemove.go
 msgid "The cache folder cannot be the root of a drive."
@@ -2798,67 +2798,67 @@ msgstr "Thư mục bộ nhớ đệm không thể là thư mục gốc của ổ
 
 #: core/remotes/session.go
 msgid "The changes were saved, but the rename failed: %w"
-msgstr ""
+msgstr "Các thay đổi đã được lưu nhưng việc đổi tên không thành công: %w"
 
 #. %s is the path of another program on PATH.
 #: app/pathlink/linker.go
 msgid "The command in a terminal now runs Z-Cloud, not the one at %s."
-msgstr ""
+msgstr "Lệnh trong thiết bị đầu cuối hiện chạy Z-Cloud, không phải lệnh ở %s."
 
 #. The value is pflag's English reason, such as "flag needs an argument: --transfers".
 #: core/catalog/command.go
 msgid "The command line cannot be read: %s."
-msgstr ""
+msgstr "Dòng lệnh không thể đọc được: %s."
 
 #: core/catalog/command.go
 msgid "The command line cannot be read: a quote is not closed."
-msgstr ""
+msgstr "Dòng lệnh không thể đọc được: báo giá chưa được đóng."
 
 #. The value is the reason, often in rclone's words.
 #: core/config/service.go
 msgid "The config file can't be read, so its password can't change: %s"
-msgstr ""
+msgstr "File config không đọc được nên không đổi được mật khẩu: %s"
 
 #: core/config/service.go
 msgid "The config file's password was changed outside the app, so your changes were not saved. Unlock the config with its new password, then save again."
-msgstr ""
+msgstr "Mật khẩu của tệp cấu hình đã được thay đổi bên ngoài ứng dụng nên những thay đổi của bạn không được lưu. Mở khóa cấu hình bằng mật khẩu mới, sau đó lưu lại."
 
 #: core/rclone/errors.go
 msgid "The connection to the server was lost. (%s)"
-msgstr ""
+msgstr "Kết nối đến máy chủ bị mất. (%s)"
 
 #: core/rclone/errors.go
 msgid "The file is too small for this remote's multipart upload. (%s)"
-msgstr ""
+msgstr "Tệp quá nhỏ để tải lên nhiều phần của remote này. (%s)"
 
 #: app/update/installtype_linux.go
 msgid "The folder %s isn't writable: move the AppImage to a folder you own to update it."
-msgstr ""
+msgstr "Không thể ghi thư mục %s: di chuyển AppImage vào thư mục mà bạn sở hữu để cập nhật."
 
 #. Why the files weren't deleted in the other folder, then the error from listing the folder.
 #: core/watchers/scheduler.go
 msgid "The folder that was empty could not be checked, so nothing was deleted: %w"
-msgstr ""
+msgstr "Thư mục trống không thể kiểm tra được nên không có gì bị xóa: %w"
 
 #: core/watchers/scheduler.go
 msgid "The folder that was empty has files again, so nothing was deleted. Resync merges the two folders and deletes nothing."
-msgstr ""
+msgstr "Thư mục trống lại có tệp nên không có gì bị xóa. Resync hợp nhất hai thư mục và không xóa gì cả."
 
 #: core/mounts/prepare.go
 msgid "The mount point is not a folder."
-msgstr ""
+msgstr "Điểm gắn không phải là một thư mục."
 
 #: core/operations/mount.go
 msgid "The mount point must be a folder on this computer"
-msgstr ""
+msgstr "Điểm gắn phải là một thư mục trên máy tính này"
 
 #: core/mounts/prepare.go
 msgid "The mount point’s folder couldn’t be made. Try making it yourself first."
-msgstr ""
+msgstr "Không thể tạo thư mục của điểm gắn. Hãy thử tự làm nó trước."
 
 #: core/rclone/errors.go
 msgid "The name is too long for this remote. (%s)"
-msgstr ""
+msgstr "Tên quá dài cho remote này. (%s)"
 
 #: core/mounts/cachemove.go
 msgid "The new cache folder already has cache data (%s). Choose an empty folder, or remove that data first."
@@ -2883,1426 +2883,1426 @@ msgstr "Thư mục bộ nhớ đệm mới phải là đường dẫn đầy đ�
 #. An option's name, the remote's name, and the error from the JSON reader.
 #: core/operations/args.go
 msgid "The option %s of %s is not valid JSON: %v"
-msgstr ""
+msgstr "Tùy chọn %s của %s không hợp lệ JSON: %v"
 
 #. The value is the keychain's error.
 #: core/config/service.go
 msgid "The password was set, but the password couldn't be saved to the keychain: %s"
-msgstr ""
+msgstr "Đã đặt mật khẩu nhưng không lưu được mật khẩu vào móc khóa: %s"
 
 #: core/settings/service.go
 msgid "The port is a number from 1024 to 65535."
-msgstr ""
+msgstr "Cổng là một số từ 1024 đến 65535."
 
 #: core/remotes/session.go
 msgid "The remote could not be saved: %w"
-msgstr ""
+msgstr "Không thể lưu remote: %w"
 
 #: core/services.go
 msgid "The remote tunnel"
-msgstr ""
+msgstr "Đường hầm xa xôi"
 
 #: core/browse/api.go
 msgid "The scan has no folder %s."
-msgstr ""
+msgstr "Quá trình quét không có thư mục %s."
 
 #: core/mounts/prepare.go
 msgid "The selected directory could not be removed. On Windows the mount point must not exist yet: remove it, or choose another one."
-msgstr ""
+msgstr "Không thể xóa thư mục đã chọn. Trên Windows, điểm gắn phải chưa tồn tại: hãy xóa nó hoặc chọn điểm gắn khác."
 
 #: core/mounts/prepare.go
 msgid "The selected directory must be empty to mount a remote."
-msgstr ""
+msgstr "Thư mục đã chọn phải trống để gắn remote."
 
 #: core/rclone/errors.go
 msgid "The server can't be reached. Check the internet connection. (%s)"
-msgstr ""
+msgstr "Máy chủ không thể kết nối được. Kiểm tra kết nối internet. (%s)"
 
 #: core/rclone/errors.go
 msgid "The server didn't answer in time. Check the internet connection. (%s)"
-msgstr ""
+msgstr "Máy chủ không trả lời kịp thời. Kiểm tra kết nối internet. (%s)"
 
 #: core/rclone/errors.go
 msgid "The server refused the connection. (%s)"
-msgstr ""
+msgstr "Máy chủ từ chối kết nối. (%s)"
 
 #: core/rclone/errors.go
 msgid "The server sent the whole file instead of the part that was asked for. (%s)"
-msgstr ""
+msgstr "Máy chủ đã gửi toàn bộ tệp thay vì phần được yêu cầu. (%s)"
 
 #: core/rclone/errors.go
 msgid "The server's address couldn't be found. Check the internet connection. (%s)"
-msgstr ""
+msgstr "Không thể tìm thấy địa chỉ của máy chủ. Kiểm tra kết nối internet. (%s)"
 
 #: core/rclone/errors.go
 msgid "The service is limiting requests. Try again later. (%s)"
-msgstr ""
+msgstr "Dịch vụ đang hạn chế yêu cầu. Hãy thử lại sau. (%s)"
 
 #: core/remotes/session.go
 msgid "The session is not waiting for an answer."
-msgstr ""
+msgstr "Phiên họp không chờ đợi câu trả lời."
 
 #: core/rclone/errors.go
 msgid "The source and the destination overlap, so files can't be synced or moved between them. Exclude the destination with a filter rule. (%s)"
-msgstr ""
+msgstr "Nguồn và đích trùng nhau nên không thể đồng bộ hoặc di chuyển các tệp giữa chúng. Loại trừ đích đến bằng quy tắc lọc. (%s)"
 
 #: core/notifications/webhooks.go
 msgid "The target's URL cannot be called."
-msgstr ""
+msgstr "URL của mục tiêu không thể được gọi."
 
 #: core/operations/template.go
 msgid "The template needs one source to run."
-msgstr ""
+msgstr "Mẫu cần một nguồn để chạy."
 
 #: core/operations/template.go
 #: core/templates/service.go
 msgid "The value of %s is not valid JSON."
-msgstr ""
+msgstr "Giá trị của %s không phải là JSON hợp lệ."
 
 #: core/mounts/support.go
 msgid "There is no /dev/fuse: a container needs --device /dev/fuse --cap-add SYS_ADMIN."
-msgstr ""
+msgstr "Không có/dev/fuse: container cần --device /dev/fuse --cap-add SYS_ADMIN."
 
 #: core/mounts/automounts.go
 msgid "There is no remote named %s."
-msgstr ""
+msgstr "Không có remote có tên %s."
 
 #: core/rclone/errors.go
 msgid "There is no space left on the disk. (%s)"
-msgstr ""
+msgstr "Không còn chỗ trống trên đĩa. (%s)"
 
 #: core/rclone/errors.go
 msgid "These remotes can't copy the file between them directly. (%s)"
-msgstr ""
+msgstr "Những remote này không thể sao chép trực tiếp tệp giữa chúng. (%s)"
 
 #: core/rclone/errors.go
 msgid "These remotes can't move the file between them directly. (%s)"
-msgstr ""
+msgstr "Những remote này không thể di chuyển tệp trực tiếp giữa chúng. (%s)"
 
 #: core/rclone/errors.go
 msgid "These remotes can't move the folder between them directly. (%s)"
-msgstr ""
+msgstr "Những remote này không thể di chuyển trực tiếp thư mục giữa chúng. (%s)"
 
 #: core/mounts/stopped.go
 msgid "These uploads are no longer pending."
-msgstr ""
+msgstr "Những nội dung tải lên này không còn đang chờ xử lý nữa."
 
 #. The start of the quit dialog, followed by a list of what is running.
 #: app/quit.go
 msgid "These will be stopped:"
-msgstr ""
+msgstr "Những điều này sẽ bị dừng lại:"
 
 #: core/filen/filen.go
 msgid "This Filen account uses two-factor authentication: enter the code from your authenticator app."
-msgstr ""
+msgstr "Tài khoản Filen này sử dụng xác thực hai yếu tố: nhập mã từ ứng dụng xác thực của bạn."
 
 #: core/mounts/automounts.go
 msgid "This automount was deleted."
-msgstr ""
+msgstr "Tự động đếm này đã bị xóa."
 
 #: core/notifications/validate.go
 msgid "This bot already sends to this chat."
-msgstr ""
+msgstr "Bot này đã gửi tới cuộc trò chuyện này."
 
 #. The value is the reason, a sentence such as "WinFsp is not installed."
 #: core/mounts/mounts.go
 msgid "This computer cannot mount: %s"
-msgstr ""
+msgstr "Máy tính này không thể mount: %s"
 
 #: app/pathlink/link_windows.go
 msgid "This copy of Z-Cloud has no bin\\rclone.exe next to it. The installer and the portable zip bring that command."
-msgstr ""
+msgstr "Bản sao Z-Cloud này không có bin\\rclone.exe bên cạnh. Trình cài đặt và zip di động mang lệnh đó."
 
 #: core/notifications/validate.go
 msgid "This doesn't look like a Discord webhook URL. Expected https://discord.com/api/webhooks/…"
-msgstr ""
+msgstr "URL này trông không giống URL webhook của Discord. Dự kiến https://discord.com/api/webhooks/…"
 
 #: core/notifications/validate.go
 msgid "This doesn't look like a Slack webhook URL. Expected https://hooks.slack.com/services/…"
-msgstr ""
+msgstr "URL này trông không giống URL webhook của Slack. Dự kiến https://hooks.slack.com/services/…"
 
 #: core/notifications/validate.go
 msgid "This doesn't look like a bot token. Enter the token that BotFather sent, as in 123456789:AAH…"
-msgstr ""
+msgstr "Cái này trông không giống mã thông báo bot. Nhập mã thông báo mà BotFather đã gửi, như trong 123456789:AAH…"
 
 #. The value is a single letter, such as C, which Windows uses for a drive.
 #: core/location/location.go
 msgid "This host is not Windows, so %[1]s: would be read as a remote called %[1]s. Use a path that starts with /."
-msgstr ""
+msgstr "Máy chủ này không phải là Windows, vì vậy %[1]s: sẽ được đọc dưới dạng remote có tên %[1]s. Sử dụng đường dẫn bắt đầu bằng /."
 
 #: app/update/update.go
 msgid "This is a portable copy of Z-Cloud, which doesn't update itself. Download the new release's portable zip, and replace rcui.exe, winfsp.msi and the bin folder with the ones in it. Your data folder and rclone.conf stay as they are."
-msgstr ""
+msgstr "Đây là bản sao di động của Z-Cloud, không tự cập nhật. Tải xuống bản zip di động của bản phát hành mới và thay thế rcui.exe, winfsp.msi và thư mục bin bằng các thư mục trong đó. Thư mục dữ liệu và rclone.conf của bạn vẫn giữ nguyên như cũ."
 
 #. The value is the name of the notification target that the test goes to.
 #: core/notifications/payloads.go
 msgid "This is a test notification from Z-Cloud for \"%s\"."
-msgstr ""
+msgstr "Đây là thông báo thử nghiệm từ Z-Cloud cho \"%s\"."
 
 #: core/notifications/payloads.go
 msgid "This is a test notification from Z-Cloud."
-msgstr ""
+msgstr "Đây là thông báo thử nghiệm từ Z-Cloud."
 
 #: core/location/location.go
 msgid "This is not a full path. Use one that starts with /."
-msgstr ""
+msgstr "Đây không phải là một con đường đầy đủ. Sử dụng một cái bắt đầu bằng /."
 
 #: core/location/location.go
 msgid "This is not a full path. Use one that starts with a drive, as in C:\\."
-msgstr ""
+msgstr "Đây không phải là một con đường đầy đủ. Sử dụng ổ đĩa bắt đầu bằng ổ đĩa, như trong C:\\."
 
 #: core/notifications/validate.go
 msgid "This is not a valid URL"
-msgstr ""
+msgstr "Đây không phải là một URL hợp lệ"
 
 #: core/files/service.go
 msgid "This is the root. Pick an entry inside it."
-msgstr ""
+msgstr "Đây là gốc. Chọn một mục bên trong nó."
 
 #: core/mounts/mounts.go
 msgid "This mount is not running any more."
-msgstr ""
+msgstr "Núi này không chạy nữa."
 
 #: core/vfs/service.go
 msgid "This mount or serve is not running any more."
-msgstr ""
+msgstr "Thú cưỡi hoặc cú chia sẻ này không còn chạy nữa."
 
 #: core/mounts/prepare.go
 msgid "This mount point is a link. A mount needs a folder, not a link to one."
-msgstr ""
+msgstr "Điểm gắn này là một liên kết. Một thú cưỡi cần một thư mục chứ không phải một liên kết đến một thư mục."
 
 #: core/operations/template.go
 msgid "This operation doesn't use this option."
-msgstr ""
+msgstr "Thao tác này không sử dụng tùy chọn này."
 
 #: core/transfers/api.go
 msgid "This operation doesn’t start from a page."
-msgstr ""
+msgstr "Thao tác này không bắt đầu từ một trang."
 
 #: core/rclone/errors.go
 msgid "This remote can only change a file's modification time by uploading the file again. (%s)"
-msgstr ""
+msgstr "remote này chỉ có thể thay đổi thời gian sửa đổi tệp bằng cách tải lại tệp lên. (%s)"
 
 #: core/rclone/errors.go
 msgid "This remote can't change a file's modification time. (%s)"
-msgstr ""
+msgstr "remote này không thể thay đổi thời gian sửa đổi tệp. (%s)"
 
 #: core/rclone/errors.go
 msgid "This remote can't delete a folder and everything in it at once. (%s)"
-msgstr ""
+msgstr "remote này không thể xóa thư mục và mọi thứ trong đó cùng một lúc. (%s)"
 
 #: core/rclone/errors.go
 msgid "This remote can't list its top folder. Add a folder or a bucket to the path. (%s)"
-msgstr ""
+msgstr "remote này không thể liệt kê thư mục hàng đầu của nó. Thêm một thư mục hoặc một nhóm vào đường dẫn. (%s)"
 
 #: core/rclone/errors.go
 msgid "This remote can't make a public link to a folder. (%s)"
-msgstr ""
+msgstr "remote này không thể tạo liên kết công khai tới một thư mục. (%s)"
 
 #: core/rclone/errors.go
 msgid "This remote can't store empty files. (%s)"
-msgstr ""
+msgstr "remote này không thể lưu trữ các tệp trống. (%s)"
 
 #: core/remotes/service.go
 msgid "This remote does not support listing Shared Drives."
-msgstr ""
+msgstr "remote này không hỗ trợ liệt kê Bộ nhớ dùng chung."
 
 #: core/rclone/errors.go
 msgid "This remote doesn't support that. (%s)"
-msgstr ""
+msgstr "remote này không hỗ trợ điều đó. (%s)"
 
 #: core/rclone/errors.go
 msgid "This remote has no such command. (%s)"
-msgstr ""
+msgstr "remote này không có lệnh như vậy. (%s)"
 
 #: core/browse/api.go
 msgid "This scan is no longer available. Scan again to see the disk usage."
-msgstr ""
+msgstr "Quá trình quét này không còn khả dụng nữa. Quét lại để xem mức sử dụng đĩa."
 
 #: core/schedules/cron.go
 msgid "This schedule never runs."
-msgstr ""
+msgstr "Lịch trình này không bao giờ chạy."
 
 #: core/schedules/service.go
 msgid "This schedule was deleted."
-msgstr ""
+msgstr "Lịch trình này đã bị xóa."
 
 #: core/serves/serves.go
 msgid "This serve is not running any more."
-msgstr ""
+msgstr "Cú chia sẻ này không còn chạy nữa."
 
 #: core/templates/service.go
 msgid "This template has no paths to run for this operation: apply it in its form."
-msgstr ""
+msgstr "Bản mẫu này không có đường dẫn để chạy cho thao tác này: hãy áp dụng nó ở dạng của nó."
 
 #: core/templates/service.go
 msgid "This template no longer exists."
-msgstr ""
+msgstr "Mẫu này không còn tồn tại."
 
 #. rclone's own words follow in brackets, in English.
 #: core/rclone/errors.go
 msgid "This took too long, so it was stopped. (%s)"
-msgstr ""
+msgstr "Việc này mất quá nhiều thời gian nên đã bị dừng lại. (%s)"
 
 #. Why a transfer can't be retried. The value is the reason.
 #: core/transfers/retry.go
 msgid "This transfer can't run: %v"
-msgstr ""
+msgstr "Không thể chạy tác vụ truyền tải này: %v"
 
 #: core/transfers/service.go
 msgid "This transfer is not running"
-msgstr ""
+msgstr "Quá trình chuyển này hiện không diễn ra"
 
 #: core/watchers/service.go
 msgid "This watcher no longer exists."
-msgstr ""
+msgstr "Trình theo dõi này không còn tồn tại."
 
 #. %s is a remote's type, such as "drive" or "s3".
 #: app/launcher/engine/providers/dropped.go
 msgid "To the %s remote. Press Tab to open subfolders."
-msgstr ""
+msgstr "Đến remote %s. Nhấn Tab để mở các thư mục con."
 
 #. A transfer whose operation has no name.
 #: app/launcher/engine/providers/running.go
 msgid "Transfer"
-msgstr ""
+msgstr "Truyền tải"
 
 #. A transfer whose operation has no name. %s is its paths.
 #: app/launcher/engine/providers/running.go
 msgid "Transfer %s"
-msgstr ""
+msgstr "Chuyển %s"
 
 #. A notification event, and the title of its notification.
 #: core/notifications/catalog.go
 msgid "Transfer completed"
-msgstr ""
+msgstr "Chuyển hoàn tất"
 
 #. A notification event, and the title of its notification.
 #: core/notifications/catalog.go
 #: core/transfers/service.go
 msgid "Transfer failed"
-msgstr ""
+msgstr "Chuyển không thành công"
 
 #: core/transfers/service.go
 msgid "Transfer finished"
-msgstr ""
+msgstr "Chuyển hoàn tất"
 
 #. A notification event, and the title of its notification.
 #: core/notifications/catalog.go
 msgid "Transfer started"
-msgstr ""
+msgstr "Đã bắt đầu chuyển"
 
 #. A group of notification events, in the Notifications window.
 #: core/notifications/catalog.go
 msgid "Transfers"
-msgstr ""
+msgstr "chuyển nhượng"
 
 #: app/core.go
 msgid "Try Again"
-msgstr ""
+msgstr "Thử lại"
 
 #: core/browse/api.go
 msgid "Two folders are needed."
-msgstr ""
+msgstr "Cần có hai thư mục."
 
 #: app/menus/menus.go
 msgid "Undo"
-msgstr ""
+msgstr "Hoàn tác"
 
 #. The value is the keychain's error.
 #: core/config/service.go
 msgid "Unlocked, but the password couldn't be saved to the keychain: %s"
-msgstr ""
+msgstr "Đã mở khóa nhưng không lưu được mật khẩu vào móc khóa: %s"
 
 #. The action that stops a mount.
 #: app/launcher/engine/providers/running.go
 #: app/trayrunning.go
 msgid "Unmount"
-msgstr ""
+msgstr "Ngắt kết nối"
 
 #. %s is the folder or drive that a remote is mounted at.
 #: app/launcher/engine/providers/running.go
 msgid "Unmount %s"
-msgstr ""
+msgstr "Ngắt kết nối %s"
 
 #. %s is the folder or drive that a remote is mounted at.
 #: app/launcher/engine/providers/running.go
 msgid "Unmount %s?"
-msgstr ""
+msgstr "Ngắt kết nối %s?"
 
 #: app/launcher/engine/providers/running.go
 #: app/trayrunning.go
 msgid "Unmount All"
-msgstr ""
+msgstr "Ngắt kết nối tất cả"
 
 #: app/launcher/engine/providers/running.go
 msgid "Unmount all %d mounts?"
 msgid_plural "Unmount all %d mounts?"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ngắt kết nối tất cả các giá treo %d?"
+msgstr[1] "Ngắt kết nối tất cả các giá treo %d?"
 
 #: app/launcher/engine/providers/running.go
 msgid "Unmounted %s."
-msgstr ""
+msgstr "%s chưa được gắn."
 
 #: app/launcher/engine/providers/running.go
 msgid "Unmounting %s…"
-msgstr ""
+msgstr "Đang tháo %s…"
 
 #: app/launcher/engine/providers/running.go
 msgid "Unmounting everything…"
-msgstr ""
+msgstr "Đang tháo tất cả mọi thứ…"
 
 #. The button that installs an update.
 #. The title of the dialog that asks before an update stops what is running.
 #: app/updateflow.go
 msgid "Update"
-msgstr ""
+msgstr "cập nhật"
 
 #: app/updateflow.go
 msgid "Update Available"
-msgstr ""
+msgstr "Cập nhật có sẵn"
 
 #. The second button is "OK", which closes the dialog.
 #: app/updateflow.go
 msgid "Update Failed"
-msgstr ""
+msgstr "Cập nhật không thành công"
 
 #: app/updateflow.go
 msgid "Update Refused"
-msgstr ""
+msgstr "Cập nhật bị từ chối"
 
 #: app/updateflow.go
 msgid "Update Required"
-msgstr ""
+msgstr "Yêu cầu cập nhật"
 
 #: app/updateflow.go
 msgid "Update and Restart"
-msgstr ""
+msgstr "Cập nhật và khởi động lại"
 
 #. A notification event, and the title of its notification.
 #. The values are the new version and the version that runs now.
 #: core/notifications/catalog.go
 #: core/notifications/payloads.go
 msgid "Update available"
-msgstr ""
+msgstr "Đã có bản cập nhật"
 
 #: app/updateflow.go
 msgid "Updates are not available in this build."
-msgstr ""
+msgstr "Bản cập nhật không có sẵn trong bản dựng này."
 
 #: core/schedules/cron.go
 msgid "Use 5 fields, or @hourly, @daily, @weekly or @monthly."
-msgstr ""
+msgstr "Sử dụng 5 trường hoặc @hourly, @daily, @weekly hoặc @monthly."
 
 #: app/launcher/engine/providers/navigation.go
 msgid "Use Z-Cloud from your phone."
-msgstr ""
+msgstr "Sử dụng Z-Cloud từ điện thoại của bạn."
 
 #: core/settings/bwlimit.go
 msgid "Use a speed such as 10M (10 MiB/s), or an upload and a download speed such as 10M:2M."
-msgstr ""
+msgstr "Sử dụng tốc độ như 10M (10 MiB/s) hoặc tốc độ tải lên và tải xuống chẳng hạn như 10M:2M."
 
 #. A notification event, and the title of its notification.
 #. A watcher's failure: its name, and the error.
 #: core/notifications/catalog.go
 #: core/notifications/payloads.go
 msgid "Watcher failed"
-msgstr ""
+msgstr "Trình xem không thành công"
 
 #: app/launcher/engine/providers/navigation.go
 #: app/windows/titles.go
 msgid "Watchers"
-msgstr ""
+msgstr "Trình theo dõi"
 
 #. A notification target's error. The value is the HTTP status.
 #: core/notifications/webhooks.go
 msgid "Webhook responded with status %d"
-msgstr ""
+msgstr "Webhook phản hồi với trạng thái %d"
 
 #. A notification target's error. The values are the HTTP status and the reason that the webhook's server gave.
 #: core/notifications/webhooks.go
 msgid "Webhook responded with status %d: %s"
-msgstr ""
+msgstr "Webhook phản hồi với trạng thái %d: %s"
 
 #. The placeholder of the launcher's search box while files are dropped on it.
 #: app/launcher/launcher.go
 msgid "Where to? Type a remote or a folder"
-msgstr ""
+msgstr "Đi đâu? Nhập remote hoặc thư mục"
 
 #: app/quit.go
 msgid "While Z-Cloud is closed, your %d schedule won't run. It starts again when you open it."
 msgid_plural "While Z-Cloud is closed, your %d schedules won't run. They start again when you open it."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Khi Z-Cloud đóng, lịch trình %d của bạn sẽ không chạy. Nó bắt đầu lại khi bạn mở nó."
+msgstr[1] "Khi Z-Cloud đóng, lịch trình %d của bạn sẽ không chạy. Họ bắt đầu lại khi bạn mở nó."
 
 #: app/quit.go
 msgid "While Z-Cloud is closed, your %d watcher won't run. It starts again when you open it."
 msgid_plural "While Z-Cloud is closed, your %d watchers won't run. They start again when you open it."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Khi Z-Cloud bị đóng, trình theo dõi %d của bạn sẽ không chạy. Nó bắt đầu lại khi bạn mở nó."
+msgstr[1] "Khi Z-Cloud bị đóng, trình theo dõi %d của bạn sẽ không chạy. Họ bắt đầu lại khi bạn mở nó."
 
 #. The quit dialog's last line, when watchers and schedules won't run: "your watcher and 2 schedules", "your 2 watchers and 1 schedule".
 #: app/quit.go
 msgid "While Z-Cloud is closed, your %s and %s won't run. They start again when you open it."
-msgstr ""
+msgstr "Khi Z-Cloud bị đóng, %s và %s của bạn sẽ không chạy. Họ bắt đầu lại khi bạn mở nó."
 
 #: app/quit.go
 msgid "While Z-Cloud is closed, your schedule won't run. It starts again when you open it."
-msgstr ""
+msgstr "Khi Z-Cloud đóng, lịch trình của bạn sẽ không chạy. Nó bắt đầu lại khi bạn mở nó."
 
 #: app/quit.go
 msgid "While Z-Cloud is closed, your watcher won't run. It starts again when you open it."
-msgstr ""
+msgstr "Khi Z-Cloud đóng, trình theo dõi của bạn sẽ không chạy. Nó bắt đầu lại khi bạn mở nó."
 
 #: core/mounts/support.go
 msgid "WinFsp is not installed."
-msgstr ""
+msgstr "WinFsp chưa được cài đặt."
 
 #: core/mounts/support_windows.go
 msgid "WinFsp wasn't installed."
-msgstr ""
+msgstr "WinFsp chưa được cài đặt."
 
 #. The Window menu of the menu bar.
 #: app/menus/menus.go
 msgid "Window"
-msgstr ""
+msgstr "Cửa sổ"
 
 #: core/mounts/cloudfiles_other.go
 #: core/operations/mount.go
 msgid "Windows Cloud Files mode is only available on Windows."
-msgstr ""
+msgstr "Chế độ Windows Cloud Files chỉ khả dụng trên Windows."
 
 #: core/operations/mount.go
 msgid "Windows Cloud Files requires a folder path (such as F:\\CloudDrive), not a drive letter."
-msgstr ""
+msgstr "Tệp Windows Cloud yêu cầu đường dẫn thư mục (chẳng hạn như F:\\CloudDrive), không phải ký tự ổ đĩa."
 
 #. %s is the new version, such as 4.0.2.
 #: app/updateflow.go
 msgid "You are running an outdated version of Z-Cloud. Please update to the latest version (%s)."
-msgstr ""
+msgstr "Bạn đang chạy phiên bản Z-Cloud đã lỗi thời. Vui lòng cập nhật lên phiên bản mới nhất (%s)."
 
 #: app/app.go
 msgid "You are running the flatpak version of Z-Cloud, which is sandboxed."
-msgstr ""
+msgstr "Bạn đang chạy phiên bản Flatpak của Z-Cloud, được đóng hộp cát."
 
 #: core/rclone/errors.go
 msgid "You don't have permission to do that. (%s)"
-msgstr ""
+msgstr "Bạn không có quyền làm điều đó. (%s)"
 
 #: app/settings.go
 msgid "You have a proxy set, but it failed to connect. Do you want to continue anyway?"
-msgstr ""
+msgstr "Bạn có một bộ proxy nhưng không kết nối được. Bạn có muốn tiếp tục không?"
 
 #: app/launcher/engine/providers/navigation.go
 msgid "Your running and past transfers."
-msgstr ""
+msgstr "Hoạt động chuyển tiền và quá khứ của bạn."
 
 #: core/notifications/payloads.go
 msgid "Z-Cloud %s is available (this is %s)."
-msgstr ""
+msgstr "Z-Cloud %s có sẵn (đây là %s)."
 
 #: app/webview2_windows.go
 msgid "Z-Cloud Can't Show Its Windows"
-msgstr ""
+msgstr "Z-Cloud không thể hiển thị Windows của nó"
 
 #: app/core.go
 msgid "Z-Cloud Can't Start"
-msgstr ""
+msgstr "Z-Cloud không thể khởi động"
 
 #: app/webview2_windows.go
 msgid "Z-Cloud Needs WebView2"
-msgstr ""
+msgstr "Z-Cloud cần WebView2"
 
 #. rclone's own reason follows, in English.
 #: core/location/location.go
 msgid "Z-Cloud cannot read this path: %s."
-msgstr ""
+msgstr "Z-Cloud không thể đọc được đường dẫn này: %s."
 
 #: app/updateflow.go
 msgid "Z-Cloud could not check for the update: %s\n\nPlease try again, or tap \"Download\" to download the update manually."
-msgstr ""
+msgstr "Z-Cloud không thể kiểm tra bản cập nhật: %s\n\nVui lòng thử lại hoặc nhấn \"Tải xuống\" để tải xuống bản cập nhật theo cách thủ công."
 
 #: app/updateflow.go
 msgid "Z-Cloud could not download the update: %s\n\nPlease try again, or tap \"Download\" to download the update manually."
-msgstr ""
+msgstr "Z-Cloud không thể tải xuống bản cập nhật: %s\n\nVui lòng thử lại hoặc nhấn \"Tải xuống\" để tải xuống bản cập nhật theo cách thủ công."
 
 #: app/updateflow.go
 msgid "Z-Cloud could not install the update: %s\n\nPlease try again, or tap \"Download\" to download the update manually."
-msgstr ""
+msgstr "Z-Cloud không thể cài đặt bản cập nhật: %s\n\nVui lòng thử lại hoặc nhấn \"Tải xuống\" để tải xuống bản cập nhật theo cách thủ công."
 
 #: app/core.go
 msgid "Z-Cloud could not start again: %v. Start it yourself."
-msgstr ""
+msgstr "Z-Cloud không thể khởi động lại: %v. Hãy tự mình bắt đầu."
 
 #. A notification event, and the title of its notification.
 #: core/notifications/catalog.go
 #: core/notifications/payloads.go
 msgid "Z-Cloud crashed"
-msgstr ""
+msgstr "Z-Cloud bị lỗi"
 
 #: core/remotes/health.go
 msgid "Z-Cloud did not answer within %s."
-msgstr ""
+msgstr "Z-Cloud không trả lời trong %s."
 
 #: app/pathlink/link_other.go
 msgid "Z-Cloud doesn't add its command to PATH on this system."
-msgstr ""
+msgstr "Z-Cloud không thêm lệnh của nó vào PATH trên hệ thống này."
 
 #: app/webview2_windows.go
 msgid "Z-Cloud draws its windows with Microsoft Edge WebView2, which isn't installed on this computer.\n\nDownload and install WebView2, then open Z-Cloud again."
-msgstr ""
+msgstr "Z-Cloud vẽ các cửa sổ của nó bằng Microsoft Edge WebView2, ứng dụng này chưa được cài đặt trên máy tính này.\n\nTải xuống và cài đặt WebView2, sau đó mở lại Z-Cloud."
 
 #: core/mounts/support.go
 msgid "Z-Cloud has no WinFsp installer here. Download it from %s."
-msgstr ""
+msgstr "Z-Cloud không có trình cài đặt WinFsp ở đây. Tải xuống từ %s."
 
 #: core/remotes/session.go
 msgid "Z-Cloud has no backend called %s."
-msgstr ""
+msgstr "Z-Cloud không có phần phụ trợ có tên %s."
 
 #: core/catalog/catalog.go
 msgid "Z-Cloud has no such backend: %s"
-msgstr ""
+msgstr "Z-Cloud không có phần phụ trợ như vậy: %s"
 
 #: core/catalog/command.go
 msgid "Z-Cloud has no such flag."
-msgstr ""
+msgstr "Z-Cloud không có cờ như vậy."
 
 #: app/updateflow.go
 msgid "Z-Cloud is up to date."
-msgstr ""
+msgstr "Z-Cloud được cập nhật."
 
 #. Followed by a list of the permissions that the Flatpak needs.
 #: app/app.go
 msgid "Z-Cloud needs:"
-msgstr ""
+msgstr "Nhu cầu của Z-Cloud:"
 
 #. Followed by a list of the permissions that the Flatpak needs, after an update that needs more.
 #: app/app.go
 msgid "Z-Cloud now also needs:"
-msgstr ""
+msgstr "Z-Cloud hiện cũng cần:"
 
 #: app/core.go
 msgid "Z-Cloud quit unexpectedly"
-msgstr ""
+msgstr "Z-Cloud thoát đột ngột"
 
 #: core/notifications/payloads.go
 msgid "Z-Cloud quit unexpectedly %d time in a row and was started again."
 msgid_plural "Z-Cloud quit unexpectedly %d times in a row and was started again."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Z-Cloud đột ngột thoát khỏi %d nhiều lần liên tiếp và được khởi động lại."
+msgstr[1] "Z-Cloud đột ngột thoát khỏi %d nhiều lần liên tiếp và được khởi động lại."
 
 #. The last value is the error that the app's previous run ended with.
 #: core/notifications/payloads.go
 msgid "Z-Cloud quit unexpectedly %d time in a row and was started again. %s"
 msgid_plural "Z-Cloud quit unexpectedly %d times in a row and was started again. %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Z-Cloud đột ngột thoát khỏi %d nhiều lần liên tiếp và được khởi động lại. %s"
+msgstr[1] "Z-Cloud đột ngột thoát khỏi %d nhiều lần liên tiếp và được khởi động lại. %s"
 
 #: core/notifications/payloads.go
 msgid "Z-Cloud quit unexpectedly and was started again."
-msgstr ""
+msgstr "Z-Cloud đột ngột thoát ra và được bắt đầu lại."
 
 #. The value is the error that the app's previous run ended with.
 #: core/notifications/payloads.go
 msgid "Z-Cloud quit unexpectedly and was started again. %s"
-msgstr ""
+msgstr "Z-Cloud đột ngột thoát ra và được bắt đầu lại. %s"
 
 #: app/update/installtype_darwin.go
 msgid "Z-Cloud runs from a read-only volume (its disk image?): copy it to Applications and open it from there to update it."
-msgstr ""
+msgstr "Z-Cloud chạy từ một ổ đĩa chỉ đọc (hình ảnh đĩa của nó?): sao chép nó vào Ứng dụng và mở nó từ đó để cập nhật."
 
 #: app/pathlink/link_linux.go
 msgid "Z-Cloud runs in a Flatpak sandbox, which a terminal can't run it from. `flatpak run --command=rcui %s <arguments>` runs it."
-msgstr ""
+msgstr "Z-Cloud chạy trong hộp cát Flatpak mà thiết bị đầu cuối không thể chạy được. `flatpak run --command=rcui %s <arguments>` chạy nó."
 
 #. The text of macOS's administrator prompt, which asks for the password.
 #: app/pathlink/link_unix.go
 msgid "Z-Cloud wants to add its command to your PATH."
-msgstr ""
+msgstr "Z-Cloud muốn thêm lệnh của nó vào PATH của bạn."
 
 #. The text of macOS's administrator prompt, which asks for the password.
 #: app/update/install_darwin.go
 msgid "Z-Cloud wants to install an update."
-msgstr ""
+msgstr "Z-Cloud muốn cài đặt bản cập nhật."
 
 #. The text of macOS's administrator prompt, which asks for the password.
 #: app/pathlink/link_unix.go
 msgid "Z-Cloud wants to remove its command from your PATH."
-msgstr ""
+msgstr "Z-Cloud muốn xóa lệnh của nó khỏi PATH của bạn."
 
 #. The running version, then the older one that a link asked for, such as 4.0.1.
 #: app/updateflow.go
 msgid "Z-Cloud was asked to change from version %s to %s, an older version."
-msgstr ""
+msgstr "Z-Cloud được yêu cầu thay đổi từ phiên bản %s sang %s, phiên bản cũ hơn."
 
 #. The running version, which a link asked to install again.
 #: app/updateflow.go
 msgid "Z-Cloud was asked to install version %s again."
-msgstr ""
+msgstr "Z-Cloud được yêu cầu cài đặt lại phiên bản %s."
 
 #. The running version, then the newer one that a link asked for, such as 4.0.2.
 #: app/updateflow.go
 msgid "Z-Cloud was asked to update from version %s to %s."
-msgstr ""
+msgstr "Z-Cloud được yêu cầu cập nhật từ phiên bản %s lên %s."
 
 #. %q is what an update link asked for, which isn't a version.
 #: app/updateflow.go
 msgid "Z-Cloud was asked to update to %q, but that is not an Z-Cloud version, like 4.0.2."
-msgstr ""
+msgstr "Z-Cloud được yêu cầu cập nhật lên %q, nhưng đó không phải là phiên bản Z-Cloud, như 4.0.2."
 
 #: app/update/update.go
 msgid "Z-Cloud was installed from Flathub: update it through your software manager (or `flatpak update %s`)."
-msgstr ""
+msgstr "Z-Cloud đã được cài đặt từ Flathub: cập nhật nó thông qua trình quản lý phần mềm của bạn (hoặc `flatpak update %s`)."
 
 #. The Window menu's item that resizes the window to fit its content, as macOS names it.
 #: app/menus/menus.go
 msgid "Zoom"
-msgstr ""
+msgstr "Thu phóng"
 
 #. A prompt's button. The underscore marks the letter that Alt presses it with: keep one.
 #: app/interaction/prompt_linux.go
 msgid "_Cancel"
-msgstr ""
+msgstr "_Hủy"
 
 #. A prompt's button. The underscore marks the letter that Alt presses it with: keep one.
 #: app/interaction/prompt_linux.go
 msgid "_OK"
-msgstr ""
+msgstr "_Được rồi"
 
 #: core/favorites/service.go
 msgid "a favourite needs a path"
-msgstr ""
+msgstr "một mục yêu thích cần một con đường"
 
 #: core/launcher/service.go
 msgid "a launcher result needs a key"
-msgstr ""
+msgstr "kết quả của trình khởi chạy cần có khóa"
 
 #. Part of a list of what is running, as in "Stop a transfer and 3 mounts?".
 #: core/services.go
 msgid "a mount"
 msgid_plural "%d mounts"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "một thú cưỡi"
+msgstr[1] "Giá đỡ %d"
 
 #: core/browse/api.go
 msgid "a root"
-msgstr ""
+msgstr "một gốc"
 
 #. Part of a list of what is running, as in "Stop 2 transfers and a serve?".
 #: core/services.go
 msgid "a serve"
 msgid_plural "%d serves"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "một cú chia sẻ"
+msgstr[1] "%d chia sẻ"
 
 #. Part of a list of what is running, as in "Stop 2 transfers and a mount?".
 #: core/services.go
 msgid "a transfer"
 msgid_plural "%d transfers"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "một sự chuyển giao"
+msgstr[1] "Chuyển %d"
 
 #. Words that, typed in the launcher, list everything that is running, separated by commas. The launcher types the first one itself, so it must be one word.
 #: app/launcher/engine/providers/running.go
 msgid "active, running"
-msgstr ""
+msgstr "đang hoạt động, đang chạy"
 
 #. Why a transfer failed. The values are how many files failed at least, and the first one's error.
 #: core/transfers/failure.go
 msgid "at least %d file failed. The first error: %s"
 msgid_plural "at least %d files failed. The first error: %s"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "ít nhất tệp %d không thành công. Lỗi đầu tiên: %s"
+msgstr[1] "ít nhất các tệp %d không thành công. Lỗi đầu tiên: %s"
 
 #. Words that, typed in the launcher, list every remote to mount when Z-Cloud starts, separated by commas.
 #: app/launcher/engine/providers/remotes.go
 msgid "auto, automount, startup"
-msgstr ""
+msgstr "tự động, tự động đếm, khởi động"
 
 #. Search words for the launcher's Automounts row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/navigation.go
 msgid "automounts, automount, auto mount, mount at login, startup"
-msgstr ""
+msgstr "tự động gắn, tự động gắn, tự động gắn, gắn khi đăng nhập, khởi động"
 
 #. A merge is a bisync option. The values are rclone's critical error and its abort, in English.
 #: core/operations/bisyncerr.go
 msgid "bisync needs a merge: %s: %w"
-msgstr ""
+msgstr "bisync cần hợp nhất: %s: %w"
 
 #. A resync is a bisync option. The values are rclone's critical error and its abort, in English.
 #: core/operations/bisyncerr.go
 msgid "bisync needs a resync: %s: %w"
-msgstr ""
+msgstr "bisync cần đồng bộ lại: %s: %w"
 
 #. A resync is a bisync option. The value is rclone's error, in English.
 #: core/operations/bisyncerr.go
 msgid "bisync needs a resync: %w"
-msgstr ""
+msgstr "bisync cần đồng bộ lại: %w"
 
 #: core/notifications/payloads.go
 msgid "bisync of %s to %s"
-msgstr ""
+msgstr "bisync của %s sang %s"
 
 #. Search words for the launcher's Bisync row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/operations.go
 msgid "bisync, two-way"
-msgstr ""
+msgstr "bisync, hai chiều"
 
 #. Words that, typed in the launcher, list every remote to browse, separated by commas. The first one is the command itself.
 #: app/launcher/engine/providers/remotes.go
 msgid "browse, explore, open, view, files"
-msgstr ""
+msgstr "duyệt, khám phá, mở, xem, tệp"
 
 #. Search words for the launcher's row that browses a typed path, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/paths.go
 msgid "browse, open, view, files"
-msgstr ""
+msgstr "duyệt, mở, xem, tệp"
 
 #. A transfer in a notification: the remote whose trash was cleaned up.
 #: core/notifications/payloads.go
 msgid "cleanup of %s"
-msgstr ""
+msgstr "dọn dẹp %s"
 
 #. Search words for the launcher's Cleanup rows, separated by commas. Add any word that people would type to find them.
 #: app/launcher/engine/providers/operations.go
 msgid "cleanup, clean, trash"
-msgstr ""
+msgstr "dọn dẹp, dọn dẹp, rác"
 
 #. Search words for the launcher's Commander row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/navigation.go
 msgid "commander, explorer, navigator, navigate, browse, files"
-msgstr ""
+msgstr "người chỉ huy, người thám hiểm, người điều hướng, điều hướng, duyệt qua, tệp"
 
 #: core/operations/options.go
 msgid "compare_dest and copy_dest can’t be used together"
-msgstr ""
+msgstr "so sánh_dest và copy_dest không thể được sử dụng cùng nhau"
 
 #: core/notifications/payloads.go
 msgid "copy of %s"
-msgstr ""
+msgstr "bản sao của %s"
 
 #: core/notifications/payloads.go
 msgid "copy of %s to %s"
-msgstr ""
+msgstr "sao chép %s sang %s"
 
 #. Search words for the launcher's Copy row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/operations.go
 msgid "copy, cp"
-msgstr ""
+msgstr "sao chép, cp"
 
 #: app/update/download.go
 msgid "could not create the download folder: %w"
-msgstr ""
+msgstr "không thể tạo thư mục tải xuống: %w"
 
 #: app/update/feed.go
 msgid "could not reach GitHub's list of releases: %w"
-msgstr ""
+msgstr "không thể truy cập danh sách phát hành của GitHub: %w"
 
 #: app/update/feed.go
 msgid "could not reach the update feed: %w"
-msgstr ""
+msgstr "không thể truy cập nguồn cấp dữ liệu cập nhật: %w"
 
 #: app/update/install_linux.go
 msgid "could not replace %s: %w"
-msgstr ""
+msgstr "không thể thay thế %s: %w"
 
 #: app/update/install_windows.go
 msgid "could not start the installer: %w"
-msgstr ""
+msgstr "không thể khởi động trình cài đặt: %w"
 
 #: app/update/install_linux.go
 msgid "could not write next to %s: %w"
-msgstr ""
+msgstr "không thể viết bên cạnh %s: %w"
 
 #. A transfer in a notification: what was deleted.
 #: core/notifications/payloads.go
 msgid "delete of %s"
-msgstr ""
+msgstr "xóa %s"
 
 #. Search words for the launcher's Delete row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/operations.go
 msgid "delete, remove, rm"
-msgstr ""
+msgstr "xóa, xóa, rm"
 
 #: app/update/download.go
 msgid "download failed: %w"
-msgstr ""
+msgstr "tải xuống không thành công: %w"
 
 #: app/update/download.go
 msgid "download failed: got %d of %d bytes"
-msgstr ""
+msgstr "tải xuống không thành công: có %d trong số byte %d"
 
 #: app/update/download.go
 msgid "download failed: the server answered %s"
-msgstr ""
+msgstr "tải xuống không thành công: máy chủ trả lời %s"
 
 #: core/notifications/payloads.go
 msgid "download of %s to %s"
-msgstr ""
+msgstr "tải %s về %s"
 
 #. Search words for the launcher's Download row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/operations.go
 msgid "download, url, copyurl, copyto"
-msgstr ""
+msgstr "tải xuống, url, copyurl, copyto"
 
 #. Words that, typed in the launcher, list every remote to edit, separated by commas.
 #: app/launcher/engine/providers/remotes.go
 msgid "edit, change, update"
-msgstr ""
+msgstr "chỉnh sửa, thay đổi, cập nhật"
 
 #. Search words for the launcher's row that edits a remote, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/remotes.go
 msgid "edit, change, update, remote, settings"
-msgstr ""
+msgstr "chỉnh sửa, thay đổi, cập nhật, remote, cài đặt"
 
 #: app/launcher/shortcut.go
 msgid "empty shortcut"
-msgstr ""
+msgstr "lối tắt trống"
 
 #. The first value is 1 or 2, for rclone's Path1 or Path2. Then rclone's critical error and its abort, in English.
 #: core/operations/bisyncerr.go
 msgid "every file was deleted on Path%s since the last sync: %s: %w"
-msgstr ""
+msgstr "mọi tệp đã bị xóa trên Path%s kể từ lần đồng bộ cuối cùng: %s: %w"
 
 #. How the process of a mount or a serve ended, when it ended without an error.
 #: core/children/process.go
 msgid "exited with status 0"
-msgstr ""
+msgstr "đã thoát với trạng thái 0"
 
 #. Search words for the launcher's rows of failed transfers, separated by commas. Add any word that people would type to find them.
 #: app/launcher/engine/providers/running.go
 msgid "failed, error, history, transfers"
-msgstr ""
+msgstr "thất bại, lỗi, lịch sử, truyền tải"
 
 #. Search words for the launcher's GitHub row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/navigation.go
 msgid "github, issue, bug, feature"
-msgstr ""
+msgstr "github, vấn đề, lỗi, tính năng"
 
 #. Search words for the launcher's Guides row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/navigation.go
 msgid "guides, help, how to, learn, tutorial, docs, getting started"
-msgstr ""
+msgstr "hướng dẫn, trợ giúp, cách làm, tìm hiểu, hướng dẫn, tài liệu, bắt đầu"
 
 #. Search words for the launcher's History row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/navigation.go
 msgid "history, transfers, jobs, tasks"
-msgstr ""
+msgstr "lịch sử, chuyển giao, công việc, nhiệm vụ"
 
 #: core/operations/options.go
 msgid "interactive can’t be used here: Z-Cloud has no terminal to ask in"
-msgstr ""
+msgstr "không thể sử dụng tính tương tác ở đây: Z-Cloud không có thiết bị đầu cuối để yêu cầu"
 
 #: core/remotes/session.go
 msgid "internal error: %v"
-msgstr ""
+msgstr "lỗi nội bộ: %v"
 
 #. Follows an option's name, as in "exclude: is not a list".
 #: core/rclone/options.go
 msgid "is not a list"
-msgstr ""
+msgstr "không phải là một danh sách"
 
 #. Why a mount failed to start. The value is how long the app waited, as in "90s".
 #: core/mounts/mounts.go
 msgid "it was not mounted within %s"
-msgstr ""
+msgstr "nó không được gắn trong %s"
 
 #. Why a mount or a serve could not start: the app's own check failed.
 #: core/children/unit.go
 msgid "its check before the start panicked"
-msgstr ""
+msgstr "kiểm tra của nó trước khi bắt đầu hoảng loạn"
 
 #. Why a mount or a serve could not start: the app's own check failed.
 #: core/children/unit.go
 msgid "its readiness check panicked"
-msgstr ""
+msgstr "kiểm tra sự sẵn sàng của nó hoảng loạn"
 
 #: app/launcher/engine/providers/progress.go
 msgid "just now"
-msgstr ""
+msgstr "ngay bây giờ"
 
 #: app/launcher/engine/providers/progress.go
 msgid "less than a minute left"
-msgstr ""
+msgstr "còn chưa đầy một phút"
 
 #. A line of the config file, the remote's name on it, and why that name can't be used.
 #: core/config/text.go
 msgid "line %d: [%s]: %s"
-msgstr ""
+msgstr "dòng %d: [%s]: %s"
 
 #. "[section]" is the syntax of a config file, as in [gdrive].
 #: core/config/text.go
 msgid "line %d: a key before the first [section]"
-msgstr ""
+msgstr "dòng %d: một khóa trước [phần] đầu tiên"
 
 #: core/config/text.go
 msgid "line %d: a section needs a name"
-msgstr ""
+msgstr "dòng %d: một phần cần có tên"
 
 #. "[section]" and "key = value" are the syntax of a config file.
 #: core/config/text.go
 msgid "line %d: expected [section] or key = value"
-msgstr ""
+msgstr "dòng %d: [phần] dự kiến hoặc key = value"
 
 #: core/config/text.go
 msgid "line %d: it holds a NUL character, which a config can't hold"
-msgstr ""
+msgstr "dòng %d: nó chứa ký tự NUL mà cấu hình không thể chứa"
 
 #: app/pathlink/link_darwin.go
 msgid "macOS runs this Z-Cloud from a temporary copy: move it to Applications and open it from there first."
-msgstr ""
+msgstr "macOS chạy Z-Cloud này từ một bản sao tạm thời: di chuyển nó vào Ứng dụng và mở nó từ đó trước."
 
 #: app/update/installtype_darwin.go
 msgid "macOS runs this Z-Cloud from a temporary copy: move it to Applications and open it from there to update it."
-msgstr ""
+msgstr "macOS chạy Z-Cloud này từ một bản sao tạm thời: di chuyển nó vào Ứng dụng và mở nó từ đó để cập nhật."
 
 #: core/browse/api.go
 #: core/media/api.go
 #: core/media/read.go
 msgid "missing"
-msgstr ""
+msgstr "mất tích"
 
 #. Search words for the launcher's Mount row, separated by commas. Add any word that people would type to find it.
 #. What uses a VFS cache, shown in lower case before its name: "mount · /Volumes/gdrive".
 #: app/launcher/engine/providers/operations.go
 #: app/launcher/engine/providers/running.go
 msgid "mount"
-msgstr ""
+msgstr "gắn"
 
 #. Search words for the launcher's row that adds an automount of a remote, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/remotes.go
 msgid "mount, auto, automount, startup"
-msgstr ""
+msgstr "gắn, tự động, tự động gắn, khởi động"
 
 #. Search words for the launcher's rows of running mounts, separated by commas. Add any word that people would type to find them.
 #: app/launcher/engine/providers/running.go
 msgid "mount, mounted, unmount, stop, open"
-msgstr ""
+msgstr "gắn, gắn, tháo, dừng, mở"
 
 #: core/notifications/payloads.go
 msgid "move of %s"
-msgstr ""
+msgstr "động thái của %s"
 
 #: core/notifications/payloads.go
 msgid "move of %s to %s"
-msgstr ""
+msgstr "chuyển %s sang %s"
 
 #. Search words for the launcher's Move row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/operations.go
 msgid "move, mv"
-msgstr ""
+msgstr "di chuyển, MV"
 
 #: core/settings/service.go
 msgid "must be \"stable\" or \"beta\""
-msgstr ""
+msgstr "phải \"ổn định\" hoặc \"beta\""
 
 #: core/settings/proxytest.go
 #: core/settings/service.go
 msgid "must be an http://, https:// or socks5:// URL with a host"
-msgstr ""
+msgstr "phải là URL http://, https:// hoặc socks5:// có máy chủ"
 
 #. Search words for the launcher's New Remote row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/remotes.go
 msgid "new, remote, create, add"
-msgstr ""
+msgstr "mới, remote, tạo, thêm"
 
 #: core/rclone/configstore.go
 msgid "no characters in password"
-msgstr ""
+msgstr "không có ký tự trong mật khẩu"
 
 #: app/launcher/shortcut.go
 msgid "no key"
-msgstr ""
+msgstr "không có khóa"
 
 #: app/update/feed.go
 msgid "no stable or beta release of Z-Cloud yet"
-msgstr ""
+msgstr "chưa có bản phát hành ổn định hoặc beta của Z-Cloud"
 
 #: app/update/feed.go
 msgid "no stable release of Z-Cloud yet"
-msgstr ""
+msgstr "chưa có bản phát hành ổn định của Z-Cloud"
 
 #: app/update/update.go
 msgid "no such release"
-msgstr ""
+msgstr "không có bản phát hành như vậy"
 
 #: app/update/update.go
 msgid "not an Z-Cloud version, like 4.0.2"
-msgstr ""
+msgstr "không phải phiên bản Z-Cloud, như 4.0.2"
 
 #. Why rclone's last save of the config file failed.
 #: core/config/service.go
 msgid "not saved: %s"
-msgstr ""
+msgstr "chưa được lưu: %s"
 
 #. Search words for the launcher's Notifications row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/navigation.go
 msgid "notifications, alerts, webhooks, email"
-msgstr ""
+msgstr "thông báo, cảnh báo, webhook, email"
 
 #. Stands for the folder that lost its files, when bisync didn't say which, as in "Many files were deleted in one of the folders".
 #: core/schedules/scheduler.go
 msgid "one of the folders"
-msgstr ""
+msgstr "một trong những thư mục"
 
 #: core/operations/options.go
 msgid "partial_suffix can be at most 16 characters"
-msgstr ""
+msgstr "một phần_suffix có thể có tối đa 16 ký tự"
 
 #: core/rclone/configstore.go
 msgid "password contains invalid utf8 characters"
-msgstr ""
+msgstr "mật khẩu chứa ký tự utf8 không hợp lệ"
 
 #. A transfer in a notification: the folder that was purged (deleted with all it holds).
 #: core/notifications/payloads.go
 msgid "purge of %s"
-msgstr ""
+msgstr "xóa sạch %s"
 
 #. Search words for the launcher's Purge row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/operations.go
 msgid "purge, empty"
-msgstr ""
+msgstr "xóa sạch, trống rỗng"
 
 #. Search words for the launcher's Quit row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/navigation.go
 msgid "quit, exit, close"
-msgstr ""
+msgstr "thoát, thoát, đóng"
 
 #. Search words for the launcher's Remote Control row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/navigation.go
 msgid "remote control, mobile, phone, tunnel, qr"
-msgstr ""
+msgstr "remote, điện thoại di động, điện thoại, đường hầm, qr"
 
 #. Search words for the launcher's Show Remotes row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/remotes.go
 msgid "remotes, list, show, config"
-msgstr ""
+msgstr "remote, danh sách, hiển thị, cấu hình"
 
 #. The address that was requested through the proxy, then the error, in English.
 #: core/settings/proxytest.go
 msgid "request to %s failed: %s"
-msgstr ""
+msgstr "yêu cầu tới %s không thành công: %s"
 
 #. Search words for the launcher's Schedules row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/navigation.go
 msgid "schedules, schedule, cron, every day, nightly, backup, timer"
-msgstr ""
+msgstr "lịch trình, lịch trình, cron, hàng ngày, hàng đêm, sao lưu, hẹn giờ"
 
 #. What uses a VFS cache, shown in lower case before its name: "serve · http 127.0.0.1:8080".
 #: app/launcher/engine/providers/running.go
 msgid "serve"
-msgstr ""
+msgstr "chia sẻ"
 
 #. Search words for the launcher's Serve row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/operations.go
 msgid "serve, http, webdav, sftp, ftp, restic, dlna, nfs, s3"
-msgstr ""
+msgstr "chia sẻ, http, webdav, sftp, ftp, Restic, dlna, nfs, s3"
 
 #. Search words for the launcher's rows of running serves, separated by commas. Add any word that people would type to find them.
 #: app/launcher/engine/providers/running.go
 msgid "serve, serving, stop, address"
-msgstr ""
+msgstr "chia sẻ, chia sẻ, dừng lại, địa chỉ"
 
 #. Search words for the launcher's Settings row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/navigation.go
 msgid "settings, preferences, proxy, about"
-msgstr ""
+msgstr "cài đặt, tùy chọn, proxy, giới thiệu"
 
 #. %[1]q is a keyboard shortcut, and %[2]q the part of it that should be a modifier key (Ctrl, Alt, Shift…).
 #: app/launcher/shortcut.go
 msgid "shortcut %[1]q: %[2]q is not a modifier"
-msgstr ""
+msgstr "phím tắt %[1]q: %[2]q không phải là phím tắt"
 
 #: app/launcher/shortcut.go
 msgid "shortcut %q has no modifier"
-msgstr ""
+msgstr "phím tắt %q không có sửa đổi"
 
 #: app/launcher/launcher.go
 msgid "something went wrong"
-msgstr ""
+msgstr "đã xảy ra sự cố"
 
 #. Search words for the launcher's Stop Everything row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/running.go
 msgid "stop, everything, all, emergency, panic, kill"
-msgstr ""
+msgstr "dừng lại, mọi thứ, tất cả, trường hợp khẩn cấp, hoảng loạn, giết"
 
 #. Search words for the launcher's Stop All Serves row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/running.go
 msgid "stop, serves, all"
-msgstr ""
+msgstr "dừng lại, chia sẻ, tất cả"
 
 #: core/notifications/payloads.go
 msgid "sync of %s"
-msgstr ""
+msgstr "đồng bộ %s"
 
 #: core/notifications/payloads.go
 msgid "sync of %s to %s"
-msgstr ""
+msgstr "đồng bộ %s với %s"
 
 #. Search words for the launcher's Sync row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/operations.go
 msgid "sync, synchronise, synchronize"
-msgstr ""
+msgstr "đồng bộ, đồng bộ, đồng bộ"
 
 #. Follows an option's name, as in "transfers: takes a text, a number or a switch".
 #: core/rclone/options.go
 msgid "takes a text, a number or a switch"
-msgstr ""
+msgstr "lấy một văn bản, một số hoặc một nút chuyển"
 
 #. Follows an option's name, as in "transfers: takes one value, not a list".
 #: core/rclone/options.go
 msgid "takes one value, not a list"
-msgstr ""
+msgstr "lấy một giá trị, không phải danh sách"
 
 #. Search words for the launcher's Templates row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/navigation.go
 msgid "templates, examples, presets"
-msgstr ""
+msgstr "mẫu, ví dụ, cài đặt trước"
 
 #: core/remotes/session.go
 msgid "that remote session is over"
-msgstr ""
+msgstr "phiên remote đó đã kết thúc"
 
 #: app/update/install_darwin.go
 msgid "the administrator prompt failed: %s"
-msgstr ""
+msgstr "lời nhắc của quản trị viên không thành công: %s"
 
 #: app/update/install_darwin.go
 #: app/update/install_linux.go
 #: app/update/install_windows.go
 msgid "the administrator prompt was cancelled"
-msgstr ""
+msgstr "lời nhắc của quản trị viên đã bị hủy"
 
 #. Why the remote tunnel did not start.
 #: core/transfers/service.go
 #: core/tunnel/service.go
 msgid "the app is shutting down"
-msgstr ""
+msgstr "ứng dụng đang tắt"
 
 #. The config file's path, then its state: needs_password or error.
 #: core/rclone/configstore.go
 msgid "the config file %s changed outside the app and can't be read (%s)"
-msgstr ""
+msgstr "tệp cấu hình %s đã thay đổi bên ngoài ứng dụng và không thể đọc được (%s)"
 
 #. The config file's path, then its state: needs_password or error.
 #: core/rclone/configstore.go
 msgid "the config file %s is not loaded (%s)"
-msgstr ""
+msgstr "tệp cấu hình %s không được tải (%s)"
 
 #: core/rclone/configstore.go
 msgid "the config file is not encrypted"
-msgstr ""
+msgstr "tệp cấu hình không được mã hóa"
 
 #: core/config/service.go
 msgid "the config is encrypted: enter its password"
-msgstr ""
+msgstr "cấu hình được mã hóa: nhập mật khẩu của nó"
 
 #: core/config/service.go
 msgid "the config was saved with an old password while the password changed (a sign-in refreshing), so its password is unchanged: try again"
-msgstr ""
+msgstr "cấu hình đã được lưu bằng mật khẩu cũ trong khi mật khẩu đã thay đổi (làm mới đăng nhập), vì vậy mật khẩu của nó không thay đổi: thử lại"
 
 #. The value is the error of the file's write, often the system's, in English.
 #: core/config/service.go
 msgid "the config wasn't saved, and its password is unchanged: %s"
-msgstr ""
+msgstr "cấu hình chưa được lưu và mật khẩu của nó không thay đổi: %s"
 
 #. Why the remote tunnel did not start. The value is the keychain's error.
 #: core/tunnel/service.go
 msgid "the config's password: %w"
-msgstr ""
+msgstr "mật khẩu của cấu hình: %w"
 
 #: app/launcher/engine/providers/completion.go
 #: app/trayrunning.go
 msgid "the core is not ready"
-msgstr ""
+msgstr "cốt lõi chưa sẵn sàng"
 
 #. %s is a keyboard shortcut, in the desktop's syntax.
 #: app/launcher/shortcut_linux.go
 msgid "the desktop didn't bind %s: %w"
-msgstr ""
+msgstr "máy tính để bàn không liên kết %s: %w"
 
 #: app/launcher/shortcut_linux.go
 msgid "the desktop's portal has no global shortcuts: %w"
-msgstr ""
+msgstr "cổng thông tin của máy tính để bàn không có lối tắt chung: %w"
 
 #: app/update/download.go
 msgid "the download isn't a %s artifact"
-msgstr ""
+msgstr "bản tải xuống không phải là tạo phẩm %s"
 
 #: app/update/feed.go
 msgid "the feed of Z-Cloud %s describes %s"
-msgstr ""
+msgstr "nguồn cấp dữ liệu của Z-Cloud %s mô tả %s"
 
 #: app/update/update.go
 msgid "the release has no download for this platform"
-msgstr ""
+msgstr "bản phát hành không có bản tải xuống cho nền tảng này"
 
 #. Part of a list of what is running, as in "Stop a mount and the remote tunnel?".
 #: core/services.go
 msgid "the remote tunnel"
-msgstr ""
+msgstr "đường hầm remote"
 
 #: app/update/download.go
 msgid "the server sent nothing for a minute"
-msgstr ""
+msgstr "máy chủ không gửi gì trong một phút"
 
 #. Stands for the address of rclone's sign-in listener, in "Another app is using the port rclone signs in on (…)".
 #: core/remotes/api.go
 msgid "the sign-in port"
-msgstr ""
+msgstr "cổng đăng nhập"
 
 #. Why a mount, a serve or the tunnel went down: the app's own supervisor failed.
 #: core/children/unit.go
 msgid "the supervisor panicked: %v"
-msgstr ""
+msgstr "người giám sát hoảng hốt: %v"
 
 #. Why the remote tunnel did not start.
 #: core/tunnel/service.go
 msgid "the tunnel had no address in time"
-msgstr ""
+msgstr "đường hầm không có địa chỉ kịp thời"
 
 #: app/update/untar.go
 msgid "the update archive is damaged: %w"
-msgstr ""
+msgstr "kho lưu trữ cập nhật bị hỏng: %w"
 
 #: app/update/untar.go
 msgid "the update archive is too large"
-msgstr ""
+msgstr "kho lưu trữ cập nhật quá lớn"
 
 #: app/update/feed.go
 msgid "the update feed answered %s (%s)"
-msgstr ""
+msgstr "nguồn cấp dữ liệu cập nhật đã trả lời %s (%s)"
 
 #: app/update/feed.go
 msgid "the update feed didn't answer within 30 seconds"
-msgstr ""
+msgstr "nguồn cấp dữ liệu cập nhật không trả lời trong vòng 30 giây"
 
 #: app/update/feed.go
 msgid "the update feed isn't valid (%s): %w"
-msgstr ""
+msgstr "nguồn cấp dữ liệu cập nhật không hợp lệ (%s): %w"
 
 #: app/update/feed.go
 msgid "the update feed names no valid version (%s): %q"
-msgstr ""
+msgstr "tên nguồn cấp dữ liệu cập nhật không có phiên bản hợp lệ (%s): %q"
 
 #: app/update/untar.go
 msgid "the update isn't a .tar.gz: %w"
-msgstr ""
+msgstr "bản cập nhật không phải là.tar.gz: %w"
 
 #: app/update/untar.go
 msgid "the update isn't an app bundle: %w"
-msgstr ""
+msgstr "bản cập nhật không phải là gói ứng dụng: %w"
 
 #: app/update/update.go
 msgid "this copy of Z-Cloud can't update itself"
-msgstr ""
+msgstr "bản sao Z-Cloud này không thể tự cập nhật"
 
 #. Path1 and Path2 are rclone's names for the two folders of a bisync. "force" is the bisync option of that name.
 #: core/operations/bisyncerr.go
 msgid "too many deletes on Path1: bisync stopped before deleting the same files on Path2. Run it with force to delete them there too"
-msgstr ""
+msgstr "xóa quá nhiều trên Path1: bisync đã dừng trước khi xóa các tệp tương tự trên Path2. Chạy nó bằng vũ lực để xóa chúng ở đó"
 
 #. Path1 and Path2 are rclone's names for the two folders of a bisync. "force" is the bisync option of that name.
 #: core/operations/bisyncerr.go
 msgid "too many deletes on Path2: bisync stopped before deleting the same files on Path1. Run it with force to delete them there too"
-msgstr ""
+msgstr "xóa quá nhiều trên Path2: bisync đã dừng trước khi xóa các tệp tương tự trên Path1. Chạy nó bằng vũ lực để xóa chúng ở đó"
 
 #. "force" is the bisync option of that name.
 #: core/operations/bisyncerr.go
 msgid "too many deletes: bisync stopped before deleting the same files on the other side. Run it with force to delete them there too"
-msgstr ""
+msgstr "xóa quá nhiều: bisync đã dừng trước khi xóa các tệp tương tự ở phía bên kia. Chạy nó bằng vũ lực để xóa chúng ở đó"
 
 #. Search words for the launcher's rows of the running transfers, separated by commas. Add any word that people would type to find them.
 #: app/launcher/engine/providers/running.go
 msgid "transfers, history, jobs, stop, cancel"
-msgstr ""
+msgstr "chuyển nhượng, lịch sử, công việc, dừng, hủy"
 
 #: app/update/update.go
 msgid "unknown feed format"
-msgstr ""
+msgstr "định dạng nguồn cấp dữ liệu không xác định"
 
 #. Search words for the launcher's Unmount All row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/running.go
 msgid "unmount, stop, mounts, all"
-msgstr ""
+msgstr "ngắt kết nối, dừng lại, gắn, tất cả"
 
 #. Search words for the launcher's VFS cache rows, separated by commas. VFS is rclone's virtual file system. Add any word that people would type to find them.
 #: app/launcher/engine/providers/running.go
 msgid "vfs, cache, forget"
-msgstr ""
+msgstr "vfs, bộ đệm, quên"
 
 #. The one watcher in "your watcher and 2 schedules".
 #: app/quit.go
 msgid "watcher"
-msgstr ""
+msgstr "trình theo dõi"
 
 #. Search words for the launcher's Watchers row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/navigation.go
 msgid "watchers, watch, keep in sync, dropbox, folders"
-msgstr ""
+msgstr "trình theo dõi, xem, giữ đồng bộ, dropbox, thư mục"
 
 #. Search words for the launcher's Run row, separated by commas. Add any word that people would type to find it.
 #: app/launcher/engine/providers/operations.go
 msgid "wizard, run, operation, start, new"
-msgstr ""
+msgstr "thuật sĩ, chạy, vận hành, bắt đầu, mới"
 
 #. The title of the window that shows a mounted file's cloud link.
 #: app/windows/titles.go
 msgid "Đường dẫn Cloud"
-msgstr ""
+msgstr "Cloud Path"
 
 #: core/operations/args.go
 msgid "‘%s’ and ‘%s’ are the same option"
-msgstr ""
+msgstr "‘%s’ và ‘%s’ là cùng một tùy chọn"
 
 #. An option's name, then a remote's name.
 #: core/operations/connstr.go
 msgid "‘%s’ cannot be an option of %s"
-msgstr ""
+msgstr "‘%s’ không thể là một tùy chọn của %s"
 
 #: core/operations/options.go
 msgid "‘%s’ is not a filter option here"
-msgstr ""
+msgstr "‘%s’ không phải là tùy chọn bộ lọc ở đây"
 
 #: core/notifications/validate.go
 msgid "‘%s’ is not an email address."
-msgstr ""
+msgstr "‘%s’ không phải là địa chỉ email."
 
 #: core/operations/options.go
 msgid "‘%s’ is not an option here"
-msgstr ""
+msgstr "‘%s’ không phải là một lựa chọn ở đây"
 
 #: core/operations/connstr.go
 msgid "‘%s’ is not an option of %s (a %s remote)"
-msgstr ""
+msgstr "‘%s’ không phải là một tùy chọn của %s (remote %s)"
 
 #. An option's name, then the name of one of rclone's blocks of options, such as main or filter.
 #. An option's name, then the name of the group of options in the form, such as vfs.
 #: core/operations/flags.go
 #: core/operations/sdk.go
 msgid "‘%s’ is not one of the %s options"
-msgstr ""
+msgstr "‘%s’ không phải là một trong các tùy chọn %s"
 
 #: core/operations/connstr.go
 msgid "‘%s’ would change the options for everything the app runs; override.%s changes them for %s alone"
-msgstr ""
+msgstr "‘%s’ sẽ thay đổi các tùy chọn cho mọi thứ mà ứng dụng chạy; ghi đè.%s thay đổi chúng cho riêng %s"
 
 #. The end of a list that is cut short.
 #: app/quit.go
 msgid "…and %d more"
 msgid_plural "…and %d more"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "…và %d hơn thế nữa"
+msgstr[1] "…và %d hơn thế nữa"
 
 #. The Edit menu's item that copies the selection to the clipboard.
 #: app/menus/menus.go
 msgctxt "menu bar"
 msgid "Copy"
-msgstr ""
+msgstr "Sao chép"
 
 #: app/menus/menus.go
 msgctxt "menu bar"
 msgid "Edit"
-msgstr ""
+msgstr "Chỉnh sửa"

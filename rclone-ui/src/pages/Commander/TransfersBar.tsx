@@ -471,9 +471,7 @@ function EndedWords({ done, failed }: { done: number; failed: number }) {
 function ActivityGroup({ title, children }: { title: string; children: ReactNode }) {
     return (
         <section className="flex flex-col gap-0.5">
-            <h3 className="px-2 pb-1 font-medium tracking-wider uppercase text-[11px] text-default-500">
-                {title}
-            </h3>
+            <h3 className="px-2 pb-1 text-xs font-medium text-default-500">{title}</h3>
             {children}
         </section>
     )

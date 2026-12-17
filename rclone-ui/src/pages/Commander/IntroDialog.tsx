@@ -78,7 +78,7 @@ export default function IntroDialog({ onClose }: { onClose: () => void }) {
         <Modal isOpen={open} onClose={close} placement="center" size="2xl">
             <ModalContent>
                 <div aria-hidden={true} className="p-3 pb-0">
-                    <div className="h-64 p-4 overflow-hidden rounded-xl bg-gradient-to-br from-primary-50 via-default-50 to-default-100 dark:from-primary-500/15 dark:via-white/[0.02] dark:to-white/[0.04]">
+                    <div className="h-64 p-4 overflow-hidden rounded-xl bg-default-100/70 ring-1 ring-black/[0.04] dark:bg-white/[0.03] dark:ring-white/[0.06]">
                         <MotionConfig reducedMotion="user">
                             <Scene key={step} />
                         </MotionConfig>

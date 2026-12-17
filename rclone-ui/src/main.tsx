@@ -3,14 +3,7 @@ import { HeroUIProvider, ToastProvider } from '@heroui/react'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { QueryClientProvider } from '@tanstack/react-query'
-import React, {
-    type CSSProperties,
-    Fragment,
-    lazy,
-    type ReactNode,
-    Suspense,
-    useEffect,
-} from 'react'
+import React, { Fragment, lazy, type ReactNode, Suspense, useEffect } from 'react'
 import ReactDOM from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { languageOf, locale, switchLanguage } from '../lib/i18n'
@@ -20,7 +13,6 @@ import { useSettings } from '../lib/settings'
 import { currentWindow, forwardConsole, platform, systemLanguage } from '../lib/shell'
 import { reportPageErrors } from '../lib/telemetry'
 import DialogHost from './components/DialogHost'
-import { TONE_RGB } from './components/look/tones'
 import ErrorBoundary from './ErrorBoundary'
 import queryClient from './query'
 import { FormEdited, routeToFollow, useFollowedRoute } from './route'
@@ -83,8 +75,6 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
     }, [theme, loaded])
 
     const { def } = routeOf(window.location?.pathname ?? '/')
-    const look = def?.look
-    const wash = look && def.wash !== false ? 'tone-wash' : ''
     const bare = def?.frame === 'bare'
     const titleStrip = platform() === 'macos' && !def?.frame
     return (
@@ -92,14 +82,13 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
             className={
                 bare
                     ? undefined
-                    : `bg-transparent dark:bg-[#121212] overflow-scroll overscroll-y-none ${wash}`
+                    : 'bg-transparent dark:bg-[#0e1116] overflow-scroll overscroll-y-none'
             }
-            style={look ? ({ '--tone': TONE_RGB[look.tone] } as CSSProperties) : undefined}
         >
             {titleStrip && (
                 <div
                     aria-hidden={true}
-                    className={`fixed inset-x-0 top-0 z-40 h-7 bg-background dark:bg-[#121212] ${wash}`}
+                    className="fixed inset-x-0 top-0 z-40 h-7 bg-background dark:bg-[#0e1116]"
                 />
             )}
             {children}

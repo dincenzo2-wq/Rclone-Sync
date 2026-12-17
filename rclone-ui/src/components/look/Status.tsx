@@ -10,18 +10,12 @@ const DOT: Record<StatusKind, string> = {
     idle: 'bg-default-400',
 }
 
+/** A static state dot. No pulse or glow: the colour and label carry the meaning. */
 export function StatusDot({ kind, className }: { kind: StatusKind; className?: string }) {
     return (
-        <span aria-hidden={true} className={cn('relative inline-flex size-2 shrink-0', className)}>
-            {kind === 'active' && (
-                <span
-                    className={cn(
-                        'absolute inset-0 rounded-full opacity-60 animate-ping motion-reduce:animate-none',
-                        DOT[kind]
-                    )}
-                />
-            )}
-            <span className={cn('relative inline-flex rounded-full size-2', DOT[kind])} />
-        </span>
+        <span
+            aria-hidden={true}
+            className={cn('inline-flex size-2 shrink-0 rounded-full', DOT[kind], className)}
+        />
     )
 }

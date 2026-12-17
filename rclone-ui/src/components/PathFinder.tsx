@@ -103,12 +103,12 @@ function Rail({
                         DOT_Y[size],
                         stop === 'from' && !filled
                             ? 'border-[2.5px] bg-content1'
-                            : `bg-linear-to-b ${TONE_GRADIENT[tone]}`
+                            : TONE_GRADIENT[tone]
                     )}
                     style={
                         stop === 'from' && !filled
                             ? { borderColor: `rgb(${TONE_RGB[tone]})` }
-                            : { boxShadow: `0 0 0 4px rgb(${TONE_RGB[tone]} / 0.18)` }
+                            : undefined
                     }
                 />
             )}

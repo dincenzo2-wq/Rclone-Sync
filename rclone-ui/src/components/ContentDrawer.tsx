@@ -46,7 +46,7 @@ export function DrawerShellHeader({
     return (
         <DrawerHeader
             className={cn(
-                'flex items-center gap-3 px-5 py-3.5 border-b border-divider bg-content1/70 backdrop-blur-xl',
+                'flex items-center gap-3 px-5 py-3.5 border-b border-divider bg-content1',
                 inset && platform() === 'macos' && 'pt-10',
                 className
             )}
@@ -87,10 +87,7 @@ export function DrawerShellFooter({
 }) {
     return (
         <DrawerFooter
-            className={cn(
-                'gap-2 px-5 py-3 border-t border-divider bg-content1/70 backdrop-blur-xl',
-                className
-            )}
+            className={cn('gap-2 px-5 py-3 border-t border-divider bg-content1', className)}
         >
             {children}
         </DrawerFooter>

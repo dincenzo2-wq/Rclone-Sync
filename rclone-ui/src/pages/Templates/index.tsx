@@ -58,7 +58,7 @@ import { IconTile } from '../../components/look/IconTile'
 import { SURFACE, SURFACE_HOVER } from '../../components/look/Panel'
 import { SectionTitle } from '../../components/look/SectionTitle'
 import { TIP } from '../../components/look/tip'
-import { TONE_RGB, TONE_TEXT } from '../../components/look/tones'
+import { TONE_TEXT } from '../../components/look/tones'
 import { WindowHeader } from '../../components/look/WindowHeader'
 import {
     confirmBisync,
@@ -502,9 +502,9 @@ function SelectionBar({
                 >
                     <div
                         aria-hidden={true}
-                        className="absolute inset-0 -z-10 bg-linear-to-t from-background from-40% to-transparent dark:from-[#121212]"
+                        className="absolute inset-0 -z-10 bg-linear-to-t from-background from-55% to-transparent dark:from-[#0e1116]"
                     />
-                    <div className="flex items-center w-full max-w-xl gap-2 p-2 mx-auto pointer-events-auto rounded-[22px] bg-white/[0.92] backdrop-blur-xl backdrop-saturate-150 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_10px_30px_-8px_rgb(0_0_0/0.22)] dark:bg-[#232326]/[0.92] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.09),0_10px_30px_-8px_rgb(0_0_0/0.9)]">
+                    <div className="flex items-center w-full max-w-xl gap-2 p-2 mx-auto pointer-events-auto rounded-xl bg-content1 ring-1 ring-black/[0.07] shadow-[0_8px_24px_-12px_rgb(0_0_0/0.3)] dark:ring-white/[0.09] dark:shadow-[0_8px_24px_-12px_rgb(0_0_0/0.7)]">
                         <span className="pl-3 pr-1 text-sm font-medium tabular-nums whitespace-nowrap">
                             {count === 0
                                 ? t`Pick templates`
@@ -603,13 +603,6 @@ function GallerySection({ onOpen }: { onOpen: () => void }) {
                     'relative flex flex-wrap items-center gap-4 p-4 overflow-hidden'
                 )}
             >
-                <div
-                    aria-hidden={true}
-                    className="absolute inset-0 pointer-events-none"
-                    style={{
-                        background: `radial-gradient(60% 140% at 0% 0%, rgb(${TONE_RGB[LOOK.tone]} / 0.14), transparent 70%)`,
-                    }}
-                />
                 <IconTile icon={StoreIcon} tone={LOOK.tone} size="xl" className="relative" />
                 <div className="relative flex flex-col flex-1 gap-0.5 min-w-60">
                     <p className="font-semibold">
@@ -786,18 +779,10 @@ function TemplateCard({
                 SURFACE,
                 SURFACE_HOVER,
                 'relative isolate flex flex-col justify-between gap-6 h-full p-4 overflow-hidden',
-                'transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 has-[[data-card]:active]:scale-[0.98]',
-                'motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+                'transition-colors duration-150 ease-out',
                 selected && 'ring-2 ring-primary'
             )}
         >
-            <div
-                aria-hidden={true}
-                className="absolute inset-0 pointer-events-none -z-10"
-                style={{
-                    background: `radial-gradient(90% 70% at 0% 0%, rgb(${TONE_RGB[look.tone]} / 0.12), transparent 70%)`,
-                }}
-            />
             <div className="flex items-start justify-between gap-2">
                 <IconTile icon={look.icon} tone={look.tone} size="lg" />
                 {selecting ? (

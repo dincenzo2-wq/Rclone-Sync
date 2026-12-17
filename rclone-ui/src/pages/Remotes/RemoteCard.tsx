@@ -86,8 +86,7 @@ export function RemoteCard({
                 'group relative flex items-center gap-3.5 pl-3.5 pr-2.5',
                 SURFACE,
                 SURFACE_HOVER,
-                'transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5',
-                'has-[[data-press]:active]:scale-[0.985] motion-reduce:transition-none motion-reduce:hover:translate-y-0'
+                'transition-colors duration-150 ease-out'
             )}
             style={{ height: CARD_HEIGHT }}
         >
@@ -97,7 +96,7 @@ export function RemoteCard({
                     type="button"
                     data-press={true}
                     onClick={onEdit}
-                    className="text-left outline-none text-[15px] font-semibold leading-tight truncate after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-primary"
+                    className="text-left outline-none text-[15px] font-semibold leading-tight truncate after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-primary"
                 >
                     {remote}
                 </button>

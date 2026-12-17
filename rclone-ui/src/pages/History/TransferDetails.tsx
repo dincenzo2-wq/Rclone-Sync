@@ -461,7 +461,7 @@ function Hero({
         <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
             <IconTile icon={look.icon} tone={look.tone} size="2xl" />
             <div className="flex flex-col flex-1 gap-1.5 min-w-60">
-                <h1 className="text-2xl font-semibold leading-tight tracking-tight font-rounded">
+                <h1 className="text-2xl font-semibold leading-tight tracking-tight">
                     {operationLabel(transfer.operation)}{' '}
                     <span className="font-medium tabular-nums text-default-400">
                         #{transfer.seq}

@@ -351,7 +351,7 @@ export default function Remotes() {
                                     type="button"
                                     aria-label={newRemoteOf(type)}
                                     onClick={() => openCreate(type)}
-                                    className="block rounded-[14px] outline-none transition-[translate,scale] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                                    className="block rounded-[14px] outline-none transition-opacity duration-150 ease-out hover:opacity-80 focus-visible:ring-2 focus-visible:ring-primary"
                                 >
                                     <BackendTile type={type} size="xl" />
                                 </button>
@@ -523,7 +523,7 @@ export default function Remotes() {
                             return (
                                 <div key={`h-${row.key}`} style={style}>
                                     <div className="flex items-end h-full px-1 pb-2">
-                                        <span className="text-xs font-semibold tracking-wide uppercase text-default-400">
+                                        <span className="text-xs font-semibold text-default-500">
                                             {row.key}
                                         </span>
                                     </div>

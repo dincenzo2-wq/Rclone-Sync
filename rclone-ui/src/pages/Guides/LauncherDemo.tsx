@@ -5,7 +5,6 @@ import { useReducedMotion } from 'framer-motion'
 import { useContext, useEffect, useState, useSyncExternalStore } from 'react'
 import { launcher } from '../../../lib/shell'
 import { IconTile } from '../../components/look/IconTile'
-import { TONE_RGB } from '../../components/look/tones'
 import { WINDOWS } from '../../routes'
 import { guideById } from './guides'
 import { KeyboardContext, Keys } from './text'
@@ -119,20 +118,7 @@ export function LauncherDemo() {
     const tone = guide ? toneOf(guide) : 'graphite'
 
     return (
-        <div className="relative isolate">
-            <div
-                aria-hidden={true}
-                className="absolute -z-10 -inset-x-8 -inset-y-10 opacity-60 blur-2xl dark:opacity-90"
-                style={{
-                    background: [
-                        `radial-gradient(30% 60% at 10% 35%, rgb(${TONE_RGB.blue} / 0.7), transparent 70%)`,
-                        `radial-gradient(30% 60% at 32% 85%, rgb(${TONE_RGB.green} / 0.55), transparent 70%)`,
-                        `radial-gradient(30% 60% at 55% 15%, rgb(${TONE_RGB.orange} / 0.5), transparent 70%)`,
-                        `radial-gradient(30% 60% at 78% 85%, rgb(${TONE_RGB.violet} / 0.65), transparent 70%)`,
-                        `radial-gradient(30% 60% at 94% 30%, rgb(${TONE_RGB.pink} / 0.55), transparent 70%)`,
-                    ].join(', '),
-                }}
-            />
+        <div>
             <button
                 type="button"
                 aria-label={t`Open the launcher`}

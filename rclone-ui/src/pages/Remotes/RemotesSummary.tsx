@@ -4,11 +4,12 @@ import { AngleRightSmall as AngleRightSmallIcon } from '@zappicon/react'
 import { formatNumber } from '../../../lib/format'
 import { Panel } from '../../components/look/Panel'
 import { StatusDot, type StatusKind } from '../../components/look/Status'
-import { TONE_GRADIENT } from '../../components/look/tones'
 import { segments, stressed } from '../../components/operation/summary'
 import { formatSize, listed, type Summary, spaceFree } from './usage'
 
 const LEGEND = 4
+
+const PART_FILL = ['bg-primary', 'bg-primary/75', 'bg-primary/55', 'bg-primary/40', 'bg-primary/25']
 
 export function RemotesSummary({
     summary,
@@ -69,10 +70,10 @@ export function RemotesSummary({
                     )}
                 >
                     {capacity > 0 &&
-                        parts.map((p) => (
+                        parts.map((p, i) => (
                             <span
                                 key={p.remote}
-                                className={cn('h-full bg-linear-to-r', TONE_GRADIENT[p.tone])}
+                                className={cn('h-full', PART_FILL[i % PART_FILL.length])}
                                 style={{ width: `${(p.used / capacity) * 100}%`, minWidth: 3 }}
                             />
                         ))}
@@ -80,13 +81,13 @@ export function RemotesSummary({
 
                 {reporting > 0 && (
                     <ul className="flex flex-wrap items-center text-xs gap-x-4 gap-y-1 tabular-nums">
-                        {parts.slice(0, LEGEND).map((p) => (
+                        {parts.slice(0, LEGEND).map((p, i) => (
                             <li key={p.remote} className="flex items-center min-w-0 gap-1.5">
                                 <span
                                     aria-hidden={true}
                                     className={cn(
-                                        'size-2 rounded-full bg-linear-to-b shrink-0',
-                                        TONE_GRADIENT[p.tone]
+                                        'size-2 rounded-full shrink-0',
+                                        PART_FILL[i % PART_FILL.length]
                                     )}
                                 />
                                 <span className="truncate max-w-32">{p.remote}</span>

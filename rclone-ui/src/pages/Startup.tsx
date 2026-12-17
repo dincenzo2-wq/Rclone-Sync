@@ -15,26 +15,8 @@ import {
 } from '../../lib/shell'
 import { toneButton } from '../components/look/buttons'
 import { StatusDot } from '../components/look/Status'
-import { TONE_RGB } from '../components/look/tones'
-
-const GREET = [
-    'Hello',
-    'こんにちは',
-    'Salut',
-    'Cześć',
-    'Hej',
-    'Bonjour',
-    'Olá',
-    'Ciao',
-    '你好',
-    'Hallo',
-    'Merhaba',
-    'مرحباً',
-]
 
 export default function Startup() {
-    const [titleIndex, setTitleIndex] = useState(0)
-
     const [coreStatus, setCoreStatus] = useState<CoreStatus | null>(null)
     useEffect(() => core.onState(setCoreStatus), [])
     const state =
@@ -67,14 +49,6 @@ export default function Startup() {
 
     const isError = state === CoreState.CoreFailed
 
-    useEffect(() => {
-        if (state !== CoreState.CoreStarting) return
-        const intervalId = setInterval(() => {
-            setTitleIndex((previousIndex) => (previousIndex + 1) % GREET.length)
-        }, 1500)
-        return () => clearInterval(intervalId)
-    }, [state])
-
     // Linux is skipped, because Wayland can report a brief focus loss while the window is being
     // shown.
     useEffect(() => {
@@ -100,13 +74,6 @@ export default function Startup() {
         <div
             className={`relative flex flex-col h-screen overflow-hidden bg-content1 ${platform() === 'macos' ? 'rounded-2xl' : ''}`}
         >
-            <div
-                aria-hidden={true}
-                className="absolute inset-x-0 top-0 pointer-events-none h-80"
-                style={{
-                    background: `radial-gradient(60% 70% at 50% 0%, rgb(${TONE_RGB[isError ? 'red' : 'blue']} / 0.18), transparent 75%)`,
-                }}
-            />
             <img src="/banner.png" alt="Z-Cloud" className="relative w-full h-auto px-5 pt-5" />
 
             <div className="relative flex flex-col items-center justify-center flex-1 gap-5 px-10 pb-8 text-center">
@@ -118,7 +85,7 @@ export default function Startup() {
                                 {...fade}
                                 className="flex flex-col items-center gap-1.5"
                             >
-                                <p className="text-2xl font-semibold tracking-tight font-rounded">
+                                <p className="text-xl font-semibold tracking-tight">
                                     <Trans>Could not complete the operation</Trans>
                                 </p>
                                 <p className="max-w-md text-sm leading-relaxed text-default-500 text-pretty">
@@ -130,7 +97,7 @@ export default function Startup() {
                             <motion.p
                                 key="initialized"
                                 {...fade}
-                                className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xl font-medium tracking-tight font-rounded"
+                                className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-lg font-medium tracking-tight"
                             >
                                 <Trans comment="{keys} is the launcher's keyboard shortcut, shown as key caps.">
                                     Use the{' '}
@@ -143,15 +110,9 @@ export default function Startup() {
                             <motion.p
                                 key="initializing"
                                 {...fade}
-                                className="text-[34px] font-semibold tracking-tight font-rounded"
+                                className="text-xl font-medium tracking-tight text-default-600"
                             >
-                                <span
-                                    key={titleIndex}
-                                    className="inline-block align-middle motion-safe:animate-fade-in-up"
-                                >
-                                    {GREET[titleIndex]}
-                                </span>{' '}
-                                <span className="inline-block align-middle">👋</span>
+                                <Trans>Getting Z-Cloud ready</Trans>
                             </motion.p>
                         )}
                     </AnimatePresence>
@@ -161,7 +122,7 @@ export default function Startup() {
                         {state === CoreState.CoreReady && (
                             <motion.div key="start-button" {...fade} className="w-full max-w-sm">
                                 <Button
-                                    className={`w-full h-12 text-base font-semibold rounded-2xl ${toneButton('blue')}`}
+                                    className={`w-full h-11 text-[15px] font-semibold rounded-xl ${toneButton('blue')}`}
                                     color="primary"
                                     size="lg"
                                     onPress={async () => {
@@ -181,7 +142,7 @@ export default function Startup() {
                         {isError && (
                             <motion.div key="error-button" {...fade} className="w-full max-w-sm">
                                 <Button
-                                    className="w-full h-12 text-base font-semibold rounded-2xl"
+                                    className="w-full h-11 text-[15px] font-semibold rounded-xl"
                                     variant="flat"
                                     size="lg"
                                     onPress={() => quit()}

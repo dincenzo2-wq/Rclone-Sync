@@ -130,7 +130,7 @@ export default function TransferRetry({
                 <header className="flex items-center gap-3.5">
                     <IconTile icon={ArrowRotateLeftIcon} tone={look.tone} size="xl" />
                     <div className="flex flex-col gap-0.5">
-                        <h1 className="text-2xl font-semibold leading-tight tracking-tight font-rounded">
+                        <h1 className="text-2xl font-semibold leading-tight tracking-tight">
                             <Trans comment="Title: pick the failed files to run again.">
                                 Retry failed
                             </Trans>

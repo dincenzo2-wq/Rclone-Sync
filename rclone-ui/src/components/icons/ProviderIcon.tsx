@@ -1,7 +1,6 @@
 import { cn } from '@heroui/react'
 import { Envelope as EnvelopeIcon, LinkSimple as LinkSimpleIcon } from '@zappicon/react'
 import { NotificationProvider } from '../../../lib/notifications'
-import { GLOSS, TONE_GRADIENT } from '../look/tones'
 
 export default function ProviderIcon({
     provider,
@@ -36,13 +35,16 @@ const SIZES = {
 export type ProviderTileSize = keyof typeof SIZES
 
 const BRAND: Record<NotificationProvider, string> = {
-    [NotificationProvider.NotificationProviderDiscord]: `bg-linear-to-b from-[#8891f8] to-[#4f5bd5] text-white ${GLOSS}`,
-    [NotificationProvider.NotificationProviderTelegram]: `bg-linear-to-b from-[#41c0f7] to-[#1a8ad0] text-white ${GLOSS}`,
+    [NotificationProvider.NotificationProviderDiscord]: 'bg-[#5865f2] text-white',
+    [NotificationProvider.NotificationProviderTelegram]: 'bg-[#229ed9] text-white',
     [NotificationProvider.NotificationProviderSlack]:
-        'bg-white shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08),0_1px_2px_rgb(0_0_0/0.15)]',
-    [NotificationProvider.NotificationProviderWebhook]: `bg-linear-to-b text-white ${GLOSS} ${TONE_GRADIENT.graphite}`,
-    [NotificationProvider.NotificationProviderEmail]: `bg-linear-to-b text-white ${GLOSS} ${TONE_GRADIENT.orange}`,
-    [NotificationProvider.$zero]: `bg-linear-to-b text-white ${GLOSS} ${TONE_GRADIENT.graphite}`,
+        'bg-white shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]',
+    [NotificationProvider.NotificationProviderWebhook]:
+        'bg-default-100 text-default-600 dark:bg-white/[0.06] dark:text-default-400',
+    [NotificationProvider.NotificationProviderEmail]:
+        'bg-default-100 text-default-600 dark:bg-white/[0.06] dark:text-default-400',
+    [NotificationProvider.$zero]:
+        'bg-default-100 text-default-600 dark:bg-white/[0.06] dark:text-default-400',
 }
 
 export function ProviderTile({

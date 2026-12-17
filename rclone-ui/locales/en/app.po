@@ -1488,6 +1488,14 @@ msgid "Cache mode"
 msgstr "Cache mode"
 
 #: src/pages/Settings/MountCacheGroup.tsx
+msgid "Cache moved to {cacheDir}"
+msgstr "Cache moved to {cacheDir}"
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Cache moved; each drive has its own folder again"
+msgstr "Cache moved; each drive has its own folder again"
+
+#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Cached files you haven't opened for this long are removed automatically."
 msgstr "Cached files you haven't opened for this long are removed automatically."
 
@@ -3130,14 +3138,6 @@ msgstr "Every day"
 msgid "Every day at {time}"
 msgstr "Every day at {time}"
 
-#: src/pages/Settings/MountCacheGroup.tsx
-msgid "Every drive has its own cache folder again"
-msgstr "Every drive has its own cache folder again"
-
-#: src/pages/Settings/MountCacheGroup.tsx
-msgid "Every drive now caches in {cacheDir}"
-msgstr "Every drive now caches in {cacheDir}"
-
 #: src/components/operation/summary.ts
 msgid "Every file is deleted, and the folders are kept."
 msgstr "Every file is deleted, and the folders are kept."
@@ -3774,6 +3774,10 @@ msgstr "Get the app"
 #: src/pages/Guides/types.ts
 msgid "Getting started"
 msgstr "Getting started"
+
+#: src/pages/Startup.tsx
+msgid "Getting Z-Cloud ready"
+msgstr "Getting Z-Cloud ready"
 
 #: src/components/MetadataMapper.tsx
 msgid "Give a field a fixed value"
@@ -4811,6 +4815,10 @@ msgstr "Moved"
 #: src/components/operation/TransferOperationPage.tsx
 msgid "Moves files from the source to the destination: each is copied, then removed from the source."
 msgstr "Moves files from the source to the destination: each is copied, then removed from the source."
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Moving cache..."
+msgstr "Moving cache..."
 
 #: src/pages/Guides/types.ts
 msgid "Moving files"
@@ -9439,10 +9447,6 @@ msgstr "webhook"
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
 msgid "Webhook URL"
 msgstr "Webhook URL"
-
-#: src/pages/Settings/AboutHeader.tsx
-msgid "Welcome to Settings"
-msgstr "Welcome to Settings"
 
 #: src/pages/Automounts/AutomountDrawer.tsx
 msgid "What and where"

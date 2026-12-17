@@ -21,7 +21,6 @@ import { IconTile } from '../../components/look/IconTile'
 import { Panel } from '../../components/look/Panel'
 import { StatusDot, type StatusKind } from '../../components/look/Status'
 import { ToneProgress } from '../../components/look/ToneProgress'
-import { GLOSS, TONE_GRADIENT, TONE_RGB } from '../../components/look/tones'
 import SettingsWindow from '../../components/SettingsWindow'
 import { WINDOWS } from '../../routes'
 import { startTunnel, stopTunnel, useTunnel } from './tunnel'
@@ -350,10 +349,10 @@ function StepBadge({ n, state }: { n: number; state: StepState }) {
             aria-hidden={true}
             className={cn(
                 'relative grid place-items-center size-8 shrink-0 rounded-full text-small font-semibold tabular-nums',
-                filled && cn('bg-linear-to-b text-white', GLOSS),
-                state === 'current' && TONE_GRADIENT.indigo,
-                state === 'done' && TONE_GRADIENT.green,
-                state === 'failed' && TONE_GRADIENT.red,
+                filled && 'text-white',
+                state === 'current' && 'bg-primary',
+                state === 'done' && 'bg-success',
+                state === 'failed' && 'bg-danger',
                 !filled &&
                     'bg-content1 text-default-500 ring-1 ring-inset ring-default-300 dark:ring-default-200'
             )}
@@ -683,8 +682,7 @@ function StoreButton({ store, onPress }: { store: 'apple' | 'google'; onPress: (
             className={cn(
                 'flex items-center gap-2.5 h-12 pl-3 pr-4 rounded-xl text-left text-white bg-black outline-none',
                 'shadow-[0_0_0_1px_rgb(0_0_0/0.9),0_2px_6px_-2px_rgb(0_0_0/0.4)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.18)]',
-                'transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.96]',
-                'motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+                'transition-colors duration-150 ease-out',
                 'focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background'
             )}
         >
@@ -694,7 +692,7 @@ function StoreButton({ store, onPress }: { store: 'apple' | 'google'; onPress: (
     )
 }
 
-const SMALL = 'text-[10px] leading-tight tracking-wide opacity-80'
+const SMALL = 'text-[11px] leading-tight tracking-wide opacity-80'
 const LARGE = 'text-base font-semibold leading-tight tracking-tight'
 
 function AppleBadge() {
@@ -753,12 +751,6 @@ function Phone() {
             className="fixed bottom-0 hidden pointer-events-none select-none min-[720px]:block w-[288px]"
             style={{ right: 'calc((100vw - min(100vw - 48px, 768px)) / 2)' }}
         >
-            <div
-                className="absolute -inset-x-16 -top-12 -bottom-24 blur-3xl opacity-70 dark:opacity-60"
-                style={{
-                    background: `radial-gradient(closest-side, rgb(${TONE_RGB.indigo} / 0.35), transparent)`,
-                }}
-            />
             <img src="/mobile.png" alt="" draggable={false} className="relative w-full" />
         </div>
     )

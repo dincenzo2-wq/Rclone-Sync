@@ -13,12 +13,7 @@ import { LANGUAGES, PSEUDO } from '../../../lib/i18n'
 import { usePref } from '../../../lib/prefs'
 import { saveSettings, TrayIcon, useSettings } from '../../../lib/settings'
 import { isProduction, platform, systemLanguage } from '../../../lib/shell'
-import {
-    SEGMENTED,
-    SettingRow,
-    SettingsCard,
-    SwitchRow,
-} from './SettingsGroup'
+import { SEGMENTED, SettingRow, SettingsCard, SwitchRow } from './SettingsGroup'
 
 type Theme = 'light' | 'dark' | 'system'
 
@@ -87,11 +82,11 @@ export default function AppearanceGroup() {
                                 aria-checked={selected}
                                 onClick={() => selectTheme(key)}
                                 className={cn(
-                                    'group flex flex-col gap-2 rounded-2xl border p-2 text-left transition-[border-color,background-color,box-shadow,transform] duration-150',
+                                    'group flex flex-col gap-2 rounded-xl border p-2 text-left transition-colors duration-150',
                                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
                                     selected
-                                        ? 'border-primary bg-primary/[0.06] shadow-[0_0_0_3px_hsl(var(--heroui-primary)/0.14)]'
-                                        : 'border-default-200/80 hover:-translate-y-0.5 hover:border-default-300 hover:bg-default-50 dark:border-white/[0.09] dark:hover:border-white/20 dark:hover:bg-white/[0.04]'
+                                        ? 'border-primary bg-primary/[0.06]'
+                                        : 'border-default-200/80 hover:border-default-300 hover:bg-default-50 dark:border-white/[0.09] dark:hover:border-white/20 dark:hover:bg-white/[0.04]'
                                 )}
                             >
                                 <ThemePreview kind={key} />
@@ -206,9 +201,7 @@ function ThemePreview({ kind }: { kind: Theme }) {
                 kind === 'system' && 'bg-[#0b0f16]'
             )}
         >
-            {kind === 'system' && (
-                <span className="absolute inset-y-0 left-0 w-1/2 bg-[#eef2f8]" />
-            )}
+            {kind === 'system' && <span className="absolute inset-y-0 left-0 w-1/2 bg-[#eef2f8]" />}
             <span
                 className={cn(
                     'absolute inset-y-0 left-0 w-[28%] border-r',

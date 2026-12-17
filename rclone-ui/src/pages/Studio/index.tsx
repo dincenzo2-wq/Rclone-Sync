@@ -75,7 +75,8 @@ export default function Studio() {
     const [busyId, setBusyId] = useState<string | null>(null)
     const [jsonTargetRemote, setJsonTargetRemote] = useState<string | null>(null)
     const jsonInputRef = useRef<HTMLInputElement>(null)
-    const [dockOpen, setDockOpen] = useState(true)
+    const [dockOpen, setDockOpen] = useState(false)
+    const dockWasActive = useRef(false)
     const [dockHeight, setDockHeight] = useState<number>(() => {
         try {
             const saved = Number(localStorage.getItem(DOCK_HEIGHT_KEY))
@@ -127,11 +128,6 @@ export default function Studio() {
     const runningMounts = mountsState.mounts
     const automounts = automountsQuery.data ?? []
     const remotes = remotesState.remotes
-
-    const activeWatchersCount = useMemo(
-        () => watchers.filter((w) => !w.paused && !w.attention).length,
-        [watchers]
-    )
 
     const hasRunningMounts = useMemo(
         () => runningMounts.some((m) => m.state === 'running'),
@@ -230,14 +226,18 @@ export default function Studio() {
     }
     const { transfers: activeTransfers } = useActiveTransfers()
     const activeTasksCount = cfTransfers.active.length + activeTransfers.length
+
+    // The dock stays out of the way while nothing is running and opens when work starts.
+    useEffect(() => {
+        const active = activeTasksCount > 0
+        if (active && !dockWasActive.current) setDockOpen(true)
+        if (!active && dockWasActive.current) setDockOpen(false)
+        dockWasActive.current = active
+    }, [activeTasksCount])
     const activeMounts = useMemo(() => runningMounts.filter((m) => !m.paused), [runningMounts])
     const activeWatchers = useMemo(() => watchers.filter((w) => !w.paused), [watchers])
     const hasSyncTargets = runningMounts.length > 0 || watchers.length > 0
     const allSyncPaused = hasSyncTargets && activeMounts.length === 0 && activeWatchers.length === 0
-    const pausedMountsCount = useMemo(
-        () => runningMounts.filter((m) => m.paused).length,
-        [runningMounts]
-    )
 
     const toggleAllSync = () => {
         if (allSyncPaused) {
@@ -384,8 +384,8 @@ export default function Studio() {
 
     return (
         <div className="flex w-screen h-screen text-foreground select-none overflow-hidden">
-            {/* Sidebar — native Z-Cloud translucent/surface moodboard */}
-            <aside className="flex flex-col w-64 shrink-0 border-r border-default-200/60 dark:border-white/[0.07] bg-content1/60 dark:bg-[#161616]/80 px-3 py-4 justify-between">
+            {/* Sidebar */}
+            <aside className="flex flex-col w-64 shrink-0 border-r border-default-200/60 dark:border-white/[0.07] bg-content1 dark:bg-[#11151b] px-3 py-4 justify-between">
                 <div className="flex flex-col gap-5">
                     <div className="flex items-center gap-3 px-2">
                         <IconTile icon={FolderConnectionIcon} tone="blue" size="lg" />
@@ -394,7 +394,7 @@ export default function Studio() {
                                 Z-Cloud
                             </div>
                             <div className="text-xs text-default-500 truncate">
-                                Sync Studio • Local ↔ Cloud
+                                Đồng bộ &amp; ổ đĩa
                             </div>
                         </div>
                     </div>
@@ -475,7 +475,7 @@ export default function Studio() {
                         <div>
                             <h1 className="text-xl font-semibold tracking-tight">
                                 {tab === 'sync' && 'Đồng bộ thư mục'}
-                                {tab === 'mounts' && 'Ổ đĩa ảo (Mount)'}
+                                {tab === 'mounts' && 'Ổ đĩa ảo'}
                                 {tab === 'commander' && 'Trình duyệt 2 khung'}
                                 {tab === 'remotes' && 'Tài khoản Cloud'}
                                 {tab === 'history' && 'Lịch sử đồng bộ'}
@@ -563,54 +563,6 @@ export default function Studio() {
                             )}
                         </div>
                     </div>
-
-                    {/* Summary strip using native Panel */}
-                    {tab !== 'commander' && (
-                        <div className="grid grid-cols-3 gap-3 mt-4">
-                            <Panel className="flex items-center justify-between px-4 py-3">
-                                <div>
-                                    <div className="text-xs text-default-500">
-                                        Cặp đồng bộ đang bật
-                                    </div>
-                                    <div className="text-base font-semibold tabular-nums mt-0.5">
-                                        {activeWatchersCount} / {watchers.length}
-                                    </div>
-                                </div>
-                                <StatusDot kind={activeWatchersCount > 0 ? 'success' : 'idle'} />
-                            </Panel>
-                            <Panel className="flex items-center justify-between px-4 py-3">
-                                <div>
-                                    <div className="text-xs text-default-500">Ổ đĩa đang gắn</div>
-                                    <div className="text-base font-semibold tabular-nums mt-0.5">
-                                        {runningMounts.length} ổ
-                                        {pausedMountsCount > 0 ? (
-                                            <span className="text-xs font-normal text-warning ml-1.5">
-                                                ({pausedMountsCount} tạm dừng)
-                                            </span>
-                                        ) : null}
-                                    </div>
-                                </div>
-                                <StatusDot
-                                    kind={
-                                        runningMounts.length === 0
-                                            ? 'idle'
-                                            : pausedMountsCount === runningMounts.length
-                                              ? 'warning'
-                                              : 'active'
-                                    }
-                                />
-                            </Panel>
-                            <Panel className="flex items-center justify-between px-4 py-3">
-                                <div>
-                                    <div className="text-xs text-default-500">Tài khoản Cloud</div>
-                                    <div className="text-base font-semibold tabular-nums mt-0.5">
-                                        {remotes.length} kết nối
-                                    </div>
-                                </div>
-                                <IconTile icon={CloudIcon} tone="blue" size="sm" />
-                            </Panel>
-                        </div>
-                    )}
                 </header>
 
                 {/* Scrollable Body */}
@@ -637,9 +589,9 @@ export default function Studio() {
                                             : 'Không tìm thấy cặp đồng bộ phù hợp'}
                                     </h2>
                                     <p className="text-small text-default-500 max-w-md mt-1.5 mb-4">
-                                        Tạo một cặp đồng bộ để giữ thư mục trên ổ F:\ (hoặc C:\)
-                                        luôn khớp 2 chiều với Google Drive / Dropbox — tắt app hay
-                                        mất mạng vẫn còn nguyên file thật trên máy.
+                                        Tạo một cặp đồng bộ để giữ thư mục trên máy tính luôn khớp 2
+                                        chiều với Google Drive / Dropbox — tắt app hay mất mạng vẫn
+                                        còn nguyên file thật trên máy.
                                     </p>
                                     <Button
                                         color="primary"
@@ -872,7 +824,7 @@ export default function Studio() {
                         <div className="flex flex-col gap-5">
                             {runningMounts.length > 0 && (
                                 <section className="flex flex-col gap-2.5">
-                                    <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
+                                    <h2 className="text-[13px] font-semibold text-default-500">
                                         Ổ đĩa đang chạy ({runningMounts.length})
                                     </h2>
                                     {runningMounts.map((m) => (
@@ -987,7 +939,7 @@ export default function Studio() {
                             )}
 
                             <section className="flex flex-col gap-2.5">
-                                <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
+                                <h2 className="text-[13px] font-semibold text-default-500">
                                     Cấu hình ổ đĩa ảo đã lưu ({filteredAutomounts.length})
                                 </h2>
                                 {filteredAutomounts.length === 0 ? (
@@ -1082,7 +1034,7 @@ export default function Studio() {
                                                                 )
                                                             }
                                                         >
-                                                            Mount ngay
+                                                            Gắn ngay
                                                         </Button>
                                                     )}
                                                     <Button
@@ -1216,7 +1168,7 @@ export default function Studio() {
                 {/* Bottom Resizable Task Manager Dock */}
                 <div
                     className={cn(
-                        'shrink-0 flex flex-col border-t border-default-200/80 dark:border-white/[0.1] bg-content1 dark:bg-[#141414]',
+                        'shrink-0 flex flex-col border-t border-default-200/80 dark:border-white/[0.1] bg-content1 dark:bg-[#11151b]',
                         draggingDock && 'select-none'
                     )}
                     style={dockOpen ? { height: `${dockHeight}px` } : undefined}
@@ -1226,7 +1178,7 @@ export default function Studio() {
                         <div
                             role="separator"
                             aria-orientation="horizontal"
-                            aria-label="Kéo để thay đổi chiều cao Quản lý tác vụ"
+                            aria-label="Kéo để thay đổi chiều cao quản lý tác vụ"
                             onPointerDown={(e) => {
                                 e.preventDefault()
                                 dragStartRef.current = { y: e.clientY, height: dockHeight }
@@ -1250,19 +1202,15 @@ export default function Studio() {
                             onClick={() => setDockOpen((v) => !v)}
                             className="flex items-center gap-2.5 text-left cursor-pointer group"
                         >
-                            <ArrowsRotateIcon className="size-4 text-primary shrink-0" />
+                            <ArrowsRotateIcon className="size-4 text-default-500 shrink-0" />
                             <span className="text-xs font-semibold tracking-tight text-foreground">
                                 Quản lý tác vụ
                             </span>
-                            <Chip
-                                size="sm"
-                                variant="flat"
-                                color={activeTasksCount > 0 ? 'primary' : 'default'}
-                            >
+                            <span className="text-xs text-default-500 tabular-nums">
                                 {activeTasksCount > 0
                                     ? `${activeTasksCount} đang chạy`
                                     : 'Đang rảnh'}
-                            </Chip>
+                            </span>
                         </button>
 
                         <div className="flex items-center gap-1.5">
@@ -1290,7 +1238,7 @@ export default function Studio() {
                                 >
                                     {dockHeight >= Math.floor(window.innerHeight * 0.6)
                                         ? 'Thu vừa'
-                                        : 'Xem to'}
+                                        : 'Xem lớn'}
                                 </Button>
                             )}
                             <Button

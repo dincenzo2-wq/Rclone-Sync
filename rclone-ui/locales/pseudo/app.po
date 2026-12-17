@@ -1486,6 +1486,14 @@ msgid "Cache mode"
 msgstr ""
 
 #: src/pages/Settings/MountCacheGroup.tsx
+msgid "Cache moved to {cacheDir}"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Cache moved; each drive has its own folder again"
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
 msgid "Cached files you haven't opened for this long are removed automatically."
 msgstr ""
 
@@ -3128,14 +3136,6 @@ msgstr ""
 msgid "Every day at {time}"
 msgstr ""
 
-#: src/pages/Settings/MountCacheGroup.tsx
-msgid "Every drive has its own cache folder again"
-msgstr ""
-
-#: src/pages/Settings/MountCacheGroup.tsx
-msgid "Every drive now caches in {cacheDir}"
-msgstr ""
-
 #: src/components/operation/summary.ts
 msgid "Every file is deleted, and the folders are kept."
 msgstr ""
@@ -3771,6 +3771,10 @@ msgstr ""
 
 #: src/pages/Guides/types.ts
 msgid "Getting started"
+msgstr ""
+
+#: src/pages/Startup.tsx
+msgid "Getting Z-Cloud ready"
 msgstr ""
 
 #: src/components/MetadataMapper.tsx
@@ -4808,6 +4812,10 @@ msgstr ""
 
 #: src/components/operation/TransferOperationPage.tsx
 msgid "Moves files from the source to the destination: each is copied, then removed from the source."
+msgstr ""
+
+#: src/pages/Settings/MountCacheGroup.tsx
+msgid "Moving cache..."
 msgstr ""
 
 #: src/pages/Guides/types.ts
@@ -9432,10 +9440,6 @@ msgstr ""
 
 #: src/pages/Notifications/NotificationTargetDrawer.tsx
 msgid "Webhook URL"
-msgstr ""
-
-#: src/pages/Settings/AboutHeader.tsx
-msgid "Welcome to Settings"
 msgstr ""
 
 #: src/pages/Automounts/AutomountDrawer.tsx

@@ -251,11 +251,10 @@ export default function FileList({
                 gap: 8px;
                 max-width: 280px;
                 padding: 6px 14px 6px 8px;
-                background: linear-gradient(#38bdf8, #2563eb);
+                background: #2563eb;
                 color: white;
-                border-radius: 999px;
+                border-radius: 8px;
                 font: 600 13px/18px system-ui, sans-serif;
-                box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 8px 20px -6px rgb(37 99 235 / 0.6);
                 white-space: nowrap;
                 pointer-events: none;
             `

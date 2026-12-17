@@ -113,7 +113,7 @@ function HelpTile({
             type="button"
             disabled={isDisabled}
             onClick={onPress}
-            className="group flex items-start gap-3 rounded-2xl bg-content1 p-4 text-left ring-1 ring-black/[0.055] transition-[box-shadow,transform,background-color] duration-150 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-18px_rgb(0_0_0/0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-50 dark:ring-white/[0.08] dark:hover:bg-white/[0.04]"
+            className="group flex items-start gap-3 rounded-xl bg-content1 p-4 text-left ring-1 ring-black/[0.055] transition-colors duration-150 hover:bg-default-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-50 dark:ring-white/[0.08] dark:hover:bg-white/[0.04]"
         >
             <IconTile icon={icon} tone={tone} size="md" />
             <span className="flex flex-col flex-1 min-w-0 gap-0.5">

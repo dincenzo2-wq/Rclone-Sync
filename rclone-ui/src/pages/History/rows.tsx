@@ -201,8 +201,7 @@ export const RunningCard = memo(function RunningCard({
                 SURFACE,
                 SURFACE_HOVER,
                 'flex flex-col w-full gap-3 p-4 text-left outline-none',
-                'transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99]',
-                'motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+                'transition-colors duration-150 ease-out',
                 'focus-visible:ring-2 focus-visible:ring-primary'
             )}
         >

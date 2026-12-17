@@ -286,7 +286,7 @@ export default function RemoteCreateDrawer({
                                                             'flex flex-col items-center w-full gap-2.5 px-3 py-4 outline-none',
                                                             SURFACE,
                                                             SURFACE_HOVER,
-                                                            'transition-[translate,scale,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0'
+                                                            'transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-primary'
                                                         )}
                                                     >
                                                         <BackendTile type={type} size="xl" />

@@ -9,14 +9,14 @@ import {
     SparklesAi as SparklesAiIcon,
     Sun as SunIcon,
 } from '@zappicon/react'
-import { type CSSProperties, type ComponentType, useMemo } from 'react'
+import { type ComponentType, type CSSProperties, useMemo } from 'react'
 import { useAppInfo } from '../../../lib/app'
 import { osDetails, shellDetails, version } from '../../../lib/shell'
 import { IconTile } from '../../components/look/IconTile'
 import type { Tone } from '../../components/look/tones'
+import { useLogFiles } from './logs'
 import { SettingsCallout, SettingsCard } from './SettingsGroup'
 import type { SectionId } from './sections'
-import { useLogFiles } from './logs'
 import { useUpdates } from './useUpdates'
 
 export const LOGO_MASK: CSSProperties = {
@@ -65,11 +65,7 @@ export function AppIcon({ className }: { className?: string }) {
     return (
         <span
             aria-hidden={true}
-            className={cn(
-                'grid shrink-0 place-items-center bg-linear-to-b from-[#4c8ad6] to-[#1c4a87]',
-                'shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_0_0_1px_rgb(0_0_0/0.08)]',
-                className
-            )}
+            className={cn('grid shrink-0 place-items-center bg-[#2563eb]', className)}
         >
             <div className="bg-white" style={LOGO_MASK} />
         </span>
@@ -124,28 +120,16 @@ export default function AboutHeader({ onNavigate }: { onNavigate?: (id: SectionI
             <section
                 aria-label={t`About Z-Cloud`}
                 className={cn(
-                    'relative isolate overflow-hidden rounded-[24px] bg-content1',
-                    'ring-1 ring-black/[0.055] shadow-[0_1px_2px_rgb(0_0_0/0.04),0_22px_44px_-30px_rgb(0_0_0/0.35)]',
-                    'dark:ring-white/[0.08] dark:shadow-[0_22px_44px_-26px_rgb(0_0_0/0.8)]'
+                    'relative overflow-hidden rounded-xl bg-content1',
+                    'ring-1 ring-black/[0.055] dark:ring-white/[0.08]'
                 )}
             >
-                <div aria-hidden={true} className="absolute inset-0 -z-10">
-                    <div className="absolute inset-0 bg-[radial-gradient(90%_140%_at_0%_0%,rgb(56_132_220/0.22),transparent_62%),radial-gradient(70%_120%_at_100%_0%,rgb(139_92_246/0.16),transparent_70%)] dark:bg-[radial-gradient(90%_140%_at_0%_0%,rgb(56_132_220/0.26),transparent_62%),radial-gradient(70%_120%_at_100%_0%,rgb(139_92_246/0.18),transparent_70%)]" />
-                    <div
-                        className="absolute -right-12 -top-16 size-72 rotate-12 bg-[#1c4a87]/[0.06] dark:bg-white/[0.04]"
-                        style={LOGO_MASK}
-                    />
-                </div>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-4 px-6 pt-6 pb-5">
+                    <AppIcon className="size-14 rounded-xl [&>div]:size-9" />
 
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-4 px-6 pt-7 pb-6">
-                    <AppIcon className="size-[68px] rounded-[19px] shadow-[0_14px_30px_-10px_rgb(37_99_235/0.75),inset_0_1px_0_rgb(255_255_255/0.3),0_0_0_1px_rgb(0_0_0/0.08)] [&>div]:size-10" />
-
-                    <div className="flex flex-col flex-1 min-w-44 gap-1.5">
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary/80">
+                    <div className="flex flex-col flex-1 min-w-44 gap-1">
+                        <h2 className="text-[22px] font-semibold leading-tight tracking-tight text-foreground">
                             Z-Cloud
-                        </span>
-                        <h2 className="font-rounded text-[26px] font-semibold leading-none tracking-tight text-foreground">
-                            {t`Welcome to Settings`}
                         </h2>
                         <p className="max-w-[38ch] text-xs leading-relaxed text-default-500 text-pretty">
                             {t`Pick a topic from the menu. Every section is saved on its own, so you can explore freely.`}
@@ -159,9 +143,7 @@ export default function AboutHeader({ onNavigate }: { onNavigate?: (id: SectionI
                     <Fact label={t`Version`} value={v?.ui} />
                     <Fact label={t`Engine`} value={v?.rclone} />
                     <Fact
-                        label={
-                            system || t({ message: 'System', context: 'the operating system' })
-                        }
+                        label={system || t({ message: 'System', context: 'the operating system' })}
                         value={v ? v.arch : undefined}
                     />
                 </dl>
@@ -183,10 +165,9 @@ export default function AboutHeader({ onNavigate }: { onNavigate?: (id: SectionI
                             type="button"
                             onClick={() => onNavigate?.(id)}
                             className={cn(
-                                'group flex items-start gap-3 rounded-2xl bg-content1 p-4 text-left',
-                                'ring-1 ring-black/[0.055] transition-[box-shadow,transform,background-color] duration-150',
-                                'hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-18px_rgb(0_0_0/0.35)]',
-                                'dark:ring-white/[0.08] dark:hover:bg-white/[0.04]',
+                                'group flex items-start gap-3 rounded-xl bg-content1 p-4 text-left',
+                                'ring-1 ring-black/[0.055] transition-colors duration-150',
+                                'hover:bg-default-50 dark:ring-white/[0.08] dark:hover:bg-white/[0.04]',
                                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
                             )}
                         >
@@ -224,9 +205,7 @@ export default function AboutHeader({ onNavigate }: { onNavigate?: (id: SectionI
 function Fact({ label, value }: { label: string; value: string | undefined }) {
     return (
         <div className="flex flex-col gap-0.5 px-5 py-3 first:pl-6 last:pr-6">
-            <dt className="truncate text-[10.5px] font-medium uppercase tracking-[0.08em] text-default-500">
-                {label}
-            </dt>
+            <dt className="truncate text-[11.5px] font-medium text-default-500">{label}</dt>
             <dd className="text-[13px] font-semibold leading-tight text-foreground tabular-nums">
                 {value ?? (
                     <span className="block w-14 h-3.5 mt-0.5 rounded-full bg-default-200/70 animate-pulse motion-reduce:animate-none" />

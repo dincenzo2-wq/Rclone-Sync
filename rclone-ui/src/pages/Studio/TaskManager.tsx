@@ -138,9 +138,7 @@ function offlinePinProgressText(pin: OfflinePin): string {
             ? `${files.toLocaleString('vi-VN')}/${totalFiles.toLocaleString('vi-VN')}`
             : files.toLocaleString('vi-VN')
     const bytesPart =
-        totalBytes > 0
-            ? `${formatBytes(bytes)}/${formatBytes(totalBytes)}`
-            : formatBytes(bytes)
+        totalBytes > 0 ? `${formatBytes(bytes)}/${formatBytes(totalBytes)}` : formatBytes(bytes)
     const prefix = downloading ? 'Đã tải ' : ''
     return `${prefix}${filesPart} file (${bytesPart})${pct != null ? ` · ${pct}%` : ''}`
 }
@@ -449,7 +447,11 @@ export default function TaskManager({
                     <Tab key="recent" title="Gần đây" />
                     <Tab
                         key="logs"
-                        title={logErrorCount > 0 ? `Log Z-Cloud (${logErrorCount})` : 'Log Z-Cloud'}
+                        title={
+                            logErrorCount > 0
+                                ? `Nhật ký Z-Cloud (${logErrorCount})`
+                                : 'Nhật ký Z-Cloud'
+                        }
                     />
                 </Tabs>
             </div>
@@ -458,7 +460,7 @@ export default function TaskManager({
             {filter === 'offline' && (
                 <section className="flex flex-col gap-2.5">
                     <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
+                        <h2 className="text-[13px] font-semibold text-default-500">
                             File &amp; thư mục đang giữ Offline ({filteredOfflinePins.length})
                         </h2>
                         <Button
@@ -503,7 +505,7 @@ export default function TaskManager({
                                                               ? 'warning'
                                                               : 'primary'
                                                     }
-                                                    className="shrink-0 h-5 text-[10px]"
+                                                    className="shrink-0 h-5 text-[11px]"
                                                 >
                                                     {!isDownloading
                                                         ? 'Đã giữ Offline'
@@ -577,8 +579,8 @@ export default function TaskManager({
             {filter === 'logs' && (
                 <section className="flex flex-col gap-2.5">
                     <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
-                            Log lỗi &amp; cảnh báo từ Z-Cloud ({filteredLogs.length})
+                        <h2 className="text-[13px] font-semibold text-default-500">
+                            Lỗi &amp; cảnh báo từ Z-Cloud ({filteredLogs.length})
                         </h2>
                         {filteredLogs[0]?.file && (
                             <Button
@@ -588,7 +590,7 @@ export default function TaskManager({
                                 startContent={<FolderIcon className="size-3.5" />}
                                 onPress={() => revealPath(filteredLogs[0].file)}
                             >
-                                Mở file log
+                                Mở tệp nhật ký
                             </Button>
                         )}
                     </div>
@@ -614,7 +616,7 @@ export default function TaskManager({
                                                   ? 'warning'
                                                   : 'default'
                                         }
-                                        className="shrink-0 h-5 text-[10px]"
+                                        className="shrink-0 h-5 text-[11px]"
                                     >
                                         {entry.level}
                                     </Chip>
@@ -634,8 +636,8 @@ export default function TaskManager({
             {/* Dedicated Pre-index status card (kept separate from downloads) */}
             {filter !== 'logs' && filter !== 'offline' && cf.preindex && cf.preindex.length > 0 && (
                 <section className="flex flex-col gap-2">
-                    <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
-                        Index ổ đĩa ({cf.preindex.length})
+                    <h2 className="text-[13px] font-semibold text-default-500">
+                        Lập chỉ mục ổ đĩa ({cf.preindex.length})
                     </h2>
                     <div className={cn(SURFACE, 'flex flex-col divide-y divide-divider')}>
                         {cf.preindex.map((pi) => {
@@ -682,12 +684,12 @@ export default function TaskManager({
                                                         }
                                                     >
                                                         {isDone
-                                                            ? 'Đã index xong'
+                                                            ? 'Đã lập chỉ mục xong'
                                                             : isPaused
-                                                              ? 'Tạm dừng index'
+                                                              ? 'Tạm dừng lập chỉ mục'
                                                               : isRunning
-                                                                ? 'Đang index'
-                                                                : 'Chờ index'}
+                                                                ? 'Đang lập chỉ mục'
+                                                                : 'Chờ lập chỉ mục'}
                                                     </Chip>
                                                     {(pi.errorsCount ?? 0) > 0 && (
                                                         <Chip
@@ -707,8 +709,8 @@ export default function TaskManager({
 
                                         <div className="text-right text-xs tabular-nums shrink-0">
                                             <div className="font-semibold text-foreground">
-                                                Đã index: {pi.filesIndexed.toLocaleString()} tệp ·{' '}
-                                                {pi.foldersIndexed.toLocaleString()} thư mục
+                                                Đã lập chỉ mục: {pi.filesIndexed.toLocaleString()}{' '}
+                                                tệp · {pi.foldersIndexed.toLocaleString()} thư mục
                                             </div>
                                             <div className="text-default-500">
                                                 {isDone
@@ -721,14 +723,14 @@ export default function TaskManager({
                                         <ToneProgress
                                             value={pct}
                                             tone={isPaused ? 'violet' : 'blue'}
-                                            label={`Index ${pi.mountPoint}`}
+                                            label={`Lập chỉ mục ${pi.mountPoint}`}
                                         />
                                     )}
                                     {pi.failedFolders && pi.failedFolders.length > 0 && (
                                         <details className="rounded-lg border border-danger/25 bg-danger/5 px-3 py-2 text-xs">
                                             <summary className="cursor-pointer font-medium text-danger select-none">
-                                                Xem {pi.failedFolders.length} thư mục bị lỗi khi
-                                                index
+                                                Xem {pi.failedFolders.length} thư mục bị lỗi khi lập
+                                                chỉ mục
                                                 {(pi.errorsCount ?? 0) > pi.failedFolders.length
                                                     ? ` (tổng ${pi.errorsCount} lỗi)`
                                                     : ''}
@@ -760,7 +762,7 @@ export default function TaskManager({
             {/* Active transfers */}
             {filter !== 'recent' && filter !== 'logs' && filter !== 'offline' && (
                 <section className="flex flex-col gap-2.5">
-                    <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
+                    <h2 className="text-[13px] font-semibold text-default-500">
                         Đang chạy ({activeCount})
                     </h2>
 
@@ -788,7 +790,7 @@ export default function TaskManager({
                                                                     ? 'warning'
                                                                     : 'primary'
                                                             }
-                                                            className="shrink-0 h-5 text-[10px]"
+                                                            className="shrink-0 h-5 text-[11px]"
                                                         >
                                                             {activity.stalled
                                                                 ? 'Chưa có cập nhật'
@@ -857,7 +859,7 @@ export default function TaskManager({
             {filter !== 'logs' && filter !== 'offline' && hasRecent && (
                 <section className="flex flex-col gap-2.5">
                     <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-xs font-semibold uppercase tracking-wider text-default-500">
+                        <h2 className="text-[13px] font-semibold text-default-500">
                             Gần đây ({filteredCfRecent.length + filteredRcloneEnded.length})
                         </h2>
                         <Button
@@ -1028,7 +1030,7 @@ function CloudFilesTaskRow({ item, now }: { item: Mounts.CloudFilesTransfer; now
                             >
                                 {isFailed
                                     ? isScan
-                                        ? 'Lỗi quét (Index)'
+                                        ? 'Lỗi lập chỉ mục'
                                         : isDelete
                                           ? 'Lỗi xóa / Thùng rác'
                                           : 'Lỗi'
@@ -1038,8 +1040,8 @@ function CloudFilesTaskRow({ item, now }: { item: Mounts.CloudFilesTransfer; now
                                           : 'Đã xóa / Chuyển thùng rác'
                                       : isScan
                                         ? isActive
-                                            ? 'Đang quét (Index)'
-                                            : 'Đã quét (Index)'
+                                            ? 'Đang quét (lập chỉ mục)'
+                                            : 'Đã quét (lập chỉ mục)'
                                         : isWaiting
                                           ? 'Đang chờ'
                                           : isUpload
