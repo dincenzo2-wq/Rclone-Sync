@@ -2,9 +2,11 @@ package app
 
 import (
 	"context"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
+	"unicode/utf8"
 
 	"github.com/rclone/rclone-ui/app/interaction"
 	"github.com/rclone/rclone-ui/app/update"
@@ -243,12 +245,77 @@ func (f *updateFlow) notifyUpdate(rel *UpdateRelease) {
 	if f.u.notifier == nil {
 		return
 	}
+	body := "Bấm vào đây để mở Cài đặt và cập nhật ngay."
+	if summary := notesSummary(rel.Notes); summary != "" {
+		body = "Có gì mới: " + summary + " · Bấm để cập nhật."
+	}
 	f.u.notifier.show(toast{
 		title:     "Có bản cập nhật mới: Z-Cloud v" + rel.Version,
-		body:      "Bấm vào đây để mở Cài đặt và cập nhật ngay.",
+		body:      body,
 		route:     "/settings",
 		toastOnly: true,
 	})
+}
+
+// notesSummary turns release notes into one compact line for the update toast.
+func notesSummary(notes string) string {
+	var items []string
+	for _, raw := range strings.Split(strings.ReplaceAll(notes, "\r\n", "\n"), "\n") {
+		line := strings.TrimSpace(raw)
+		if !strings.HasPrefix(line, "- ") && !strings.HasPrefix(line, "* ") {
+			continue
+		}
+		item := strings.TrimSpace(line[2:])
+		item = strings.Trim(item, "_")
+		item = strings.ReplaceAll(item, "**", "")
+		item = strings.ReplaceAll(item, "`", "")
+		if item != "" {
+			items = append(items, item)
+		}
+	}
+	if len(items) == 0 {
+		return ""
+	}
+	summary := strings.Join(items, " · ")
+	const limit = 150
+	if utf8.RuneCountInString(summary) > limit {
+		runes := []rune(summary)
+		summary = string(runes[:limit-1]) + "…"
+	}
+	return summary
+}
+
+// notesPlain converts release notes markdown into readable text for native dialogs.
+func notesPlain(notes string) string {
+	var lines []string
+	for _, raw := range strings.Split(strings.ReplaceAll(notes, "\r\n", "\n"), "\n") {
+		line := strings.TrimSpace(raw)
+		if line == "" {
+			continue
+		}
+		if strings.HasPrefix(line, "#") {
+			continue
+		}
+		if strings.HasPrefix(line, "_") && strings.HasSuffix(line, "_") {
+			continue
+		}
+		if strings.HasPrefix(line, "- ") || strings.HasPrefix(line, "* ") {
+			line = "• " + strings.TrimSpace(line[2:])
+		}
+		line = strings.Trim(line, "_")
+		line = strings.ReplaceAll(line, "**", "")
+		line = strings.ReplaceAll(line, "`", "")
+		if line != "" {
+			lines = append(lines, line)
+		}
+	}
+	text := strings.Join(lines, "\n")
+	const limit = 1500
+	if utf8.RuneCountInString(text) > limit {
+		runes := []rune(text)
+		text = string(runes[:limit-1]) + "…"
+	}
+	return text
 }
 
 func (f *updateFlow) atStart(ctx context.Context) {
@@ -271,6 +338,9 @@ func (f *updateFlow) atStart(ctx context.Context) {
 	}
 	// i18n: %s is the new version, such as 4.0.2.
 	msg := i18n.T("You are running an outdated version of Z-Cloud. Please update to the latest version (%s).", rel.Version)
+	if notes := notesPlain(rel.Notes); notes != "" {
+		msg += "\n\nCó gì mới:\n" + notes
+	}
 	avail := f.available()
 	// i18n: The button that installs an update.
 	button := i18n.T("Update")

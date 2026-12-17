@@ -200,6 +200,14 @@ jobs:
           $feed = "rclone-ui\build\dist\rclone-ui-update.json"
           $notesFile = Join-Path $env:RUNNER_TEMP "release-notes.md"
 
+          if (Test-Path $feed) {
+            $notes = (Get-Content $notesFile -Raw).Trim()
+            $feedObj = Get-Content $feed -Raw | ConvertFrom-Json
+            $feedObj.release | Add-Member -NotePropertyName notes -NotePropertyValue $notes -Force
+            $json = $feedObj | ConvertTo-Json -Depth 6
+            [System.IO.File]::WriteAllText((Resolve-Path $feed).Path, $json + "`n", [System.Text.UTF8Encoding]::new($false))
+          }
+
           gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $setup $feed --clobber

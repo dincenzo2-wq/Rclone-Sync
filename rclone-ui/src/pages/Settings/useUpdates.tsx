@@ -25,7 +25,7 @@ type Found =
     | { kind: 'checking' }
     | { kind: 'current' }
     | { kind: 'failed' }
-    | { kind: 'release'; version: string; page: string }
+    | { kind: 'release'; version: string; page: string; notes?: string }
 
 function checkLabel(found: Found, manual: boolean): string {
     switch (found.kind) {
@@ -75,11 +75,15 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
                             : null
                     )
                     if (state.phase === 'idle' && state.version) {
-                        setFound({
-                            kind: 'release',
-                            version: state.version,
-                            page: `https://github.com/dincenzo2-wq/Rclone-Sync/releases/tag/v${state.version}`,
-                        })
+                        setFound((prev) =>
+                            prev.kind === 'release' && prev.version === state.version
+                                ? prev
+                                : {
+                                      kind: 'release',
+                                      version: state.version,
+                                      page: `https://github.com/dincenzo2-wq/Rclone-Sync/releases/tag/v${state.version}`,
+                                  }
+                        )
                     }
                 })
             }),
@@ -98,7 +102,12 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
                 startTransition(() => {
                     setFound(
                         release
-                            ? { kind: 'release', version: release.version, page: release.page }
+                            ? {
+                                  kind: 'release',
+                                  version: release.version,
+                                  page: release.page,
+                                  notes: release.notes ?? '',
+                              }
                             : { kind: 'current' }
                     )
                 })
@@ -110,6 +119,43 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
             cancelled = true
         }
     }, [availableQuery.data?.ok, availableQuery.data?.manual])
+
+    // If the state event reported a release before its notes were fetched, fill them in.
+    useEffect(() => {
+        if (found.kind !== 'release' || found.notes !== undefined) return
+        const version = found.version
+        let cancelled = false
+        updater
+            .check()
+            .then((release) => {
+                if (cancelled) return
+                startTransition(() => {
+                    setFound((prev) => {
+                        if (prev.kind !== 'release' || prev.version !== version) return prev
+                        if (release && release.version === version) {
+                            return {
+                                kind: 'release',
+                                version,
+                                page: release.page,
+                                notes: release.notes ?? '',
+                            }
+                        }
+                        return { ...prev, notes: '' }
+                    })
+                })
+            })
+            .catch(() => {
+                if (cancelled) return
+                setFound((prev) =>
+                    prev.kind === 'release' && prev.version === version
+                        ? { ...prev, notes: '' }
+                        : prev
+                )
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [found])
 
     const checkMutation = useMutation({
         mutationFn: async () => {
@@ -125,7 +171,12 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
             const release = await updater.check()
             setFound(
                 release
-                    ? { kind: 'release', version: release.version, page: release.page }
+                    ? {
+                          kind: 'release',
+                          version: release.version,
+                          page: release.page,
+                          notes: release.notes ?? '',
+                      }
                     : { kind: 'current' }
             )
         },
@@ -220,6 +271,11 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
                         />
                     </div>
                 )}
+                {found.kind === 'release' && found.notes?.trim() && (
+                    <div className="px-5 py-4 sm:px-6">
+                        <ReleaseNotes notes={found.notes} />
+                    </div>
+                )}
                 <SwitchRow
                     title={t`Beta releases`}
                     description={t`Get new releases before they're marked stable.`}
@@ -233,4 +289,138 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
             </>
         ),
     }
+}
+
+function renderInline(text: string): ReactNode[] {
+    const out: ReactNode[] = []
+    const pattern = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\)|https?:\/\/[^\s)]+)/g
+    let last = 0
+    let key = 0
+    let match: RegExpExecArray | null
+    while ((match = pattern.exec(text))) {
+        if (match.index > last) out.push(text.slice(last, match.index))
+        const token = match[0]
+        if (token.startsWith('**') && token.endsWith('**')) {
+            out.push(
+                <strong key={key++} className="font-medium text-foreground">
+                    {token.slice(2, -2)}
+                </strong>
+            )
+        } else if (token.startsWith('`') && token.endsWith('`')) {
+            out.push(
+                <code key={key++} className="font-mono text-[11px] text-foreground/90">
+                    {token.slice(1, -1)}
+                </code>
+            )
+        } else if (token.startsWith('[')) {
+            const link = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
+            if (link) {
+                const url = link[2]
+                out.push(
+                    <a
+                        key={key++}
+                        href={url}
+                        onClick={(e) => {
+                            e.preventDefault()
+                            void openUrl(url)
+                        }}
+                        className="text-primary hover:underline break-all"
+                    >
+                        {link[1]}
+                    </a>
+                )
+            }
+        } else {
+            let url = token
+            let trailing = ''
+            while (/[.,;:]$/.test(url)) {
+                trailing = url.slice(-1) + trailing
+                url = url.slice(0, -1)
+            }
+            const label = url.includes('/compare/') ? url.split('/compare/')[1] || url : url
+            out.push(
+                <a
+                    key={key++}
+                    href={url}
+                    onClick={(e) => {
+                        e.preventDefault()
+                        void openUrl(url)
+                    }}
+                    className="text-primary hover:underline break-all"
+                >
+                    {label}
+                </a>
+            )
+            if (trailing) out.push(trailing)
+        }
+        last = match.index + token.length
+    }
+    if (last < text.length) out.push(text.slice(last))
+    return out
+}
+
+function ReleaseNotes({ notes }: { notes: string }) {
+    const blocks: ReactNode[] = []
+    let list: string[] = []
+    let key = 0
+    const flushList = () => {
+        if (list.length === 0) return
+        blocks.push(
+            <ul key={`list-${key++}`} className="flex flex-col gap-1.5">
+                {list.map((item, index) => (
+                    <li
+                        key={`item-${index}`}
+                        className="flex gap-2 text-xs leading-relaxed text-default-600 dark:text-default-300"
+                    >
+                        <span
+                            aria-hidden={true}
+                            className="mt-[7px] size-1 shrink-0 rounded-full bg-default-400"
+                        />
+                        <span className="min-w-0 text-pretty">{renderInline(item)}</span>
+                    </li>
+                ))}
+            </ul>
+        )
+        list = []
+    }
+
+    for (const raw of notes.replace(/\r\n/g, '\n').split('\n')) {
+        const line = raw.trim()
+        if (!line) continue
+        if (/^[-*]\s+/.test(line)) {
+            list.push(line.replace(/^[-*]\s+/, ''))
+            continue
+        }
+        flushList()
+        if (/^#{1,6}\s+/.test(line)) {
+            blocks.push(
+                <h3
+                    key={`head-${key++}`}
+                    className="text-[13px] font-semibold leading-snug text-foreground"
+                >
+                    {renderInline(line.replace(/^#{1,6}\s+/, ''))}
+                </h3>
+            )
+        } else if (/^\*\*[^*]+\*\*$/.test(line)) {
+            blocks.push(
+                <p key={`group-${key++}`} className="text-xs font-medium text-default-500">
+                    {renderInline(line)}
+                </p>
+            )
+        } else {
+            const clean = line.startsWith('_') && line.endsWith('_') ? line.slice(1, -1) : line
+            blocks.push(
+                <p
+                    key={`text-${key++}`}
+                    className="text-[11.5px] leading-relaxed text-default-500 text-pretty"
+                >
+                    {renderInline(clean)}
+                </p>
+            )
+        }
+    }
+    flushList()
+
+    if (blocks.length === 0) return null
+    return <div className="flex flex-col gap-2 max-h-72 overflow-y-auto pr-1.5">{blocks}</div>
 }
