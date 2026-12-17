@@ -210,7 +210,11 @@ export function useUpdates(): { button: ReactNode; footer: ReactNode } {
                         <ToneProgress
                             tone="green"
                             value={
-                                flowState.phase === 'installing' ? undefined : (pct ?? undefined)
+                                flowState.phase === 'installing'
+                                    ? undefined
+                                    : pct !== null
+                                      ? pct / 100
+                                      : undefined
                             }
                             label={t`Update progress`}
                         />

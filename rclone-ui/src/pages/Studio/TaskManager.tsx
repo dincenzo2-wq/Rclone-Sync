@@ -721,7 +721,7 @@ export default function TaskManager({
                                     </div>
                                     {(isRunning || isPaused) && (
                                         <ToneProgress
-                                            value={pct}
+                                            value={pct / 100}
                                             tone={isPaused ? 'violet' : 'blue'}
                                             label={`Lập chỉ mục ${pi.mountPoint}`}
                                         />
@@ -1128,7 +1128,7 @@ function CloudFilesTaskRow({ item, now }: { item: Mounts.CloudFilesTransfer; now
             </div>
             {isActive && pct !== null && (
                 <ToneProgress
-                    value={pct}
+                    value={pct / 100}
                     tone={isUpload ? 'green' : 'blue'}
                     label={baseName(item.path)}
                 />
@@ -1202,7 +1202,7 @@ function RcloneActiveRow({
             </div>
             {progress && (
                 <ToneProgress
-                    value={pct}
+                    value={pct / 100}
                     tone="blue"
                     label={`${transfer.sources.join(', ')} → ${transfer.destination}`}
                 />
