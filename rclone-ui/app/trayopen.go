@@ -10,7 +10,7 @@ import (
 
 func (u *ui) trayOpen(_ context.Context) {
 	if err := u.windows.Open("/studio"); err != nil {
-		u.launcher.Show()
+		u.log.Error("could not open the studio window", "error", err)
 	}
 }
 

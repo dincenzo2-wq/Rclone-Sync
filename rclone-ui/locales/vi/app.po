@@ -717,10 +717,6 @@ msgstr "6 giờ"
 msgid "7 days"
 msgstr "7 ngày"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "A click outside the launcher doesn't close it. Press Esc or the shortcut to close it."
-msgstr "Bấm ra ngoài cửa sổ sẽ không đóng trình khởi chạy. Nhấn Esc hoặc phím tắt để đóng."
-
 #: src/pages/Automounts/AutomountDrawer.tsx
 #: src/pages/Mount/index.tsx
 msgid "A drive letter like M:, or empty for the next free one."
@@ -1529,10 +1525,6 @@ msgstr "Bộ nhớ đệm và bộ đệm trên máy tính này"
 msgid "Cancel"
 msgstr "Hủy"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Cancel recording"
-msgstr "Hủy ghi phím"
-
 #: lib/reconnect.ts
 msgid "Cancel sign-in"
 msgstr "Hủy đăng nhập"
@@ -1660,10 +1652,6 @@ msgstr "Chọn các tệp bị lỗi để thử lại"
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Choose how much Z-Cloud keeps on disk for each drive. Full is required for offline pins."
 msgstr "Chọn lượng dữ liệu Z-Cloud lưu trên đĩa cho mỗi ổ. Chế độ Đầy đủ là bắt buộc để ghim tệp dùng ngoại tuyến."
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Choose how the launcher stays open and manage its local search history."
-msgstr "Chọn cách trình khởi chạy hoạt động và quản lý lịch sử tìm kiếm trên máy."
 
 #: src/pages/Settings/AppearanceGroup.tsx
 msgid "Choose how Z-Cloud looks. System follows your computer's setting."
@@ -2130,10 +2118,6 @@ msgstr "Không thể dừng quá trình chuyển"
 msgid "Couldn't check the remotes"
 msgstr "Không thể kiểm tra remote"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Couldn't delete the launcher history: {reason}"
-msgstr "Không xóa được lịch sử trình khởi chạy: {reason}"
-
 #: src/components/list/ListWindow.tsx
 msgid "Couldn't load the automounts"
 msgstr "Không thể tải automounts"
@@ -2258,10 +2242,6 @@ msgctxt "search panel of the text viewer"
 msgid "current match"
 msgstr "trận đấu hiện tại"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Current shortcut"
-msgstr "Phím tắt hiện tại"
-
 #. A choice of when a schedule runs: a cron expression that the user writes.
 #: src/components/schedule/when.ts
 msgid "Custom"
@@ -2279,8 +2259,6 @@ msgstr "Đã sao chép thông tin gỡ lỗi"
 msgid "Decide what Z-Cloud does when you log in or open the app."
 msgstr "Quyết định Z-Cloud làm gì khi bạn đăng nhập hoặc mở ứng dụng."
 
-#. Marks the launcher's shortcut as the one the app comes with.
-#: src/pages/Settings/LauncherGroup.tsx
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Default"
 msgstr "Mặc định"
@@ -2375,10 +2353,6 @@ msgstr "Xóa tệp"
 msgid "Delete folder"
 msgstr "Xóa thư mục"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Delete history"
-msgstr "Xóa lịch sử"
-
 #: src/pages/Wizard/flow.ts
 msgid "Delete in the docs"
 msgstr "Xóa trong tài liệu"
@@ -2418,10 +2392,6 @@ msgstr "Xóa các tệp trong {sources}."
 #: src/components/operation/summary.ts
 msgid "Delete the files in {what}"
 msgstr "Xóa các tệp trong {what}"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Delete the launcher history? The launcher forgets what you picked and what you typed to find it."
-msgstr "Xóa lịch sử trình khởi chạy? Trình khởi chạy sẽ quên những gì bạn đã chọn và đã nhập để tìm kiếm."
 
 #: src/pages/Watchers/status.ts
 msgid "Delete the same files in {other}? This can't be undone."
@@ -3866,14 +3836,6 @@ msgstr "Lịch sử"
 msgid "History and retries"
 msgstr "Lịch sử và số lần thử lại"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Hold Command, Control or Option with {shortcut}."
-msgstr "Giữ Command, Control hoặc Option cùng {shortcut}."
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Hold Ctrl or Alt with {shortcut}."
-msgstr "Giữ Ctrl hoặc Alt cùng {shortcut}."
-
 #: src/pages/Commander/IntroDialog.tsx
 msgid "Hold Shift to see names"
 msgstr "Giữ Shift để xem tên"
@@ -4168,10 +4130,6 @@ msgstr "Giữ các trường không có quy tắc nào đề cập"
 msgid "Keep folders in sync"
 msgstr "Giữ các thư mục được đồng bộ"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Keep holding them, and press a letter, number or symbol."
-msgstr "Tiếp tục giữ phím và nhấn một chữ cái, chữ số hoặc ký hiệu."
-
 #. Typed into the launcher in a demo. Use words that find the Watchers window.
 #: src/pages/Guides/guides.ts
 #: src/pages/Guides/LauncherDemo.tsx
@@ -4201,10 +4159,6 @@ msgstr "Giữ tệp gốc"
 #: src/pages/Guides/guides.ts
 msgid "Keep schedules, watchers and automounts going: start Z-Cloud when you log in."
 msgstr "Duy trì lịch trình, trình theo dõi và quá trình tự động đếm: khởi động Z-Cloud khi bạn đăng nhập."
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Keep the launcher open"
-msgstr "Giữ trình khởi chạy luôn mở"
 
 #: src/pages/Guides/guides.ts
 msgid "Keep the paths and options of an operation, and use them again in one click."
@@ -4250,10 +4204,6 @@ msgstr "Giữ hai nơi giống nhau theo cả hai cách: những gì thay đổi
 msgid "keyboard"
 msgstr "bàn phím"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Keyboard shortcut"
-msgstr "Phím tắt"
-
 #. Where a copied file will be.
 #: src/components/operation/landings.ts
 msgid "Lands as {path}"
@@ -4297,15 +4247,6 @@ msgstr "Sửa đổi lần cuối"
 #: src/pages/Notifications/TargetRow.tsx
 msgid "Last sent {when}"
 msgstr "{when} được gửi lần cuối"
-
-#: src/pages/Settings/LauncherGroup.tsx
-#: src/pages/Settings/sections.tsx
-msgid "Launcher"
-msgstr "Trình khởi chạy"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Launcher behavior"
-msgstr "Hành vi trình khởi chạy"
 
 #. Button: closes without saving the changes.
 #: src/components/unsaved.ts
@@ -6188,14 +6129,6 @@ msgstr "Nhấn **Bắt đầu chia sẻ**, sau đó **Sao chép địa chỉ** �
 msgid "Press **Templates** at the top right of the page, then **Save as template**, and name it."
 msgstr "Nhấn **Mẫu** ở trên cùng bên phải của trang, sau đó **Lưu dưới dạng mẫu** và đặt tên cho nó."
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Press it in any app to open the launcher. To change it, select Record shortcut, then press the new keys with Command, Control or Option. Escape cancels."
-msgstr "Nhấn tổ hợp này trong bất kỳ ứng dụng nào để mở trình khởi chạy. Để đổi, chọn Ghi phím tắt rồi nhấn phím mới cùng Command, Control hoặc Option. Nhấn Escape để hủy."
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Press it in any app to open the launcher. To change it, select Record shortcut, then press the new keys with Ctrl or Alt. Escape cancels."
-msgstr "Nhấn tổ hợp này trong bất kỳ ứng dụng nào để mở trình khởi chạy. Để đổi, chọn Ghi phím tắt rồi nhấn phím mới cùng Ctrl hoặc Alt. Nhấn Escape để hủy."
-
 #: src/pages/Schedules/index.tsx
 msgid "Press Schedule, and pick the days and the time."
 msgstr "Nhấn Schedule và chọn ngày và giờ."
@@ -6207,10 +6140,6 @@ msgstr "Nhấn Tab trên remote hoặc thư mục để truy cập và tiếp t�
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "Press Tap to enable, at the top, to start it."
 msgstr "Nhấn Nhấn để bật, ở trên cùng, để bắt đầu."
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Press the new shortcut"
-msgstr "Nhấn phím tắt mới"
 
 #: src/pages/Guides/guides.ts
 msgid "preview"
@@ -6352,10 +6281,6 @@ msgstr "Đã xếp hàng"
 msgid "Queued {when}"
 msgstr "Xếp hàng {when}"
 
-#: src/pages/Settings/sections.tsx
-msgid "Quick search shortcut"
-msgstr "Phím tắt tìm kiếm nhanh"
-
 #: src/pages/Guides/guides.ts
 msgid "quit"
 msgstr "bỏ cuộc"
@@ -6418,10 +6343,6 @@ msgstr "Đã kết nối lại"
 #: src/pages/Remotes/RemoteCard.tsx
 msgid "Reconnection failed"
 msgstr "Kết nối lại không thành công"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Record shortcut"
-msgstr "Ghi phím tắt"
 
 #: src/pages/History/HistoryList.tsx
 msgid "Refresh"
@@ -6489,7 +6410,7 @@ msgstr "Đường dẫn remote"
 #: src/components/operation/OptionsAccordion.tsx
 #: src/routes.ts
 msgid "Remotes"
-msgstr "remote"
+msgstr "Remote"
 
 #: src/pages/Guides/guides.ts
 msgid "Remotes are saved in Z-Cloud's own config file, which the command in your terminal uses too. **Config file**, at the top of the window, can encrypt it with a password."
@@ -6759,14 +6680,6 @@ msgstr "Đặt lại đường dẫn"
 #: src/components/operation/OperationFooter.tsx
 msgid "Reset paths"
 msgstr "Đặt lại đường dẫn"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Reset to default"
-msgstr "Đặt lại mặc định"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Resetting to {shortcut}…"
-msgstr "Đang đặt lại về {shortcut}…"
 
 #: src/components/navigator/FilePanel.tsx
 msgid "Resize Name column"
@@ -7183,10 +7096,6 @@ msgstr "Các đường dẫn và tùy chọn đã lưu, sẵn sàng chạy lại
 msgid "Saves the content behind a link to a remote or local folder."
 msgstr "Lưu nội dung đằng sau liên kết vào thư mục remote hoặc cục bộ."
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Saving {shortcut}…"
-msgstr "Đang lưu {shortcut}…"
-
 #: src/pages/Templates/TemplateDrawer.tsx
 msgid "Saving is off until they load, so this template keeps its options."
 msgstr "Việc lưu bị tắt cho đến khi chúng tải nên mẫu này vẫn giữ nguyên các tùy chọn của nó."
@@ -7342,10 +7251,6 @@ msgstr "Tìm kiếm tự động"
 #: src/pages/History/HistoryList.tsx
 msgid "Search by number, path or error"
 msgstr "Tìm kiếm theo số, đường dẫn hoặc lỗi"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Search history"
-msgstr "Lịch sử tìm kiếm"
 
 #: src/components/navigator/PanelToolbar.tsx
 msgid "Search in sub-folders"
@@ -8454,21 +8359,9 @@ msgstr "Ngôn ngữ dùng trong ứng dụng và thông báo."
 msgid "The launcher"
 msgstr "trình khởi chạy"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "The launcher history was deleted."
-msgstr "Đã xóa lịch sử trình khởi chạy."
-
 #: src/pages/Guides/guides.ts
 msgid "The launcher is the fastest way around Z-Cloud. It opens over whatever you are doing, and closes again when you pick something."
 msgstr "trình khởi chạy là cách nhanh nhất để sử dụng Z-Cloud. Nó mở ra bất cứ điều gì bạn đang làm và đóng lại khi bạn chọn thứ gì đó."
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "The launcher now opens with {shortcut}."
-msgstr "Trình khởi chạy giờ mở bằng {shortcut}."
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "The launcher ranks its results by what you pick and what you type to find it. This history stays on this computer."
-msgstr "Trình khởi chạy xếp hạng kết quả theo những gì bạn chọn và nhập để tìm. Lịch sử này chỉ lưu trên máy bạn."
 
 #: src/pages/Settings/Licenses.tsx
 msgid "The licenses did not load ({status})."
@@ -8559,10 +8452,6 @@ msgstr "Cổng là số từ 1024 đến 65535."
 msgid "The proxy is saved. It applies the next time Z-Cloud starts."
 msgstr "Proxy đã được lưu. Thiết lập sẽ áp dụng ở lần khởi động Z-Cloud tiếp theo."
 
-#: src/pages/Settings/sections.tsx
-msgid "The quick search window and its keyboard shortcut."
-msgstr "Cửa sổ tìm kiếm nhanh và phím tắt của nó."
-
 #: src/pages/Guides/guides.ts
 msgid "The remote’s name is how you write paths on it: `gdrive:Photos/2024` is the folder Photos/2024 on the remote gdrive."
 msgstr "Tên của remote là cách bạn viết đường dẫn trên đó: `gdrive:Photos/2024` là thư mục Photos/2024 trên gdrive remote."
@@ -8647,10 +8536,6 @@ msgstr "Không thể truy cập được dịch vụ tìm tệp phía sau liên 
 #: src/pages/Guides/guides.ts
 msgid "The share button shows on remotes that can make links, such as Google Drive, Dropbox and OneDrive. Files on this computer have none: to share those, upload them first, or serve their folder."
 msgstr "Nút chia sẻ hiển thị trên remote có thể tạo liên kết, chẳng hạn như Google Drive, Dropbox và OneDrive. Các tệp trên máy tính này không có: để chia sẻ chúng, tải chúng lên trước hoặc chia sẻ thư mục của chúng."
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "The shortcut didn't change."
-msgstr "Phím tắt chưa thay đổi."
 
 #. The keys are shortcuts, such as ⌘↑ on a Mac and Ctrl+↑ elsewhere.
 #: src/pages/Commander/IntroDialog.tsx
@@ -9768,10 +9653,6 @@ msgstr "Cấu hình Z-Cloud"
 #: src/pages/Remotes/index.tsx
 msgid "Z-Cloud could not read the config file."
 msgstr "Z-Cloud không thể đọc được tệp cấu hình."
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Z-Cloud couldn't change the launcher's shortcut. {reason}"
-msgstr "Z-Cloud không đổi được phím tắt trình khởi chạy. {reason}"
 
 #: src/components/StartAtLoginNotice.tsx
 #: src/pages/Settings/StartupGroup.tsx

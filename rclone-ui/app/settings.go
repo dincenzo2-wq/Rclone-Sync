@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/rclone/rclone-ui/app/interaction"
-	"github.com/rclone/rclone-ui/app/launcher"
 	"github.com/rclone/rclone-ui/core/i18n"
 	"github.com/rclone/rclone-ui/core/settings"
 )
@@ -46,18 +45,6 @@ func (u *ui) loadSettings(ctx context.Context) {
 	u.applied.cur, u.applied.loaded = next, true
 	u.applied.mu.Unlock()
 
-	shortcut := next.General.LauncherShortcut
-	if shortcut == "" {
-		shortcut = launcher.DefaultShortcut
-	}
-	if first || prev.General.LauncherShortcut != next.General.LauncherShortcut {
-		if err := u.launcher.SetShortcut(shortcut); err != nil {
-			u.log.Error("could not register the launcher shortcut", "shortcut", shortcut, "error", err)
-		}
-	}
-	if first || prev.General.LauncherStaysOpen != next.General.LauncherStaysOpen {
-		u.launcher.SetStaysOpen(next.General.LauncherStaysOpen)
-	}
 	if first || prev.Appearance.TrayIcon != next.Appearance.TrayIcon {
 		u.tray.SetAppearance(trayAppearance(next.Appearance.TrayIcon))
 	}

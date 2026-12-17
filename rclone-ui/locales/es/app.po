@@ -717,10 +717,6 @@ msgstr ""
 msgid "7 days"
 msgstr ""
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "A click outside the launcher doesn't close it. Press Esc or the shortcut to close it."
-msgstr "Un clic fuera del lanzador no lo cierra. Pulsa Esc o el atajo para cerrarlo."
-
 #: src/pages/Automounts/AutomountDrawer.tsx
 #: src/pages/Mount/index.tsx
 msgid "A drive letter like M:, or empty for the next free one."
@@ -1529,10 +1525,6 @@ msgstr "Caché y búfer en este equipo"
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Cancel recording"
-msgstr "Cancelar grabación"
-
 #: lib/reconnect.ts
 msgid "Cancel sign-in"
 msgstr "Cancelar inicio de sesión"
@@ -1659,10 +1651,6 @@ msgstr "Elige qué archivos con error reintentar"
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Choose how much Z-Cloud keeps on disk for each drive. Full is required for offline pins."
-msgstr ""
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Choose how the launcher stays open and manage its local search history."
 msgstr ""
 
 #: src/pages/Settings/AppearanceGroup.tsx
@@ -2130,10 +2118,6 @@ msgstr "No se pudo detener la transferencia"
 msgid "Couldn't check the remotes"
 msgstr "No se pudieron comprobar los remotos"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Couldn't delete the launcher history: {reason}"
-msgstr "No se pudo eliminar el historial del lanzador: {reason}"
-
 #: src/components/list/ListWindow.tsx
 msgid "Couldn't load the automounts"
 msgstr "No se pudieron cargar los montajes automáticos"
@@ -2258,10 +2242,6 @@ msgctxt "search panel of the text viewer"
 msgid "current match"
 msgstr "coincidencia actual"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Current shortcut"
-msgstr ""
-
 #. A choice of when a schedule runs: a cron expression that the user writes.
 #: src/components/schedule/when.ts
 msgid "Custom"
@@ -2279,8 +2259,6 @@ msgstr "Datos de depuración copiados"
 msgid "Decide what Z-Cloud does when you log in or open the app."
 msgstr ""
 
-#. Marks the launcher's shortcut as the one the app comes with.
-#: src/pages/Settings/LauncherGroup.tsx
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Default"
 msgstr "Predeterminado"
@@ -2375,10 +2353,6 @@ msgstr "Eliminar archivos"
 msgid "Delete folder"
 msgstr "Eliminar carpeta"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Delete history"
-msgstr "Eliminar historial"
-
 #: src/pages/Wizard/flow.ts
 msgid "Delete in the docs"
 msgstr ""
@@ -2418,10 +2392,6 @@ msgstr "Eliminar los archivos de {sources}."
 #: src/components/operation/summary.ts
 msgid "Delete the files in {what}"
 msgstr "Eliminar los archivos de {what}"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Delete the launcher history? The launcher forgets what you picked and what you typed to find it."
-msgstr "¿Eliminar el historial del lanzador? Olvidará lo que elegiste y lo que escribiste para encontrarlo."
 
 #: src/pages/Watchers/status.ts
 msgid "Delete the same files in {other}? This can't be undone."
@@ -3866,14 +3836,6 @@ msgstr "Historial"
 msgid "History and retries"
 msgstr "Historial y reintentos"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Hold Command, Control or Option with {shortcut}."
-msgstr "Mantén pulsado Command, Control u Option y pulsa {shortcut}."
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Hold Ctrl or Alt with {shortcut}."
-msgstr "Mantén pulsado Ctrl o Alt y pulsa {shortcut}."
-
 #: src/pages/Commander/IntroDialog.tsx
 msgid "Hold Shift to see names"
 msgstr "Mantén Mayús para ver los nombres"
@@ -4168,10 +4130,6 @@ msgstr "Conservar los campos que no menciona ninguna regla"
 msgid "Keep folders in sync"
 msgstr "Mantener carpetas sincronizadas"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Keep holding them, and press a letter, number or symbol."
-msgstr "Sin soltarlas, pulsa una letra, un número o un símbolo."
-
 #. Typed into the launcher in a demo. Use words that find the Watchers window.
 #: src/pages/Guides/guides.ts
 #: src/pages/Guides/LauncherDemo.tsx
@@ -4201,10 +4159,6 @@ msgstr "Conserva los archivos originales"
 #: src/pages/Guides/guides.ts
 msgid "Keep schedules, watchers and automounts going: start Z-Cloud when you log in."
 msgstr ""
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Keep the launcher open"
-msgstr "Mantener el lanzador abierto"
 
 #: src/pages/Guides/guides.ts
 msgid "Keep the paths and options of an operation, and use them again in one click."
@@ -4250,10 +4204,6 @@ msgstr "Mantiene dos lugares iguales en ambos sentidos: lo que cambia en un lado
 msgid "keyboard"
 msgstr "teclado"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Keyboard shortcut"
-msgstr ""
-
 #. Where a copied file will be.
 #: src/components/operation/landings.ts
 msgid "Lands as {path}"
@@ -4297,15 +4247,6 @@ msgstr "Última modificación"
 #: src/pages/Notifications/TargetRow.tsx
 msgid "Last sent {when}"
 msgstr "Último envío: {when}"
-
-#: src/pages/Settings/LauncherGroup.tsx
-#: src/pages/Settings/sections.tsx
-msgid "Launcher"
-msgstr "Lanzador"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Launcher behavior"
-msgstr ""
 
 #. Button: closes without saving the changes.
 #: src/components/unsaved.ts
@@ -6188,14 +6129,6 @@ msgstr "Pulsa **Iniciar servidor** y luego **Copiar dirección** para compartirl
 msgid "Press **Templates** at the top right of the page, then **Save as template**, and name it."
 msgstr "Pulsa **Plantillas**, arriba a la derecha de la página, luego **Guardar como plantilla**, y ponle un nombre."
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Press it in any app to open the launcher. To change it, select Record shortcut, then press the new keys with Command, Control or Option. Escape cancels."
-msgstr "Púlsalo en cualquier app para abrir el lanzador. Para cambiarlo, elige Grabar atajo y pulsa las teclas nuevas con Command, Control u Option. Pulsa Escape para cancelar."
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Press it in any app to open the launcher. To change it, select Record shortcut, then press the new keys with Ctrl or Alt. Escape cancels."
-msgstr "Púlsalo en cualquier app para abrir el lanzador. Para cambiarlo, elige Grabar atajo y pulsa las teclas nuevas con Ctrl o Alt. Pulsa Escape para cancelar."
-
 #: src/pages/Schedules/index.tsx
 msgid "Press Schedule, and pick the days and the time."
 msgstr "Pulsa Programar y elige los días y la hora."
@@ -6207,10 +6140,6 @@ msgstr "Pulsa Tab sobre un remoto o una carpeta para entrar, y sigue escribiendo
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "Press Tap to enable, at the top, to start it."
 msgstr "Para iniciarlo, usa el botón “Pulsa para activar” de arriba."
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Press the new shortcut"
-msgstr "Pulsa el nuevo atajo"
 
 #: src/pages/Guides/guides.ts
 msgid "preview"
@@ -6352,10 +6281,6 @@ msgstr "En cola"
 msgid "Queued {when}"
 msgstr "En cola desde {when}"
 
-#: src/pages/Settings/sections.tsx
-msgid "Quick search shortcut"
-msgstr ""
-
 #: src/pages/Guides/guides.ts
 msgid "quit"
 msgstr "salir"
@@ -6418,10 +6343,6 @@ msgstr "Reconectado"
 #: src/pages/Remotes/RemoteCard.tsx
 msgid "Reconnection failed"
 msgstr "No se pudo reconectar"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Record shortcut"
-msgstr "Grabar atajo"
 
 #: src/pages/History/HistoryList.tsx
 msgid "Refresh"
@@ -6759,14 +6680,6 @@ msgstr "Restablecer ruta"
 #: src/components/operation/OperationFooter.tsx
 msgid "Reset paths"
 msgstr "Restablecer rutas"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Reset to default"
-msgstr "Volver al predeterminado"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Resetting to {shortcut}…"
-msgstr "Volviendo a {shortcut}…"
 
 #: src/components/navigator/FilePanel.tsx
 msgid "Resize Name column"
@@ -7183,10 +7096,6 @@ msgstr "Rutas y opciones guardadas, listas para volver a ejecutarlas o programar
 msgid "Saves the content behind a link to a remote or local folder."
 msgstr "Guarda en un remoto o en una carpeta local el contenido de un enlace."
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Saving {shortcut}…"
-msgstr "Guardando {shortcut}…"
-
 #: src/pages/Templates/TemplateDrawer.tsx
 msgid "Saving is off until they load, so this template keeps its options."
 msgstr "No se puede guardar hasta que se carguen, para que la plantilla no pierda sus opciones."
@@ -7342,10 +7251,6 @@ msgstr "Buscar montajes automáticos"
 #: src/pages/History/HistoryList.tsx
 msgid "Search by number, path or error"
 msgstr "Buscar por número, ruta o error"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Search history"
-msgstr "Historial de búsqueda"
 
 #: src/components/navigator/PanelToolbar.tsx
 msgid "Search in sub-folders"
@@ -8454,21 +8359,9 @@ msgstr ""
 msgid "The launcher"
 msgstr "El lanzador"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "The launcher history was deleted."
-msgstr "Se eliminó el historial del lanzador."
-
 #: src/pages/Guides/guides.ts
 msgid "The launcher is the fastest way around Z-Cloud. It opens over whatever you are doing, and closes again when you pick something."
 msgstr ""
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "The launcher now opens with {shortcut}."
-msgstr "El lanzador ahora se abre con {shortcut}."
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "The launcher ranks its results by what you pick and what you type to find it. This history stays on this computer."
-msgstr "El lanzador ordena los resultados según lo que eliges y lo que escribes para encontrarlo. Este historial no sale de este equipo."
 
 #: src/pages/Settings/Licenses.tsx
 msgid "The licenses did not load ({status})."
@@ -8559,10 +8452,6 @@ msgstr "El puerto debe ser un número del 1024 al 65535."
 msgid "The proxy is saved. It applies the next time Z-Cloud starts."
 msgstr ""
 
-#: src/pages/Settings/sections.tsx
-msgid "The quick search window and its keyboard shortcut."
-msgstr ""
-
 #: src/pages/Guides/guides.ts
 msgid "The remote’s name is how you write paths on it: `gdrive:Photos/2024` is the folder Photos/2024 on the remote gdrive."
 msgstr "El nombre del remoto es la forma de escribir sus rutas: `gdrive:Photos/2024` es la carpeta Photos/2024 del remoto gdrive."
@@ -8647,10 +8536,6 @@ msgstr "No se pudo conectar con el servicio que busca el archivo de un enlace. S
 #: src/pages/Guides/guides.ts
 msgid "The share button shows on remotes that can make links, such as Google Drive, Dropbox and OneDrive. Files on this computer have none: to share those, upload them first, or serve their folder."
 msgstr "El botón de compartir aparece en los remotos que pueden crear enlaces, como Google Drive, Dropbox y OneDrive. Los archivos de este equipo no lo tienen: para compartirlos, súbelos primero o sirve su carpeta."
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "The shortcut didn't change."
-msgstr "No se pudo cambiar el atajo."
 
 #. The keys are shortcuts, such as ⌘↑ on a Mac and Ctrl+↑ elsewhere.
 #: src/pages/Commander/IntroDialog.tsx
@@ -9767,10 +9652,6 @@ msgstr ""
 
 #: src/pages/Remotes/index.tsx
 msgid "Z-Cloud could not read the config file."
-msgstr ""
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Z-Cloud couldn't change the launcher's shortcut. {reason}"
 msgstr ""
 
 #: src/components/StartAtLoginNotice.tsx

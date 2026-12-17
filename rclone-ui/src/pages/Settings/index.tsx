@@ -9,7 +9,6 @@ import AboutHeader, { AppIcon } from './AboutHeader'
 import AgentsGroup from './AgentsGroup'
 import AppearanceGroup from './AppearanceGroup'
 import HelpGroup from './HelpGroup'
-import LauncherGroup from './LauncherGroup'
 import Licenses from './Licenses'
 import MountCacheGroup from './MountCacheGroup'
 import PrivacyGroup from './PrivacyGroup'
@@ -228,8 +227,6 @@ function SectionContent({
             return <MountCacheGroup />
         case 'network':
             return <NetworkGroup />
-        case 'launcher':
-            return <LauncherGroup />
         case 'rclone':
             return <RcloneGroup />
         case 'agents':

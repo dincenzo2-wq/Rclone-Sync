@@ -717,10 +717,6 @@ msgstr ""
 msgid "7 days"
 msgstr ""
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "A click outside the launcher doesn't close it. Press Esc or the shortcut to close it."
-msgstr "点击启动器之外的地方不会关闭它。按 Esc 或快捷键可将其关闭。"
-
 #: src/pages/Automounts/AutomountDrawer.tsx
 #: src/pages/Mount/index.tsx
 msgid "A drive letter like M:, or empty for the next free one."
@@ -1529,10 +1525,6 @@ msgstr "这台电脑上的缓存和缓冲"
 msgid "Cancel"
 msgstr "取消"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Cancel recording"
-msgstr "取消录制"
-
 #: lib/reconnect.ts
 msgid "Cancel sign-in"
 msgstr "取消登录"
@@ -1659,10 +1651,6 @@ msgstr "选择要重试的失败文件"
 
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Choose how much Z-Cloud keeps on disk for each drive. Full is required for offline pins."
-msgstr ""
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Choose how the launcher stays open and manage its local search history."
 msgstr ""
 
 #: src/pages/Settings/AppearanceGroup.tsx
@@ -2130,10 +2118,6 @@ msgstr "无法停止传输"
 msgid "Couldn't check the remotes"
 msgstr "无法检查远程存储"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Couldn't delete the launcher history: {reason}"
-msgstr "无法删除启动器历史记录：{reason}"
-
 #: src/components/list/ListWindow.tsx
 msgid "Couldn't load the automounts"
 msgstr "无法加载自动挂载"
@@ -2258,10 +2242,6 @@ msgctxt "search panel of the text viewer"
 msgid "current match"
 msgstr "当前匹配项"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Current shortcut"
-msgstr ""
-
 #. A choice of when a schedule runs: a cron expression that the user writes.
 #: src/components/schedule/when.ts
 msgid "Custom"
@@ -2279,8 +2259,6 @@ msgstr "调试信息已复制"
 msgid "Decide what Z-Cloud does when you log in or open the app."
 msgstr ""
 
-#. Marks the launcher's shortcut as the one the app comes with.
-#: src/pages/Settings/LauncherGroup.tsx
 #: src/pages/Settings/MountCacheGroup.tsx
 msgid "Default"
 msgstr "默认"
@@ -2375,10 +2353,6 @@ msgstr "删除文件"
 msgid "Delete folder"
 msgstr "删除文件夹"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Delete history"
-msgstr "删除历史记录"
-
 #: src/pages/Wizard/flow.ts
 msgid "Delete in the docs"
 msgstr ""
@@ -2418,10 +2392,6 @@ msgstr "删除 {sources} 中的文件。"
 #: src/components/operation/summary.ts
 msgid "Delete the files in {what}"
 msgstr "删除 {what} 中的文件"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Delete the launcher history? The launcher forgets what you picked and what you typed to find it."
-msgstr "要删除启动器历史记录吗？启动器会忘记你选择过的内容，以及搜索时输入的文字。"
 
 #: src/pages/Watchers/status.ts
 msgid "Delete the same files in {other}? This can't be undone."
@@ -3866,14 +3836,6 @@ msgstr "历史记录"
 msgid "History and retries"
 msgstr "历史记录与重试"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Hold Command, Control or Option with {shortcut}."
-msgstr "按住 Command、Control 或 Option，再按 {shortcut}。"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Hold Ctrl or Alt with {shortcut}."
-msgstr "按住 Ctrl 或 Alt，再按 {shortcut}。"
-
 #: src/pages/Commander/IntroDialog.tsx
 msgid "Hold Shift to see names"
 msgstr "按住 Shift 查看名称"
@@ -4168,10 +4130,6 @@ msgstr "保留未被任何规则提及的字段"
 msgid "Keep folders in sync"
 msgstr "保持文件夹同步"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Keep holding them, and press a letter, number or symbol."
-msgstr "保持按住，再按一个字母、数字或符号。"
-
 #. Typed into the launcher in a demo. Use words that find the Watchers window.
 #: src/pages/Guides/guides.ts
 #: src/pages/Guides/LauncherDemo.tsx
@@ -4201,10 +4159,6 @@ msgstr "保留原文件"
 #: src/pages/Guides/guides.ts
 msgid "Keep schedules, watchers and automounts going: start Z-Cloud when you log in."
 msgstr ""
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Keep the launcher open"
-msgstr "保持启动器打开"
 
 #: src/pages/Guides/guides.ts
 msgid "Keep the paths and options of an operation, and use them again in one click."
@@ -4250,10 +4204,6 @@ msgstr "让两个位置双向保持一致：任意一侧的更改都会复制到
 msgid "keyboard"
 msgstr "键盘"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Keyboard shortcut"
-msgstr ""
-
 #. Where a copied file will be.
 #: src/components/operation/landings.ts
 msgid "Lands as {path}"
@@ -4297,15 +4247,6 @@ msgstr "修改日期"
 #: src/pages/Notifications/TargetRow.tsx
 msgid "Last sent {when}"
 msgstr "上次发送：{when}"
-
-#: src/pages/Settings/LauncherGroup.tsx
-#: src/pages/Settings/sections.tsx
-msgid "Launcher"
-msgstr "启动器"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Launcher behavior"
-msgstr ""
 
 #. Button: closes without saving the changes.
 #: src/components/unsaved.ts
@@ -6188,14 +6129,6 @@ msgstr "点击**启动服务**，然后点击**复制地址**分享出去。"
 msgid "Press **Templates** at the top right of the page, then **Save as template**, and name it."
 msgstr "点击页面右上角的**模板**，再点击**存为模板**，然后为它命名。"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Press it in any app to open the launcher. To change it, select Record shortcut, then press the new keys with Command, Control or Option. Escape cancels."
-msgstr "在任意应用中按下此快捷键即可打开启动器。要更改它，请选择“录制快捷键”，然后配合 Command、Control 或 Option 按下新的按键。按 Escape 取消。"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Press it in any app to open the launcher. To change it, select Record shortcut, then press the new keys with Ctrl or Alt. Escape cancels."
-msgstr "在任意应用中按下此快捷键即可打开启动器。要更改它，请选择“录制快捷键”，然后配合 Ctrl 或 Alt 按下新的按键。按 Escape 取消。"
-
 #: src/pages/Schedules/index.tsx
 msgid "Press Schedule, and pick the days and the time."
 msgstr "点击“定时”，选择日期和时间。"
@@ -6207,10 +6140,6 @@ msgstr "在远程存储或文件夹上按 Tab 即可进入，继续输入可以�
 #: src/pages/MobileRemoteControl/index.tsx
 msgid "Press Tap to enable, at the top, to start it."
 msgstr "点击顶部的“点击开启”即可启动。"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Press the new shortcut"
-msgstr "按下新的快捷键"
 
 #: src/pages/Guides/guides.ts
 msgid "preview"
@@ -6352,10 +6281,6 @@ msgstr "排队中"
 msgid "Queued {when}"
 msgstr "排队时间：{when}"
 
-#: src/pages/Settings/sections.tsx
-msgid "Quick search shortcut"
-msgstr ""
-
 #: src/pages/Guides/guides.ts
 msgid "quit"
 msgstr "退出"
@@ -6418,10 +6343,6 @@ msgstr "已重新连接"
 #: src/pages/Remotes/RemoteCard.tsx
 msgid "Reconnection failed"
 msgstr "无法重新连接"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Record shortcut"
-msgstr "录制快捷键"
 
 #: src/pages/History/HistoryList.tsx
 msgid "Refresh"
@@ -6759,14 +6680,6 @@ msgstr "重置路径"
 #: src/components/operation/OperationFooter.tsx
 msgid "Reset paths"
 msgstr "重置路径"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Reset to default"
-msgstr "恢复默认"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Resetting to {shortcut}…"
-msgstr "正在恢复为 {shortcut}…"
 
 #: src/components/navigator/FilePanel.tsx
 msgid "Resize Name column"
@@ -7183,10 +7096,6 @@ msgstr "已保存的路径和选项，可随时再次运行或设为定时。"
 msgid "Saves the content behind a link to a remote or local folder."
 msgstr "把链接指向的内容保存到远程存储或本地文件夹。"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Saving {shortcut}…"
-msgstr "正在保存 {shortcut}…"
-
 #: src/pages/Templates/TemplateDrawer.tsx
 msgid "Saving is off until they load, so this template keeps its options."
 msgstr "加载完成前无法保存，以免此模板丢失选项。"
@@ -7342,10 +7251,6 @@ msgstr "搜索自动挂载"
 #: src/pages/History/HistoryList.tsx
 msgid "Search by number, path or error"
 msgstr "按编号、路径或错误搜索"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Search history"
-msgstr "搜索历史记录"
 
 #: src/components/navigator/PanelToolbar.tsx
 msgid "Search in sub-folders"
@@ -8454,21 +8359,9 @@ msgstr ""
 msgid "The launcher"
 msgstr "启动器"
 
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "The launcher history was deleted."
-msgstr "启动器历史记录已删除。"
-
 #: src/pages/Guides/guides.ts
 msgid "The launcher is the fastest way around Z-Cloud. It opens over whatever you are doing, and closes again when you pick something."
 msgstr ""
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "The launcher now opens with {shortcut}."
-msgstr "现在可以用 {shortcut} 打开启动器。"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "The launcher ranks its results by what you pick and what you type to find it. This history stays on this computer."
-msgstr "启动器会根据你选择的内容和搜索时输入的文字为结果排序。这些历史记录只保存在这台电脑上。"
 
 #: src/pages/Settings/Licenses.tsx
 msgid "The licenses did not load ({status})."
@@ -8559,10 +8452,6 @@ msgstr "端口必须是 1024 到 65535 之间的数字。"
 msgid "The proxy is saved. It applies the next time Z-Cloud starts."
 msgstr ""
 
-#: src/pages/Settings/sections.tsx
-msgid "The quick search window and its keyboard shortcut."
-msgstr ""
-
 #: src/pages/Guides/guides.ts
 msgid "The remote’s name is how you write paths on it: `gdrive:Photos/2024` is the folder Photos/2024 on the remote gdrive."
 msgstr "远程存储的名称决定了它的路径写法：`gdrive:Photos/2024` 就是远程存储 gdrive 中的 Photos/2024 文件夹。"
@@ -8647,10 +8536,6 @@ msgstr "无法连接到查找链接对应文件的服务。现在下载只会保
 #: src/pages/Guides/guides.ts
 msgid "The share button shows on remotes that can make links, such as Google Drive, Dropbox and OneDrive. Files on this computer have none: to share those, upload them first, or serve their folder."
 msgstr "共享按钮只出现在能生成链接的远程存储上，比如 Google Drive、Dropbox 和 OneDrive。这台电脑上的文件没有这个按钮：要共享它们，可以先上传，或者通过“服务”共享它们所在的文件夹。"
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "The shortcut didn't change."
-msgstr "无法更改快捷键。"
 
 #. The keys are shortcuts, such as ⌘↑ on a Mac and Ctrl+↑ elsewhere.
 #: src/pages/Commander/IntroDialog.tsx
@@ -9767,10 +9652,6 @@ msgstr ""
 
 #: src/pages/Remotes/index.tsx
 msgid "Z-Cloud could not read the config file."
-msgstr ""
-
-#: src/pages/Settings/LauncherGroup.tsx
-msgid "Z-Cloud couldn't change the launcher's shortcut. {reason}"
 msgstr ""
 
 #: src/components/StartAtLoginNotice.tsx

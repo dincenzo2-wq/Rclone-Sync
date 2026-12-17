@@ -293,7 +293,7 @@ func (u *ui) setup() error {
 		Acks:       gnome.Acks{Has: u.acknowledged, Add: u.acknowledge},
 	})
 	u.tray = tray.New(u.app, tray.Actions{
-		ShowLauncher: u.launcher.Show,
+		ShowLauncher: func() { go u.trayOpen(context.Background()) },
 		Open:         func() { go u.trayOpen(context.Background()) },
 		OpenWindow: func(url string) {
 			if err := u.windows.Open(url); err != nil {
@@ -323,7 +323,7 @@ func (u *ui) setup() error {
 	// On macOS, opening the app again while it runs sends a reopen event instead of starting a
 	// second instance.
 	u.app.Event.OnApplicationEvent(events.Mac.ApplicationShouldHandleReopen, func(*application.ApplicationEvent) {
-		u.launcher.Show()
+		go u.trayOpen(context.Background())
 	})
 	u.handleSignals()
 	return nil
@@ -334,12 +334,6 @@ func (u *ui) started() {
 	if m := platform.FlatpakMissing(); m.Any() {
 		u.flatpakGate(m)
 		return
-	}
-	if err := u.launcher.Create(); err != nil {
-		u.log.Error("could not create the launcher", "error", err)
-	}
-	if err := u.launcher.SetShortcut(launcher.DefaultShortcut); err != nil {
-		u.log.Error("could not register the launcher shortcut", "error", err)
 	}
 	u.notifier.start()
 	if u.production && u.opts.dataDir == "" {
@@ -550,7 +544,7 @@ func (u *ui) secondInstance(data application.SecondInstanceData) {
 	if slices.Contains(data.Args, "--hidden") {
 		return
 	}
-	u.launcher.Show()
+	go u.trayOpen(context.Background())
 }
 
 func offlineActionFromArgs(args []string) (action, path string, ok bool) {

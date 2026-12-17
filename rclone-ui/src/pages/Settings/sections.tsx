@@ -5,7 +5,6 @@ import {
     House as HouseIcon,
     LifeRing as LifeRingIcon,
     PowerOff as PowerOffIcon,
-    Search as SearchIcon,
     Shield as ShieldIcon,
     SparklesAi as SparklesAiIcon,
     Sun as SunIcon,
@@ -52,12 +51,6 @@ export const SECTIONS = {
         icon: GlobeSimpleIcon,
         tone: 'indigo',
     },
-    launcher: {
-        title: t`Launcher`,
-        description: t`The quick search window and its keyboard shortcut.`,
-        icon: SearchIcon,
-        tone: 'blue',
-    },
     rclone: {
         title: t`Tools`,
         description: t`Use Z-Cloud from a terminal.`,
@@ -92,7 +85,6 @@ export const SECTION_ORDER = [
     'startup',
     'mounts',
     'network',
-    'launcher',
     'rclone',
     'agents',
     'privacy',
@@ -109,7 +101,7 @@ export const NAV_GROUPS: { label: string; ids: SectionId[] }[] = [
     },
     {
         label: t`Advanced`,
-        ids: ['launcher', 'rclone', 'agents', 'privacy'],
+        ids: ['rclone', 'agents', 'privacy'],
     },
     {
         label: t`Support`,
@@ -124,7 +116,6 @@ export const NAV_HINTS: Record<SectionId, string> = {
     startup: t`Open with your computer`,
     mounts: t`Shared cache & cleanup`,
     network: t`Speed & proxy`,
-    launcher: t`Quick search shortcut`,
     rclone: t`Terminal command`,
     agents: t`Connect Claude or ChatGPT`,
     privacy: t`Usage data`,

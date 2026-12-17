@@ -8,7 +8,6 @@ import (
 	"os"
 	"runtime"
 	"runtime/debug"
-	"strings"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
@@ -108,13 +107,11 @@ func (s *WindowService) GuardClose(ctx context.Context, on bool) {
 
 type LauncherService struct{ u *ui }
 
-func (s *LauncherService) Show() { s.u.launcher.Show() }
+// Show is kept for API compatibility. The Launcher window is disabled in Z-Cloud.
+func (s *LauncherService) Show() {}
 
-// SetShortcut replaces the launcher's global shortcut. It uses the syntax that Settings stores,
-// such as "CmdOrCtrl+Shift+/", and "" removes the shortcut.
-func (s *LauncherService) SetShortcut(shortcut string) error {
-	return s.u.launcher.SetShortcut(strings.TrimSpace(shortcut))
-}
+// SetShortcut is kept for API compatibility. No global launcher shortcut is registered.
+func (s *LauncherService) SetShortcut(string) error { return nil }
 
 type CoreService struct{ u *ui }
 
