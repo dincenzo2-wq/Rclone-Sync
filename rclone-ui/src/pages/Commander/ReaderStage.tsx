@@ -1,6 +1,9 @@
 import { Button, cn, Tooltip } from '@heroui/react'
 import { t } from '@lingui/core/macro'
-import { BookOpen as BookOpenIcon, DownloadBracket as DownloadBracketIcon } from '@zappicon/react'
+import {
+    ArrowLeftSmall as ArrowLeftSmallIcon,
+    DownloadBracket as DownloadBracketIcon,
+} from '@zappicon/react'
 import { Suspense } from 'react'
 import { formatBytes, formatDate } from '../../../lib/format'
 import { TIP } from '../../components/look/tip'
@@ -22,31 +25,7 @@ function modifiedWords(item: Entry): string | null {
     return Number.isNaN(Date.parse(item.modTime)) ? item.modTime : formatDate(item.modTime)
 }
 
-export default function ReaderStage({ item }: { item: Entry | null }) {
-    if (!item) {
-        return (
-            <section
-                aria-label="Đọc tệp"
-                className={cn(
-                    'relative flex flex-col flex-1 min-w-0 h-full overflow-hidden',
-                    READER_SURFACE
-                )}
-            >
-                <div className="flex flex-col items-center justify-center flex-1 gap-3 px-8 text-center">
-                    <span className="grid place-items-center rounded-xl size-11 bg-default-100/80 text-default-400 dark:bg-white/[0.04]">
-                        <BookOpenIcon className="size-5" />
-                    </span>
-                    <div className="max-w-sm">
-                        <p className="text-sm font-medium text-foreground">Chọn một tệp để đọc</p>
-                        <p className="mt-1 text-xs leading-relaxed text-default-500">
-                            Nhấp vào một tệp trong danh sách để xem nội dung tại đây.
-                        </p>
-                    </div>
-                </div>
-            </section>
-        )
-    }
-
+export default function ReaderStage({ item, onBack }: { item: Entry; onBack: () => void }) {
     const typeName = fileTypeName(getFileType(item))
     const modified = modifiedWords(item)
     const location = item.remote === 'UI_LOCAL_FS' ? 'Máy tính' : (item.remote ?? '')
@@ -55,15 +34,28 @@ export default function ReaderStage({ item }: { item: Entry | null }) {
         <section
             aria-label="Đọc tệp"
             className={cn(
-                'relative flex flex-col flex-1 min-w-0 h-full overflow-hidden',
+                'relative flex flex-col flex-1 w-full min-w-0 h-full overflow-hidden',
                 READER_SURFACE
             )}
         >
-            <header className="flex items-center h-12 gap-3 px-4 border-b shrink-0 border-divider/70">
+            <header className="flex items-center h-12 gap-2 pl-2 pr-4 border-b shrink-0 border-divider/70">
+                <Tooltip content="Quay lại danh sách tệp" {...TIP} closeDelay={0}>
+                    <Button
+                        isIconOnly={true}
+                        size="sm"
+                        variant="light"
+                        radius="md"
+                        aria-label="Quay lại danh sách tệp"
+                        onPress={onBack}
+                        className="shrink-0 text-default-600"
+                    >
+                        <ArrowLeftSmallIcon className="size-5" />
+                    </Button>
+                </Tooltip>
                 <span className="grid place-items-center border rounded-lg size-8 shrink-0 border-divider/70 bg-default-100/60 dark:bg-white/[0.04]">
                     <FileIcon entry={item} size="md" />
                 </span>
-                <div className="flex flex-col flex-1 min-w-0">
+                <div className="flex flex-col flex-1 min-w-0 ml-1">
                     <span
                         className="text-[13px] font-medium leading-5 truncate text-foreground"
                         title={item.name}

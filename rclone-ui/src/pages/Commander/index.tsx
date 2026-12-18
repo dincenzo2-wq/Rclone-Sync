@@ -541,22 +541,27 @@ export default function Commander({ embedded = false }: { embedded?: boolean } =
         )
     }
 
-    const sideWrapClass = (side: Side) =>
-        cn(
-            'h-full min-w-0',
-            mode === 'single'
-                ? active === side
-                    ? 'w-[380px] xl:w-[420px] 2xl:w-[460px] shrink-0'
-                    : 'hidden'
-                : 'flex'
-        )
+    const shownReaderItem =
+        mode === 'single' && readerItem?.side === active ? readerItem.entry : null
+    const readerOpen = mode === 'single' && shownReaderItem !== null
+
+    const sideWrapClass = (side: Side) => {
+        if (mode === 'dual') return 'flex h-full min-w-0'
+        if (active !== side || readerOpen) return 'hidden'
+        return 'flex flex-1 w-full h-full min-w-0'
+    }
 
     const openCompare = () => {
         setCompareOpen(true)
         track('compare_opened', {})
     }
-    const shownReaderItem =
-        mode === 'single' && readerItem?.side === active ? readerItem.entry : null
+
+    const changeMode = (next: PaneMode) => {
+        setMode(next)
+        setReaderItem(null)
+    }
+
+    const closeReader = useCallback(() => setReaderItem(null), [])
 
     return (
         <div
@@ -569,7 +574,7 @@ export default function Commander({ embedded = false }: { embedded?: boolean } =
                 <BrowserBar
                     embedded={embedded}
                     mode={mode}
-                    onModeChange={setMode}
+                    onModeChange={changeMode}
                     compareDisabledReason={
                         mode === 'single'
                             ? 'Chuyển sang hai khung để so sánh'
@@ -671,7 +676,9 @@ export default function Commander({ embedded = false }: { embedded?: boolean } =
                     {panel('right')}
                 </div>
 
-                {mode === 'single' && <ReaderStage key="reader" item={shownReaderItem} />}
+                {readerOpen && shownReaderItem && (
+                    <ReaderStage key="reader" item={shownReaderItem} onBack={closeReader} />
+                )}
             </div>
 
             {!embedded && (
