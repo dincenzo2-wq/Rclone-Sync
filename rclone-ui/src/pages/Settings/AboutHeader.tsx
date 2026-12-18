@@ -1,4 +1,4 @@
-import { cn } from '@heroui/react'
+import { Button, cn } from '@heroui/react'
 import { t } from '@lingui/core/macro'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -9,15 +9,16 @@ import {
     SparklesAi as SparklesAiIcon,
     Sun as SunIcon,
 } from '@zappicon/react'
-import { type ComponentType, type CSSProperties, useMemo } from 'react'
+import { type ComponentType, type CSSProperties, useMemo, useState } from 'react'
 import { useAppInfo } from '../../../lib/app'
+import { saveSettings, useSettings } from '../../../lib/settings'
 import { osDetails, shellDetails, version } from '../../../lib/shell'
 import { IconTile } from '../../components/look/IconTile'
 import type { Tone } from '../../components/look/tones'
+import { UpdateDialog } from '../../components/UpdateDialog'
 import { useLogFiles } from './logs'
-import { SettingsCallout, SettingsCard } from './SettingsGroup'
+import { SettingsCallout, SettingsCard, SwitchRow } from './SettingsGroup'
 import type { SectionId } from './sections'
-import { useUpdates } from './useUpdates'
 
 export const LOGO_MASK: CSSProperties = {
     maskImage: 'url(/logo-mark.png)',
@@ -111,7 +112,8 @@ const QUICK_LINKS: {
 
 export default function AboutHeader({ onNavigate }: { onNavigate?: (id: SectionId) => void }) {
     const { debug } = useAbout()
-    const updates = useUpdates()
+    const { settings } = useSettings()
+    const [updateOpen, setUpdateOpen] = useState(false)
     const v = debug?.versions
     const system = v?.osFamily ? (v.osFamily === 'MacOS' ? 'macOS' : v.osFamily) : ''
 
@@ -136,7 +138,16 @@ export default function AboutHeader({ onNavigate }: { onNavigate?: (id: SectionI
                         </p>
                     </div>
 
-                    {updates.button}
+                    <Button
+                        color="primary"
+                        variant="flat"
+                        startContent={<DownloadBracketIcon className="size-4" />}
+                        onPress={() => setUpdateOpen(true)}
+                        data-focus-visible="false"
+                        className="font-medium shrink-0"
+                    >
+                        {t`Check for updates`}
+                    </Button>
                 </div>
 
                 <dl className="grid grid-cols-3 divide-x divide-default-200/60 border-t border-default-200/60 bg-white/35 dark:divide-white/[0.06] dark:border-white/[0.06] dark:bg-white/[0.02]">
@@ -196,8 +207,17 @@ export default function AboutHeader({ onNavigate }: { onNavigate?: (id: SectionI
                 title={t`Updates`}
                 description={t`Keep Z-Cloud up to date and choose whether to get beta versions.`}
             >
-                {updates.footer}
+                <SwitchRow
+                    title={t`Beta releases`}
+                    description={t`Get new releases before they're marked stable.`}
+                    isSelected={settings?.updates?.channel === 'beta'}
+                    onValueChange={(beta) => {
+                        saveSettings({ channel: beta ? 'beta' : 'stable' })
+                    }}
+                />
             </SettingsCard>
+
+            <UpdateDialog isOpen={updateOpen} onClose={() => setUpdateOpen(false)} />
         </div>
     )
 }

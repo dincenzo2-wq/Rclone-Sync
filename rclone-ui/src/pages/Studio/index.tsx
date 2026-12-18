@@ -36,7 +36,7 @@ import {
 import { OWN_OAUTH_TYPES } from '../../../lib/rclone/overrides'
 import { followSession, sessionFailure } from '../../../lib/reconnect'
 import { cancelSession, startSession, useRemotes } from '../../../lib/remotes'
-import { ask, openUrl, openWindow, revealPath, updater } from '../../../lib/shell'
+import { ask, openWindow, revealPath, updater } from '../../../lib/shell'
 import { useActiveTransfers } from '../../../lib/transfers'
 import { BackendTile, backendLabel } from '../../components/BackendIcon'
 import { toneButton } from '../../components/look/buttons'
@@ -44,6 +44,7 @@ import { IconTile } from '../../components/look/IconTile'
 import { Panel, SURFACE, SURFACE_HOVER } from '../../components/look/Panel'
 import { StatusDot } from '../../components/look/Status'
 import { toastSuccess } from '../../components/toast'
+import { UpdateDialog } from '../../components/UpdateDialog'
 import { sourceOf } from '../Automounts/source'
 import { canMountNow, statusOf as mountStatusOf } from '../Automounts/status'
 import Commander from '../Commander'
@@ -97,8 +98,7 @@ export default function Studio() {
         page: string
         manual: boolean
     } | null>(null)
-    const [updatePhase, setUpdatePhase] = useState<string | null>(null)
-    const [updatePct, setUpdatePct] = useState<number | null>(null)
+    const [updateOpen, setUpdateOpen] = useState(false)
 
     useEffect(() => {
         let cancelled = false
@@ -120,30 +120,16 @@ export default function Studio() {
             }
         }
         const off = updater.onState((st) => {
-            if (st.phase === 'downloading') {
-                const pct =
-                    st.total && st.total > 0
-                        ? Math.min(100, Math.round(((st.done ?? 0) / st.total) * 100))
-                        : null
-                setUpdatePct(pct)
-                setUpdatePhase(pct === null ? 'Đang tải…' : `Đang tải ${pct}%…`)
-            } else if (st.phase === 'installing') {
-                setUpdatePct(100)
-                setUpdatePhase('Đang cài đặt ngầm…')
-            } else {
-                setUpdatePct(null)
-                setUpdatePhase(null)
-                if (st.phase === 'idle' && st.version) {
-                    setAvailableUpdate((prev) =>
-                        prev?.version === st.version
-                            ? prev
-                            : {
-                                  version: st.version,
-                                  page: `https://github.com/dincenzo2-wq/Rclone-Sync/releases/tag/v${st.version}`,
-                                  manual: prev?.manual ?? false,
-                              }
-                    )
-                }
+            if (st.phase === 'idle' && st.version) {
+                setAvailableUpdate((prev) =>
+                    prev?.version === st.version
+                        ? prev
+                        : {
+                              version: st.version,
+                              page: `https://github.com/dincenzo2-wq/Rclone-Sync/releases/tag/v${st.version}`,
+                              manual: prev?.manual ?? false,
+                          }
+                )
             }
         })
         const onFocus = () => {
@@ -164,20 +150,6 @@ export default function Studio() {
         }
     }, [])
 
-    const handleInstallUpdate = async () => {
-        if (!availableUpdate) return
-        if (availableUpdate.manual) {
-            await openUrl(availableUpdate.page)
-            return
-        }
-        try {
-            setUpdatePhase('Đang tải…')
-            await updater.install()
-        } catch (err) {
-            setUpdatePhase(null)
-            reportError(err, { title: 'Cập nhật thất bại' })
-        }
-    }
     const { transfers: activeTransfers } = useActiveTransfers()
     const activeTasksCount = cfTransfers.active.length + activeTransfers.length
     const activeMounts = useMemo(() => runningMounts.filter((m) => !m.paused), [runningMounts])
@@ -380,27 +352,16 @@ export default function Studio() {
                     {availableUpdate && (
                         <button
                             type="button"
-                            disabled={!!updatePhase}
-                            onClick={handleInstallUpdate}
-                            className="flex flex-col gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-success bg-success/15 hover:bg-success/25 border border-success/30 transition-colors cursor-pointer disabled:opacity-80"
+                            onClick={() => setUpdateOpen(true)}
+                            className="flex items-center justify-between gap-2 w-full px-2.5 py-2 rounded-xl text-xs font-semibold text-success bg-success/15 hover:bg-success/25 border border-success/30 transition-colors cursor-pointer"
                         >
-                            <div className="flex items-center justify-between gap-2 w-full">
-                                <span className="flex items-center gap-2 min-w-0">
-                                    <DownloadBracketIcon className="size-4 shrink-0" />
-                                    <span className="truncate">
-                                        {updatePhase ?? `Cập nhật v${availableUpdate.version}`}
-                                    </span>
+                            <span className="flex items-center gap-2 min-w-0">
+                                <DownloadBracketIcon className="size-4 shrink-0" />
+                                <span className="truncate">
+                                    Cập nhật v{availableUpdate.version}
                                 </span>
-                                <StatusDot kind={updatePhase ? 'active' : 'success'} />
-                            </div>
-                            {updatePhase && (
-                                <div className="w-full h-1.5 rounded-full bg-success/20 overflow-hidden">
-                                    <div
-                                        className="h-full bg-success transition-all duration-200"
-                                        style={{ width: `${updatePct ?? 100}%` }}
-                                    />
-                                </div>
-                            )}
+                            </span>
+                            <StatusDot kind="success" />
                         </button>
                     )}
                     <button
@@ -1140,6 +1101,8 @@ export default function Studio() {
                     )}
                 </div>
             </div>
+
+            <UpdateDialog isOpen={updateOpen} onClose={() => setUpdateOpen(false)} />
         </div>
     )
 }

@@ -39,6 +39,9 @@ export type {
     LauncherInit,
     LauncherQuery,
     PathLinkState,
+    UpdateAvailability,
+    UpdateRelease,
+    UpdateState,
 }
 
 export { CoreState }
