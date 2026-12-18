@@ -17,8 +17,8 @@ import (
 )
 
 var (
-	// ErrSchemaChanged means the file was made with a schema other than this build's. Its data
-	// folder has to be deleted, because the database isn't migrated before the release.
+	// ErrSchemaChanged means the file was made with a schema other than this build's. Open
+	// rebuilds it from the schema files and keeps the old file as a backup (recover.go).
 	ErrSchemaChanged = errors.New("database was made with a different schema")
 	// ErrNotWAL means the filesystem refused the write-ahead log, as a network share may.
 	ErrNotWAL = errors.New("database cannot use the write-ahead log")
@@ -40,8 +40,9 @@ type options struct {
 }
 
 // Open creates the file (0600) if it's missing, applies the DSN pragmas, and refuses any journal
-// mode other than WAL. It then gives a new file this build's schema, and refuses a file that was
-// made with another schema (schema.go).
+// mode other than WAL. It then gives a new file this build's schema, and rebuilds a file that was
+// made with another schema, keeping its matching rows and an app.db.bak backup (schema.go,
+// recover.go).
 func Open(ctx context.Context, path string) (*DB, error) {
 	s, err := embeddedSchema()
 	if err != nil {
@@ -84,7 +85,15 @@ func open(ctx context.Context, path string, o options) (*DB, error) {
 			path, mode)})
 	}
 	if err := d.applySchema(ctx, o.schema); err != nil {
-		return fail(err)
+		_ = d.Close()
+		if errors.Is(err, ErrSchemaChanged) {
+			recovered, recoverErr := recoverSchema(ctx, path, o)
+			if recoverErr == nil {
+				return recovered, nil
+			}
+			return nil, fmt.Errorf("%w (could not rebuild it: %v)", err, recoverErr)
+		}
+		return nil, err
 	}
 	if _, err := d.W.ExecContext(ctx, "PRAGMA optimize=0x10002"); err != nil {
 		return fail(fmt.Errorf("optimize %s: %w", path, err))

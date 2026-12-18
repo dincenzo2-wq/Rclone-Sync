@@ -147,48 +147,88 @@ func TestSchemaHash(t *testing.T) {
 	}
 }
 
-func TestChangedSchemaIsRefusedAndTheFileUnchanged(t *testing.T) {
-	for _, c := range []struct {
-		name string
-		make func(t *testing.T, path string)
-	}{
-		{"a schema file edited in place", func(t *testing.T, path string) {
-			d, err := open(ctx(t), path, options{schema: testSchema(t, map[string]string{"0002_x.sql": "CREATE TABLE x (a)"})})
-			testutil.Must(t, err)
-			testutil.Must(t, d.Close())
-		}},
-		{"no meta.schema", func(t *testing.T, path string) {
-			d := openT(t, path)
-			_, err := d.W.Exec(`DELETE FROM meta WHERE key = ?`, schemaKey)
-			testutil.Must(t, err)
-			testutil.Must(t, d.Close())
-		}},
-		{"another app's file, without a meta table", func(t *testing.T, path string) {
-			c, err := sql.Open("sqlite", fileURI(path)+"?_pragma=journal_mode(WAL)")
-			testutil.Must(t, err)
-			_, err = c.Exec(`CREATE TABLE notes (body TEXT)`)
-			testutil.Must(t, err)
-			testutil.Must(t, c.Close())
-		}},
-	} {
-		t.Run(c.name, func(t *testing.T) {
-			dir := t.TempDir()
-			path := filepath.Join(dir, "app.db")
-			c.make(t, path)
-			before := fileSum(t, path)
+func TestChangedSchemaIsRebuiltKeepingRows(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "app.db")
+	d := openT(t, path)
+	testutil.Must(t, d.Write(ctx(t), func(tx *sql.Tx) error {
+		if _, err := tx.Exec(`INSERT INTO prefs (key, value, updated_at) VALUES ('k', '"v"', 1)`); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(`CREATE TABLE legacy_only (body TEXT)`); err != nil {
+			return err
+		}
+		_, err := tx.Exec(`INSERT INTO legacy_only (body) VALUES ('old')`)
+		return err
+	}))
+	testutil.Must(t, d.Write(ctx(t), func(tx *sql.Tx) error {
+		_, err := tx.Exec(`DELETE FROM meta WHERE key = ?`, schemaKey)
+		return err
+	}))
+	testutil.Must(t, d.Close())
 
-			_, err := Open(ctx(t), path)
-			if !errors.Is(err, ErrSchemaChanged) {
-				t.Fatalf("Open = %v, want ErrSchemaChanged", err)
-			}
-			want := path + " was made with a different schema. Z-Cloud 4 isn't released, so its database isn't migrated. Quit, delete the data folder " + dir + ", and start again."
-			if err.Error() != want {
-				t.Fatalf("message:\n%s\nwant:\n%s", err, want)
-			}
-			if fileSum(t, path) != before {
-				t.Fatal("the file changed")
-			}
-		})
+	d = openT(t, path)
+	s, err := embeddedSchema()
+	testutil.Must(t, err)
+	if v, ok, err := d.GetMeta(ctx(t), schemaKey); err != nil || !ok || v != s.hash {
+		t.Fatalf("meta.schema = %q, %v, %v; want the new schema hash", v, ok, err)
+	}
+	var value string
+	if err := d.Read(ctx(t), func(tx *sql.Tx) error {
+		return tx.QueryRow(`SELECT value FROM prefs WHERE key = 'k'`).Scan(&value)
+	}); err != nil || value != `"v"` {
+		t.Fatalf("the pref row: %q, %v", value, err)
+	}
+	var legacy int
+	if err := d.Read(ctx(t), func(tx *sql.Tx) error {
+		return tx.QueryRow(`SELECT count(*) FROM sqlite_schema WHERE type = 'table' AND name = 'legacy_only'`).Scan(&legacy)
+	}); err != nil || legacy != 0 {
+		t.Fatalf("legacy_only tables: %d, %v", legacy, err)
+	}
+	backup, err := sql.Open("sqlite", fileURI(path+".bak"))
+	testutil.Must(t, err)
+	var body string
+	if err := backup.QueryRow(`SELECT body FROM legacy_only`).Scan(&body); err != nil || body != "old" {
+		t.Fatalf("the backup: %q, %v", body, err)
+	}
+	testutil.Must(t, backup.Close())
+}
+
+func TestRebuildCopiesSharedColumnsAndSkipsRowsThatNoLongerFit(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "app.db")
+	old := testSchema(t, map[string]string{
+		"0002_x.sql":     "CREATE TABLE x (a TEXT PRIMARY KEY, b INTEGER NOT NULL);",
+		"0003_fixed.sql": "CREATE TABLE fixed (id INTEGER PRIMARY KEY, state TEXT CHECK (state IN ('a','b')));",
+	})
+	d, err := open(ctx(t), path, options{schema: old})
+	testutil.Must(t, err)
+	_, err = d.W.Exec(`INSERT INTO x VALUES ('keep', 1); INSERT INTO fixed VALUES (1, 'b'); INSERT INTO fixed VALUES (2, 'a');`)
+	testutil.Must(t, err)
+	testutil.Must(t, d.Close())
+
+	next := testSchema(t, map[string]string{
+		"0002_x.sql":     "CREATE TABLE x (a TEXT PRIMARY KEY, b INTEGER NOT NULL, c TEXT NOT NULL DEFAULT 'new');",
+		"0003_fixed.sql": "CREATE TABLE fixed (id INTEGER PRIMARY KEY, state TEXT CHECK (state IN ('a')));",
+	})
+	d, err = open(ctx(t), path, options{schema: next})
+	testutil.Must(t, err)
+	defer func() { _ = d.Close() }()
+	var a, c string
+	var b int
+	if err := d.W.QueryRow(`SELECT a, b, c FROM x`).Scan(&a, &b, &c); err != nil || a != "keep" || b != 1 || c != "new" {
+		t.Fatalf("the copied row: %q %d %q, %v", a, b, c, err)
+	}
+	rows, err := d.W.Query(`SELECT id FROM fixed ORDER BY id`)
+	testutil.Must(t, err)
+	var ids []int
+	for rows.Next() {
+		var id int
+		testutil.Must(t, rows.Scan(&id))
+		ids = append(ids, id)
+	}
+	testutil.Must(t, rows.Close())
+	if len(ids) != 1 || ids[0] != 2 {
+		t.Fatalf("fixed ids = %v, want only the row that still fits", ids)
 	}
 }
 

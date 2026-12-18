@@ -22,9 +22,10 @@ references another must come after it.
 
 A new file records a hash of the schema in `meta.schema` (`core/db/schema.go`). The hash covers
 each file's name and its SQL, without comments and with runs of whitespace collapsed. At every
-start, a file whose hash differs from the build's is refused, and the app asks for its data folder
-to be deleted. So after an edit here, delete your dev data folder. Editing only a comment doesn't
-change the hash.
+start, a file whose hash differs from the build's is replaced: the old file is kept beside it as
+`app.db.bak`, a fresh database gets this build's schema, and the rows of tables and columns that
+still match are copied over (`core/db/recover.go`). Editing only a comment doesn't change the
+hash.
 
 An edit changes the schema golden: run `go test ./core/db -update` and commit
 `core/db/testdata/schema/app.sql` with the edit.

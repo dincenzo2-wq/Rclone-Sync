@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -22,11 +23,17 @@ func TestSchemaChangeOffersTheDataFolder(t *testing.T) {
 	if err := d.Close(); err != nil {
 		t.Fatal(err)
 	}
-	_, err = db.Open(context.Background(), path)
-	if err == nil {
-		t.Fatal("a file without the schema's hash was opened")
+	d, err = db.Open(context.Background(), path)
+	if err != nil {
+		t.Fatalf("a changed schema should be rebuilt: %v", err)
 	}
-	if got := failedChoice(fmt.Errorf("database: %w", err)); got != showDataFolder {
+	if err := d.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(path + ".bak"); err != nil {
+		t.Fatalf("the old database was not kept: %v", err)
+	}
+	if got := failedChoice(fmt.Errorf("database: %w", db.ErrSchemaChanged)); got != showDataFolder {
 		t.Fatalf("a changed schema offers %q", got)
 	}
 	if got := failedChoice(fmt.Errorf("database: %w", db.ErrNotWAL)); got != tryAgain {
