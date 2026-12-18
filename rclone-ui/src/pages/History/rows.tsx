@@ -13,13 +13,13 @@ import {
     Page as PageIcon,
     PenLine as PenLineIcon,
     SparklesAi as SparklesAiIcon,
+    XmarkCircle as XmarkCircleIcon,
 } from '@zappicon/react'
 import { memo } from 'react'
 import type * as Core from '../../../lib/core/types'
 import { formatBytes, formatDate, formatNumber } from '../../../lib/format'
 import { percent } from '../../../lib/transfers/rows'
 import { IconTile } from '../../components/look/IconTile'
-import { SURFACE, SURFACE_HOVER } from '../../components/look/Panel'
 import { StatusDot, type StatusKind } from '../../components/look/Status'
 import { ToneProgress } from '../../components/look/ToneProgress'
 import { WINDOWS, type WindowLook } from '../../routes'
@@ -186,63 +186,85 @@ function DryRun() {
 export const RunningCard = memo(function RunningCard({
     row,
     onSelect,
+    onStop,
+    stopping = false,
 }: {
     row: Row
     onSelect: (id: string) => void
+    onStop?: (id: string) => void
+    stopping?: boolean
 }) {
     const look = lookOfOperation(row.operation)
     const queued = row.state === 'queued'
     const seq = row.seq
     return (
-        <button
-            type="button"
-            onClick={() => onSelect(row.id)}
-            className={cn(
-                SURFACE,
-                SURFACE_HOVER,
-                'flex flex-col w-full gap-3 p-4 text-left outline-none',
-                'transition-colors duration-150 ease-out',
-                'focus-visible:ring-2 focus-visible:ring-primary'
-            )}
-        >
-            <span className="flex items-center w-full gap-3.5">
-                <IconTile icon={look.icon} tone={look.tone} size="lg" />
-                <span className="flex flex-col flex-1 min-w-0 gap-0.5">
-                    <span className="flex items-baseline min-w-0 gap-2 text-sm">
-                        <span className="font-semibold shrink-0 text-[15px]">
-                            {operationLabel(row.operation)}
+        <div className="flex flex-col gap-3 px-4 py-3.5">
+            <div className="flex items-center w-full min-w-0 gap-3">
+                <button
+                    type="button"
+                    onClick={() => onSelect(row.id)}
+                    className="flex items-center flex-1 min-w-0 gap-3.5 text-left outline-none rounded-lg focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                    <IconTile icon={look.icon} tone={look.tone} size="md" />
+                    <span className="flex flex-col flex-1 min-w-0 gap-0.5">
+                        <span className="flex items-baseline min-w-0 gap-2 text-sm">
+                            <span className="font-semibold shrink-0 text-[15px]">
+                                {operationLabel(row.operation)}
+                            </span>
+                            <Paths row={row} />
                         </span>
-                        <Paths row={row} />
-                    </span>
-                    <span className="flex items-center min-w-0 text-xs gap-x-2 text-default-500">
-                        <span className="font-medium tabular-nums shrink-0">#{row.seq}</span>
-                        <Origin row={row} />
-                        {row.isDryRun && <DryRun />}
-                        {row.status && <span className="truncate tabular-nums">{row.status}</span>}
-                    </span>
-                </span>
-                <span className="flex flex-col items-end gap-0.5 shrink-0">
-                    <span className="text-lg font-semibold leading-none tabular-nums">
-                        {queued
-                            ? t({ message: 'Queued', context: 'state of a transfer' })
-                            : row.totalBytes > 0
-                              ? formatNumber(row.progress / 100, { style: 'percent' })
-                              : null}
-                    </span>
-                    {!queued && row.speed > 0 && (
-                        <span className="text-xs tabular-nums text-default-500">
-                            {formatBytes(row.speed)}/s
+                        <span className="flex items-center min-w-0 text-xs gap-x-2 text-default-500">
+                            <span className="font-medium tabular-nums shrink-0">#{row.seq}</span>
+                            <Origin row={row} />
+                            {row.isDryRun && <DryRun />}
+                            {row.status && (
+                                <span className="truncate tabular-nums">{row.status}</span>
+                            )}
                         </span>
-                    )}
-                </span>
-                <AngleRightSmallIcon className="size-5 shrink-0 text-default-400" />
-            </span>
+                    </span>
+                    <span className="flex flex-col items-end gap-0.5 shrink-0">
+                        <span className="text-lg font-semibold leading-none tabular-nums">
+                            {queued
+                                ? t({ message: 'Queued', context: 'state of a transfer' })
+                                : row.totalBytes > 0
+                                  ? formatNumber(row.progress / 100, { style: 'percent' })
+                                  : null}
+                        </span>
+                        {!queued && row.speed > 0 && (
+                            <span className="text-xs tabular-nums text-default-500">
+                                {formatBytes(row.speed)}/s
+                            </span>
+                        )}
+                    </span>
+                    <AngleRightSmallIcon className="size-5 shrink-0 text-default-400" />
+                </button>
+                {onStop && (
+                    <Tooltip content="Dừng tác vụ này" color="foreground" delay={300}>
+                        <Button
+                            size="sm"
+                            variant="flat"
+                            color="danger"
+                            isLoading={stopping}
+                            startContent={
+                                !stopping && (
+                                    <XmarkCircleIcon className="size-3.5" aria-hidden="true" />
+                                )
+                            }
+                            onPress={() => onStop(row.id)}
+                            aria-label={`Dừng chuyển #${seq}`}
+                            className="shrink-0"
+                        >
+                            Dừng
+                        </Button>
+                    </Tooltip>
+                )}
+            </div>
             <ToneProgress
                 tone={look.tone}
                 label={t`Progress of #${seq}`}
                 value={queued || row.totalBytes === 0 ? undefined : row.progress / 100}
             />
-        </button>
+        </div>
     )
 })
 

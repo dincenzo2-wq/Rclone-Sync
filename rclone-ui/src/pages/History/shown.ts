@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro'
 import type { EndedState } from '../../../lib/transfers/ended'
 
-export type Status = 'all' | 'running' | 'completed' | 'failed' | 'stopped'
+export type Status = 'all' | 'running' | 'completed' | 'failed' | 'stopped' | 'offline' | 'logs'
 
 interface StatusTab {
     key: Status
@@ -63,13 +63,29 @@ export const STATUSES: StatusTab[] = [
         none: t`No transfer was stopped or interrupted.`,
         noMatch: (search) => t`Nothing stopped has “${search}” in its ID, paths or error.`,
     },
+    {
+        key: 'offline',
+        label: 'Giữ Offline',
+        empty: 'Chưa có mục nào được giữ Offline',
+        none: 'Chưa có file hoặc thư mục nào được ghim Offline.',
+        noMatch: (search) => `Không có mục giữ Offline nào khớp “${search}”.`,
+    },
+    {
+        key: 'logs',
+        label: 'Nhật ký Z-Cloud',
+        empty: 'Chưa có lỗi hoặc cảnh báo',
+        none: 'Chưa ghi nhận lỗi hoặc cảnh báo nào từ Z-Cloud.',
+        noMatch: (search) => `Nhật ký không có dòng nào khớp “${search}”.`,
+    },
 ]
 
 export const isStatus = (value: unknown): value is Status =>
     STATUSES.some((status) => status.key === value)
 
 export function endedStateOf(status: Status): EndedState {
-    return status === 'all' || status === 'running' ? '' : status
+    return status === 'all' || status === 'running' || status === 'offline' || status === 'logs'
+        ? ''
+        : status
 }
 
 export interface Shown {

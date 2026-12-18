@@ -16,8 +16,11 @@ import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import {
     ArrowsRotate as ArrowsRotateIcon,
+    CloudArrowUp as CloudArrowUpIcon,
+    DownloadBracket as DownloadBracketIcon,
     Plus as PlusIcon,
     Search as SearchIcon,
+    Trash as TrashIcon,
 } from '@zappicon/react'
 import {
     type ReactNode,
@@ -29,12 +32,24 @@ import {
     useRef,
     useState,
 } from 'react'
-import type * as Core from '../../../lib/core/types'
+import type { Mounts } from '../../../lib/core/types'
 import { formatErrorMessage, onErrorDialog } from '../../../lib/errors'
 import { useNow } from '../../../lib/format'
+import {
+    clearRecentMountTransfers,
+    useCloudFilesLogs,
+    useCloudFilesTransfers,
+    useMounts,
+    useOfflinePins,
+} from '../../../lib/mounts'
 import type { OperationName } from '../../../lib/operations'
 import { openWindow, platform } from '../../../lib/shell'
-import { useActiveTransfers, useEndedTransfers, useLiveNumbers } from '../../../lib/transfers'
+import {
+    stopTransfer,
+    useActiveTransfers,
+    useEndedTransfers,
+    useLiveNumbers,
+} from '../../../lib/transfers'
 import { matches, newestFirst } from '../../../lib/transfers/ended'
 import EmptyState from '../../components/EmptyState'
 import { Steps } from '../../components/list/ListWindow'
@@ -44,17 +59,35 @@ import { Panel } from '../../components/look/Panel'
 import { SectionTitle } from '../../components/look/SectionTitle'
 import { StatusDot } from '../../components/look/Status'
 import { WindowHeader } from '../../components/look/WindowHeader'
+import { toastSuccess, toastWarning } from '../../components/toast'
 import { WINDOWS } from '../../routes'
 import { byDay, operationLabel } from './describe'
 import { type Handoff, nextHandoff } from './handoff'
-import { EndedRow, RunningCard, toRow } from './rows'
+import { EndedRow, type Row, RunningCard, toRow } from './rows'
 import { endedStateOf, isStatus, readShown, STATUSES, type Status, saveShown } from './shown'
+import {
+    CloudFilesRow,
+    formatSpeed,
+    isActiveCloudState,
+    isPlaceholderCloudItem,
+    LogsView,
+    OfflinePinRow,
+    OfflinePinsView,
+    PreindexRow,
+    toMs,
+} from './tasks'
 
-type Transfer = Core.Transfers.Transfer
+type Transfer = Parameters<typeof toRow>[0]
 
 const LOOK = WINDOWS.history
 
 const SEARCH_PAUSE = 250
+
+const CLEARED_KEY = 'studio.taskManager.clearedEndedBefore'
+
+type TimelineEntry =
+    | { kind: 'rclone'; at: number; row: Row }
+    | { kind: 'cloud'; at: number; item: Mounts.CloudFilesTransfer }
 
 function useHandoff(
     active: Transfer[],
@@ -72,17 +105,30 @@ function useHandoff(
     return useMemo(() => seen.leaving.map((l) => l.item), [seen.leaving])
 }
 
+function readClearedBefore(): string {
+    try {
+        return localStorage.getItem(CLEARED_KEY) ?? ''
+    } catch {
+        return ''
+    }
+}
+
 export default function HistoryList({
     onSelect,
     onRetry,
+    embedded = false,
 }: {
     onSelect: (id: string) => void
     onRetry: (id: string) => void
+    embedded?: boolean
 }) {
     const [initial] = useState(readShown)
     const [status, setStatus] = useState<Status>(initial.status)
     const [search, setSearch] = useState(initial.search)
     const [asked, setAsked] = useState(initial.search.trim())
+    const [clearedBefore, setClearedBefore] = useState(readClearedBefore)
+    const [clearing, setClearing] = useState(false)
+    const [stoppingId, setStoppingId] = useState<string | null>(null)
     useEffect(() => {
         const timer = setTimeout(() => setAsked(search.trim()), SEARCH_PAUSE)
         return () => clearTimeout(timer)
@@ -94,7 +140,50 @@ export default function HistoryList({
     const leaving = useHandoff(active, ended.items, ended.askedAt, ended.list.newer)
     const progress = useLiveNumbers()
     const now = useNow()
+    const pinNow = useNow(5_000)
     const runningId = useId()
+
+    const { mounts } = useMounts()
+    const hasRunningMounts = useMemo(
+        () => mounts.some((mount) => mount.state === 'running'),
+        [mounts]
+    )
+    const pausedMounts = useMemo(
+        () =>
+            new Set(
+                mounts
+                    .filter((mount) => mount.paused)
+                    .map((mount) => mount.mountPoint.trim().toLowerCase())
+            ),
+        [mounts]
+    )
+    const { transfers: cf, query: cfQuery } = useCloudFilesTransfers(hasRunningMounts)
+    const { pins: offlinePins, query: offlineQuery } = useOfflinePins(true)
+    const { logs: cloudLogs, query: logsQuery } = useCloudFilesLogs(
+        hasRunningMounts || status === 'logs',
+        100
+    )
+
+    const q = asked.trim().toLowerCase()
+    const matchesQuery = useCallback((text: string) => !q || text.toLowerCase().includes(q), [q])
+    const isDeleteOp = useCallback(
+        (op: string) =>
+            op === 'delete' || op === 'deletefile' || op === 'purge' || op === 'deleteFolder',
+        []
+    )
+
+    const cfActiveAll = useMemo(
+        () => cf.active.filter((item) => !isPlaceholderCloudItem(item)),
+        [cf.active]
+    )
+    const cfRecentAll = useMemo(
+        () => cf.recent.filter((item) => !isPlaceholderCloudItem(item)),
+        [cf.recent]
+    )
+    const downloadingPins = useMemo(
+        () => offlinePins.filter((pin) => pin.state === 'downloading'),
+        [offlinePins]
+    )
 
     const runningRows = useMemo(() => {
         if (status !== 'all' && status !== 'running') return []
@@ -103,27 +192,207 @@ export default function HistoryList({
             .sort(newestFirst)
             .map((transfer) => toRow(transfer, progress[transfer.id] ?? transfer.live))
     }, [status, active, leaving, asked, progress])
+
+    const runningCf = useMemo(() => {
+        if (
+            status === 'completed' ||
+            status === 'stopped' ||
+            status === 'offline' ||
+            status === 'logs'
+        ) {
+            return []
+        }
+        return cfActiveAll.filter((item) => {
+            if (
+                !matchesQuery(
+                    `${item.path} ${item.mountPoint} ${item.source} ${item.problem ?? ''} ${item.kind}`
+                )
+            ) {
+                return false
+            }
+            if (status === 'failed') return item.state === 'Waiting' || item.state === 'Failed'
+            return true
+        })
+    }, [status, cfActiveAll, matchesQuery])
+
+    const runningOfflinePins = useMemo(() => {
+        if (status !== 'all' && status !== 'running') return []
+        return downloadingPins.filter((pin) =>
+            matchesQuery(`${pin.name} ${pin.path} ${pin.source} ${pin.mountPoint}`)
+        )
+    }, [status, downloadingPins, matchesQuery])
+
+    const runningPreindex = useMemo(() => {
+        if (status !== 'all' && status !== 'running') return []
+        return cf.preindex.filter((item) => {
+            if (item.state !== 'running' && item.state !== 'paused') return false
+            return matchesQuery(`${item.mountPoint} ${item.source}`)
+        })
+    }, [status, cf.preindex, matchesQuery])
+
+    const clearedMs = useMemo(() => (clearedBefore ? toMs(clearedBefore) : null), [clearedBefore])
     const endedRows = useMemo(() => {
-        if (status === 'running') return []
+        if (status === 'running' || status === 'offline' || status === 'logs') return []
         const running = new Set(active.map((transfer) => transfer.id))
         return ended.items
             .filter((transfer) => !running.has(transfer.id))
+            .filter(
+                (transfer) =>
+                    clearedMs == null || (transfer.endedAt ?? transfer.createdAt) > clearedMs
+            )
             .map((transfer) => toRow(transfer, undefined))
-    }, [status, active, ended.items])
+    }, [status, active, ended.items, clearedMs])
+
+    const cfRecentRows = useMemo(() => {
+        if (
+            status === 'running' ||
+            status === 'stopped' ||
+            status === 'offline' ||
+            status === 'logs'
+        ) {
+            return []
+        }
+        return cfRecentAll.filter((item) => {
+            if (
+                !matchesQuery(
+                    `${item.path} ${item.mountPoint} ${item.source} ${item.problem ?? ''} ${item.kind}`
+                )
+            ) {
+                return false
+            }
+            if (status === 'failed') return item.state === 'Failed' || item.state === 'Waiting'
+            if (status === 'completed') return item.state !== 'Failed' && item.state !== 'Waiting'
+            return true
+        })
+    }, [status, cfRecentAll, matchesQuery])
+
+    const timeline = useMemo(() => {
+        const entries: TimelineEntry[] = [
+            ...endedRows.map((row) => ({
+                kind: 'rclone' as const,
+                at: row.endedAt ?? row.createdAt,
+                row,
+            })),
+            ...cfRecentRows.map((item) => ({
+                kind: 'cloud' as const,
+                at: toMs(item.time) ?? now,
+                item,
+            })),
+        ]
+        return entries.sort((a, b) => b.at - a.at)
+    }, [endedRows, cfRecentRows, now])
+
+    const days = useMemo(
+        () =>
+            byDay(
+                timeline.map((entry) => ({
+                    at: entry.at,
+                    createdAt: entry.at,
+                    endedAt: entry.at,
+                    entry,
+                })),
+                now
+            ),
+        [timeline, now]
+    )
+
+    const uploadCf = useMemo(
+        () =>
+            cfActiveAll.filter((item) => item.kind === 'Upload' && isActiveCloudState(item.state)),
+        [cfActiveAll]
+    )
+    const downloadCf = useMemo(
+        () =>
+            cfActiveAll.filter(
+                (item) => item.kind === 'Download' && isActiveCloudState(item.state)
+            ),
+        [cfActiveAll]
+    )
+    const rcloneUploads = useMemo(
+        () =>
+            active.filter(
+                (transfer) => transfer.operation !== 'download' && !isDeleteOp(transfer.operation)
+            ),
+        [active, isDeleteOp]
+    )
+    const rcloneDownloads = useMemo(
+        () => active.filter((transfer) => transfer.operation === 'download'),
+        [active]
+    )
+    const uploadCount = uploadCf.length + rcloneUploads.length
+    const downloadCount = downloadCf.length + rcloneDownloads.length + downloadingPins.length
+    const issueCount =
+        cfActiveAll.filter((item) => item.state === 'Waiting' || item.state === 'Failed').length +
+        cfRecentAll.filter((item) => item.state === 'Failed').length
+    const uploadSpeed =
+        uploadCf.reduce((sum, item) => sum + (item.speed ?? 0), 0) +
+        rcloneUploads.reduce((sum, transfer) => sum + (progress[transfer.id]?.speed ?? 0), 0)
+    const downloadSpeed =
+        downloadCf.reduce((sum, item) => sum + (item.speed ?? 0), 0) +
+        rcloneDownloads.reduce((sum, transfer) => sum + (progress[transfer.id]?.speed ?? 0), 0)
+    const logErrorCount = cloudLogs.filter((entry) => entry.level === 'ERROR').length
+    const runningTotal = active.length + cfActiveAll.length + downloadingPins.length
 
     const [shown, setShown] = useState(false)
-    if (!shown && (active.length > 0 || ended.items.length > 0)) setShown(true)
+    if (
+        !shown &&
+        (active.length > 0 ||
+            ended.items.length > 0 ||
+            cfActiveAll.length > 0 ||
+            cfRecentAll.length > 0 ||
+            offlinePins.length > 0)
+    ) {
+        setShown(true)
+    }
 
     const [refreshing, setRefreshing] = useState(false)
     const { list } = ended
     const refresh = useCallback(async () => {
         setRefreshing(true)
         try {
-            await Promise.all([list.refresh(), activeQuery.refetch()])
+            await Promise.all([
+                list.refresh(),
+                activeQuery.refetch(),
+                cfQuery.refetch(),
+                offlineQuery.refetch(),
+                logsQuery.refetch(),
+            ])
         } finally {
             setRefreshing(false)
         }
-    }, [list, activeQuery])
+    }, [list, activeQuery, cfQuery, offlineQuery, logsQuery])
+
+    const handleStop = useCallback(async (id: string) => {
+        setStoppingId(id)
+        try {
+            await stopTransfer(id)
+            toastSuccess('Đã dừng tác vụ')
+        } catch (error) {
+            toastWarning(formatErrorMessage(error))
+        } finally {
+            setStoppingId(null)
+        }
+    }, [])
+
+    const clearHistory = useCallback(async () => {
+        setClearing(true)
+        try {
+            await clearRecentMountTransfers()
+            const nowIso = new Date().toISOString()
+            try {
+                localStorage.setItem(CLEARED_KEY, nowIso)
+            } catch {
+                // ignore storage errors
+            }
+            setClearedBefore(nowIso)
+            await Promise.all([cfQuery.refetch(), list.refresh()])
+            toastSuccess('Đã dọn lịch sử gần đây')
+        } catch (error) {
+            toastWarning(formatErrorMessage(error))
+        } finally {
+            setClearing(false)
+        }
+    }, [cfQuery, list])
 
     const filtered = status !== 'all' || search.trim() !== ''
     const clear = () => {
@@ -132,36 +401,54 @@ export default function HistoryList({
         setAsked('')
     }
 
-    const nothing = runningRows.length === 0 && endedRows.length === 0
+    const runningCount =
+        runningRows.length + runningCf.length + runningOfflinePins.length + runningPreindex.length
+    const nothing = runningCount === 0 && timeline.length === 0
     const error = activeQuery.error ?? ended.error
-    const count = active.length
+    const tab = STATUSES.find((s) => s.key === status) ?? STATUSES[0]
 
-    const header = (
+    const historyActions = (
+        <div className="flex items-center gap-1">
+            <Tooltip content="Dọn lịch sử gần đây" color="foreground">
+                <Button
+                    isIconOnly={true}
+                    variant="flat"
+                    aria-label="Dọn lịch sử gần đây"
+                    isLoading={clearing}
+                    onPress={clearHistory}
+                    data-focus-visible="false"
+                >
+                    <TrashIcon className="size-4" />
+                </Button>
+            </Tooltip>
+            <Tooltip content={t`Refresh`} color="foreground">
+                <Button
+                    isIconOnly={true}
+                    variant="flat"
+                    aria-label={t`Refresh`}
+                    onPress={refresh}
+                    data-focus-visible="false"
+                >
+                    <ArrowsRotateIcon className={cn('size-4', refreshing && 'animate-spin')} />
+                </Button>
+            </Tooltip>
+        </div>
+    )
+
+    const header = !embedded && (
         <WindowHeader
             look={LOOK}
             description={
                 <span className="tabular-nums">
-                    {count > 0
-                        ? plural(count, {
+                    {runningTotal > 0
+                        ? plural(runningTotal, {
                               one: '# running now. See every transfer with its progress and result.',
                               other: '# running now. See every transfer with its progress and result.',
                           })
                         : t`See your transfers with their progress and result.`}
                 </span>
             }
-            actions={
-                <Tooltip content={t`Refresh`} color="foreground">
-                    <Button
-                        isIconOnly={true}
-                        variant="flat"
-                        aria-label={t`Refresh`}
-                        onPress={refresh}
-                        data-focus-visible="false"
-                    >
-                        <ArrowsRotateIcon className={cn('size-4', refreshing && 'animate-spin')} />
-                    </Button>
-                </Tooltip>
-            }
+            actions={historyActions}
         />
     )
 
@@ -219,12 +506,53 @@ export default function HistoryList({
     }
 
     const settling =
-        status !== 'running' && (ended.loading || !ended.settled) && endedRows.length === 0
-    const tab = STATUSES.find((s) => s.key === status) ?? STATUSES[0]
+        status !== 'running' &&
+        status !== 'offline' &&
+        status !== 'logs' &&
+        (ended.loading || !ended.settled) &&
+        endedRows.length === 0 &&
+        cfRecentRows.length === 0
+
     return (
         <div className="flex flex-col flex-1 min-h-0">
             <div className="flex flex-col gap-4 px-6 pt-5 pb-4 shrink-0">
                 {header}
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-default-500 tabular-nums">
+                    <span className="inline-flex items-center gap-1.5">
+                        <CloudArrowUpIcon className="size-3.5 shrink-0 text-success" />
+                        <span>Tải lên</span>
+                        <span className="font-semibold text-foreground">{uploadCount}</span>
+                        {uploadSpeed > 0 && (
+                            <span className="text-success">· {formatSpeed(uploadSpeed)}</span>
+                        )}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                        <DownloadBracketIcon className="size-3.5 shrink-0 text-primary" />
+                        <span>Tải xuống</span>
+                        <span className="font-semibold text-foreground">{downloadCount}</span>
+                        {downloadSpeed > 0 && (
+                            <span className="text-primary">· {formatSpeed(downloadSpeed)}</span>
+                        )}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                        <StatusDot
+                            kind={
+                                downloadingPins.length > 0
+                                    ? 'active'
+                                    : offlinePins.length > 0
+                                      ? 'success'
+                                      : 'idle'
+                            }
+                        />
+                        <span>Giữ Offline</span>
+                        <span className="font-semibold text-foreground">{offlinePins.length}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                        <StatusDot kind={issueCount > 0 ? 'warning' : 'idle'} />
+                        <span>Chờ / Lỗi</span>
+                        <span className="font-semibold text-foreground">{issueCount}</span>
+                    </span>
+                </div>
                 <div className="flex flex-wrap items-center gap-3">
                     <Input
                         aria-label={t`Search transfers`}
@@ -255,12 +583,26 @@ export default function HistoryList({
                             <Tab
                                 key={s.key}
                                 title={
-                                    s.key === 'running' && active.length > 0 ? (
+                                    s.key === 'running' && runningTotal > 0 ? (
                                         <span className="flex items-center gap-1.5">
                                             <StatusDot kind="active" />
                                             {s.label}
                                             <span className="tabular-nums opacity-60">
-                                                {active.length}
+                                                {runningTotal}
+                                            </span>
+                                        </span>
+                                    ) : s.key === 'offline' && offlinePins.length > 0 ? (
+                                        <span>
+                                            {s.label}
+                                            <span className="tabular-nums opacity-60 ml-1">
+                                                {offlinePins.length}
+                                            </span>
+                                        </span>
+                                    ) : s.key === 'logs' && logErrorCount > 0 ? (
+                                        <span>
+                                            {s.label}
+                                            <span className="tabular-nums opacity-60 ml-1">
+                                                {logErrorCount}
                                             </span>
                                         </span>
                                     ) : (
@@ -270,95 +612,165 @@ export default function HistoryList({
                             />
                         ))}
                     </Tabs>
+                    {embedded && <div className="ml-auto shrink-0">{historyActions}</div>}
                 </div>
             </div>
 
             <div className="flex flex-col flex-1 min-h-0 gap-8 px-6 pt-1 pb-10 overflow-y-auto">
-                {runningRows.length > 0 && (
-                    <section aria-labelledby={runningId} className="flex flex-col gap-3">
-                        <SectionTitle
-                            id={runningId}
-                            title={
-                                <span className="flex items-center gap-2">
-                                    <Trans>Running now</Trans>
-                                    <span className="font-normal tabular-nums text-default-400">
-                                        {runningRows.length}
-                                    </span>
-                                </span>
-                            }
-                            className="px-1"
-                        />
-                        <ul className="flex flex-col gap-3">
-                            {runningRows.map((row) => (
-                                <li key={row.id}>
-                                    <RunningCard row={row} onSelect={onSelect} />
-                                </li>
-                            ))}
-                        </ul>
-                    </section>
-                )}
-                {activeQuery.isError && (
-                    <ListError
-                        error={activeQuery.error}
-                        retrying={activeQuery.isFetching}
-                        onRetry={() => activeQuery.refetch()}
+                {status === 'offline' ? (
+                    <OfflinePinsView
+                        pins={offlinePins}
+                        search={asked}
+                        now={now}
+                        pinNow={pinNow}
+                        pausedMounts={pausedMounts}
+                        onRefresh={() => offlineQuery.refetch()}
+                        refreshing={offlineQuery.isFetching}
+                        onChanged={() => offlineQuery.refetch()}
                     />
-                )}
-                {endedRows.length > 0 && (
-                    <section
-                        aria-label={t({
-                            message: 'Ended',
-                            comment: 'The list of the transfers that have ended.',
-                        })}
-                        className="flex flex-col gap-6"
-                    >
-                        {byDay(endedRows, now).map(({ day, items }) => (
-                            <Day key={day} day={day} count={items.length}>
-                                {items.map((row) => (
-                                    <li key={row.id}>
-                                        <EndedRow row={row} onSelect={onSelect} onRetry={onRetry} />
-                                    </li>
+                ) : status === 'logs' ? (
+                    <LogsView logs={cloudLogs} search={asked} />
+                ) : (
+                    <>
+                        {runningCount > 0 && (
+                            <section aria-labelledby={runningId} className="flex flex-col gap-3">
+                                <SectionTitle
+                                    id={runningId}
+                                    title={
+                                        <span className="flex items-center gap-2">
+                                            {status === 'failed' ? (
+                                                'Đang chờ / Lỗi'
+                                            ) : (
+                                                <Trans>Running now</Trans>
+                                            )}
+                                            <span className="font-normal tabular-nums text-default-400">
+                                                {runningCount}
+                                            </span>
+                                        </span>
+                                    }
+                                    className="px-1"
+                                />
+                                <Panel>
+                                    <ul className="flex flex-col divide-y divide-divider">
+                                        {runningRows.map((row) => (
+                                            <li key={row.id}>
+                                                <RunningCard
+                                                    row={row}
+                                                    onSelect={onSelect}
+                                                    onStop={handleStop}
+                                                    stopping={stoppingId === row.id}
+                                                />
+                                            </li>
+                                        ))}
+                                        {runningCf.map((item) => (
+                                            <li
+                                                key={`cf-${item.mountId}-${item.kind}-${item.path}-${item.id}`}
+                                            >
+                                                <CloudFilesRow item={item} now={now} />
+                                            </li>
+                                        ))}
+                                        {runningOfflinePins.map((pin) => (
+                                            <li key={`pin-${pin.path}`}>
+                                                <OfflinePinRow
+                                                    pin={pin}
+                                                    now={now}
+                                                    pinNow={pinNow}
+                                                    paused={pausedMounts.has(
+                                                        pin.mountPoint.trim().toLowerCase()
+                                                    )}
+                                                    actions={false}
+                                                />
+                                            </li>
+                                        ))}
+                                        {runningPreindex.map((item) => (
+                                            <li key={`preindex-${item.mountId}`}>
+                                                <PreindexRow item={item} />
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </Panel>
+                            </section>
+                        )}
+                        {activeQuery.isError && (
+                            <ListError
+                                error={activeQuery.error}
+                                retrying={activeQuery.isFetching}
+                                onRetry={() => activeQuery.refetch()}
+                            />
+                        )}
+                        {timeline.length > 0 && (
+                            <section
+                                aria-label={t({
+                                    message: 'Ended',
+                                    comment: 'The list of the transfers that have ended.',
+                                })}
+                                className="flex flex-col gap-6"
+                            >
+                                {days.map(({ day, items }) => (
+                                    <Day key={day} day={day} count={items.length}>
+                                        {items.map(({ entry }) =>
+                                            entry.kind === 'rclone' ? (
+                                                <li key={entry.row.id}>
+                                                    <EndedRow
+                                                        row={entry.row}
+                                                        onSelect={onSelect}
+                                                        onRetry={onRetry}
+                                                    />
+                                                </li>
+                                            ) : (
+                                                <li
+                                                    key={`cf-${entry.item.mountId}-${entry.item.kind}-${entry.item.path}-${entry.item.id}-${entry.at}`}
+                                                >
+                                                    <CloudFilesRow item={entry.item} now={now} />
+                                                </li>
+                                            )
+                                        )}
+                                    </Day>
                                 ))}
-                            </Day>
-                        ))}
-                    </section>
-                )}
-                {status !== 'running' &&
-                    (ended.error && !nothing ? (
-                        <ListError
-                            error={ended.error}
-                            retrying={ended.loading}
-                            onRetry={list.retry}
-                        />
-                    ) : ended.hasOlder && endedRows.length > 0 ? (
-                        <LoadOlder loading={ended.loading} onLoad={list.older} />
-                    ) : null)}
+                            </section>
+                        )}
+                        {status !== 'running' &&
+                            (ended.error && !nothing ? (
+                                <ListError
+                                    error={ended.error}
+                                    retrying={ended.loading}
+                                    onRetry={list.retry}
+                                />
+                            ) : ended.hasOlder && endedRows.length > 0 ? (
+                                <LoadOlder loading={ended.loading} onLoad={list.older} />
+                            ) : null)}
 
-                {nothing &&
-                    (settling ? (
-                        <RowsSkeleton />
-                    ) : error ? (
-                        <ListError
-                            error={error}
-                            retrying={refreshing}
-                            onRetry={() => {
-                                refresh()
-                            }}
-                        />
-                    ) : (
-                        <EmptyState
-                            icon={SearchIcon}
-                            tone={LOOK.tone}
-                            title={asked ? t`No transfers match` : tab.empty}
-                            description={asked ? tab.noMatch(asked) : tab.none}
-                            className="flex-1 min-h-0"
-                            actions={
-                                <Button variant="flat" onPress={clear} data-focus-visible="false">
-                                    {asked ? t`Clear search` : t`Show all transfers`}
-                                </Button>
-                            }
-                        />
-                    ))}
+                        {nothing &&
+                            (settling ? (
+                                <RowsSkeleton />
+                            ) : error ? (
+                                <ListError
+                                    error={error}
+                                    retrying={refreshing}
+                                    onRetry={() => {
+                                        refresh()
+                                    }}
+                                />
+                            ) : (
+                                <EmptyState
+                                    icon={SearchIcon}
+                                    tone={LOOK.tone}
+                                    title={asked ? t`No transfers match` : tab.empty}
+                                    description={asked ? tab.noMatch(asked) : tab.none}
+                                    className="flex-1 min-h-0"
+                                    actions={
+                                        <Button
+                                            variant="flat"
+                                            onPress={clear}
+                                            data-focus-visible="false"
+                                        >
+                                            {asked ? t`Clear search` : t`Show all transfers`}
+                                        </Button>
+                                    }
+                                />
+                            ))}
+                    </>
+                )}
             </div>
         </div>
     )
