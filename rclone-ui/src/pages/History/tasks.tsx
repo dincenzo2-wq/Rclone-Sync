@@ -124,7 +124,7 @@ export function CloudFilesRow({ item, now }: { item: Mounts.CloudFilesTransfer; 
               : 'success'
           : isScan
             ? isActive
-                ? 'secondary'
+                ? 'primary'
                 : 'success'
             : isWaiting
               ? 'warning'
@@ -164,6 +164,8 @@ export function CloudFilesRow({ item, now }: { item: Mounts.CloudFilesTransfer; 
                 ? CloudArrowUpIcon
                 : DownloadBracketIcon
 
+    const semanticChip = isActive || isFailed || isWaiting
+
     const timeText = clock
         ? isActive
             ? `${clock}${elapsed ? ` · ${elapsed}` : ''}${eta ? ` · còn ~${eta}` : ''}`
@@ -186,9 +188,18 @@ export function CloudFilesRow({ item, now }: { item: Mounts.CloudFilesTransfer; 
                                     ? baseName(displayPath) || displayPath
                                     : baseName(displayPath)}
                             </span>
-                            <Chip size="sm" variant="flat" color={tone} className="shrink-0 h-5">
-                                {label}
-                            </Chip>
+                            {semanticChip ? (
+                                <Chip
+                                    size="sm"
+                                    variant="flat"
+                                    color={tone}
+                                    className="shrink-0 h-5"
+                                >
+                                    {label}
+                                </Chip>
+                            ) : (
+                                <span className="shrink-0 text-xs text-default-500">{label}</span>
+                            )}
                         </div>
                         <div className="font-mono text-xs text-default-500 truncate">
                             {item.mountPoint} · {displayPath}
@@ -380,7 +391,7 @@ export function OfflinePinRow({
                                     : activity?.stalled
                                       ? 'Chưa có cập nhật'
                                       : 'Đang tải vào Cache...'
-                                : 'Đã giữ Offline'}
+                                : 'Đã giữ offline'}
                         </Chip>
                         <span className="text-sm font-semibold text-foreground truncate">
                             {pin.name || baseName(pin.path)}
@@ -464,7 +475,7 @@ export function OfflinePinsView({
         <section className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
                 <h2 className="text-[13px] font-semibold text-default-500">
-                    File &amp; thư mục đang giữ Offline ({shown.length})
+                    File &amp; thư mục đang giữ offline ({shown.length})
                 </h2>
                 <Button
                     size="sm"
@@ -481,8 +492,8 @@ export function OfflinePinsView({
                 <Panel className="flex items-center gap-3 px-4 py-6 text-small text-default-500">
                     <FolderIcon className="size-4 shrink-0 text-default-400" />
                     <span>
-                        Chưa có file/thư mục nào được ghim Offline. Chuột phải vào file hoặc thư mục
-                        trên ổ WinFsp → Z-Cloud → Giữ Offline (Tải vào Cache).
+                        Chưa có file/thư mục nào được ghim offline. Chuột phải vào file hoặc thư mục
+                        trên ổ WinFsp → Z-Cloud → Giữ offline (Tải vào Cache).
                     </span>
                 </Panel>
             ) : (

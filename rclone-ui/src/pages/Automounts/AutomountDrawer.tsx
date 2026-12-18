@@ -116,7 +116,7 @@ const PRESETS = [
     },
     {
         id: 'stream',
-        title: 'Chỉ xem an toàn (Chỉ đọc)',
+        title: 'Chỉ xem (Chỉ đọc)',
         desc: 'Bật Chỉ đọc để tránh lỡ tay xóa/sửa trên Cloud. Muốn không lưu cache, bấm Tùy chỉnh cho ổ này rồi chọn Không lưu.',
         vfs: {
             dir_cache_time: '5m',
@@ -646,16 +646,17 @@ function AutomountDrawerForm({
                             <Panel className="flex flex-col gap-3 px-5 py-4">
                                 <div className="flex flex-col gap-0.5">
                                     <span className="font-medium text-small">
-                                        Kiểu gắn kết trên Windows
+                                        Kiểu gắn trên Windows
                                     </span>
                                     <span className="text-xs text-default-500">
-                                        Chọn dùng thư mục Windows Cloud Files (giống Dropbox) hoặc ổ
-                                        đĩa ảo WinFsp.
+                                        Chọn thư mục Windows Cloud Files (giống Dropbox) hoặc ổ đĩa
+                                        ảo WinFsp.
                                     </span>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                     <button
                                         type="button"
+                                        aria-pressed={cloudFiles}
                                         onClick={() => {
                                             setCloudFiles(true)
                                             if (
@@ -667,16 +668,16 @@ function AutomountDrawerForm({
                                                 clear('mountPoint')
                                             }
                                         }}
-                                        className={`flex flex-col gap-1 p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                                        className={`flex flex-col gap-1 p-3 rounded-lg border text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                                             cloudFiles
                                                 ? 'border-primary bg-primary/10'
                                                 : 'border-default-200/70 dark:border-white/[0.08] hover:bg-default-100/60 dark:hover:bg-white/[0.04]'
                                         }`}
                                     >
-                                        <span className="text-xs font-semibold text-foreground">
-                                            Cloud Files (Giống Dropbox — OpenCfDrive)
+                                        <span className="text-[13px] font-semibold text-foreground">
+                                            Cloud Files (giống Dropbox — OpenCfDrive)
                                         </span>
-                                        <span className="text-[11px] leading-snug text-default-500">
+                                        <span className="text-xs leading-relaxed text-default-500">
                                             Thư mục thật trên ổ NTFS (vd F:\CloudDrive). Tắt/văng
                                             app thư mục &amp; file đã tải vẫn còn nguyên; chuột phải
                                             để giữ offline hoặc giải phóng dung lượng.
@@ -684,20 +685,21 @@ function AutomountDrawerForm({
                                     </button>
                                     <button
                                         type="button"
+                                        aria-pressed={!cloudFiles}
                                         onClick={() => {
                                             setCloudFiles(false)
                                             clear('mountPoint')
                                         }}
-                                        className={`flex flex-col gap-1 p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                                        className={`flex flex-col gap-1 p-3 rounded-lg border text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                                             cloudFiles
                                                 ? 'border-default-200/70 dark:border-white/[0.08] hover:bg-default-100/60 dark:hover:bg-white/[0.04]'
                                                 : 'border-primary bg-primary/10'
                                         }`}
                                     >
-                                        <span className="text-xs font-semibold text-foreground">
+                                        <span className="text-[13px] font-semibold text-foreground">
                                             Ổ đĩa ảo (WinFsp)
                                         </span>
-                                        <span className="text-[11px] leading-snug text-default-500">
+                                        <span className="text-xs leading-relaxed text-default-500">
                                             Gắn thành ký tự ổ đĩa (M:, Z:). Hỗ trợ VFS Cache &amp;
                                             Stream, nhưng sẽ ngắt ổ khi đóng Z-Cloud.
                                         </span>
@@ -914,11 +916,11 @@ function AutomountDrawerForm({
                                 <Panel className="flex flex-col gap-3 px-5 py-4">
                                     <div className="flex flex-col gap-0.5">
                                         <span className="font-medium text-small">
-                                            Thiết lập nhanh theo nhu cầu (Preset)
+                                            Thiết lập nhanh theo nhu cầu
                                         </span>
                                         <span className="text-xs text-default-500">
-                                            Bấm chọn 1 mẫu bên dưới để tự động điền toàn bộ thông số
-                                            tối ưu — không cần chỉnh JSON.
+                                            Bấm chọn một mẫu bên dưới để tự động điền toàn bộ thông
+                                            số tối ưu — không cần chỉnh JSON.
                                         </span>
                                     </div>
                                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -948,6 +950,7 @@ function AutomountDrawerForm({
                                                 <button
                                                     key={preset.id}
                                                     type="button"
+                                                    aria-pressed={active}
                                                     onClick={() => {
                                                         const nextVfs: Record<string, unknown> = {
                                                             ...groups.vfs.options,
@@ -980,16 +983,16 @@ function AutomountDrawerForm({
                                                         clearGroup('config')
                                                         clearGroup('mount')
                                                     }}
-                                                    className={`flex flex-col gap-1 p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                                                    className={`flex flex-col gap-1 p-3 rounded-lg border text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                                                         active
-                                                            ? 'border-secondary bg-secondary/10'
+                                                            ? 'border-primary bg-primary/10'
                                                             : 'border-default-200/70 dark:border-white/[0.08] hover:bg-default-100/60 dark:hover:bg-white/[0.04]'
                                                     }`}
                                                 >
-                                                    <span className="text-xs font-semibold text-foreground">
+                                                    <span className="text-[13px] font-semibold text-foreground">
                                                         {preset.title}
                                                     </span>
-                                                    <span className="text-[11px] leading-snug text-default-500">
+                                                    <span className="text-xs leading-relaxed text-default-500">
                                                         {preset.desc}
                                                     </span>
                                                 </button>

@@ -582,7 +582,7 @@ export default function HistoryList({
                                       : 'idle'
                             }
                         />
-                        <span>Giữ Offline</span>
+                        <span>Giữ offline</span>
                         <span className="font-semibold text-foreground">{offlinePins.length}</span>
                     </span>
                     <span className="inline-flex items-center gap-1.5">

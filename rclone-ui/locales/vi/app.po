@@ -3192,7 +3192,7 @@ msgstr "thất bại"
 #: src/pages/History/shown.ts
 msgctxt "History tab"
 msgid "Failed"
-msgstr "thất bại"
+msgstr "Thất bại"
 
 #: lib/transfers/rows.ts
 #: src/pages/Commander/TransfersBar.tsx
@@ -8813,7 +8813,7 @@ msgstr "Để đổi tên remote, hãy thay đổi **Tên** trong trình chỉnh
 #. A heading over the transfers that ended today.
 #: src/pages/History/describe.ts
 msgid "Today"
-msgstr "hôm nay"
+msgstr "Hôm nay"
 
 #. A time today: "Today 21:14".
 #: src/pages/History/describe.ts

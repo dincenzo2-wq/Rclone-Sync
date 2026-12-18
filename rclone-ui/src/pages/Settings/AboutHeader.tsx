@@ -9,23 +9,17 @@ import {
     SparklesAi as SparklesAiIcon,
     Sun as SunIcon,
 } from '@zappicon/react'
-import { type ComponentType, type CSSProperties, useMemo, useState } from 'react'
+import { type ComponentType, useMemo, useState } from 'react'
 import { useAppInfo } from '../../../lib/app'
 import { saveSettings, useSettings } from '../../../lib/settings'
 import { osDetails, shellDetails, version } from '../../../lib/shell'
+import { BrandMark } from '../../components/look/BrandMark'
 import { IconTile } from '../../components/look/IconTile'
 import type { Tone } from '../../components/look/tones'
 import { UpdateDialog } from '../../components/UpdateDialog'
 import { useLogFiles } from './logs'
 import { SettingsCallout, SettingsCard, SwitchRow } from './SettingsGroup'
 import type { SectionId } from './sections'
-
-export const LOGO_MASK: CSSProperties = {
-    maskImage: 'url(/logo-mark.png)',
-    maskSize: 'contain',
-    maskRepeat: 'no-repeat',
-    maskPosition: 'center',
-}
 
 export function useAbout() {
     const infoQuery = useAppInfo()
@@ -63,14 +57,7 @@ export function useAbout() {
 }
 
 export function AppIcon({ className }: { className?: string }) {
-    return (
-        <span
-            aria-hidden={true}
-            className={cn('grid shrink-0 place-items-center bg-brand-tile', className)}
-        >
-            <div className="bg-brand-mark" style={LOGO_MASK} />
-        </span>
-    )
+    return <BrandMark className={className} />
 }
 
 const QUICK_LINKS: {

@@ -65,10 +65,10 @@ export const STATUSES: StatusTab[] = [
     },
     {
         key: 'offline',
-        label: 'Giữ Offline',
-        empty: 'Chưa có mục nào được giữ Offline',
-        none: 'Chưa có file hoặc thư mục nào được ghim Offline.',
-        noMatch: (search) => `Không có mục giữ Offline nào khớp “${search}”.`,
+        label: 'Giữ offline',
+        empty: 'Chưa có mục nào được giữ offline',
+        none: 'Chưa có file hoặc thư mục nào được ghim offline.',
+        noMatch: (search) => `Không có mục giữ offline nào khớp “${search}”.`,
     },
     {
         key: 'logs',

@@ -39,6 +39,7 @@ import { cancelSession, startSession, useRemotes } from '../../../lib/remotes'
 import { ask, openWindow, revealPath, updater } from '../../../lib/shell'
 import { useActiveTransfers } from '../../../lib/transfers'
 import { BackendTile, backendLabel } from '../../components/BackendIcon'
+import { BrandMark } from '../../components/look/BrandMark'
 import { toneButton } from '../../components/look/buttons'
 import { IconTile } from '../../components/look/IconTile'
 import { Panel, SURFACE, SURFACE_HOVER } from '../../components/look/Panel'
@@ -355,7 +356,7 @@ export default function Studio() {
             <aside className="flex flex-col w-64 shrink-0 border-r border-default-200/60 dark:border-white/[0.07] bg-rail px-3 py-4 justify-between">
                 <div className="flex flex-col gap-5">
                     <div className="flex items-center gap-3 px-2">
-                        <IconTile icon={FolderConnectionIcon} tone="blue" size="lg" />
+                        <BrandMark className="size-9 rounded-lg [&>div]:size-5" />
                         <div className="min-w-0">
                             <div className="text-sm font-semibold tracking-tight truncate">
                                 Z-Cloud
@@ -462,7 +463,7 @@ export default function Studio() {
                                     <Button
                                         size="sm"
                                         variant="flat"
-                                        color={allSyncPaused ? 'primary' : 'warning'}
+                                        color={allSyncPaused ? 'primary' : 'default'}
                                         startContent={
                                             allSyncPaused ? (
                                                 <PlayIcon className="size-3.5" />
@@ -837,7 +838,7 @@ export default function Studio() {
                                                 <Button
                                                     size="sm"
                                                     variant="flat"
-                                                    color={m.paused ? 'primary' : 'warning'}
+                                                    color={m.paused ? 'primary' : 'default'}
                                                     startContent={
                                                         m.paused ? (
                                                             <PlayIcon className="size-3.5" />
@@ -893,7 +894,7 @@ export default function Studio() {
                                                 <Button
                                                     size="sm"
                                                     color="danger"
-                                                    variant="flat"
+                                                    variant="light"
                                                     isLoading={busyId === m.id}
                                                     isDisabled={busyId !== null && busyId !== m.id}
                                                     onPress={() =>
@@ -1022,7 +1023,7 @@ export default function Studio() {
                                                     </Button>
                                                     <Button
                                                         size="sm"
-                                                        variant="flat"
+                                                        variant="light"
                                                         color="danger"
                                                         isIconOnly={true}
                                                         aria-label="Xóa cấu hình ổ"
