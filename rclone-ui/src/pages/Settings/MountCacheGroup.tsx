@@ -230,6 +230,7 @@ export default function MountCacheGroup() {
                         {MODE_CARDS.map(({ key, label, description, recommended }) => {
                             const selected = currentMode === key
                             return (
+                                // biome-ignore lint/a11y/useSemanticElements: cache mode cards use radio semantics for keyboard support
                                 <button
                                     key={key}
                                     type="button"
@@ -351,7 +352,7 @@ export default function MountCacheGroup() {
                 </SettingRow>
 
                 <div className="flex items-start gap-2.5 px-5 py-3.5 text-[11.5px] leading-relaxed text-default-500 sm:px-6">
-                    <BookmarkSimpleIcon className="mt-0.5 size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <BookmarkSimpleIcon className="mt-0.5 size-3.5 shrink-0 text-primary" />
                     <span className="text-pretty">
                         {t`Files pinned for offline use are kept even when cleanup runs or the limit is reached.`}
                     </span>

@@ -9,7 +9,7 @@ const TOAST_LOOK = {
     radius: 'lg',
     classNames: {
         base: [
-            'bg-content1 dark:bg-zinc-800 border-0 rounded-2xl px-3.5 py-3 gap-3',
+            'bg-content1 dark:bg-content2 border-0 rounded-2xl px-3.5 py-3 gap-3',
             'shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_12px_32px_-8px_rgb(0_0_0/0.3)]',
             'dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_12px_32px_-8px_rgb(0_0_0/0.7)]',
         ].join(' '),

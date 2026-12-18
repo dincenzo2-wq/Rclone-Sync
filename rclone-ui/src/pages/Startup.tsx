@@ -72,7 +72,7 @@ export default function Startup() {
 
     return (
         <div
-            className={`relative flex flex-col h-screen overflow-hidden bg-content1 ${platform() === 'macos' ? 'rounded-2xl' : ''}`}
+            className={`relative flex flex-col h-screen overflow-hidden bg-canvas ${platform() === 'macos' ? 'rounded-2xl' : ''}`}
         >
             <img src="/banner.png" alt="Z-Cloud" className="relative w-full h-auto px-5 pt-5" />
 

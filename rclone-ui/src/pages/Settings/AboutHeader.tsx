@@ -66,9 +66,9 @@ export function AppIcon({ className }: { className?: string }) {
     return (
         <span
             aria-hidden={true}
-            className={cn('grid shrink-0 place-items-center bg-[#2563eb]', className)}
+            className={cn('grid shrink-0 place-items-center bg-brand-tile', className)}
         >
-            <div className="bg-white" style={LOGO_MASK} />
+            <div className="bg-brand-mark" style={LOGO_MASK} />
         </span>
     )
 }

@@ -374,7 +374,7 @@ export default function PathBreadcrumb({
                                                 startContent={
                                                     <FolderIcon
                                                         variant="filled"
-                                                        className="size-4 text-sky-500"
+                                                        className="size-4 text-primary"
                                                         style={{ marginLeft: Math.min(key, 6) * 8 }}
                                                     />
                                                 }

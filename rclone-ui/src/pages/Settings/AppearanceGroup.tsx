@@ -75,6 +75,7 @@ export default function AppearanceGroup() {
                     {THEMES.map(({ key, label, icon: Icon }) => {
                         const selected = theme === key
                         return (
+                            // biome-ignore lint/a11y/useSemanticElements: theme cards use radio semantics for keyboard support
                             <button
                                 key={key}
                                 type="button"
@@ -196,44 +197,45 @@ function ThemePreview({ kind }: { kind: Theme }) {
             aria-hidden={true}
             className={cn(
                 'relative block h-[62px] w-full overflow-hidden rounded-xl ring-1 ring-black/[0.08] dark:ring-white/[0.1]',
-                light && 'bg-[#eef2f8]',
-                dark && 'bg-[#0b0f16]',
-                kind === 'system' && 'bg-[#0b0f16]'
+                light && 'bg-[#f4f4f5]',
+                dark && 'bg-[#121316]',
+                kind === 'system' && 'bg-[#121316]'
             )}
         >
-            {kind === 'system' && <span className="absolute inset-y-0 left-0 w-1/2 bg-[#eef2f8]" />}
+            {kind === 'system' && <span className="absolute inset-y-0 left-0 w-1/2 bg-[#f4f4f5]" />}
             <span
                 className={cn(
                     'absolute inset-y-0 left-0 w-[28%] border-r',
-                    light && 'border-black/[0.05] bg-white',
-                    dark && 'border-white/[0.06] bg-white/[0.045]',
+                    light && 'border-black/[0.06] bg-[#ececee]',
+                    dark && 'border-white/[0.06] bg-[#0e0f11]',
                     kind === 'system' &&
-                        'border-black/[0.06] bg-[linear-gradient(90deg,#ffffff_0%,#ffffff_50%,rgba(255,255,255,0.07)_50%,rgba(255,255,255,0.07)_100%)]'
+                        'border-black/[0.06] bg-[linear-gradient(90deg,#ececee_0%,#ececee_50%,#0e0f11_50%,#0e0f11_100%)]'
                 )}
             />
             <span
                 className={cn(
                     'absolute left-[38%] top-3 h-1.5 w-[26%] rounded-full',
-                    light && 'bg-slate-300',
+                    light && 'bg-[#d4d4d8]',
                     dark && 'bg-white/25',
-                    kind === 'system' && 'bg-slate-300 dark:bg-white/25'
+                    kind === 'system' && 'bg-[#d4d4d8] dark:bg-white/25'
                 )}
             />
             <span
                 className={cn(
                     'absolute left-[38%] top-6 h-[26px] w-[42%] rounded-md shadow-sm',
-                    light && 'bg-white shadow-slate-200',
-                    dark && 'bg-white/[0.09]',
+                    light && 'bg-white shadow-sm',
+                    dark && 'bg-[#17191c]',
                     kind === 'system' &&
-                        'bg-[linear-gradient(90deg,#ffffff_0%,#ffffff_50%,rgba(255,255,255,0.1)_50%,rgba(255,255,255,0.1)_100%)]'
+                        'bg-[linear-gradient(90deg,#ffffff_0%,#ffffff_50%,#17191c_50%,#17191c_100%)]'
                 )}
             />
             <span
                 className={cn(
                     'absolute bottom-2 right-2 h-2.5 w-7 rounded-md',
-                    light && 'bg-sky-500',
-                    dark && 'bg-sky-400',
-                    kind === 'system' && 'bg-sky-500'
+                    light && 'bg-[#15803d]',
+                    dark && 'bg-[#1ed760]',
+                    kind === 'system' &&
+                        'bg-[linear-gradient(90deg,#15803d_0%,#15803d_50%,#1ed760_50%,#1ed760_100%)]'
                 )}
             />
         </span>

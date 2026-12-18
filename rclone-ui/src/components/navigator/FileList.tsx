@@ -1,4 +1,4 @@
-import { Button, Checkbox, cn, Listbox, ListboxItem, Tooltip } from '@heroui/react'
+﻿import { Button, Checkbox, cn, Listbox, ListboxItem, Tooltip } from '@heroui/react'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import {
@@ -254,8 +254,8 @@ export default function FileList({
                 gap: 8px;
                 max-width: 280px;
                 padding: 6px 14px 6px 8px;
-                background: #2563eb;
-                color: white;
+                background: #1ed760;
+                color: #04140a;
                 border-radius: 8px;
                 font: 600 13px/18px system-ui, sans-serif;
                 white-space: nowrap;
@@ -266,7 +266,7 @@ export default function FileList({
                 min-width: 20px;
                 padding: 0 6px;
                 border-radius: 999px;
-                background: rgb(255 255 255 / 0.25);
+                background: rgb(4 20 10 / 0.16);
                 text-align: center;
                 font-variant-numeric: tabular-nums;
             `
@@ -583,7 +583,7 @@ export default function FileList({
                                 >
                                     {typeof entry.size === 'number' && entry.size >= 0
                                         ? formatBytes(entry.size)
-                                        : '—'}
+                                        : 'â€”'}
                                 </div>
 
                                 <div
@@ -601,7 +601,7 @@ export default function FileList({
                                     <div
                                         className={cn(
                                             'absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-px p-0.5 rounded-lg',
-                                            'bg-content1 shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_2px_8px_-4px_rgb(0_0_0/0.2)] dark:bg-zinc-800 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_2px_8px_-4px_rgb(0_0_0/0.5)]',
+                                            'bg-content1 shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_2px_8px_-4px_rgb(0_0_0/0.2)] dark:bg-content2 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_2px_8px_-4px_rgb(0_0_0/0.5)]',
                                             'opacity-0 pointer-events-none transition-opacity duration-100',
                                             'group-hover:opacity-100 group-hover:pointer-events-auto group-has-focus-visible:opacity-100 group-has-focus-visible:pointer-events-auto'
                                         )}

@@ -219,9 +219,8 @@ export default function Serve() {
                                         'm-0 max-w-none w-full flex-row-reverse justify-between items-start gap-3 p-3 transition-shadow duration-150',
                                         PICKED
                                     ),
-                                    wrapper:
-                                        'mt-0.5 group-data-[selected=true]:border-cyan-500 dark:group-data-[selected=true]:border-cyan-400',
-                                    control: 'bg-cyan-500 dark:bg-cyan-400',
+                                    wrapper: 'mt-0.5 group-data-[selected=true]:border-primary',
+                                    control: 'bg-primary',
                                     labelWrapper: 'ms-0 flex-1 min-w-0',
                                 }}
                             >

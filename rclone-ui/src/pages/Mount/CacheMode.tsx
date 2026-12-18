@@ -55,9 +55,8 @@ export default function CacheMode({ group, fallback }: { group: BoundGroup; fall
                                 'm-0 max-w-none w-full items-start gap-2.5 p-3.5 transition-shadow duration-150',
                                 PICKED
                             ),
-                            wrapper:
-                                'mt-0.5 group-data-[selected=true]:border-violet-500 dark:group-data-[selected=true]:border-violet-400',
-                            control: 'bg-violet-500 dark:bg-violet-400',
+                            wrapper: 'mt-0.5 group-data-[selected=true]:border-primary',
+                            control: 'bg-primary',
                             labelWrapper: 'ms-0 gap-0.5',
                             label: 'font-medium text-small',
                             description: 'text-tiny leading-snug text-default-500 text-pretty',

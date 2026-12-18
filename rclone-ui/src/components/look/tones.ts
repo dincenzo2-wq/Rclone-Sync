@@ -1,5 +1,5 @@
 // Tone names are still used by routes and data to describe meaning, but the interface itself
-// stays quiet: one signal accent (Z-Cloud blue) plus semantic colours for real states. The maps
+// stays quiet: one signal accent (Z-Station green) plus semantic colours for real states. The maps
 // below are flat and reserved for the few places that genuinely need a chart or a state colour.
 
 export const TONE_NAMES = [
@@ -19,20 +19,20 @@ export const TONE_NAMES = [
 
 export type Tone = (typeof TONE_NAMES)[number]
 
-/** Flat, low-chroma colours for charts and status marks. Never gradients. */
+/** Flat colours for route dots and status marks. Never gradients. */
 export const TONE_GRADIENT: Record<Tone, string> = {
-    blue: 'bg-sky-500',
-    indigo: 'bg-sky-600',
-    violet: 'bg-slate-400',
-    fuchsia: 'bg-slate-500',
-    pink: 'bg-slate-300',
-    red: 'bg-red-500',
-    orange: 'bg-amber-500',
-    lime: 'bg-slate-500',
-    green: 'bg-emerald-500',
-    cyan: 'bg-cyan-500',
-    sky: 'bg-sky-400',
-    graphite: 'bg-zinc-500',
+    blue: 'bg-primary',
+    indigo: 'bg-primary',
+    violet: 'bg-primary',
+    fuchsia: 'bg-primary',
+    pink: 'bg-primary',
+    red: 'bg-danger',
+    orange: 'bg-warning',
+    lime: 'bg-primary',
+    green: 'bg-success',
+    cyan: 'bg-primary',
+    sky: 'bg-primary',
+    graphite: 'bg-default-400',
 }
 
 export const TONE_TEXT: Record<Tone, string> = {
@@ -50,19 +50,20 @@ export const TONE_TEXT: Record<Tone, string> = {
     graphite: 'text-default-500',
 }
 
+/** RGB triples for inline rails/dots; the signal entries follow the active theme. */
 export const TONE_RGB: Record<Tone, string> = {
-    blue: '14 165 233',
-    indigo: '99 102 241',
-    violet: '139 92 246',
-    fuchsia: '217 70 239',
-    pink: '236 72 153',
-    red: '239 68 68',
-    orange: '249 115 22',
-    lime: '132 204 22',
-    green: '16 185 129',
-    cyan: '6 182 212',
-    sky: '14 165 233',
-    graphite: '113 113 122',
+    blue: 'var(--z-signal-rgb)',
+    indigo: 'var(--z-signal-rgb)',
+    violet: 'var(--z-signal-rgb)',
+    fuchsia: 'var(--z-signal-rgb)',
+    pink: 'var(--z-signal-rgb)',
+    red: '229 103 108',
+    orange: '214 162 74',
+    lime: 'var(--z-signal-rgb)',
+    green: 'var(--z-signal-rgb)',
+    cyan: 'var(--z-signal-rgb)',
+    sky: 'var(--z-signal-rgb)',
+    graphite: '133 138 147',
 }
 
 /** Retained for callers that still import it; surfaces are flat now, with no gloss. */

@@ -352,7 +352,7 @@ export default function Studio() {
     return (
         <div className="flex w-screen h-screen text-foreground select-none overflow-hidden">
             {/* Sidebar */}
-            <aside className="flex flex-col w-64 shrink-0 border-r border-default-200/60 dark:border-white/[0.07] bg-content1 dark:bg-[#11151b] px-3 py-4 justify-between">
+            <aside className="flex flex-col w-64 shrink-0 border-r border-default-200/60 dark:border-white/[0.07] bg-rail px-3 py-4 justify-between">
                 <div className="flex flex-col gap-5">
                     <div className="flex items-center gap-3 px-2">
                         <IconTile icon={FolderConnectionIcon} tone="blue" size="lg" />
@@ -1133,7 +1133,7 @@ export default function Studio() {
                 {/* Bottom Resizable Task Manager Dock */}
                 <div
                     className={cn(
-                        'shrink-0 flex flex-col border-t border-default-200/80 dark:border-white/[0.1] bg-content1 dark:bg-[#11151b]',
+                        'shrink-0 flex flex-col border-t border-default-200/80 dark:border-white/[0.1] bg-rail',
                         draggingDock && 'select-none'
                     )}
                     style={dockOpen ? { height: `${dockHeight}px` } : undefined}

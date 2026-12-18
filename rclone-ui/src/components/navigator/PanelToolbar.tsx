@@ -1,4 +1,4 @@
-import { Button, Checkbox, cn, Input, Kbd, Tooltip } from '@heroui/react'
+﻿import { Button, Checkbox, cn, Input, Kbd, Tooltip } from '@heroui/react'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import {
@@ -161,7 +161,7 @@ export function SearchField({
                     header ? 'right-0 top-full mt-2' : '-left-2 bottom-full mb-3'
                 )}
             >
-                <div className="flex items-center h-8 pl-3 pr-3.5 rounded-full bg-content1 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_8px_24px_-6px_rgb(0_0_0/0.25)] dark:bg-zinc-800 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_8px_24px_-6px_rgb(0_0_0/0.6)]">
+                <div className="flex items-center h-8 pl-3 pr-3.5 rounded-full bg-content1 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_8px_24px_-6px_rgb(0_0_0/0.25)] dark:bg-content2 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_8px_24px_-6px_rgb(0_0_0/0.6)]">
                     <Checkbox
                         size="sm"
                         isSelected={searchInSubfolders}
@@ -176,7 +176,7 @@ export function SearchField({
                     size="sm"
                     radius="full"
                     variant="flat"
-                    className="min-w-8 size-8 bg-content1 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_8px_24px_-6px_rgb(0_0_0/0.25)] dark:bg-zinc-800"
+                    className="min-w-8 size-8 bg-content1 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_8px_24px_-6px_rgb(0_0_0/0.25)] dark:bg-content2"
                     aria-label={t`Close search options`}
                     onPress={() => {
                         onSearchInSubfoldersChange(false)

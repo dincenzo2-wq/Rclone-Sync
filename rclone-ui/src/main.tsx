@@ -78,18 +78,9 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
     const bare = def?.frame === 'bare'
     const titleStrip = platform() === 'macos' && !def?.frame
     return (
-        <main
-            className={
-                bare
-                    ? undefined
-                    : 'bg-transparent dark:bg-[#0e1116] overflow-scroll overscroll-y-none'
-            }
-        >
+        <main className={bare ? undefined : 'bg-canvas overflow-scroll overscroll-y-none'}>
             {titleStrip && (
-                <div
-                    aria-hidden={true}
-                    className="fixed inset-x-0 top-0 z-40 h-7 bg-background dark:bg-[#0e1116]"
-                />
+                <div aria-hidden={true} className="fixed inset-x-0 top-0 z-40 h-7 bg-canvas" />
             )}
             {children}
         </main>

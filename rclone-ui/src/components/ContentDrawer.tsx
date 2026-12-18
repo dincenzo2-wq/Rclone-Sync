@@ -16,7 +16,7 @@ import { IconTile } from './look/IconTile'
 import type { Tone } from './look/tones'
 
 const DRAWER_CLASSNAMES = {
-    base: 'bg-[#f5f5f7] dark:bg-[#161618]',
+    base: 'bg-canvas dark:bg-surface',
     backdrop: 'bg-black/30 dark:bg-black/60',
 }
 

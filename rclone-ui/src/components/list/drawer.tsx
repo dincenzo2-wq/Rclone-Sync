@@ -6,7 +6,7 @@ import { Panel } from '../look/Panel'
 import { SectionTitle } from '../look/SectionTitle'
 
 export function drawerContentClass(macos: boolean) {
-    return cn('bg-default-50 dark:bg-[#121212]', macos && 'pt-5')
+    return cn('bg-canvas dark:bg-surface', macos && 'pt-5')
 }
 
 export function SheetHeader({

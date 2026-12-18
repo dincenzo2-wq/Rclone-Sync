@@ -147,7 +147,7 @@ export default function ScheduleDrawer({
             hideCloseButton={true}
         >
             <DrawerContent
-                className={cn('bg-[#f4f4f6] dark:bg-[#141416]', platform() === 'macos' && 'pt-5')}
+                className={cn('bg-canvas dark:bg-surface', platform() === 'macos' && 'pt-5')}
             >
                 <DrawerHeader className="px-5 pt-6 pb-2">
                     <div className="flex items-center w-full max-w-3xl gap-3.5 mx-auto">

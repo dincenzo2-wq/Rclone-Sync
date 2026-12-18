@@ -117,7 +117,7 @@ function ComparePairRow({
 
 function CompareHeader({ title, count, bucket }: { title: string; count: number; bucket: string }) {
     return (
-        <div className="flex items-center h-9 gap-2 px-1 bg-[#f5f5f7] dark:bg-[#161618]">
+        <div className="flex items-center h-9 gap-2 px-1 bg-canvas dark:bg-surface">
             <span
                 aria-hidden={true}
                 className={cn('rounded-full size-2', BUCKET_DOT[bucket as CompareClass])}

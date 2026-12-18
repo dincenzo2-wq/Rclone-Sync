@@ -160,7 +160,7 @@ const CALLOUT_TONES = {
     info: 'bg-default-100/70 ring-default-200/70 text-foreground dark:bg-white/[0.04] dark:ring-white/[0.08]',
     tip: 'bg-default-100/70 ring-default-200/70 text-foreground dark:bg-white/[0.04] dark:ring-white/[0.08]',
     warning:
-        'bg-amber-50/80 ring-amber-200/70 text-amber-950 dark:bg-amber-400/[0.08] dark:ring-amber-300/[0.16] dark:text-amber-100',
+        'bg-warning/10 ring-warning/25 text-warning-800 dark:bg-warning/10 dark:ring-warning/25 dark:text-warning-400',
 } as const
 
 const CALLOUT_ICONS = {

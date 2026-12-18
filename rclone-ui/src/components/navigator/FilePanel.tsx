@@ -1,4 +1,4 @@
-import { Button, Checkbox, cn, Tooltip } from '@heroui/react'
+﻿import { Button, Checkbox, cn, Tooltip } from '@heroui/react'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import {
@@ -472,8 +472,8 @@ const FilePanel = forwardRef<
                     tone: 'graphite',
                     title: t`No matches`,
                     description: nav.searchInSubfolders
-                        ? t`Nothing named “${term}” in this folder or its sub-folders.`
-                        : t`Nothing here is named “${term}”. Search in sub-folders to look deeper.`,
+                        ? t`Nothing named â€œ${term}â€ in this folder or its sub-folders.`
+                        : t`Nothing here is named â€œ${term}â€. Search in sub-folders to look deeper.`,
                 }
               : {
                     icon: FolderIcon,
@@ -856,9 +856,9 @@ function PanelStatusBar({
             {selected > 0 ? (
                 <span className="flex items-center min-w-0 gap-1.5 truncate">
                     {selectedSize ? (
-                        <Trans comment='What is selected in a file list: "3 selected · 1.5 MB of 2 folders, 10 files".'>
+                        <Trans comment='What is selected in a file list: "3 selected Â· 1.5 MB of 2 folders, 10 files".'>
                             <span className="font-medium text-primary">{selectedWords}</span>
-                            <span>· {selectedSize}</span>
+                            <span>Â· {selectedSize}</span>
                             <span className="hidden @md:inline text-default-400">of {summary}</span>
                         </Trans>
                     ) : (
@@ -985,7 +985,7 @@ function DropHint({ state, folder }: { state: 'accept' | 'refuse'; folder: strin
                 accept ? 'ring-primary bg-primary/5' : 'ring-danger/60 bg-danger/5'
             )}
         >
-            <div className="flex items-center gap-2.5 py-2 pl-2 pr-4 rounded-full shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_12px_32px_-8px_rgb(0_0_0/0.35)] bg-content1 dark:bg-zinc-800 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_12px_32px_-8px_rgb(0_0_0/0.7)]">
+            <div className="flex items-center gap-2.5 py-2 pl-2 pr-4 rounded-full shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_12px_32px_-8px_rgb(0_0_0/0.35)] bg-content1 dark:bg-content2 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_12px_32px_-8px_rgb(0_0_0/0.7)]">
                 <IconTile
                     icon={accept ? FolderArrowDownIcon : XmarkCircleIcon}
                     tone={accept ? 'blue' : 'red'}
@@ -997,7 +997,7 @@ function DropHint({ state, folder }: { state: 'accept' | 'refuse'; folder: strin
                             Drop into <span className="font-semibold">{folder}</span>
                         </Trans>
                     ) : (
-                        <Trans>Items can’t be dropped onto themselves</Trans>
+                        <Trans>Items canâ€™t be dropped onto themselves</Trans>
                     )}
                 </span>
             </div>

@@ -29,6 +29,7 @@ export default function Settings() {
         if (isSectionId(asked)) setActive(asked)
     }, [asked])
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: reset the scroll position when the section changes
     useEffect(() => {
         scrollRef.current?.scrollTo({ top: 0 })
     }, [active])
@@ -44,15 +45,15 @@ export default function Settings() {
     return (
         <div
             className={cn(
-                'relative flex w-screen h-screen overflow-hidden bg-[#f3f5fa] text-foreground dark:bg-[#0c0f14]',
+                'relative flex w-screen h-screen overflow-hidden bg-canvas text-foreground',
                 'max-[819px]:flex-col',
                 platform() === 'macos' && 'pt-7'
             )}
         >
             <aside
                 className={cn(
-                    'relative z-10 flex shrink-0 flex-col border-default-200/70 bg-white',
-                    'dark:border-white/[0.07] dark:bg-[#11151b]',
+                    'relative z-10 flex shrink-0 flex-col border-default-200/70 bg-rail',
+                    'dark:border-white/[0.07]',
                     'max-[819px]:w-full max-[819px]:border-b',
                     'min-[820px]:h-full min-[820px]:w-[236px] min-[820px]:border-r'
                 )}

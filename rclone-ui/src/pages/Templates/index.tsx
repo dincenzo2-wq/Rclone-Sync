@@ -502,7 +502,7 @@ function SelectionBar({
                 >
                     <div
                         aria-hidden={true}
-                        className="absolute inset-0 -z-10 bg-linear-to-t from-background from-55% to-transparent dark:from-[#0e1116]"
+                        className="absolute inset-0 -z-10 bg-linear-to-t from-canvas from-55% to-transparent"
                     />
                     <div className="flex items-center w-full max-w-xl gap-2 p-2 mx-auto pointer-events-auto rounded-xl bg-content1 ring-1 ring-black/[0.07] shadow-[0_8px_24px_-12px_rgb(0_0_0/0.3)] dark:ring-white/[0.09] dark:shadow-[0_8px_24px_-12px_rgb(0_0_0/0.7)]">
                         <span className="pl-3 pr-1 text-sm font-medium tabular-nums whitespace-nowrap">

@@ -11,6 +11,43 @@
 /* Dark mode follows the `dark` class on <html> (index.html and src/main.tsx). */
 @custom-variant dark (&:is(.dark *));
 
+@theme inline {
+    /* Semantic ramp: light values by default, dark values under `.dark`. */
+    --color-canvas: var(--z-canvas);
+    --color-rail: var(--z-rail);
+    --color-surface: var(--z-surface);
+    --color-ink: var(--z-ink);
+    --color-ink-2: var(--z-ink-2);
+    --color-ink-3: var(--z-ink-3);
+    --color-signal: var(--z-signal);
+
+    /* The mark keeps its bright signal green on its own dark tile in both themes. */
+    --color-brand-tile: #181818;
+    --color-brand-mark: #1ed760;
+}
+
+:root {
+    --z-canvas: #f4f4f5;
+    --z-rail: #ececee;
+    --z-surface: #ffffff;
+    --z-ink: #18181b;
+    --z-ink-2: #52525b;
+    --z-ink-3: #71717a;
+    --z-signal: #15803d;
+    --z-signal-rgb: 21 128 61;
+}
+
+.dark {
+    --z-canvas: #121316;
+    --z-rail: #0e0f11;
+    --z-surface: #17191c;
+    --z-ink: #e9ebee;
+    --z-ink-2: #a0a5ad;
+    --z-ink-3: #858a93;
+    --z-signal: #1ed760;
+    --z-signal-rgb: 30 215 96;
+}
+
 @theme {
     --animate-caret: caret 1.1s steps(1, end) infinite;
 
