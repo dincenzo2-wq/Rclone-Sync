@@ -60,7 +60,11 @@ import {
     useWatchers,
 } from '../Watchers/watchers'
 
-type TabId = 'sync' | 'mounts' | 'commander' | 'remotes' | 'history'
+type TabId = 'sync' | 'mounts' | 'commander' | 'remotes'
+
+const DOCK_HEIGHT_KEY = 'studio.taskDockHeight'
+const DOCK_MIN_HEIGHT = 150
+const DOCK_DEFAULT_HEIGHT = 270
 
 function isLocalPath(p: string): boolean {
     return /^[a-zA-Z]:[\\/]/.test(p) || p.startsWith('/') || p.startsWith('\\\\')
@@ -72,6 +76,48 @@ export default function Studio() {
     const [busyId, setBusyId] = useState<string | null>(null)
     const [jsonTargetRemote, setJsonTargetRemote] = useState<string | null>(null)
     const jsonInputRef = useRef<HTMLInputElement>(null)
+    const [dockOpen, setDockOpen] = useState(false)
+    const dockWasActive = useRef(false)
+    const [dockHeight, setDockHeight] = useState<number>(() => {
+        try {
+            const saved = Number(localStorage.getItem(DOCK_HEIGHT_KEY))
+            if (saved >= DOCK_MIN_HEIGHT) return saved
+        } catch {
+            // ignore storage errors
+        }
+        return DOCK_DEFAULT_HEIGHT
+    })
+    const [draggingDock, setDraggingDock] = useState(false)
+    const dragStartRef = useRef<{ y: number; height: number } | null>(null)
+
+    useEffect(() => {
+        if (!draggingDock) return
+        const onMove = (e: PointerEvent) => {
+            const start = dragStartRef.current
+            if (!start) return
+            const maxH = Math.max(320, Math.floor(window.innerHeight * 0.78))
+            const next = Math.max(
+                DOCK_MIN_HEIGHT,
+                Math.min(maxH, start.height + (start.y - e.clientY))
+            )
+            setDockHeight(next)
+        }
+        const onUp = () => {
+            setDraggingDock(false)
+            dragStartRef.current = null
+            try {
+                localStorage.setItem(DOCK_HEIGHT_KEY, String(dockHeight))
+            } catch {
+                // ignore storage errors
+            }
+        }
+        window.addEventListener('pointermove', onMove)
+        window.addEventListener('pointerup', onUp)
+        return () => {
+            window.removeEventListener('pointermove', onMove)
+            window.removeEventListener('pointerup', onUp)
+        }
+    }, [draggingDock, dockHeight])
 
     const watchersQuery = useWatchers()
     const mountsState = useMounts()
@@ -152,6 +198,15 @@ export default function Studio() {
 
     const { transfers: activeTransfers } = useActiveTransfers()
     const activeTasksCount = cfTransfers.active.length + activeTransfers.length
+
+    // The dock stays out of the way while nothing is running and opens when work starts.
+    useEffect(() => {
+        const active = activeTasksCount > 0
+        if (active && !dockWasActive.current) setDockOpen(true)
+        if (!active && dockWasActive.current) setDockOpen(false)
+        dockWasActive.current = active
+    }, [activeTasksCount])
+
     const activeMounts = useMemo(() => runningMounts.filter((m) => !m.paused), [runningMounts])
     const activeWatchers = useMemo(() => watchers.filter((w) => !w.paused), [watchers])
     const hasSyncTargets = runningMounts.length > 0 || watchers.length > 0
@@ -262,7 +317,7 @@ export default function Studio() {
         id: TabId
         label: string
         icon: typeof FolderConnectionIcon
-        tone: 'green' | 'violet' | 'blue' | 'indigo'
+        tone: 'green' | 'violet' | 'blue'
         badge?: number
     }> = [
         {
@@ -291,13 +346,6 @@ export default function Studio() {
             icon: CloudIcon,
             tone: 'blue',
             badge: remotes.length,
-        },
-        {
-            id: 'history',
-            label: 'Lịch sử đồng bộ',
-            icon: InboxIcon,
-            tone: 'indigo',
-            badge: activeTasksCount,
         },
     ]
 
@@ -386,7 +434,6 @@ export default function Studio() {
                                     {tab === 'sync' && 'Đồng bộ thư mục'}
                                     {tab === 'mounts' && 'Ổ đĩa ảo'}
                                     {tab === 'remotes' && 'Tài khoản Cloud'}
-                                    {tab === 'history' && 'Lịch sử đồng bộ'}
                                 </h1>
                                 <p className="text-small text-default-500 mt-0.5">
                                     {tab === 'sync' &&
@@ -395,26 +442,22 @@ export default function Studio() {
                                         'Gắn tài khoản Cloud thành ổ đĩa Windows với VFS Cache.'}
                                     {tab === 'remotes' &&
                                         'Các kết nối trong rclone.conf (sử dụng Client ID riêng tốc độ cao).'}
-                                    {tab === 'history' &&
-                                        'Theo dõi trạng thái các phiên đồng bộ và chi tiết lỗi.'}
                                 </p>
                             </div>
 
                             <div className="flex items-center gap-2.5">
-                                {tab !== 'history' && (
-                                    <Input
-                                        size="sm"
-                                        value={search}
-                                        onValueChange={setSearch}
-                                        placeholder="Tìm kiếm..."
-                                        startContent={
-                                            <SearchIcon className="size-4 text-default-400" />
-                                        }
-                                        className="w-56"
-                                        isClearable={true}
-                                        onClear={() => setSearch('')}
-                                    />
-                                )}
+                                <Input
+                                    size="sm"
+                                    value={search}
+                                    onValueChange={setSearch}
+                                    placeholder="Tìm kiếm..."
+                                    startContent={
+                                        <SearchIcon className="size-4 text-default-400" />
+                                    }
+                                    className="w-56"
+                                    isClearable={true}
+                                    onClear={() => setSearch('')}
+                                />
                                 {hasSyncTargets && (
                                     <Button
                                         size="sm"
@@ -476,11 +519,7 @@ export default function Studio() {
                 <div
                     className={cn(
                         'flex-1 min-h-0 px-7',
-                        tab === 'commander'
-                            ? 'overflow-hidden pb-4 pt-5'
-                            : tab === 'history'
-                              ? 'flex flex-col overflow-hidden pb-6 pt-2'
-                              : 'overflow-y-auto pb-7'
+                        tab === 'commander' ? 'overflow-hidden pb-4 pt-5' : 'overflow-y-auto pb-7'
                     )}
                 >
                     {tab === 'commander' && <Commander embedded={true} />}
@@ -1089,15 +1128,105 @@ export default function Studio() {
                             </div>
                         </>
                     )}
+                </div>
 
-                    {tab === 'history' && (
-                        <Panel className="flex flex-col flex-1 min-h-0 overflow-hidden">
+                {/* Bottom Resizable Task Manager Dock */}
+                <div
+                    className={cn(
+                        'shrink-0 flex flex-col border-t border-default-200/80 dark:border-white/[0.1] bg-content1 dark:bg-[#11151b]',
+                        draggingDock && 'select-none'
+                    )}
+                    style={dockOpen ? { height: `${dockHeight}px` } : undefined}
+                >
+                    {/* Drag handle to resize dock height */}
+                    {dockOpen && (
+                        // biome-ignore lint/a11y/useSemanticElements: drag handle contains a grip indicator
+                        <div
+                            role="separator"
+                            aria-orientation="horizontal"
+                            aria-label="Kéo để thay đổi chiều cao quản lý tác vụ"
+                            onPointerDown={(e) => {
+                                e.preventDefault()
+                                dragStartRef.current = { y: e.clientY, height: dockHeight }
+                                setDraggingDock(true)
+                            }}
+                            className={cn(
+                                'h-2 w-full cursor-row-resize flex items-center justify-center group shrink-0',
+                                draggingDock
+                                    ? 'bg-primary/20'
+                                    : 'hover:bg-primary/10 transition-colors'
+                            )}
+                        >
+                            <span className="w-10 h-1 rounded-full bg-default-300 dark:bg-white/20 group-hover:bg-primary/70 transition-colors" />
+                        </div>
+                    )}
+
+                    {/* Dock header bar */}
+                    <div className="shrink-0 flex items-center justify-between gap-3 px-5 py-2 border-b border-default-200/50 dark:border-white/[0.06]">
+                        <button
+                            type="button"
+                            onClick={() => setDockOpen((v) => !v)}
+                            className="flex items-center gap-2.5 text-left cursor-pointer group"
+                        >
+                            <InboxIcon className="size-4 text-default-500 shrink-0" />
+                            <span className="text-xs font-semibold tracking-tight text-foreground">
+                                Lịch sử đồng bộ
+                            </span>
+                            <span className="text-xs text-default-500 tabular-nums">
+                                {activeTasksCount > 0
+                                    ? `${activeTasksCount} đang chạy`
+                                    : 'Đang rảnh'}
+                            </span>
+                        </button>
+
+                        <div className="flex items-center gap-1.5">
+                            {dockOpen && (
+                                <Button
+                                    size="sm"
+                                    variant="light"
+                                    className="h-7 min-w-0 px-2.5 text-xs"
+                                    onPress={() => {
+                                        const expanded = Math.max(
+                                            420,
+                                            Math.floor(window.innerHeight * 0.65)
+                                        )
+                                        const next =
+                                            dockHeight >= expanded - 30
+                                                ? DOCK_DEFAULT_HEIGHT
+                                                : expanded
+                                        setDockHeight(next)
+                                        try {
+                                            localStorage.setItem(DOCK_HEIGHT_KEY, String(next))
+                                        } catch {
+                                            // ignore
+                                        }
+                                    }}
+                                >
+                                    {dockHeight >= Math.floor(window.innerHeight * 0.6)
+                                        ? 'Thu vừa'
+                                        : 'Xem lớn'}
+                                </Button>
+                            )}
+                            <Button
+                                size="sm"
+                                variant="flat"
+                                className="h-7 min-w-0 px-2.5 text-xs"
+                                onPress={() => setDockOpen((v) => !v)}
+                            >
+                                {dockOpen ? 'Thu gọn' : 'Mở rộng'}
+                            </Button>
+                        </div>
+                    </div>
+
+                    {/* Dock body */}
+                    {dockOpen && (
+                        <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
                             <HistoryList
                                 embedded={true}
                                 onSelect={(id) => openWindow(`/history?id=${id}`)}
                                 onRetry={(id) => openWindow(`/history?id=${id}`)}
                             />
-                        </Panel>
+                        </div>
                     )}
                 </div>
             </div>
