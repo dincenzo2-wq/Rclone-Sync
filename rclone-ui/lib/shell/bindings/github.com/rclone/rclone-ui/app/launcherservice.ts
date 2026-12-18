@@ -6,13 +6,15 @@
 import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Create } from "@wailsio/runtime";
 
 /**
- * SetShortcut replaces the launcher's global shortcut. It uses the syntax that Settings stores,
- * such as "CmdOrCtrl+Shift+/", and "" removes the shortcut.
+ * SetShortcut is kept for API compatibility. No global launcher shortcut is registered.
  */
-export function SetShortcut(shortcut: string): $CancellablePromise<void> {
-    return $Call.ByID(292919379, shortcut);
+export function SetShortcut($0: string): $CancellablePromise<void> {
+    return $Call.ByID(292919379, $0);
 }
 
+/**
+ * Show is kept for API compatibility. The Launcher window is disabled in Z-Cloud.
+ */
 export function Show(): $CancellablePromise<void> {
     return $Call.ByID(1656573106);
 }

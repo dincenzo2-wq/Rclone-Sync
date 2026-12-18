@@ -96,6 +96,14 @@ export async function stopTransfer(id: string): Promise<void> {
     await api.Stop(id)
 }
 
+export async function pauseTransfer(id: string): Promise<void> {
+    await api.Pause(id)
+}
+
+export async function resumeTransfer(id: string): Promise<void> {
+    await api.Resume(id)
+}
+
 const FILES_PAGE = 200
 
 export function useTransferFiles(

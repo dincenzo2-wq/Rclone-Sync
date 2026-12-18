@@ -5,6 +5,8 @@ import {
     AngleDownSmall as AngleDownSmallIcon,
     AngleLeftSmall as AngleLeftSmallIcon,
     ArrowUpRightSquare as ArrowUpRightSquareIcon,
+    Pause as PauseIcon,
+    Play as PlayIcon,
     Search as SearchIcon,
     SlidersSimple as SlidersSimpleIcon,
     Stop as StopIcon,
@@ -16,6 +18,8 @@ import { coreError, formatErrorMessage } from '../../../lib/errors'
 import { formatBytes, formatDate, formatNumber } from '../../../lib/format'
 import { message } from '../../../lib/shell'
 import {
+    pauseTransfer,
+    resumeTransfer,
     stopTransfer,
     useLiveNumbers,
     useRetryable,
@@ -24,7 +28,7 @@ import {
 } from '../../../lib/transfers'
 import { openOperation } from '../../../lib/transfers/preset'
 import { rerunEffect } from '../../../lib/transfers/retry'
-import { ENDED, isLive, percent } from '../../../lib/transfers/rows'
+import { canPause, ENDED, isLive, percent } from '../../../lib/transfers/rows'
 import Alert from '../../components/Alert'
 import EmptyState from '../../components/EmptyState'
 import { IconTile } from '../../components/look/IconTile'
@@ -275,18 +279,20 @@ function Figures({
     const total = live?.totalBytes ?? transfer.stats?.totalBytes ?? 0
     const figures: Figure[] = []
     const files = t({ message: 'Files', comment: 'Above how many files a transfer has moved.' })
+    const paused = transfer.state === 'paused'
     if (open) {
         figures.push({
             label: t({ message: 'Progress', comment: 'Above how far a transfer is: "42%".' }),
-            value:
-                transfer.state === 'queued'
-                    ? t({ message: 'Queued', context: 'state of a transfer' })
-                    : formatNumber(percent(bytes, total) / 100, { style: 'percent' }),
+            value: paused
+                ? 'Đã tạm dừng'
+                : transfer.state === 'queued'
+                  ? t({ message: 'Queued', context: 'state of a transfer' })
+                  : formatNumber(percent(bytes, total) / 100, { style: 'percent' }),
             sub: total > 0 ? bytesOf(bytes, total) : undefined,
         })
         figures.push({
             label: t({ message: 'Speed', comment: 'Above how fast a transfer moves: "4 MB/s".' }),
-            value: `${formatBytes(live?.speed ?? 0)}/s`,
+            value: paused ? '—' : `${formatBytes(live?.speed ?? 0)}/s`,
         })
         const all = live?.totalFiles ? formatNumber(live.totalFiles) : ''
         figures.push({
@@ -428,6 +434,7 @@ function preparing(listed: number): string {
 }
 
 function standingKindOf(transfer: Transfers.Transfer): { kind: StatusKind; label: string } {
+    if (transfer.state === 'paused') return { kind: 'warning', label: 'Đã tạm dừng' }
     const standing = standingOf(transfer)
     if (standing) return { kind: STANDING_KIND[transfer.state] ?? 'idle', label: standing.label }
     return {
@@ -563,9 +570,9 @@ function Details({
     const preset = originOf(transfer.origin) === 'watcher' ? null : (detail.preset ?? null)
     const reuse = preset ? reuseLabels(preset.operation) : undefined
 
-    const [stopping, setStopping] = useState(false)
+    const [busy, setBusy] = useState<'stop' | 'pause' | 'resume' | null>(null)
     const stop = async () => {
-        setStopping(true)
+        setBusy('stop')
         try {
             await stopTransfer(transfer.id)
             toastSuccess(t`Transfer stopped`)
@@ -575,7 +582,35 @@ function Details({
                 kind: 'error',
             })
         } finally {
-            setStopping(false)
+            setBusy(null)
+        }
+    }
+    const pause = async () => {
+        setBusy('pause')
+        try {
+            await pauseTransfer(transfer.id)
+            toastSuccess('Đã tạm dừng tác vụ')
+        } catch (error) {
+            await message(formatErrorMessage(error, 'Không rõ lỗi'), {
+                title: 'Không thể tạm dừng tác vụ',
+                kind: 'error',
+            })
+        } finally {
+            setBusy(null)
+        }
+    }
+    const resume = async () => {
+        setBusy('resume')
+        try {
+            await resumeTransfer(transfer.id)
+            toastSuccess('Đã tiếp tục tác vụ')
+        } catch (error) {
+            await message(formatErrorMessage(error, 'Không rõ lỗi'), {
+                title: 'Không thể tiếp tục tác vụ',
+                kind: 'error',
+            })
+        } finally {
+            setBusy(null)
         }
     }
 
@@ -620,16 +655,50 @@ function Details({
         isEmpty &&
         (transferred.query.isLoading || failed.query.isLoading || checked.query.isLoading)
 
+    const paused = transfer.state === 'paused'
     const actions = (
         <>
+            {paused && (
+                <Button
+                    color="primary"
+                    variant="flat"
+                    aria-label="Tiếp tục tác vụ"
+                    isLoading={busy === 'resume'}
+                    startContent={
+                        busy === 'resume' ? undefined : (
+                            <PlayIcon className="size-4" aria-hidden="true" />
+                        )
+                    }
+                    onPress={resume}
+                >
+                    Tiếp tục
+                </Button>
+            )}
+            {!ended && !paused && canPause(transfer) && (
+                <Button
+                    variant="flat"
+                    aria-label="Tạm dừng tác vụ"
+                    isLoading={busy === 'pause'}
+                    startContent={
+                        busy === 'pause' ? undefined : (
+                            <PauseIcon className="size-4" aria-hidden="true" />
+                        )
+                    }
+                    onPress={pause}
+                >
+                    Tạm dừng
+                </Button>
+            )}
             {!ended && (
                 <Button
                     color="danger"
                     variant="flat"
                     aria-label={t`Stop transfer`}
-                    isLoading={stopping}
+                    isLoading={busy === 'stop'}
                     startContent={
-                        stopping ? undefined : <StopIcon variant="filled" className="size-4" />
+                        busy === 'stop' ? undefined : (
+                            <StopIcon variant="filled" className="size-4" />
+                        )
                     }
                     onPress={stop}
                 >

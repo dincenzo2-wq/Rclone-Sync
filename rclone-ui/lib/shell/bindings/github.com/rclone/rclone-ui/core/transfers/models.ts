@@ -608,8 +608,8 @@ export class Started {
 }
 
 /**
- * State is the state of a transfer. Queued and running transfers are still open. The other
- * states mean that the transfer has ended.
+ * State is the state of a transfer. Queued, running and paused transfers are still open. The
+ * other states mean that the transfer has ended.
  */
 export enum State {
     /**
@@ -619,6 +619,7 @@ export enum State {
 
     StateQueued = "queued",
     StateRunning = "running",
+    StatePaused = "paused",
     StateCompleted = "completed",
     StateFailed = "failed",
     StateStopped = "stopped",

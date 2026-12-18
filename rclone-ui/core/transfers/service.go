@@ -50,6 +50,8 @@ var (
 	ErrShuttingDown = errs.Unavailable(errs.New("the app is shutting down"))
 	ErrNotFound     = errs.NotFound("transfer", "No such transfer")
 	ErrNotRunning   = errs.New("This transfer is not running")
+	ErrNotPausable  = errs.New("This transfer can't be paused")
+	ErrNotPaused    = errs.New("This transfer is not paused")
 	ErrNotEnded     = errs.New("Only the failed items of a transfer that has ended can be retried")
 	ErrNoRetry      = errs.New("Nothing to retry")
 )
@@ -170,6 +172,7 @@ type row struct {
 	plan            operations.Plan
 	retryOf         string
 	origin          Origin
+	quiet           bool
 }
 
 func (s *Service) Start(ctx context.Context, r Spec) (Started, error) {
@@ -215,6 +218,12 @@ func (s *Service) Start(ctx context.Context, r Spec) (Started, error) {
 	if s.inserted != nil {
 		s.inserted(rw.id)
 	}
+	return s.launch(ctx, rw, seq, owner, release)
+}
+
+// launch runs a transfer row that is already recorded. Start calls it for a new row, and Resume
+// calls it again for a paused one.
+func (s *Service) launch(ctx context.Context, rw row, seq int64, owner Owner, release func()) (Started, error) {
 	started := Started{ID: rw.id, Seq: seq}
 	group := groupOf(rw.id)
 	asked := ctx
@@ -244,7 +253,7 @@ func (s *Service) Start(ctx context.Context, r Spec) (Started, error) {
 		plan: plan, rec: rec, stats: stats, job: job, ranOut: ranOut,
 		owner: owner, watcher: owner != nil && rw.origin.Kind == OriginWatcher,
 		ended: make(chan struct{}), launched: make(chan struct{}),
-		quiet: r.Form.Operation == operations.OperationRename || r.Form.Operation == operations.OperationDeleteFolder,
+		quiet: rw.quiet,
 		prev:  map[fileKey]int64{},
 	}
 	defer close(rn.launched)
@@ -262,7 +271,7 @@ func (s *Service) Start(ctx context.Context, r Spec) (Started, error) {
 		job.Stop()
 		return started, fmt.Errorf("recording the transfer's start: %w", err)
 	}
-	if state == StateStopped || state == StateInterrupted {
+	if state == StateStopped || state == StateInterrupted || state == StatePaused {
 		job.Stop()
 	}
 	s.changed(rw.id, state, rw.operation, rw.sources, rw.destination)
@@ -293,6 +302,7 @@ func (s *Service) prepare(ctx context.Context, r Spec) (row, error) {
 	rw := row{
 		operation: operations.RecordedOperation(r.Form.Operation), sources: r.Sources,
 		destination: r.Destination, dryRun: r.DryRun, retryOf: r.RetryOf,
+		quiet: r.Form.Operation == operations.OperationRename || r.Form.Operation == operations.OperationDeleteFolder,
 	}
 	if r.Plan != nil {
 		rw.plan = *r.Plan
@@ -447,7 +457,7 @@ func (s *Service) endRow(ctx context.Context, id string, state State, errText i1
 		err := tx.QueryRowContext(ctx, `UPDATE transfers SET ended_ms = ?,
 			error = CASE WHEN state = 'interrupted' OR (state = 'stopped' AND ?) THEN error ELSE ? END,
 			state = CASE WHEN state = 'interrupted' OR (state = 'stopped' AND ?) THEN state ELSE ? END
-			WHERE id = ? AND ended_ms IS NULL RETURNING state`,
+			WHERE id = ? AND ended_ms IS NULL AND state != 'paused' RETURNING state`,
 			s.now().UnixMilli(), keepStop, nullable(saveText(errText)), keepStop, state, id).Scan(&final)
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil
@@ -485,6 +495,10 @@ func (s *Service) finish(rn *running) {
 	defer s.ends.Done()
 	ctx := logs.With(context.Background(), logs.Transfer(rn.id), logs.StatsGroup(rn.group),
 		logs.Operation(string(rn.operation)), logs.Job(rn.job.ID))
+	if s.isPaused(ctx, rn.id) {
+		s.finishPaused(ctx, rn)
+		return
+	}
 	job := rn.job // its fields are final, because OnFinish runs after the job's finish() sets them
 	out := outcomeOf(rn.rec)
 	output, err := json.Marshal(out)
@@ -537,6 +551,10 @@ func (s *Service) finish(rn *running) {
 	}
 	close(rn.ended)
 	<-rn.launched
+	if final == StatePaused {
+		s.log.InfoContext(ctx, "transfer paused", "seq", rn.seq)
+		return
+	}
 	if final == "" {
 		s.mu.Lock()
 		delete(s.owners, rn.id)
@@ -553,6 +571,24 @@ func (s *Service) finish(rn *running) {
 	s.retain(ctx)
 }
 
+func (s *Service) isPaused(ctx context.Context, id string) bool {
+	var state State
+	err := s.db.R.QueryRowContext(ctx, `SELECT state FROM transfers WHERE id = ?`, id).Scan(&state)
+	return err == nil && state == StatePaused
+}
+
+// finishPaused cleans up after a paused transfer's job stopped. The transfer stays open in the
+// ledger with its state paused, so Resume can run it again.
+func (s *Service) finishPaused(ctx context.Context, rn *running) {
+	s.mu.Lock()
+	delete(s.running, rn.id)
+	s.mu.Unlock()
+	rclone.DeleteGroup(ctx, rn.group)
+	close(rn.ended)
+	<-rn.launched
+	s.log.InfoContext(ctx, "transfer paused", "seq", rn.seq)
+}
+
 type endOf struct {
 	snaps      []accounting.TransferSnapshot
 	failures   []operations.Failure
@@ -567,6 +603,19 @@ type endOf struct {
 }
 
 func (s *Service) writeEnd(ctx context.Context, tx *sql.Tx, id string, final *State, e endOf) error {
+	var current State
+	err := tx.QueryRowContext(ctx, `SELECT state FROM transfers WHERE id = ? AND ended_ms IS NULL`,
+		id).Scan(&current)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if current == StatePaused {
+		*final = StatePaused
+		return nil
+	}
 	if e.dropIdle {
 		t, err := scanTransfer(tx.QueryRowContext(ctx, `DELETE FROM transfers
 			WHERE id = ? AND ended_ms IS NULL AND state = 'running' RETURNING `+transferCols, id))
@@ -884,15 +933,29 @@ func (s *Service) Stop(ctx context.Context, id string) error {
 		operation   operations.Operation
 		sources     string
 		destination sql.NullString
+		wasPaused   bool
 	)
 	err := s.db.Write(ctx, func(tx *sql.Tx) error {
-		return tx.QueryRowContext(ctx, `UPDATE transfers SET state = 'stopped'
-			WHERE id = ? AND state IN ('queued','running')
-			RETURNING operation, sources, destination`, id).Scan(&operation, &sources, &destination)
+		var state State
+		err := tx.QueryRowContext(ctx, `SELECT state, operation, sources, destination FROM transfers
+			WHERE id = ? AND ended_ms IS NULL AND state IN ('queued','running','paused')`, id).
+			Scan(&state, &operation, &sources, &destination)
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrNotRunning
+		}
+		if err != nil {
+			return err
+		}
+		if state == StatePaused {
+			wasPaused = true
+			_, err = tx.ExecContext(ctx, `UPDATE transfers SET state = 'stopped', ended_ms = ?
+				WHERE id = ? AND ended_ms IS NULL AND state = 'paused'`, s.now().UnixMilli(), id)
+			return err
+		}
+		_, err = tx.ExecContext(ctx, `UPDATE transfers SET state = 'stopped'
+			WHERE id = ? AND ended_ms IS NULL AND state IN ('queued','running')`, id)
+		return err
 	})
-	if errors.Is(err, sql.ErrNoRows) {
-		return ErrNotRunning
-	}
 	if err != nil {
 		return err
 	}
@@ -905,7 +968,162 @@ func (s *Service) Stop(ctx context.Context, id string) error {
 	var srcs []string
 	_ = json.Unmarshal([]byte(sources), &srcs)
 	s.changed(id, StateStopped, operation, srcs, destination.String)
+	if wasPaused {
+		s.retain(ctx)
+	}
 	return nil
+}
+
+// Pause stops a running transfer's job and keeps the transfer open in the paused state, so
+// Resume can run it again later. Only transfers that can resume after a restart can be paused:
+// a page's, the Commander's or a template's run, except a bisync.
+func (s *Service) Pause(ctx context.Context, id string) error {
+	s.mu.Lock()
+	rn := s.running[id]
+	s.mu.Unlock()
+	if rn != nil && rn.ranOutAlone() {
+		return ErrNotRunning
+	}
+	var (
+		operation   operations.Operation
+		origin      OriginKind
+		sources     string
+		destination sql.NullString
+	)
+	err := s.db.Write(ctx, func(tx *sql.Tx) error {
+		err := tx.QueryRowContext(ctx, `UPDATE transfers SET state = 'paused'
+			WHERE id = ? AND ended_ms IS NULL AND state = 'running'
+			RETURNING operation, origin_kind, sources, destination`, id).
+			Scan(&operation, &origin, &sources, &destination)
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrNotRunning
+		}
+		if err != nil {
+			return err
+		}
+		if !resumable(operation, origin) {
+			return ErrNotPausable
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	s.mu.Lock()
+	rn = s.running[id]
+	var statsJSON []byte
+	if rn != nil && rn.stats != nil {
+		summary := withLiveTotal(summaryOf(rn.stats, 0), rn.live)
+		statsJSON, _ = json.Marshal(summary)
+	}
+	s.mu.Unlock()
+	if rn != nil {
+		if len(statsJSON) > 0 {
+			if err := s.db.Write(ctx, func(tx *sql.Tx) error {
+				_, err := tx.ExecContext(ctx, `UPDATE transfers SET final_stats = ?
+					WHERE id = ? AND state = 'paused' AND ended_ms IS NULL`, string(statsJSON), id)
+				return err
+			}); err != nil {
+				s.log.WarnContext(ctx, "saving a paused transfer's totals", "error", err)
+			}
+		}
+		rn.job.Stop()
+	}
+	var srcs []string
+	_ = json.Unmarshal([]byte(sources), &srcs)
+	s.changed(id, StatePaused, operation, srcs, destination.String)
+	return nil
+}
+
+// Resume runs a paused transfer again under the same record. It runs the original plan, so the
+// files already copied or moved are skipped when rclone lists the source again.
+func (s *Service) Resume(ctx context.Context, id string) error {
+	var (
+		seq                  int64
+		operation            operations.Operation
+		originKind           OriginKind
+		originID, originName sql.NullString
+		sourcesJSON          string
+		destination, request sql.NullString
+		dryRun               bool
+		state                State
+		ended                sql.NullInt64
+	)
+	err := s.db.R.QueryRowContext(ctx, `SELECT seq, operation, origin_kind, origin_id, origin_name,
+		sources, destination, is_dry_run, request, state, ended_ms FROM transfers WHERE id = ?`, id).
+		Scan(&seq, &operation, &originKind, &originID, &originName, &sourcesJSON, &destination,
+			&dryRun, &request, &state, &ended)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrNotFound
+	}
+	if err != nil {
+		return err
+	}
+	if state != StatePaused || ended.Valid {
+		return ErrNotPaused
+	}
+	if !resumable(operation, originKind) {
+		return ErrNotPausable
+	}
+	plan, err := operations.ParsePlan([]byte(request.String))
+	if err != nil {
+		return fmt.Errorf("the transfer's plan: %w", err)
+	}
+	var sources []string
+	if err := json.Unmarshal([]byte(sourcesJSON), &sources); err != nil {
+		return fmt.Errorf("the transfer's sources: %w", err)
+	}
+	if sources == nil {
+		sources = []string{}
+	}
+
+	s.startMu.RLock()
+	held := true
+	release := func() {
+		if held {
+			held = false
+			s.startMu.RUnlock()
+		}
+	}
+	defer release()
+	if s.stopping.Load() {
+		return ErrShuttingDown
+	}
+	s.mu.Lock()
+	prev := s.running[id]
+	s.mu.Unlock()
+	if prev != nil {
+		select {
+		case <-prev.ended:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	var moved bool
+	err = s.db.Write(ctx, func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, `UPDATE transfers SET state = 'queued', resume = 0,
+			error = NULL, final_stats = NULL, job_output = NULL
+			WHERE id = ? AND state = 'paused' AND ended_ms IS NULL`, id)
+		if err != nil {
+			return err
+		}
+		n, err := res.RowsAffected()
+		moved = err == nil && n > 0
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	if !moved {
+		return ErrNotPaused
+	}
+	rw := row{
+		id: id, operation: operation, sources: sources, destination: destination.String,
+		dryRun: dryRun, plan: plan,
+		origin: Origin{Kind: originKind, ID: originID.String, Name: originName.String},
+	}
+	_, err = s.launch(ctx, rw, seq, nil, release)
+	return err
 }
 
 func (s *Service) StopAll(ctx context.Context) (int, error) {
@@ -948,7 +1166,7 @@ func (s *Service) Recover(ctx context.Context, lastLogMS int64) error {
 			s.interrupted.Store(n)
 		}
 		if _, err := tx.ExecContext(ctx, `UPDATE transfers SET ended_ms = MAX(created_ms, ?)
-			WHERE ended_ms IS NULL`, lastLogMS); err != nil {
+			WHERE ended_ms IS NULL AND state != 'paused'`, lastLogMS); err != nil {
 			return err
 		}
 		rows, err := tx.QueryContext(ctx, `SELECT id, operation, request, sources, destination, job_output

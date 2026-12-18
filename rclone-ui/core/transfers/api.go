@@ -200,6 +200,17 @@ func (a *API) Stop(ctx context.Context, id string) error {
 	return a.s.Do(ctx, func(s *Service) error { return s.Stop(ctx, id) })
 }
 
+// Pause stops a running transfer's job and keeps the transfer open as paused, so Resume can run
+// it again. Only transfers that can resume after a restart can be paused.
+func (a *API) Pause(ctx context.Context, id string) error {
+	return a.s.Do(ctx, func(s *Service) error { return s.Pause(ctx, id) })
+}
+
+// Resume runs a paused transfer again under the same record, from what is left to do.
+func (a *API) Resume(ctx context.Context, id string) error {
+	return a.s.Do(ctx, func(s *Service) error { return s.Resume(ctx, id) })
+}
+
 // Retryable returns the parts of an ended transfer that can be retried, with the errors in the
 // app's language.
 func (a *API) Retryable(ctx context.Context, id string) (Retryable, error) {

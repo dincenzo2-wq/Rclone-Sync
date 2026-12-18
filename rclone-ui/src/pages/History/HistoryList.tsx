@@ -45,6 +45,8 @@ import {
 import type { OperationName } from '../../../lib/operations'
 import { openWindow, platform } from '../../../lib/shell'
 import {
+    pauseTransfer,
+    resumeTransfer,
     stopTransfer,
     useActiveTransfers,
     useEndedTransfers,
@@ -128,7 +130,10 @@ export default function HistoryList({
     const [asked, setAsked] = useState(initial.search.trim())
     const [clearedBefore, setClearedBefore] = useState(readClearedBefore)
     const [clearing, setClearing] = useState(false)
-    const [stoppingId, setStoppingId] = useState<string | null>(null)
+    const [busy, setBusy] = useState<{
+        id: string
+        action: 'pause' | 'resume' | 'stop'
+    } | null>(null)
     useEffect(() => {
         const timer = setTimeout(() => setAsked(search.trim()), SEARCH_PAUSE)
         return () => clearTimeout(timer)
@@ -190,7 +195,14 @@ export default function HistoryList({
         return [...active, ...(status === 'all' ? leaving : [])]
             .filter((transfer) => matches(transfer, asked, operationLabel(transfer.operation)))
             .sort(newestFirst)
-            .map((transfer) => toRow(transfer, progress[transfer.id] ?? transfer.live))
+            .map((transfer) =>
+                toRow(
+                    transfer,
+                    transfer.state === 'paused'
+                        ? undefined
+                        : (progress[transfer.id] ?? transfer.live)
+                )
+            )
     }, [status, active, leaving, asked, progress])
 
     const runningCf = useMemo(() => {
@@ -362,17 +374,43 @@ export default function HistoryList({
         }
     }, [list, activeQuery, cfQuery, offlineQuery, logsQuery])
 
-    const handleStop = useCallback(async (id: string) => {
-        setStoppingId(id)
-        try {
-            await stopTransfer(id)
-            toastSuccess('Đã dừng tác vụ')
-        } catch (error) {
-            toastWarning(formatErrorMessage(error))
-        } finally {
-            setStoppingId(null)
-        }
-    }, [])
+    const runTransferAction = useCallback(
+        async (id: string, action: 'pause' | 'resume' | 'stop') => {
+            setBusy({ id, action })
+            try {
+                if (action === 'pause') {
+                    await pauseTransfer(id)
+                    toastSuccess('Đã tạm dừng tác vụ')
+                } else if (action === 'resume') {
+                    await resumeTransfer(id)
+                    toastSuccess('Đã tiếp tục tác vụ')
+                } else {
+                    await stopTransfer(id)
+                    toastSuccess('Đã dừng tác vụ')
+                }
+            } catch (error) {
+                toastWarning(formatErrorMessage(error))
+            } finally {
+                setBusy((current) =>
+                    current?.id === id && current.action === action ? null : current
+                )
+            }
+        },
+        []
+    )
+
+    const handleStop = useCallback(
+        async (id: string) => runTransferAction(id, 'stop'),
+        [runTransferAction]
+    )
+    const handlePause = useCallback(
+        async (id: string) => runTransferAction(id, 'pause'),
+        [runTransferAction]
+    )
+    const handleResume = useCallback(
+        async (id: string) => runTransferAction(id, 'resume'),
+        [runTransferAction]
+    )
 
     const clearHistory = useCallback(async () => {
         setClearing(true)
@@ -658,7 +696,9 @@ export default function HistoryList({
                                                     row={row}
                                                     onSelect={onSelect}
                                                     onStop={handleStop}
-                                                    stopping={stoppingId === row.id}
+                                                    onPause={handlePause}
+                                                    onResume={handleResume}
+                                                    busy={busy?.id === row.id ? busy.action : null}
                                                 />
                                             </li>
                                         ))}

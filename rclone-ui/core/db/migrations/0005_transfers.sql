@@ -5,7 +5,7 @@ CREATE TABLE transfers (
   started_ms   INTEGER,
   ended_ms     INTEGER,
   state        TEXT NOT NULL CHECK (state IN
-                ('queued','running','completed','failed','stopped','interrupted')),
+                ('queued','running','paused','completed','failed','stopped','interrupted')),
   resume       INTEGER NOT NULL DEFAULT 0,
   operation    TEXT NOT NULL,
   sources      TEXT NOT NULL,
@@ -25,7 +25,7 @@ CREATE TABLE transfers (
   job_output   TEXT
 );
 CREATE INDEX transfers_created ON transfers(created_ms DESC, id DESC);
-CREATE INDEX transfers_open    ON transfers(state) WHERE state IN ('queued','running');
+CREATE INDEX transfers_open    ON transfers(state) WHERE state IN ('queued','running','paused');
 
 CREATE TABLE transfer_files (
   transfer_id  TEXT NOT NULL REFERENCES transfers(id) ON DELETE CASCADE,

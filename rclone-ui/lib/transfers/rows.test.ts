@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import type { Bus } from '../core/types'
-import { isLive, percent, phaseOf } from './rows'
+import type { Bus, Transfers } from '../core/types'
+import { canPause, isLive, percent, phaseOf } from './rows'
 
 const progress = (patch: Partial<Bus.TransferProgress>): Bus.TransferProgress => ({
     seq: 1,
@@ -37,10 +37,25 @@ test('a running transfer is transferring, checking or still getting going', () =
 
 test('only a running transfer has a phase and live numbers', () => {
     expect(isLive('running')).toBe(true)
-    for (const state of ['queued', 'completed', 'failed', 'stopped', 'interrupted']) {
+    for (const state of ['queued', 'paused', 'completed', 'failed', 'stopped', 'interrupted']) {
         expect(isLive(state)).toBe(false)
         expect(phaseOf(state, progress({ bytes: 5 }))).toBeNull()
     }
+})
+
+test('a running page, commander or template transfer can pause, except a bisync', () => {
+    const of = (state: string, operation: string, kind: string) =>
+        ({ state, operation, origin: { kind } }) as unknown as Pick<
+            Transfers.Transfer,
+            'state' | 'operation' | 'origin'
+        >
+    expect(canPause(of('running', 'copy', 'page'))).toBe(true)
+    expect(canPause(of('running', 'move', 'commander'))).toBe(true)
+    expect(canPause(of('running', 'sync', 'template'))).toBe(true)
+    expect(canPause(of('running', 'bisync', 'page'))).toBe(false)
+    expect(canPause(of('running', 'sync', 'watcher'))).toBe(false)
+    expect(canPause(of('paused', 'copy', 'page'))).toBe(false)
+    expect(canPause(of('queued', 'copy', 'page'))).toBe(false)
 })
 
 test('a percentage is rounded down, so 100 means that every byte moved', () => {

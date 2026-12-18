@@ -28,6 +28,19 @@ export function isLive(state: string) {
     return state === 'running'
 }
 
+/**
+ * True when a running transfer can be paused and resumed later. Mirrors the core's rule: a
+ * transfer started from a page, the Commander or a template, except a bisync.
+ */
+export function canPause(
+    transfer: Pick<Transfers.Transfer, 'state' | 'operation' | 'origin'>
+): boolean {
+    if (transfer.state !== 'running') return false
+    const origin = transfer.origin.kind
+    const fromPages = origin === 'page' || origin === 'commander' || origin === 'template'
+    return fromPages && transfer.operation !== 'bisync'
+}
+
 export type TransferPhase = 'preparing' | 'checking' | 'transferring' | 'verifying'
 
 /** True once every byte has moved but the job is still verifying or finalizing files. */

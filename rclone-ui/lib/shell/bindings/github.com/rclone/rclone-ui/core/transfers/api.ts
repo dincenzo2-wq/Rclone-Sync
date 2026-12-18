@@ -106,6 +106,21 @@ export function Live(): $CancellablePromise<{ [_ in string]?: bus$0.TransferProg
 }
 
 /**
+ * Pause stops a running transfer's job and keeps the transfer open as paused, so Resume can run
+ * it again. Only transfers that can resume after a restart can be paused.
+ */
+export function Pause(id: string): $CancellablePromise<void> {
+    return $Call.ByID(396137477, id);
+}
+
+/**
+ * Resume runs a paused transfer again under the same record, from what is left to do.
+ */
+export function Resume(id: string): $CancellablePromise<void> {
+    return $Call.ByID(2481797602, id);
+}
+
+/**
  * Retry starts a new transfer that retries some of an ended transfer's failures, with the same
  * settings as the original. Each key is a RetryItem's Key. With no keys, it retries all of them.
  */

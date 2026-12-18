@@ -11,14 +11,16 @@ import {
     FolderConnection as FolderConnectionIcon,
     LayerGroup as LayerGroupIcon,
     Page as PageIcon,
+    Pause as PauseIcon,
     PenLine as PenLineIcon,
+    Play as PlayIcon,
     SparklesAi as SparklesAiIcon,
     XmarkCircle as XmarkCircleIcon,
 } from '@zappicon/react'
 import { memo } from 'react'
 import type * as Core from '../../../lib/core/types'
 import { formatBytes, formatDate, formatNumber } from '../../../lib/format'
-import { percent } from '../../../lib/transfers/rows'
+import { canPause, percent } from '../../../lib/transfers/rows'
 import { IconTile } from '../../components/look/IconTile'
 import { StatusDot, type StatusKind } from '../../components/look/Status'
 import { ToneProgress } from '../../components/look/ToneProgress'
@@ -187,15 +189,21 @@ export const RunningCard = memo(function RunningCard({
     row,
     onSelect,
     onStop,
-    stopping = false,
+    onPause,
+    onResume,
+    busy = null,
 }: {
     row: Row
     onSelect: (id: string) => void
     onStop?: (id: string) => void
-    stopping?: boolean
+    onPause?: (id: string) => void
+    onResume?: (id: string) => void
+    busy?: 'pause' | 'resume' | 'stop' | null
 }) {
     const look = lookOfOperation(row.operation)
     const queued = row.state === 'queued'
+    const paused = row.state === 'paused'
+    const pausable = canPause(row)
     const seq = row.seq
     return (
         <div className="flex flex-col gap-3 px-4 py-3.5">
@@ -238,15 +246,50 @@ export const RunningCard = memo(function RunningCard({
                     </span>
                     <AngleRightSmallIcon className="size-5 shrink-0 text-default-400" />
                 </button>
+                {onResume && paused && (
+                    <Button
+                        size="sm"
+                        variant="flat"
+                        color="primary"
+                        isLoading={busy === 'resume'}
+                        startContent={
+                            busy !== 'resume' && (
+                                <PlayIcon className="size-3.5" aria-hidden="true" />
+                            )
+                        }
+                        onPress={() => onResume(row.id)}
+                        aria-label={`Tiếp tục #${seq}`}
+                        className="shrink-0"
+                    >
+                        Tiếp tục
+                    </Button>
+                )}
+                {onPause && pausable && (
+                    <Button
+                        size="sm"
+                        variant="flat"
+                        isLoading={busy === 'pause'}
+                        startContent={
+                            busy !== 'pause' && (
+                                <PauseIcon className="size-3.5" aria-hidden="true" />
+                            )
+                        }
+                        onPress={() => onPause(row.id)}
+                        aria-label={`Tạm dừng #${seq}`}
+                        className="shrink-0"
+                    >
+                        Tạm dừng
+                    </Button>
+                )}
                 {onStop && (
                     <Tooltip content="Dừng tác vụ này" color="foreground" delay={300}>
                         <Button
                             size="sm"
                             variant="flat"
                             color="danger"
-                            isLoading={stopping}
+                            isLoading={busy === 'stop'}
                             startContent={
-                                !stopping && (
+                                busy !== 'stop' && (
                                     <XmarkCircleIcon className="size-3.5" aria-hidden="true" />
                                 )
                             }

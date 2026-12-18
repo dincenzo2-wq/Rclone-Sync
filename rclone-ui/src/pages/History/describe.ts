@@ -219,6 +219,8 @@ export function statusOf(transfer: Transfer, live: TransferProgress | null | und
             })
             return [...amount, took].join(' · ')
         }
+        case 'paused':
+            return 'Đã tạm dừng'
         case 'failed':
             return transfer.error.split('\n')[0].trim() || t`Open the transfer to see why.`
         default:
@@ -263,7 +265,7 @@ export function timingOf(
     live: TransferProgress | null | undefined,
     now = Date.now()
 ): { label: string; value: string } | null {
-    if (transfer.state === 'queued') return null
+    if (transfer.state === 'queued' || transfer.state === 'paused') return null
     if (transfer.endedAt !== null) {
         return {
             label: t({ message: 'Duration', comment: 'How long a transfer took.' }),

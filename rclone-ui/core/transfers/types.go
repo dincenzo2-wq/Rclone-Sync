@@ -8,13 +8,14 @@ import (
 	"github.com/rclone/rclone-ui/core/operations"
 )
 
-// State is the state of a transfer. Queued and running transfers are still open. The other
-// states mean that the transfer has ended.
+// State is the state of a transfer. Queued, running and paused transfers are still open. The
+// other states mean that the transfer has ended.
 type State string
 
 const (
 	StateQueued      State = "queued"
 	StateRunning     State = "running"
+	StatePaused      State = "paused"
 	StateCompleted   State = "completed"
 	StateFailed      State = "failed"
 	StateStopped     State = "stopped"

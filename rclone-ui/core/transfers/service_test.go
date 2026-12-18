@@ -1200,3 +1200,152 @@ func TestShutdownRacingAStart(t *testing.T) {
 		}
 	})
 }
+
+func TestPauseAndResumeTransfer(t *testing.T) {
+	f := newFixture(t)
+	src, dst := t.TempDir(), memory()
+	const size = 256 << 10
+	writeFile(t, filepath.Join(src, "big.bin"), size)
+	args := operations.CopyArgs{
+		Sources: []string{filepath.Join(src, "big.bin")}, Destination: dst,
+		Options: groupsOf("config", `{"bwlimit_file":"64K"}`),
+	}
+	started, err := f.s.Start(f.ctx, Spec{Form: formOf(t, "copy", args), Origin: page})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := f.get(started.ID); got.State != StateRunning {
+		t.Fatalf("state %s after launch, want running", got.State)
+	}
+	if err := f.s.Pause(f.ctx, started.ID); err != nil {
+		t.Fatal(err)
+	}
+	testutil.Eventually(t, 10*time.Second, "the paused job stops", func() bool {
+		f.s.mu.Lock()
+		defer f.s.mu.Unlock()
+		_, running := f.s.running[started.ID]
+		return !running
+	})
+	paused := f.get(started.ID)
+	if paused.State != StatePaused || paused.EndedAt != nil {
+		t.Fatalf("state %s ended %v, want paused and open", paused.State, paused.EndedAt)
+	}
+	if paused.Stats == nil || paused.Stats.Bytes >= size {
+		t.Fatalf("paused stats %+v, want the partial totals before the whole file", paused.Stats)
+	}
+	active, err := f.s.Active(context.Background())
+	if err != nil || len(active) != 1 || active[0].ID != started.ID || active[0].State != StatePaused {
+		t.Fatalf("active %+v %v, want the paused transfer", active, err)
+	}
+	var sawPaused bool
+	for _, ev := range f.published(bus.TransfersChanged) {
+		if d := ev.Data.(bus.TransfersChangedData); d.ID == started.ID && d.State == string(StatePaused) {
+			sawPaused = true
+		}
+	}
+	if !sawPaused {
+		t.Error("transfers.changed never said paused")
+	}
+	if err := f.s.Pause(f.ctx, started.ID); !errors.Is(err, ErrNotRunning) {
+		t.Errorf("pausing a paused transfer: %v, want ErrNotRunning", err)
+	}
+
+	if err := f.s.Resume(f.ctx, started.ID); err != nil {
+		t.Fatal(err)
+	}
+	done := f.wait(started.ID)
+	if done.State != StateCompleted || done.Error != "" || done.Seq != started.Seq {
+		t.Fatalf("resumed %+v, want completed under the same #%d", done, started.Seq)
+	}
+	if done.Stats == nil || done.Stats.Bytes != size || done.Stats.Transfers != 1 {
+		t.Errorf("final stats %+v, want the whole file once", done.Stats)
+	}
+	var rows int
+	if err := f.db.R.QueryRow(`SELECT COUNT(*) FROM transfers WHERE id = ?`, started.ID).Scan(&rows); err != nil || rows != 1 {
+		t.Errorf("%d rows, want the same single record (%v)", rows, err)
+	}
+	if err := f.s.Resume(f.ctx, started.ID); !errors.Is(err, ErrNotPaused) {
+		t.Errorf("resuming a completed transfer: %v, want ErrNotPaused", err)
+	}
+	f.settled()
+}
+
+func TestPauseRefusedForBisync(t *testing.T) {
+	f := newFixture(t)
+	src := t.TempDir()
+	writeFile(t, filepath.Join(src, "big.bin"), 1<<20)
+	plan := planOf(operations.Step{Op: operations.OpCopyFile, Src: src, SrcRemote: "big.bin", Dst: memory(), DstRemote: "big.bin"})
+	plan.Config = operations.Options{"bwlimit_file": "64K"}
+	started, err := f.s.Start(f.ctx, Spec{Form: operations.Form{Operation: "bisync"}, Plan: plan, Origin: page})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.s.Pause(f.ctx, started.ID); !errors.Is(err, ErrNotPausable) {
+		t.Fatalf("pause bisync: %v, want ErrNotPausable", err)
+	}
+	if got := f.get(started.ID); got.State != StateRunning {
+		t.Errorf("state %s after a refused pause, want running", got.State)
+	}
+	if err := f.s.Stop(f.ctx, started.ID); err != nil {
+		t.Fatal(err)
+	}
+	if tr := f.wait(started.ID); tr.State != StateStopped {
+		t.Errorf("state %s, want stopped", tr.State)
+	}
+	f.settled()
+}
+
+func TestStopPausedTransfer(t *testing.T) {
+	f := newFixture(t)
+	src, dst := t.TempDir(), memory()
+	writeFile(t, filepath.Join(src, "big.bin"), 2<<20)
+	args := operations.CopyArgs{
+		Sources: []string{filepath.Join(src, "big.bin")}, Destination: dst,
+		Options: groupsOf("config", `{"bwlimit_file":"10K"}`),
+	}
+	started, err := f.s.Start(f.ctx, Spec{Form: formOf(t, "copy", args), Origin: page})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.s.Pause(f.ctx, started.ID); err != nil {
+		t.Fatal(err)
+	}
+	testutil.Eventually(t, 10*time.Second, "the paused job stops", func() bool {
+		f.s.mu.Lock()
+		defer f.s.mu.Unlock()
+		_, running := f.s.running[started.ID]
+		return !running
+	})
+	if err := f.s.Stop(f.ctx, started.ID); err != nil {
+		t.Fatal(err)
+	}
+	tr := f.get(started.ID)
+	if tr.State != StateStopped || tr.EndedAt == nil || tr.Stats == nil {
+		t.Fatalf("state %s ended %v stats %v, want stopped with the paused totals", tr.State, tr.EndedAt, tr.Stats)
+	}
+	if active, err := f.s.Active(context.Background()); err != nil || len(active) != 0 {
+		t.Errorf("active %+v %v after stopping the paused transfer", active, err)
+	}
+	if err := f.s.Stop(f.ctx, started.ID); !errors.Is(err, ErrNotRunning) {
+		t.Errorf("second stop: %v, want ErrNotRunning", err)
+	}
+	if err := f.s.Resume(f.ctx, started.ID); !errors.Is(err, ErrNotPaused) {
+		t.Errorf("resuming a stopped transfer: %v, want ErrNotPaused", err)
+	}
+	f.settled()
+}
+
+func TestRecoverKeepsPaused(t *testing.T) {
+	f := newFixture(t)
+	f.seed("1000-aaaaaa", 1000, map[string]any{"state": "paused", "ended_ms": nil, "resume": 0})
+	if err := f.s.Recover(f.ctx, 5000); err != nil {
+		t.Fatal(err)
+	}
+	tr := f.get("1000-aaaaaa")
+	if tr.State != StatePaused || tr.EndedAt != nil || tr.Resume {
+		t.Errorf("recovered %+v, want it still paused and open", tr)
+	}
+	if active, err := f.s.Active(context.Background()); err != nil || len(active) != 1 || active[0].ID != "1000-aaaaaa" {
+		t.Errorf("active %+v %v, want the paused transfer", active, err)
+	}
+}
