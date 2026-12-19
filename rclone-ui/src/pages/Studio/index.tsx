@@ -79,6 +79,7 @@ export default function Studio() {
     const jsonInputRef = useRef<HTMLInputElement>(null)
     const [dockOpen, setDockOpen] = useState(false)
     const dockWasActive = useRef(false)
+    const dockPinned = useRef(false)
     const [dockHeight, setDockHeight] = useState<number>(() => {
         try {
             const saved = Number(localStorage.getItem(DOCK_HEIGHT_KEY))
@@ -200,16 +201,34 @@ export default function Studio() {
     const { transfers: activeTransfers } = useActiveTransfers()
     const activeTasksCount = cfTransfers.active.length + activeTransfers.length
 
-    // The dock stays out of the way while nothing is running and opens when work starts.
+    // Auto-open while work starts and fold back when it ends, unless the user opened or resized
+    // the dock themselves. A short grace period keeps the dock steady between queued files.
     useEffect(() => {
         const active = activeTasksCount > 0
-        if (active && !dockWasActive.current) setDockOpen(true)
-        if (!active && dockWasActive.current) setDockOpen(false)
-        dockWasActive.current = active
+        if (active) {
+            if (!dockWasActive.current) setDockOpen(true)
+            dockWasActive.current = true
+            return
+        }
+        if (!dockWasActive.current) return
+        if (dockPinned.current) {
+            dockWasActive.current = false
+            return
+        }
+        const timer = window.setTimeout(() => {
+            if (!dockPinned.current) setDockOpen(false)
+            dockWasActive.current = false
+        }, 350)
+        return () => window.clearTimeout(timer)
     }, [activeTasksCount])
 
     const activeMounts = useMemo(() => runningMounts.filter((m) => !m.paused), [runningMounts])
     const activeWatchers = useMemo(() => watchers.filter((w) => !w.paused), [watchers])
+    const toggleDock = () => {
+        const next = !dockOpen
+        dockPinned.current = next
+        setDockOpen(next)
+    }
     const hasSyncTargets = runningMounts.length > 0 || watchers.length > 0
     const allSyncPaused = hasSyncTargets && activeMounts.length === 0 && activeWatchers.length === 0
 
@@ -1148,6 +1167,7 @@ export default function Studio() {
                             aria-label="Kéo để thay đổi chiều cao quản lý tác vụ"
                             onPointerDown={(e) => {
                                 e.preventDefault()
+                                dockPinned.current = true
                                 dragStartRef.current = { y: e.clientY, height: dockHeight }
                                 setDraggingDock(true)
                             }}
@@ -1166,7 +1186,7 @@ export default function Studio() {
                     <div className="shrink-0 flex items-center justify-between gap-3 px-5 py-2 border-b border-default-200/50 dark:border-white/[0.06]">
                         <button
                             type="button"
-                            onClick={() => setDockOpen((v) => !v)}
+                            onClick={toggleDock}
                             className="flex items-center gap-2.5 text-left cursor-pointer group"
                         >
                             <InboxIcon className="size-4 text-default-500 shrink-0" />
@@ -1187,6 +1207,7 @@ export default function Studio() {
                                     variant="light"
                                     className="h-7 min-w-0 px-2.5 text-xs"
                                     onPress={() => {
+                                        dockPinned.current = true
                                         const expanded = Math.max(
                                             420,
                                             Math.floor(window.innerHeight * 0.65)
@@ -1212,7 +1233,7 @@ export default function Studio() {
                                 size="sm"
                                 variant="flat"
                                 className="h-7 min-w-0 px-2.5 text-xs"
-                                onPress={() => setDockOpen((v) => !v)}
+                                onPress={toggleDock}
                             >
                                 {dockOpen ? 'Thu gọn' : 'Mở rộng'}
                             </Button>
