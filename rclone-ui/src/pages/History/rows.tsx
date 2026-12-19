@@ -326,7 +326,7 @@ export const EndedRow = memo(function EndedRow({
     const at = row.endedAt ?? row.createdAt
     const seq = row.seq
     return (
-        <div className="relative flex items-center gap-3.5 py-3 pl-4 pr-3 group/row transition-colors duration-150 ease-out hover:bg-default-100/50 has-[[data-row]:focus-visible]:bg-default-100/50">
+        <div className="relative flex items-center gap-3.5 px-4 py-3.5 group/row transition-colors duration-150 ease-out hover:bg-default-100/50 has-[[data-row]:focus-visible]:bg-default-100/50">
             <IconTile icon={look.icon} tone={look.tone} size="md" />
             <span className="flex flex-col flex-1 min-w-0 gap-0.5">
                 <span className="flex items-baseline min-w-0 gap-2 text-sm">

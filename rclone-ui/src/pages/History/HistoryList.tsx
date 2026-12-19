@@ -689,7 +689,7 @@ export default function HistoryList({
                                     className="px-1"
                                 />
                                 <Panel>
-                                    <ul className="flex flex-col divide-y divide-divider">
+                                    <ul className="flex flex-col">
                                         {runningRows.map((row) => (
                                             <li key={row.id}>
                                                 <RunningCard
@@ -874,7 +874,7 @@ function Day({ day, count, children }: { day: string; count: number; children: R
                 <span className="font-medium tabular-nums text-default-400">{count}</span>
             </h3>
             <Panel className="overflow-hidden">
-                <ul className="flex flex-col divide-y divide-divider">{children}</ul>
+                <ul className="flex flex-col">{children}</ul>
             </Panel>
         </div>
     )
