@@ -2,9 +2,11 @@ package operations
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"reflect"
 	"testing"
+	"time"
 
 	"github.com/rclone/rclone/fs"
 )
@@ -21,6 +23,38 @@ func TestLockedTargets(t *testing.T) {
 	}
 	if isLockedError("bisync aborted: path1 and path2 are out of sync") {
 		t.Fatal("an out-of-sync abort was seen as a locked file")
+	}
+}
+
+func TestRepairMismatchedModtimes(t *testing.T) {
+	a, b := t.TempDir(), t.TempDir()
+	old := time.Unix(1000, 0)
+	recent := time.Unix(2000, 0)
+	testutil := func(dir string, at time.Time) {
+		t.Helper()
+		p := filepath.Join(dir, "User.db")
+		if err := os.WriteFile(p, []byte("same"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(p, at, at); err != nil {
+			t.Fatal(err)
+		}
+	}
+	testutil(a, old)
+	testutil(b, recent)
+	f1, err := fs.NewFs(t.Context(), a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f2, err := fs.NewFs(t.Context(), b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !repairMismatchedModtimes(t.Context(), f1, f2, []string{"User.db"}) {
+		t.Fatal("mismatch was not repaired")
+	}
+	if o, err := f1.NewObject(t.Context(), "User.db"); err != nil || !o.ModTime(t.Context()).Equal(recent) {
+		t.Fatalf("time after repair: %v %v", o, err)
 	}
 }
 

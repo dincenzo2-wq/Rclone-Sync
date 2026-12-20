@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -309,7 +310,8 @@ func (p Plan) runBisync(ctx context.Context, step Step, src, dst fs.Fs, rec *Rec
 	excluded := slices.Clone(deferred)
 	saved := snapshotListing(base, excluded)
 	sentinel := 0
-	for range maxExcluded + 1 {
+	repaired := 0
+	for range maxExcluded + 2 {
 		runCtx, err := withBisyncExcludes(ctx, excluded)
 		if err != nil {
 			return err
@@ -334,6 +336,14 @@ func (p Plan) runBisync(ctx context.Context, step Step, src, dst fs.Fs, rec *Rec
 		if first && errors.Is(err, bisync.ErrBisyncAborted) {
 			// bisync only logs why it aborted.
 			final = fmt.Errorf("%s: %w", noListings, err)
+		}
+		if repaired < 2 && len(heard.mismatched) > 0 &&
+			strings.Contains(err.Error()+" "+heard.critical, "out of sync") &&
+			repairMismatchedModtimes(ctx, src, dst, heard.mismatched) {
+			restoreListings(base)
+			sentinel++
+			repaired++
+			continue
 		}
 		locks := lockedRelatives(err.Error()+" "+heard.critical, heard.critical, src, dst)
 		var added []string

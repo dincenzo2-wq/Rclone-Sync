@@ -67,6 +67,7 @@ func IsFirstRun(errText string) bool { return strings.HasPrefix(errText, noListi
 type heardBisync struct {
 	deletedSide int
 	critical    string
+	mismatched  []string
 }
 
 // bisync logs which side lost too many files, and its critical error, but returns neither.
@@ -99,6 +100,16 @@ func hearBisync(name1, name2, base string) func() heardBisync {
 			} else {
 				heard.critical = text
 			}
+		case strings.Contains(msg, "Modtime not equal in listing."):
+			if m := modtimeDiff.FindStringSubmatch(msg); m != nil {
+				remote := strings.TrimSpace(m[1])
+				if unquoted, err := strconv.Unquote(remote); err == nil {
+					remote = unquoted
+				}
+				if remote != "" {
+					heard.mismatched = append(heard.mismatched, remote)
+				}
+			}
 		}
 	})
 	return func() heardBisync {
@@ -119,6 +130,10 @@ func hearBisync(name1, name2, base string) func() heardBisync {
 // emptyListing matches the critical error of a bisync that found an empty listing
 // (cmd/bisync/listing.go, checkListing): "empty prior Path1 listing: <file>".
 var emptyListing = regexp.MustCompile(`^empty (prior|current) Path([12]) listing`)
+
+// modtimeDiff matches bisync's final listing check: "Modtime not equal in listing. Path1:
+// <time>, Path2: <time> - <remote>".
+var modtimeDiff = regexp.MustCompile(`Modtime not equal in listing\. Path1: .*?, Path2: .*? - (.+)$`)
 
 const criticalPrefix = "Bisync critical error: "
 

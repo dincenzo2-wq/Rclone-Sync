@@ -147,6 +147,33 @@ func cleanPath(p string) string {
 	return filepath.ToSlash(filepath.Clean(filepath.FromSlash(strings.ReplaceAll(p, `\`, `/`))))
 }
 
+// repairMismatchedModtimes aligns modification times after bisync's final listing check
+// reports a mismatch on files whose sizes match. A copy through a WinFsp mount updates the
+// file's cached content but can leave the mount reporting the old modification time; setting
+// it through the mount makes both sides report the same time.
+func repairMismatchedModtimes(ctx context.Context, src, dst fs.Fs, rels []string) bool {
+	changed := false
+	for _, rel := range rels {
+		s, err1 := src.NewObject(ctx, rel)
+		d, err2 := dst.NewObject(ctx, rel)
+		if err1 != nil || err2 != nil || s.Size() != d.Size() {
+			continue
+		}
+		st, dt := s.ModTime(ctx), d.ModTime(ctx)
+		if st.Equal(dt) {
+			continue
+		}
+		if st.Before(dt) {
+			if err := s.SetModTime(ctx, dt); err == nil {
+				changed = true
+			}
+		} else if err := d.SetModTime(ctx, st); err == nil {
+			changed = true
+		}
+	}
+	return changed
+}
+
 // lockedRelatives finds the paths of the locked files in errText, relative to either bisync
 // folder. critical is bisync's own last critical error, which has the path when the returned
 // error is only "bisync aborted".
