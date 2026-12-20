@@ -311,7 +311,8 @@ func (p Plan) runBisync(ctx context.Context, step Step, src, dst fs.Fs, rec *Rec
 	saved := snapshotListing(base, excluded)
 	sentinel := 0
 	repaired := 0
-	for range maxExcluded + 2 {
+	transient := 0
+	for range maxExcluded + 5 {
 		runCtx, err := withBisyncExcludes(ctx, excluded)
 		if err != nil {
 			return err
@@ -336,6 +337,15 @@ func (p Plan) runBisync(ctx context.Context, step Step, src, dst fs.Fs, rec *Rec
 		if first && errors.Is(err, bisync.ErrBisyncAborted) {
 			// bisync only logs why it aborted.
 			final = fmt.Errorf("%s: %w", noListings, err)
+		}
+		if heard.changing && transient < 3 {
+			restoreListings(base)
+			sentinel++
+			transient++
+			if err := waitBisyncRetry(ctx, time.Duration(transient)*time.Second); err != nil {
+				return final
+			}
+			continue
 		}
 		if repaired < 2 && len(heard.mismatched) > 0 &&
 			strings.Contains(err.Error()+" "+heard.critical, "out of sync") &&
@@ -364,6 +374,17 @@ func (p Plan) runBisync(ctx context.Context, step Step, src, dst fs.Fs, rec *Rec
 		sentinel++
 	}
 	return fmt.Errorf("bisync kept failing on locked files")
+}
+
+func waitBisyncRetry(ctx context.Context, delay time.Duration) error {
+	t := time.NewTimer(delay)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-t.C:
+		return nil
+	}
 }
 
 func (p Plan) attemptBisync(ctx context.Context, step Step, src, dst fs.Fs, base string, force bool) (error, heardBisync, bool) {

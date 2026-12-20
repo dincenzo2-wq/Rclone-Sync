@@ -68,6 +68,7 @@ type heardBisync struct {
 	deletedSide int
 	critical    string
 	mismatched  []string
+	changing    bool
 }
 
 // bisync logs which side lost too many files, and its critical error, but returns neither.
@@ -110,6 +111,11 @@ func hearBisync(name1, name2, base string) func() heardBisync {
 					heard.mismatched = append(heard.mismatched, remote)
 				}
 			}
+		case strings.Contains(msg, "source file is being updated"):
+			// rclone refuses to finish a copy whose source changed while it was reading, as
+			// happens when DaVinci Resolve is saving a database. The whole run is retried
+			// shortly after, once the program has finished writing.
+			heard.changing = true
 		}
 	})
 	return func() heardBisync {
