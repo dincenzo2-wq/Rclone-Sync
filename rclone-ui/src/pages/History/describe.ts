@@ -92,6 +92,29 @@ export function fileBaseName(path: string): string {
     return idx >= 0 ? clean.slice(idx + 1) : clean
 }
 
+export function fileDirPath(path: string): string {
+    const clean = path.replace(/\\/g, '/')
+    const idx = clean.lastIndexOf('/')
+    return idx > 0 ? clean.slice(0, idx) : ''
+}
+
+export function localRootOf(transfer: Pick<Transfer, 'sources' | 'destination'>): string {
+    const candidates = [transfer.destination, ...transfer.sources]
+    for (const c of candidates) {
+        if (c && isLocalFsString(c)) {
+            return c.replace(/^:?local:/i, '')
+        }
+    }
+    return ''
+}
+
+export function joinLocalFilePath(root: string, relPath: string): string {
+    const sep = root.includes('\\') ? '\\' : '/'
+    const base = root.replace(/[\\/]+$/, '')
+    const rel = relPath.replace(/^[\\/]+/, '').replace(/\//g, sep)
+    return rel ? `${base}${sep}${rel}` : base
+}
+
 export function operationLabel(operation: string, origin?: Transfer['origin']): string {
     if (operation === 'bisync' && origin?.kind === 'watcher') {
         return 'Delta Sync'

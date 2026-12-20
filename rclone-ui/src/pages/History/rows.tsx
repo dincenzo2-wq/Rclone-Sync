@@ -11,6 +11,7 @@ import {
     DiagramTree as DiagramTreeIcon,
     DownloadBracket as DownloadBracketIcon,
     FloppyDisk as FloppyDiskIcon,
+    Folder as FolderIcon,
     FolderConnection as FolderConnectionIcon,
     LayerGroup as LayerGroupIcon,
     Page as PageIcon,
@@ -24,6 +25,7 @@ import {
 import { memo } from 'react'
 import type * as Core from '../../../lib/core/types'
 import { formatBytes, formatDate, formatNumber } from '../../../lib/format'
+import { revealPath } from '../../../lib/shell'
 import { useTransferFiles } from '../../../lib/transfers'
 import { canPause, percent } from '../../../lib/transfers/rows'
 import { IconTile } from '../../components/look/IconTile'
@@ -35,6 +37,9 @@ import {
     fileBaseName,
     fileDirection,
     fileDirectionLabel,
+    fileDirPath,
+    joinLocalFilePath,
+    localRootOf,
     type NamedOrigin,
     operationLabel,
     originOf,
@@ -410,18 +415,34 @@ export const EndedRow = memo(function EndedRow({
                 </time>
                 <AngleRightSmallIcon className="size-5 shrink-0 text-default-400" />
             </div>
-            {showWatcherFiles && <WatcherFilePreview transferId={row.id} onSelect={onSelect} />}
+            {showWatcherFiles && (
+                <WatcherFilePreview
+                    transferId={row.id}
+                    localRoot={localRootOf(row)}
+                    onSelect={onSelect}
+                />
+            )}
         </div>
     )
 })
 
 const WATCHER_PREVIEW_LIMIT = 5
 
+function revealLocalFile(localRoot: string, relPath: string) {
+    const target = joinLocalFilePath(localRoot, relPath)
+    void revealPath(target).catch(() => {
+        const parent = target.replace(/[\\/][^\\/]+$/, '')
+        return revealPath(parent || localRoot).catch(() => revealPath(localRoot))
+    })
+}
+
 function WatcherFilePreview({
     transferId,
+    localRoot,
     onSelect,
 }: {
     transferId: string
+    localRoot: string
     onSelect: (id: string) => void
 }) {
     const { files, total } = useTransferFiles(transferId, 'transferred')
@@ -429,10 +450,11 @@ function WatcherFilePreview({
     const shown = files.slice(0, WATCHER_PREVIEW_LIMIT)
     const more = Math.max(0, total - shown.length)
     return (
-        <ul className="flex flex-col gap-1 pb-3 pl-[4.25rem] pr-4 -mt-1.5">
+        <ul className="flex flex-col gap-1.5 pb-3 pl-[4.25rem] pr-4 -mt-1.5">
             {shown.map((item, idx) => {
                 const dir = fileDirection(item)
                 const sizeBytes = item.size > 0 ? item.size : item.bytes
+                const folder = fileDirPath(item.name)
                 const DirIcon =
                     dir === 'upload'
                         ? CloudArrowUpIcon
@@ -446,42 +468,68 @@ function WatcherFilePreview({
                         key={`${item.name}-${idx}`}
                         className="flex items-center justify-between gap-3 text-xs text-default-600"
                     >
-                        <span className="flex items-center flex-1 min-w-0 gap-2">
-                            <DirIcon
-                                className={cn(
-                                    'size-3.5 shrink-0',
-                                    dir === 'upload' && 'text-success',
-                                    dir === 'download' && 'text-sky-500',
-                                    dir === 'delete' && 'text-danger',
-                                    dir !== 'upload' &&
-                                        dir !== 'download' &&
-                                        dir !== 'delete' &&
-                                        'text-default-400'
-                                )}
-                            />
-                            <span className="truncate font-medium" title={item.name}>
-                                {fileBaseName(item.name)}
+                        <div className="flex flex-col flex-1 min-w-0 gap-0.5">
+                            <span className="flex items-center min-w-0 gap-2">
+                                <DirIcon
+                                    className={cn(
+                                        'size-3.5 shrink-0',
+                                        dir === 'upload' && 'text-success',
+                                        dir === 'download' && 'text-sky-500',
+                                        dir === 'delete' && 'text-danger',
+                                        dir !== 'upload' &&
+                                            dir !== 'download' &&
+                                            dir !== 'delete' &&
+                                            'text-default-400'
+                                    )}
+                                />
+                                <span className="truncate font-medium" title={item.name}>
+                                    {fileBaseName(item.name)}
+                                </span>
+                                <span
+                                    className={cn(
+                                        'shrink-0 text-[11px]',
+                                        dir === 'upload' && 'text-success-600 dark:text-success-400',
+                                        dir === 'download' && 'text-sky-600 dark:text-sky-400',
+                                        dir === 'delete' && 'text-danger-600 dark:text-danger-400',
+                                        dir !== 'upload' &&
+                                            dir !== 'download' &&
+                                            dir !== 'delete' &&
+                                            'text-default-500'
+                                    )}
+                                >
+                                    {fileDirectionLabel(dir)}
+                                </span>
                             </span>
-                            <span
-                                className={cn(
-                                    'shrink-0 text-[11px]',
-                                    dir === 'upload' && 'text-success-600 dark:text-success-400',
-                                    dir === 'download' && 'text-sky-600 dark:text-sky-400',
-                                    dir === 'delete' && 'text-danger-600 dark:text-danger-400',
-                                    dir !== 'upload' &&
-                                        dir !== 'download' &&
-                                        dir !== 'delete' &&
-                                        'text-default-500'
-                                )}
-                            >
-                                {fileDirectionLabel(dir)}
-                            </span>
+                            {folder && (
+                                <span
+                                    className="font-mono text-[11px] text-default-400 truncate pl-5.5"
+                                    title={item.name}
+                                >
+                                    {folder}
+                                </span>
+                            )}
+                        </div>
+                        <span className="flex items-center gap-2 shrink-0">
+                            {sizeBytes > 0 && (
+                                <span className="tabular-nums text-default-500">
+                                    {formatBytes(sizeBytes)}
+                                </span>
+                            )}
+                            {localRoot && (
+                                <Tooltip content="Mở vị trí tệp" color="foreground" delay={300}>
+                                    <Button
+                                        size="sm"
+                                        variant="flat"
+                                        isIconOnly={true}
+                                        aria-label="Mở vị trí tệp"
+                                        className="size-7 min-w-7"
+                                        onPress={() => revealLocalFile(localRoot, item.name)}
+                                    >
+                                        <FolderIcon className="size-3.5" />
+                                    </Button>
+                                </Tooltip>
+                            )}
                         </span>
-                        {sizeBytes > 0 && (
-                            <span className="shrink-0 tabular-nums text-default-500">
-                                {formatBytes(sizeBytes)}
-                            </span>
-                        )}
                     </li>
                 )
             })}

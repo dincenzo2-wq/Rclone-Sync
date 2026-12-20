@@ -8,6 +8,7 @@ import {
     ArrowsRotate as ArrowsRotateIcon,
     CloudArrowUp as CloudArrowUpIcon,
     DownloadBracket as DownloadBracketIcon,
+    Folder as FolderIcon,
     Pause as PauseIcon,
     Play as PlayIcon,
     Search as SearchIcon,
@@ -20,7 +21,7 @@ import { type ReactNode, useId, useMemo, useState } from 'react'
 import type { Bus, Transfers } from '../../../lib/core/types'
 import { coreError, formatErrorMessage } from '../../../lib/errors'
 import { formatBytes, formatDate, formatNumber } from '../../../lib/format'
-import { message } from '../../../lib/shell'
+import { message, revealPath } from '../../../lib/shell'
 import {
     pauseTransfer,
     resumeTransfer,
@@ -49,6 +50,8 @@ import {
     fileDirection,
     fileDirectionLabel,
     formatWhen,
+    joinLocalFilePath,
+    localRootOf,
     operationLabel,
     originOf,
     standingOf,
@@ -933,7 +936,11 @@ function Details({
                                 />
                             }
                         >
-                            <FileRows files={files.transferred} showDirection={true} />
+                            <FileRows
+                                files={files.transferred}
+                                showDirection={true}
+                                localRoot={localRootOf(transfer)}
+                            />
                         </Section>
                     )}
 
@@ -983,9 +990,11 @@ function FileRow({ name, children }: { name: string; children?: ReactNode }) {
 function FileRows({
     files,
     showDirection = false,
+    localRoot = '',
 }: {
     files: ShownFile[]
     showDirection?: boolean
+    localRoot?: string
 }) {
     return files.map((item, itemIndex) => {
         const hasDir = showDirection && !!(item.srcFs || item.dstFs || item.what)
@@ -1029,6 +1038,28 @@ function FileRows({
                             {formatDate(item.completedAt)}
                         </span>
                     ) : null}
+                    {localRoot && (
+                        <Tooltip content="Mở vị trí tệp" color="foreground" delay={300}>
+                            <Button
+                                size="sm"
+                                variant="flat"
+                                isIconOnly={true}
+                                aria-label="Mở vị trí tệp"
+                                className="size-7 min-w-7"
+                                onPress={() => {
+                                    const target = joinLocalFilePath(localRoot, item.name)
+                                    void revealPath(target).catch(() => {
+                                        const parent = target.replace(/[\\/][^\\/]+$/, '')
+                                        return revealPath(parent || localRoot).catch(() =>
+                                            revealPath(localRoot)
+                                        )
+                                    })
+                                }}
+                            >
+                                <FolderIcon className="size-3.5" />
+                            </Button>
+                        </Tooltip>
+                    )}
                 </span>
             </FileRow>
         )
