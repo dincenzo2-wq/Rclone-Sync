@@ -89,6 +89,14 @@ describe('operationLabel', () => {
     it('names the operations', () => {
         expect(operationLabel('sync')).toBe('Sync')
         expect(operationLabel('delete-folder')).toBe('Delete folder')
+        expect(
+            operationLabel('bisync', {
+                kind: 'watcher' as Transfers.OriginKind,
+                id: 'w1',
+                name: 'Project',
+            })
+        ).toBe('Delta Sync')
+        expect(operationLabel('bisync', { kind: 'page' as Transfers.OriginKind })).toBe('Bisync')
     })
 
     it('capitalizes one it does not know', () => {
@@ -97,6 +105,14 @@ describe('operationLabel', () => {
 
     it('names a transfer by its operation and its number', () => {
         expect(transferName(transfer())).toBe('Sync #12')
+        expect(
+            transferName(
+                transfer({
+                    operation: 'bisync',
+                    origin: { kind: 'watcher' as Transfers.OriginKind, id: 'w1', name: 'P' },
+                })
+            )
+        ).toBe('Delta Sync #12')
     })
 })
 

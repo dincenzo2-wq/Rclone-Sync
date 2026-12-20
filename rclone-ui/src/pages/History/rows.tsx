@@ -217,7 +217,7 @@ export const RunningCard = memo(function RunningCard({
                     <span className="flex flex-col flex-1 min-w-0 gap-0.5">
                         <span className="flex items-baseline min-w-0 gap-2 text-sm">
                             <span className="font-semibold shrink-0 text-[15px]">
-                                {operationLabel(row.operation)}
+                                {operationLabel(row.operation, row.origin)}
                             </span>
                             <Paths row={row} />
                         </span>
@@ -336,7 +336,7 @@ export const EndedRow = memo(function EndedRow({
                         onClick={() => onSelect(row.id)}
                         className="font-semibold text-left outline-none shrink-0 after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary"
                     >
-                        {operationLabel(row.operation)}
+                        {operationLabel(row.operation, row.origin)}
                         <span className="sr-only"> #{row.seq}</span>
                     </button>
                     <Paths row={row} />

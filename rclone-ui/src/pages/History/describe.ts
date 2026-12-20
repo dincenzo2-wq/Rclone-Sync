@@ -35,12 +35,18 @@ const OPERATIONS: Record<string, string> = {
 
 const DAY = 86_400_000
 
-export function operationLabel(operation: string): string {
+export function operationLabel(operation: string, origin?: Transfer['origin']): string {
+    if (operation === 'bisync' && origin?.kind === 'watcher') {
+        return t({
+            message: 'Delta Sync',
+            comment: 'The name of a watcher run in History: stateful two-way delta sync.',
+        })
+    }
     return OPERATIONS[operation] ?? operation.charAt(0).toUpperCase() + operation.slice(1)
 }
 
-export function transferName(transfer: Pick<Transfer, 'operation' | 'seq'>): string {
-    const operation = operationLabel(transfer.operation)
+export function transferName(transfer: Pick<Transfer, 'operation' | 'seq' | 'origin'>): string {
+    const operation = operationLabel(transfer.operation, transfer.origin)
     const seq = transfer.seq
     return t({
         message: `${operation} #${seq}`,

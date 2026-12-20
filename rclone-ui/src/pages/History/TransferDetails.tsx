@@ -469,7 +469,7 @@ function Hero({
             <IconTile icon={look.icon} tone={look.tone} size="2xl" />
             <div className="flex flex-col flex-1 gap-1.5 min-w-60">
                 <h1 className="text-2xl font-semibold leading-tight tracking-tight">
-                    {operationLabel(transfer.operation)}{' '}
+                    {operationLabel(transfer.operation, transfer.origin)}{' '}
                     <span className="font-medium tabular-nums text-default-400">
                         #{transfer.seq}
                     </span>

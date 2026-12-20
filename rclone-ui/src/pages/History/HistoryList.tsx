@@ -193,7 +193,9 @@ export default function HistoryList({
     const runningRows = useMemo(() => {
         if (status !== 'all' && status !== 'running') return []
         return [...active, ...(status === 'all' ? leaving : [])]
-            .filter((transfer) => matches(transfer, asked, operationLabel(transfer.operation)))
+            .filter((transfer) =>
+                matches(transfer, asked, operationLabel(transfer.operation, transfer.origin))
+            )
             .sort(newestFirst)
             .map((transfer) =>
                 toRow(
