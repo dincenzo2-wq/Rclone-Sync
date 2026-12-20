@@ -25,7 +25,7 @@ import (
 	"github.com/rclone/rclone-ui/core/runs"
 )
 
-const Every = time.Minute
+const Every = 30 * time.Second
 
 type Options struct {
 	DB        *db.DB
@@ -34,6 +34,7 @@ type Options struct {
 	Notifier  notifications.Notifier
 	Run       syncx.Runner
 	Tick      time.Duration
+	Debounce  time.Duration
 	Workdir   string
 }
 
@@ -41,6 +42,7 @@ type Service struct {
 	o    Options
 	log  *slog.Logger
 	runs *runs.Engine[mode, runData]
+	mon  *monitor
 
 	mu     sync.Mutex
 	states map[string]*state
@@ -51,6 +53,7 @@ func New(o Options) *Service {
 		o.Tick = Every
 	}
 	s := &Service{o: o, log: logs.Logger(logs.CompTransfers, "watchers"), states: map[string]*state{}}
+	s.mon = newMonitor(s, o.Debounce)
 	s.runs = runs.New(runs.Options{Name: "watchers", Transfers: o.Transfers, Runner: o.Run, Log: s.log}, (*owner)(s))
 	return s
 }
@@ -221,6 +224,11 @@ func (s *Service) Save(ctx context.Context, in Input) (*Watcher, error) {
 			return err
 		}
 		moved = a != in.PathA || b != in.PathB
+		if moved {
+			if err := clearEntriesTx(ctx, tx, in.ID); err != nil {
+				return err
+			}
+		}
 		_, err = tx.ExecContext(ctx, `UPDATE watchers SET name = ?, path_a = ?, path_b = ?,
 			baselined = CASE WHEN ? THEN 0 ELSE baselined END,
 			attention = CASE WHEN ? THEN '' ELSE attention END,
@@ -237,6 +245,7 @@ func (s *Service) Save(ctx context.Context, in Input) (*Watcher, error) {
 	}
 	s.changed()
 	if moved {
+		s.refreshWatches(ctx)
 		s.kick(in.ID, modeNormal)
 	}
 	return s.Get(ctx, in.ID)
@@ -262,18 +271,24 @@ func (s *Service) Delete(ctx context.Context, id string) error {
 	delete(s.states, id)
 	s.mu.Unlock()
 	s.runs.Forget(ctx, id, true)
+	s.refreshWatches(ctx)
 	s.changed()
 	return nil
 }
 
 func (s *Service) Pause(ctx context.Context, id string) error {
-	return s.setPaused(ctx, id, true)
+	if err := s.setPaused(ctx, id, true); err != nil {
+		return err
+	}
+	s.refreshWatches(ctx)
+	return nil
 }
 
 func (s *Service) Resume(ctx context.Context, id string) error {
 	if err := s.setPaused(ctx, id, false); err != nil {
 		return err
 	}
+	s.refreshWatches(ctx)
 	s.kick(id, modeNormal)
 	return nil
 }
@@ -338,6 +353,12 @@ func (s *Service) Force(ctx context.Context, id string) error {
 }
 
 func (s *Service) changed() { s.o.Bus.Publish(bus.WatchersChanged, nil) }
+
+func (s *Service) refreshWatches(ctx context.Context) {
+	if s.mon != nil {
+		s.mon.sync(ctx)
+	}
+}
 
 func (s *Service) Keeps(ctx context.Context, a, b string) (bool, error) {
 	ws, err := s.readAll(ctx)

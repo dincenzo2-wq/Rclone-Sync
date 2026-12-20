@@ -16,3 +16,15 @@ CREATE TABLE watchers (
   deleted_side     TEXT NOT NULL DEFAULT '',
   deferred         TEXT NOT NULL DEFAULT ''
 );
+
+CREATE TABLE watcher_entries (
+  watcher_id TEXT NOT NULL REFERENCES watchers(id) ON DELETE CASCADE,
+  path       TEXT NOT NULL,
+  size_a     INTEGER NOT NULL,
+  mtime_a    INTEGER NOT NULL,
+  hash_a     TEXT NOT NULL DEFAULT '',
+  size_b     INTEGER NOT NULL,
+  mtime_b    INTEGER NOT NULL,
+  hash_b     TEXT NOT NULL DEFAULT '',
+  PRIMARY KEY (watcher_id, path)
+);

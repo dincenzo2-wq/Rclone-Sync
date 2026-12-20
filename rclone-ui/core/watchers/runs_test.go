@@ -109,7 +109,7 @@ func TestRuns(t *testing.T) {
 		entries, _ := os.ReadDir(dir)
 		var versions []string
 		for _, e := range entries {
-			if strings.HasPrefix(e.Name(), "both.txt") {
+			if e.Name() == "both.txt" || strings.HasPrefix(e.Name(), "both (conflict ") {
 				versions = append(versions, read(t, filepath.Join(dir, e.Name())))
 			}
 		}
@@ -151,16 +151,6 @@ func TestRuns(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(b, "many", "1.txt")); !errors.Is(err, os.ErrNotExist) {
 		t.Error("Force didn't delete the files in B")
-	}
-
-	testutil.Must(t, os.RemoveAll(f.s.o.Workdir))
-	got = f.syncNow(w, f.s.SyncNow)
-	if got.LastResult != ResultFailed || got.Attention != AttentionResync {
-		t.Fatalf("without listings: %+v", got)
-	}
-	got = f.syncNow(w, f.s.Resync)
-	if got.LastResult != ResultSynced || got.Attention != "" || !got.Baselined {
-		t.Fatalf("after Resync: %+v", got)
 	}
 
 	if n := len(f.notes.desktop()); n != 1 || f.notes.count() != 1 {
@@ -346,4 +336,32 @@ func TestForceWhenTheFolderIsGone(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(b, "1.txt")); err != nil {
 		t.Error("B lost its files")
 	}
+}
+
+func TestAutoSyncOnLocalSave(t *testing.T) {
+	f, _ := realFixture(t)
+	a, b := t.TempDir(), t.TempDir()
+	write(t, filepath.Join(a, "Project.db"), "v1", time.Now().Add(-time.Minute))
+	w := f.save(Input{Name: "Resolve", PathA: a, PathB: b})
+	f.run()
+	testutil.Eventually(t, 15*time.Second, "initial merge", func() bool {
+		return f.get(w.ID).Baselined
+	})
+	if read(t, filepath.Join(b, "Project.db")) != "v1" {
+		t.Fatalf("initial copy missing")
+	}
+
+	// Simulate pressing Save in DaVinci Resolve (no manual SyncNow call, tick is 1 hour).
+	write(t, filepath.Join(a, "Project.db"), "v2-saved", time.Now())
+	testutil.Eventually(t, 10*time.Second, "fsnotify auto-upload", func() bool {
+		data, err := os.ReadFile(filepath.Join(b, "Project.db"))
+		return err == nil && string(data) == "v2-saved"
+	})
+
+	// Saving a brand new project in a newly created subfolder should also auto-sync.
+	write(t, filepath.Join(a, "2026", "NewCouple", "Project.db"), "new-proj", time.Now())
+	testutil.Eventually(t, 10*time.Second, "fsnotify new subfolder auto-upload", func() bool {
+		data, err := os.ReadFile(filepath.Join(b, "2026", "NewCouple", "Project.db"))
+		return err == nil && string(data) == "new-proj"
+	})
 }

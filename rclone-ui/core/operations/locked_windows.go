@@ -8,6 +8,9 @@ import (
 	"golang.org/x/sys/windows"
 )
 
+// IsFileLocked reports whether another program keeps name open in a way that blocks replacing it.
+func IsFileLocked(name string) bool { return isFileLocked(name) }
+
 // isFileLocked reports whether the file can't be opened for deletion, which is what a rename
 // over it needs. A program such as DaVinci Resolve keeps its database open without sharing
 // delete, so the rename fails with Access is denied even though the file can still be read.

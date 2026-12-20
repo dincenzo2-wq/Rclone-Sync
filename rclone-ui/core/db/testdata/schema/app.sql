@@ -141,6 +141,17 @@ error TEXT,
 final_stats TEXT,
 job_output TEXT
 );
+CREATE TABLE watcher_entries (
+watcher_id TEXT NOT NULL REFERENCES watchers(id) ON DELETE CASCADE,
+path TEXT NOT NULL,
+size_a INTEGER NOT NULL,
+mtime_a INTEGER NOT NULL,
+hash_a TEXT NOT NULL DEFAULT '',
+size_b INTEGER NOT NULL,
+mtime_b INTEGER NOT NULL,
+hash_b TEXT NOT NULL DEFAULT '',
+PRIMARY KEY (watcher_id, path)
+);
 CREATE TABLE watchers (
 id TEXT PRIMARY KEY,
 name TEXT NOT NULL COLLATE NOCASE UNIQUE,

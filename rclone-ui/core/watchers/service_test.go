@@ -86,8 +86,8 @@ func TestEditClearsTheBaseline(t *testing.T) {
 		t.Errorf("a new folder kept the run state: %+v", got)
 	}
 	testutil.Eventually(t, 5*time.Second, "a run after the change", func() bool { return r.count() == 2 })
-	if p := r.params(t, 1); p["resync"] != true {
-		t.Errorf("the run after a change doesn't merge: %v", p)
+	if r.starts[1].Plan == nil || r.starts[1].Plan.RunFunc == nil {
+		t.Errorf("the run after a change has no delta plan: %+v", r.starts[1])
 	}
 }
 
@@ -98,14 +98,8 @@ func TestScheduler(t *testing.T) {
 	f.run()
 	w := f.save(Input{Name: "Docs", PathA: "/tmp/a", PathB: "/tmp/b"})
 	testutil.Eventually(t, 5*time.Second, "the first run", func() bool { return r.count() == 1 })
-	p := r.params(t, 0)
-	for k, v := range map[string]any{"resync": true, "resyncMode": "newer", "conflictResolve": "newer",
-		"conflictLoser": "num", "resilient": true, "recover": true, "maxLock": "2m", "createEmptySrcDirs": true, "maxDelete": float64(50)} {
-		if p[k] != v {
-			t.Errorf("%s = %v, want %v", k, p[k], v)
-		}
-	}
-	if r.starts[0].Form.Operation != "bisync" || r.starts[0].Origin != (transfers.Origin{Kind: transfers.OriginWatcher, ID: w.ID, Name: w.Name}) {
+	if r.starts[0].Form.Operation != "bisync" || r.starts[0].Plan == nil || r.starts[0].Plan.RunFunc == nil ||
+		r.starts[0].Origin != (transfers.Origin{Kind: transfers.OriginWatcher, ID: w.ID, Name: w.Name}) {
 		t.Errorf("started %+v", r.starts[0])
 	}
 	testutil.Must(t, f.s.SyncNow(ctx, w.ID))
@@ -119,9 +113,6 @@ func TestScheduler(t *testing.T) {
 	if !got.Baselined || got.LastResult != ResultSynced || got.LastChangeID != "t1" || got.LastTransferID != "t1" ||
 		got.LastChangeAt == nil || got.LastRunAt == nil {
 		t.Errorf("after the merge: %+v", got)
-	}
-	if p := r.params(t, 1); p["resync"] != nil || p["resyncMode"] != nil {
-		t.Errorf("a later run merges: %v", p)
 	}
 	r.end(1, transfers.StateCompleted, "", &transfers.Summary{Checks: 4})
 	testutil.Eventually(t, 5*time.Second, "the next tick's run", func() bool { return r.count() == 3 })
@@ -188,11 +179,10 @@ func TestNeedsAttention(t *testing.T) {
 		err             string
 		attention, side string
 	}{
-		{"bisync needs a resync: bisync aborted", AttentionResync, ""},
-		{"cannot find prior Path1 or Path2 listings: bisync aborted", AttentionResync, ""},
-		{"too many deletes on Path1: bisync stopped", AttentionDeletes, SideA},
-		{"too many deletes on Path2: bisync stopped", AttentionDeletes, SideB},
-		{"too many deletes: bisync stopped", AttentionDeletes, ""},
+		{"too many deletes on Path1: 3 of 4 files (>50%)", AttentionDeletes, SideA},
+		{"too many deletes on Path2: 3 of 4 files (>50%)", AttentionDeletes, SideB},
+		{"too many deletes: stopped", AttentionDeletes, ""},
+		{"every file was deleted on Path1 since the last sync: 3 of 3 files", AttentionEmptied, SideA},
 	} {
 		next(transfers.StateFailed, c.err)
 		got := f.get(w.ID)
@@ -211,25 +201,19 @@ func TestNeedsAttention(t *testing.T) {
 		if c.attention == AttentionDeletes {
 			testutil.Must(t, f.s.Force(ctx, w.ID))
 			testutil.Eventually(t, 5*time.Second, "the forced run", func() bool { return r.count() == n+1 })
-			if p := r.params(t, n); p["force"] != true || p["resync"] != nil {
-				t.Errorf("the forced run's parameters: %v", p)
-			}
 		} else {
 			testutil.Must(t, f.s.Resync(ctx, w.ID))
 			if got := f.get(w.ID); !got.Resyncing {
 				t.Errorf("a Resync in progress isn't shown: %+v", got)
 			}
 			testutil.Eventually(t, 5*time.Second, "the resync", func() bool { return r.count() == n+1 })
-			if p := r.params(t, n); p["resync"] != true || p["resyncMode"] != "newer" {
-				t.Errorf("the resync's parameters: %v", p)
-			}
 		}
 		next(transfers.StateCompleted, "")
 		if got := f.get(w.ID); got.Attention != "" || got.DeletedSide != "" || !got.Baselined || got.LastResult != ResultSynced {
 			t.Errorf("%q: after it was fixed: %+v", c.err, got)
 		}
 	}
-	next(transfers.StateFailed, "too many deletes on Path1: bisync stopped")
+	next(transfers.StateFailed, "too many deletes on Path1: 3 of 4 files (>50%)")
 	testutil.Must(t, f.s.Resync(ctx, w.ID))
 	next(transfers.StateFailed, "couldn't connect")
 	if got := f.get(w.ID); got.Attention != AttentionDeletes || got.DeletedSide != SideA || got.Resyncing || !got.Baselined {
@@ -237,16 +221,10 @@ func TestNeedsAttention(t *testing.T) {
 	}
 	testutil.Must(t, f.s.Force(ctx, w.ID))
 	testutil.Eventually(t, 5*time.Second, "the forced run", func() bool { return r.count() == n+1 })
-	if p := r.params(t, n); p["force"] != true || p["resync"] != nil {
-		t.Errorf("the force after a failed resync: %v", p)
-	}
 	next(transfers.StateFailed, "couldn't connect")
 	testutil.Must(t, f.s.update(ctx, w.ID, `baselined = 0`))
 	testutil.Must(t, f.s.Force(ctx, w.ID))
 	testutil.Eventually(t, 5*time.Second, "the forced run", func() bool { return r.count() == n+1 })
-	if p := r.params(t, n); p["force"] != true || p["resync"] != nil {
-		t.Errorf("the force of a watcher without a baseline: %v", p)
-	}
 	next(transfers.StateFailed, "couldn't connect")
 }
 
@@ -266,9 +244,6 @@ func TestEndReportedAfterTheTransferCloses(t *testing.T) {
 	testutil.Eventually(t, 5*time.Second, "the baseline", func() bool { return f.get(w.ID).Baselined })
 	f.s.tick(ctx)
 	testutil.Eventually(t, 5*time.Second, "the next run", func() bool { return r.count() == 2 })
-	if p := r.params(t, 1); p["resync"] != nil {
-		t.Errorf("the run after the end merges again: %v", p)
-	}
 }
 
 func TestQueuedResyncRunsWhenTheRunIsSkipped(t *testing.T) {
@@ -285,9 +260,6 @@ func TestQueuedResyncRunsWhenTheRunIsSkipped(t *testing.T) {
 		f.s.kick(w.ID, modeNormal)
 		testutil.Must(t, f.s.Resync(ctx, w.ID))
 		testutil.Eventually(t, 5*time.Second, "the resync", func() bool { return r.count() == n+1 })
-		if p := r.params(t, n); p["resync"] != true {
-			t.Fatalf("ran %v, want the resync", p)
-		}
 		r.end(n, transfers.StateCompleted, "", nil)
 		testutil.Eventually(t, 5*time.Second, "the resync's end", func() bool { return !f.get(w.ID).Resyncing })
 	}

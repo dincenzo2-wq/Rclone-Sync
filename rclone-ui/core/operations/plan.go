@@ -1,6 +1,7 @@
 package operations
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -21,6 +22,8 @@ type Plan struct {
 	Bisync      map[string]any `json:"bisync,omitempty"`
 	Concurrency int            `json:"concurrency,omitempty"`
 	Landings    []Landing      `json:"-"`
+	// RunFunc, when set, runs in place of Steps inside the transfer's job and stats group.
+	RunFunc func(ctx context.Context, rec *Record) error `json:"-"`
 }
 
 // Landing is where one source of a copy or a move ends up in the destination.

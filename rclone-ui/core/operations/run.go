@@ -66,6 +66,17 @@ func (r *Record) Failures() ([]Failure, int) {
 	return append([]Failure(nil), r.failed...), r.failures
 }
 
+// AddFailure records a per-file failure without aborting the rest of the step.
+func (r *Record) AddFailure(f Failure) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.failures++
+	if len(r.failed) == MaxFailures {
+		return
+	}
+	r.failed = append(r.failed, f)
+}
+
 // Deferred returns the files a bisync left out because another program kept them open.
 func (r *Record) Deferred() []string {
 	r.mu.Lock()
@@ -137,6 +148,20 @@ func (p Plan) Run(ctx context.Context, exe string, rec *Record) error {
 	// Each step runs as its own job in the plan's stats group, because rclone only turns a fatal
 	// error into a recoverable one on a goroutine that its job runner manages.
 	group, _ := accounting.StatsGroupFromContext(ctx)
+	if p.RunFunc != nil {
+		var err error
+		if ctx.Err() != nil {
+			err = ctx.Err()
+		} else {
+			_, err = rclone.Run(ctx, rclone.CallOpts{Group: group}, func(ctx context.Context) error {
+				return p.RunFunc(ctx, rec)
+			})
+		}
+		if len(rec.Steps()) > 0 {
+			rec.update(0, func(r *StepRecord) { r.Ended, r.Err = true, err })
+		}
+		return err
+	}
 	turns := make(chan struct{}, max(concurrency, 1))
 	var wg sync.WaitGroup
 	for i, s := range p.Steps {

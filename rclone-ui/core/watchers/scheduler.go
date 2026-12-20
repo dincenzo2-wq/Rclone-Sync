@@ -4,14 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 	"time"
 
-	"github.com/rclone/rclone/cmd/bisync"
 	"github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/cache"
 	"github.com/rclone/rclone/fs/walk"
 
-	"github.com/rclone/rclone-ui/core/catalog"
 	"github.com/rclone/rclone-ui/core/errs"
 	"github.com/rclone/rclone-ui/core/logs"
 	"github.com/rclone/rclone-ui/core/notifications"
@@ -25,24 +24,31 @@ type mode int
 
 const (
 	modeNormal mode = iota
+	modeLocalDelta
 	modeNow
 	modeResync
 	modeForce
 )
 
 type state struct {
-	streak  *notifications.Streak
-	failing bool
-	merge   bool
+	streak       *notifications.Streak
+	failing      bool
+	merge        bool
+	pendingSide  string
+	pendingDirty []string
+	pendingFull  bool
 }
 
 type run = runs.Run[mode, runData]
 
 type runData struct {
-	a, b     string
-	resync   bool
-	sync     bool
-	refilled bool
+	a, b      string
+	resync    bool
+	sync      bool
+	refilled  bool
+	fastLocal bool
+	dirtySide string
+	dirty     []string
 }
 
 func (s *Service) stateOf(id string) *state {
@@ -55,6 +61,10 @@ func (s *Service) stateOf(id string) *state {
 }
 
 func (s *Service) Run(ctx context.Context) {
+	if s.mon != nil {
+		s.mon.start(ctx)
+		defer s.mon.stop()
+	}
 	s.tick(ctx)
 	t := time.NewTicker(s.o.Tick)
 	defer t.Stop()
@@ -84,11 +94,21 @@ func (s *Service) tick(ctx context.Context) {
 	}
 }
 
-func (s *Service) Shutdown() { s.runs.Shutdown() }
+func (s *Service) Shutdown() {
+	if s.mon != nil {
+		s.mon.stop()
+	}
+	s.runs.Shutdown()
+}
 
 func (s *Service) kick(id string, m mode) {
 	s.mu.Lock()
-	s.stateOf(id)
+	st := s.stateOf(id)
+	if m == modeNormal || m == modeNow || m == modeResync || m == modeForce {
+		st.pendingFull = true
+		st.pendingDirty = nil
+		st.pendingSide = ""
+	}
 	s.mu.Unlock()
 	if m == modeResync || m == modeForce {
 		s.runs.Queue(id, m)
@@ -100,18 +120,37 @@ func (s *Service) kick(id string, m mode) {
 	}
 }
 
+func (s *Service) kickLocal(id, side string, paths []string) {
+	if len(paths) == 0 {
+		s.kick(id, modeNormal)
+		return
+	}
+	s.mu.Lock()
+	st := s.stateOf(id)
+	if st.pendingSide != "" && st.pendingSide != side {
+		st.pendingFull = true
+		st.pendingDirty = nil
+		st.pendingSide = ""
+	} else {
+		st.pendingSide = side
+		for _, p := range paths {
+			if !slices.Contains(st.pendingDirty, p) {
+				st.pendingDirty = append(st.pendingDirty, p)
+			}
+		}
+		if len(st.pendingDirty) > maxFastDeltaPaths {
+			st.pendingFull = true
+			st.pendingDirty = nil
+			st.pendingSide = ""
+		}
+	}
+	s.mu.Unlock()
+	s.runs.Kick(id, modeLocalDelta)
+}
+
 func resyncing(current map[string]runs.Status[mode], id string) bool {
 	st, ok := current[id]
 	return ok && (st.Mode == modeResync || st.Queued && st.Next == modeResync)
-}
-
-func (s *Service) bisyncParams(r *run) operations.BisyncSwitches {
-	most := bisync.DefaultMaxDelete
-	p := operations.UnattendedBisync(operations.BisyncSwitches{
-		MaxDelete: &most, ConflictResolve: "newer", ConflictLoser: "num", CreateEmptySrcDirs: true,
-	}, r.Data.resync, s.o.Workdir)
-	p.Force = r.Mode == modeForce
-	return p
 }
 
 type owner Service
@@ -125,27 +164,35 @@ func (o *owner) Start(ctx context.Context, id string, r *run, end transfers.Owne
 			s.log.ErrorContext(ctx, "reading a watcher to run", "watcher", id, "error", err)
 		}
 		return transfers.Started{}, false, nil
-	case r.Mode == modeNormal && w.Paused, r.Mode <= modeNow && w.Attention != "",
+	case r.Mode == modeNormal && w.Paused, r.Mode == modeLocalDelta && w.Paused,
+		r.Mode <= modeNow && w.Attention != "",
 		r.Mode == modeForce && w.Attention != AttentionDeletes && w.Attention != AttentionEmptied,
 		r.Mode == modeForce && w.Attention == AttentionEmptied && w.DeletedSide == "":
 		return transfers.Started{}, false, nil
 	}
 	s.mu.Lock()
-	merge := s.states[id] != nil && s.states[id].merge
+	st := s.stateOf(id)
+	merge := st.merge
+	dirtySide, dirty, full := st.pendingSide, st.pendingDirty, st.pendingFull
+	st.pendingSide, st.pendingDirty, st.pendingFull = "", nil, false
 	s.mu.Unlock()
+
 	r.Data.a, r.Data.b = w.PathA, w.PathB
 	if r.Mode == modeForce && w.Attention == AttentionEmptied {
 		if err := s.stillEmpty(ctx, w); err != nil {
 			r.Data.refilled = errors.Is(err, errRefilled)
 			return transfers.Started{}, true, err
 		}
+		r.Data.sync = true
 	}
 	// A force never merges: a merge would bring back the files it is meant to delete.
 	r.Data.resync = r.Mode == modeResync || (!w.Baselined || merge) && r.Mode != modeForce
-	started, err := s.o.Transfers.Start(ctx, transfers.Spec{
-		Form: s.runArgs(w, r), Origin: transfers.Origin{Kind: transfers.OriginWatcher, ID: w.ID, Name: w.Name},
-		Owner: end,
-	})
+	if r.Mode == modeLocalDelta && !full && !r.Data.resync && len(dirty) > 0 {
+		r.Data.fastLocal = true
+		r.Data.dirtySide = dirtySide
+		r.Data.dirty = dirty
+	}
+	started, err := s.o.Transfers.Start(ctx, s.runSpec(w, r, end))
 	return started, true, err
 }
 
@@ -158,27 +205,24 @@ func (o *owner) Refused(ctx context.Context, id string, r *run, err error) {
 
 func (o *owner) Changed() { (*Service)(o).changed() }
 
-func (s *Service) runArgs(w *Watcher, r *run) operations.Form {
-	if r.Mode == modeForce && w.Attention == AttentionEmptied {
-		r.Data.sync = true
-		from, to := w.PathA, w.PathB
-		if w.DeletedSide == SideB {
-			from, to = w.PathB, w.PathA
-		}
-		return operations.SyncArgs{Source: from, Destination: to}.Form()
-	}
-	outer := s.bisyncParams(r)
-	return operations.BisyncArgs{
-		Source: w.PathA, Destination: w.PathB,
-		Options: operations.Groups{
-			// A WinFsp mount reports modification times in whole milliseconds, while local
-			// NTFS files keep 100 ns. Bisync treats the difference as a real change and fails
-			// its final listing check after copying. Ten milliseconds covers the rounding
-			// without hiding real edits.
-			Config: catalog.Group{"modify_window": json.RawMessage(`"10ms"`)},
-			Outer:  &outer,
+func (s *Service) runSpec(w *Watcher, r *run, end transfers.Owner) transfers.Spec {
+	wCopy := *w
+	rCopy := *r
+	plan := operations.Plan{
+		V:     operations.PlanVersion,
+		Steps: []operations.Step{{Op: operations.OpBisync, Src: w.PathA, Dst: w.PathB}},
+		RunFunc: func(ctx context.Context, rec *operations.Record) error {
+			return s.runDelta(ctx, &wCopy, &rCopy, rec)
 		},
-	}.Form()
+	}
+	return transfers.Spec{
+		Form:        operations.BisyncArgs{Source: w.PathA, Destination: w.PathB}.Form(),
+		Plan:        &plan,
+		Sources:     []string{w.PathA},
+		Destination: w.PathB,
+		Origin:      transfers.Origin{Kind: transfers.OriginWatcher, ID: w.ID, Name: w.Name},
+		Owner:       end,
+	}
 }
 
 var errRefilled = errs.New("The folder that was empty has files again, so nothing was deleted. Resync merges the two folders and deletes nothing.")
@@ -227,18 +271,10 @@ func (o *owner) Quiet(r *run, st transfers.State, errText string, s *transfers.S
 	if !transfers.ChangedNothing(s) {
 		return false
 	}
-	switch st {
-	case transfers.StateCompleted:
+	if st == transfers.StateCompleted {
 		return r.Mode != modeResync && r.Mode != modeForce
-	case transfers.StateFailed:
-		return mergeAsked(r, errText)
 	}
 	return false
-}
-
-func mergeAsked(r *run, errText string) bool {
-	trouble, _ := operations.BisyncTroubleOf(errText)
-	return trouble == operations.TroubleMerge && !r.Data.resync && r.Mode != modeForce
 }
 
 func (o *owner) Ended(ctx context.Context, id string, r *run, t transfers.Transfer) (mode, bool) {
@@ -249,24 +285,18 @@ func (o *owner) Ended(ctx context.Context, id string, r *run, t transfers.Transf
 		s.mu.Unlock()
 		return 0, false
 	}
-	if t.State == transfers.StateFailed && mergeAsked(r, t.Error) {
-		st.merge = true
-		s.mu.Unlock()
-		return modeNow, true
-	}
 	recovered := t.State == transfers.StateCompleted && st.failing
 	switch t.State {
 	case transfers.StateCompleted:
 		st.failing = false
-		if r.Data.resync {
+		if r.Data.resync || r.Data.sync {
 			st.merge = false
-		}
-		if r.Data.sync {
-			st.merge = true
 		}
 	case transfers.StateFailed:
 		st.failing = true
 	}
+	morePending := st.pendingFull || len(st.pendingDirty) > 0
+	pendingFull := st.pendingFull
 	streak := st.streak
 	s.mu.Unlock()
 
@@ -279,6 +309,7 @@ func (o *owner) Ended(ctx context.Context, id string, r *run, t transfers.Transf
 	if t.EndedAt != nil {
 		at = *t.EndedAt
 	}
+	attentionChanged := false
 	switch t.State {
 	case transfers.StateCompleted:
 		set, args := `last_run_at = ?, last_result = ?, last_error = '', deferred = ?`, []any{at, ResultSynced, deferredColumn(t.Deferred)}
@@ -290,10 +321,13 @@ func (o *owner) Ended(ctx context.Context, id string, r *run, t transfers.Transf
 			set += `, last_transfer_id = ?`
 			args = append(args, t.ID)
 		}
-		if same && r.Data.resync {
+		if same && (r.Data.resync || r.Data.sync) {
 			set += `, baselined = 1`
 		}
 		if same && (r.Mode == modeResync || r.Mode == modeForce || r.Data.resync) {
+			if w.Attention != "" {
+				attentionChanged = true
+			}
 			set += `, attention = '', deleted_side = ''`
 		}
 		s.record(ctx, id, set, args...)
@@ -310,10 +344,12 @@ func (o *owner) Ended(ctx context.Context, id string, r *run, t transfers.Transf
 		case same && r.Data.refilled:
 			set += `, attention = ?, deleted_side = ''`
 			args = append(args, AttentionResync)
+			attentionChanged = true
 		case same && w.Baselined && !r.Data.resync && !r.Data.sync:
 			if attention, side := troubleOf(t.Error); attention != "" {
 				set += `, attention = ?, deleted_side = ?`
 				args = append(args, attention, side)
+				attentionChanged = true
 			}
 		}
 		s.record(ctx, id, set, args...)
@@ -321,7 +357,16 @@ func (o *owner) Ended(ctx context.Context, id string, r *run, t transfers.Transf
 			Name: w.Name, PathA: logs.Redact(w.PathA), PathB: logs.Redact(w.PathB), Error: logs.Redact(t.ErrorText().Local()),
 		})
 	}
-	return modeNow, r.Data.sync && t.State == transfers.StateCompleted
+	if attentionChanged {
+		s.refreshWatches(ctx)
+	}
+	if t.State == transfers.StateCompleted && morePending && !w.Paused && !attentionChanged {
+		if pendingFull {
+			return modeNormal, true
+		}
+		return modeLocalDelta, true
+	}
+	return 0, false
 }
 
 func (s *Service) record(ctx context.Context, id, set string, args ...any) {
@@ -344,8 +389,6 @@ func deferredColumn(rels []string) string {
 func troubleOf(errText string) (attention, side string) {
 	trouble, n := operations.BisyncTroubleOf(errText)
 	switch trouble {
-	case operations.TroubleResync:
-		return AttentionResync, ""
 	case operations.TroubleDeletes, operations.TroubleEmptied:
 		attention := AttentionDeletes
 		if trouble == operations.TroubleEmptied {

@@ -2,7 +2,6 @@ package watchers
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"log/slog"
 	"os"
@@ -82,8 +81,9 @@ func newFixture(t *testing.T, runner runs.Transfers, tick time.Duration) *fixtur
 	}
 	f.s = New(Options{
 		DB: d, Bus: b, Transfers: runner, Notifier: f.notes, Tick: tick,
-		Workdir: filepath.Join(t.TempDir(), "bisync"),
-		Run:     syncx.RunnerFunc(func(_ string, fn func(context.Context)) { goes.Go(func() { fn(ctx) }) }),
+		Debounce: 50 * time.Millisecond,
+		Workdir:  filepath.Join(t.TempDir(), "bisync"),
+		Run:      syncx.RunnerFunc(func(_ string, fn func(context.Context)) { goes.Go(func() { fn(ctx) }) }),
 	})
 	t.Cleanup(func() {
 		f.s.Shutdown()
@@ -221,25 +221,6 @@ func (r *fakeRunner) count() int {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return len(r.starts)
-}
-
-func (r *fakeRunner) params(t *testing.T, i int) map[string]any {
-	t.Helper()
-	r.mu.Lock()
-	spec := r.starts[i]
-	r.mu.Unlock()
-	if spec.Form.Bisync == nil || spec.Form.Bisync.Options.Outer == nil {
-		t.Fatalf("not a bisync: %+v", spec.Form)
-	}
-	raw, err := json.Marshal(spec.Form.Bisync.Options.Outer)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var out map[string]any
-	if err := json.Unmarshal(raw, &out); err != nil {
-		t.Fatal(err)
-	}
-	return out
 }
 
 func (r *fakeRunner) end(i int, state transfers.State, errText string, stats *transfers.Summary) {

@@ -2,9 +2,9 @@ package watchers
 
 import "github.com/rclone/rclone-ui/core/i18n"
 
-// Watcher is a watcher as the pages see it: two folders that a bisync keeps the same every
-// minute, and how its runs went. A run in progress isn't shown: a watcher is always syncing.
-// Times are in milliseconds since the epoch.
+// Watcher is a watcher as the pages see it: two folders kept in sync by the stateful SQLite
+// delta engine (with live fsnotify / ChangeNotify triggers), and how its runs went. A run in
+// progress isn't shown: a watcher is always syncing. Times are in milliseconds since the epoch.
 type Watcher struct {
 	ID        string `json:"id"`
 	Name      string `json:"name"`
@@ -39,8 +39,9 @@ type Watcher struct {
 	// Resyncing is set from the moment a Resync is asked for until its merge ends. It is not
 	// stored. The watcher then shows Initializing, whatever it needed before.
 	Resyncing bool `json:"resyncing"`
-	// Deferred holds the files a run left out because another program had them open. They stay
-	// at their last synced state and are tried again on each run, while the rest still syncs.
+	// Deferred holds the files a run left out because another program had them open or kept
+	// modifying them. They stay at their last synced state and are tried again on each run, while
+	// the rest still syncs.
 	Deferred []string `json:"deferred"`
 
 	lastError i18n.Text

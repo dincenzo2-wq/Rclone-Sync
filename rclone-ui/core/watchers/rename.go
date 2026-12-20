@@ -31,8 +31,11 @@ func (s *Service) RenameRemote(ctx context.Context, from, to string) error {
 			if !okA && !okB {
 				continue
 			}
+			if err := clearEntriesTx(ctx, tx, w.ID); err != nil {
+				return err
+			}
 			if _, err := tx.ExecContext(ctx, `UPDATE watchers SET path_a = ?, path_b = ?, baselined = 0,
-				attention = '', deleted_side = '' WHERE id = ?`, a, b, w.ID); err != nil {
+				attention = '', deleted_side = '', deferred = '' WHERE id = ?`, a, b, w.ID); err != nil {
 				return err
 			}
 			moved = append(moved, w.ID)
@@ -42,6 +45,7 @@ func (s *Service) RenameRemote(ctx context.Context, from, to string) error {
 	if err != nil || len(moved) == 0 {
 		return err
 	}
+	s.refreshWatches(ctx)
 	s.changed()
 	for _, id := range moved {
 		s.kick(id, modeNormal)
