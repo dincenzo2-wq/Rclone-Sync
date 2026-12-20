@@ -451,7 +451,7 @@ function WatcherFilePreview({
                                 className={cn(
                                     'size-3.5 shrink-0',
                                     dir === 'upload' && 'text-success',
-                                    dir === 'download' && 'text-primary',
+                                    dir === 'download' && 'text-sky-500',
                                     dir === 'delete' && 'text-danger',
                                     dir !== 'upload' &&
                                         dir !== 'download' &&
@@ -466,7 +466,7 @@ function WatcherFilePreview({
                                 className={cn(
                                     'shrink-0 text-[11px]',
                                     dir === 'upload' && 'text-success-600 dark:text-success-400',
-                                    dir === 'download' && 'text-primary-600 dark:text-primary-400',
+                                    dir === 'download' && 'text-sky-600 dark:text-sky-400',
                                     dir === 'delete' && 'text-danger-600 dark:text-danger-400',
                                     dir !== 'upload' &&
                                         dir !== 'download' &&

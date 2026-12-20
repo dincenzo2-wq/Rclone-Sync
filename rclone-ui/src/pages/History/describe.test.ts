@@ -8,6 +8,7 @@ import {
     durationOf,
     formatDuration,
     formatWhen,
+    fileDirection,
     operationLabel,
     originOf,
     pathsOf,
@@ -113,6 +114,25 @@ describe('operationLabel', () => {
                 })
             )
         ).toBe('Delta Sync #12')
+    })
+})
+
+describe('fileDirection', () => {
+    it('detects uploads and downloads using rclone display names', () => {
+        expect(
+            fileDirection({
+                srcFs: 'Local file system at //?/C:/Users/me/Docs',
+                dstFs: "Google drive root 'Docs'",
+                what: 'transferring',
+            })
+        ).toBe('upload')
+        expect(
+            fileDirection({
+                srcFs: "Google drive root 'Docs'",
+                dstFs: 'Local file system at //?/C:/Users/me/Docs',
+                what: 'transferring',
+            })
+        ).toBe('download')
     })
 })
 

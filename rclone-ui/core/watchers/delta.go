@@ -466,7 +466,14 @@ func listAll(ctx context.Context, f fs.Fs) (map[string]objMeta, error) {
 			if isIgnoredRel(rel) {
 				continue
 			}
-			out[rel] = metaOf(ctx, o, false)
+			m := metaOf(ctx, o, false)
+			// Remotes that permit duplicate directories/files (e.g. Google Drive) can yield
+			// multiple entries for the same relative path; keep the newest one so an older
+			// duplicate cannot trigger an endless re-upload loop.
+			if prev, exists := out[rel]; exists && m.MtimeMs <= prev.MtimeMs {
+				continue
+			}
+			out[rel] = m
 		}
 		return nil
 	})

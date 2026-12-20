@@ -40,11 +40,13 @@ export type FileDirection = 'upload' | 'download' | 'delete' | 'rename' | 'copy'
 function isLocalFsString(value?: string): boolean {
     if (!value) return false
     const trimmed = value.trim()
+    const lower = trimmed.toLowerCase()
     if (
-        trimmed === ':local' ||
-        trimmed === 'local' ||
-        trimmed.startsWith(':local:') ||
-        trimmed.startsWith('local:')
+        lower === ':local' ||
+        lower === 'local' ||
+        lower.startsWith(':local:') ||
+        lower.startsWith('local:') ||
+        lower.startsWith('local file system')
     ) {
         return true
     }
@@ -92,10 +94,7 @@ export function fileBaseName(path: string): string {
 
 export function operationLabel(operation: string, origin?: Transfer['origin']): string {
     if (operation === 'bisync' && origin?.kind === 'watcher') {
-        return t({
-            message: 'Delta Sync',
-            comment: 'The name of a watcher run in History: stateful two-way delta sync.',
-        })
+        return 'Delta Sync'
     }
     return OPERATIONS[operation] ?? operation.charAt(0).toUpperCase() + operation.slice(1)
 }

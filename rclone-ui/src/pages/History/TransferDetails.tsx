@@ -1007,7 +1007,7 @@ function FileRows({
                             className={cn(
                                 'inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap',
                                 dir === 'upload' && 'text-success-600 dark:text-success-400',
-                                dir === 'download' && 'text-primary-600 dark:text-primary-400',
+                                dir === 'download' && 'text-sky-600 dark:text-sky-400',
                                 dir === 'delete' && 'text-danger-600 dark:text-danger-400',
                                 dir !== 'upload' &&
                                     dir !== 'download' &&
