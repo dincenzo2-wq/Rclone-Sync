@@ -5,8 +5,11 @@ import {
     AngleRightSmall as AngleRightSmallIcon,
     ArchiveBox as ArchiveBoxIcon,
     ArrowRotateRight as ArrowRotateRightIcon,
+    ArrowsRotate as ArrowsRotateIcon,
     Clock as ClockIcon,
+    CloudArrowUp as CloudArrowUpIcon,
     DiagramTree as DiagramTreeIcon,
+    DownloadBracket as DownloadBracketIcon,
     FloppyDisk as FloppyDiskIcon,
     FolderConnection as FolderConnectionIcon,
     LayerGroup as LayerGroupIcon,
@@ -15,11 +18,13 @@ import {
     PenLine as PenLineIcon,
     Play as PlayIcon,
     SparklesAi as SparklesAiIcon,
+    Trash as TrashIcon,
     XmarkCircle as XmarkCircleIcon,
 } from '@zappicon/react'
 import { memo } from 'react'
 import type * as Core from '../../../lib/core/types'
 import { formatBytes, formatDate, formatNumber } from '../../../lib/format'
+import { useTransferFiles } from '../../../lib/transfers'
 import { canPause, percent } from '../../../lib/transfers/rows'
 import { IconTile } from '../../components/look/IconTile'
 import { StatusDot, type StatusKind } from '../../components/look/Status'
@@ -27,6 +32,9 @@ import { ToneProgress } from '../../components/look/ToneProgress'
 import { WINDOWS, type WindowLook } from '../../routes'
 import {
     clockOf,
+    fileBaseName,
+    fileDirection,
+    fileDirectionLabel,
     type NamedOrigin,
     operationLabel,
     originOf,
@@ -325,72 +333,169 @@ export const EndedRow = memo(function EndedRow({
     const standing = standingOf(row)
     const at = row.endedAt ?? row.createdAt
     const seq = row.seq
+    const showWatcherFiles =
+        row.origin.kind === 'watcher' &&
+        row.state === 'completed' &&
+        !row.isDryRun &&
+        (row.stats?.transfers ?? 0) + (row.stats?.deletes ?? 0) + (row.stats?.renames ?? 0) > 0
     return (
-        <div className="relative flex items-center gap-3.5 px-4 py-3.5 group/row transition-colors duration-150 ease-out hover:bg-default-100/50 has-[[data-row]:focus-visible]:bg-default-100/50">
-            <IconTile icon={look.icon} tone={look.tone} size="md" />
-            <span className="flex flex-col flex-1 min-w-0 gap-0.5">
-                <span className="flex items-baseline min-w-0 gap-2 text-sm">
-                    <button
-                        type="button"
-                        data-row={true}
-                        onClick={() => onSelect(row.id)}
-                        className="font-semibold text-left outline-none shrink-0 after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary"
-                    >
-                        {operationLabel(row.operation, row.origin)}
-                        <span className="sr-only"> #{row.seq}</span>
-                    </button>
-                    <Paths row={row} />
-                </span>
-                <span className="flex items-center min-w-0 text-xs gap-x-2 text-default-500">
-                    <span className="font-medium tabular-nums shrink-0">#{row.seq}</span>
-                    <Origin row={row} />
-                    {row.isDryRun && <DryRun />}
-                    {row.status && (
-                        <span
-                            className={cn(
-                                'truncate tabular-nums',
-                                failed && 'text-danger-600 dark:text-danger-500'
-                            )}
-                            title={failed && row.error ? row.error : undefined}
+        <div className="flex flex-col">
+            <div className="relative flex items-center gap-3.5 px-4 py-3.5 group/row transition-colors duration-150 ease-out hover:bg-default-100/50 has-[[data-row]:focus-visible]:bg-default-100/50">
+                <IconTile icon={look.icon} tone={look.tone} size="md" />
+                <span className="flex flex-col flex-1 min-w-0 gap-0.5">
+                    <span className="flex items-baseline min-w-0 gap-2 text-sm">
+                        <button
+                            type="button"
+                            data-row={true}
+                            onClick={() => onSelect(row.id)}
+                            className="font-semibold text-left outline-none shrink-0 after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary"
                         >
-                            {row.status}
-                        </span>
-                    )}
+                            {operationLabel(row.operation, row.origin)}
+                            <span className="sr-only"> #{row.seq}</span>
+                        </button>
+                        <Paths row={row} />
+                    </span>
+                    <span className="flex items-center min-w-0 text-xs gap-x-2 text-default-500">
+                        <span className="font-medium tabular-nums shrink-0">#{row.seq}</span>
+                        <Origin row={row} />
+                        {row.isDryRun && <DryRun />}
+                        {row.status && (
+                            <span
+                                className={cn(
+                                    'truncate tabular-nums',
+                                    failed && 'text-danger-600 dark:text-danger-500'
+                                )}
+                                title={failed && row.error ? row.error : undefined}
+                            >
+                                {row.status}
+                            </span>
+                        )}
+                    </span>
                 </span>
-            </span>
-            {failed && (
-                <Tooltip content={t`Choose failed files to retry`} color="foreground" delay={300}>
-                    <Button
-                        size="sm"
-                        variant="flat"
-                        startContent={<ArrowRotateLeftIcon className="size-3.5" />}
-                        onPress={() => onRetry(row.id)}
-                        aria-label={t`Retry the failures of #${seq}`}
-                        className="relative z-10 opacity-0 transition-opacity duration-150 ease-out group-hover/row:opacity-100 group-focus-within/row:opacity-100 motion-reduce:transition-none"
+                {failed && (
+                    <Tooltip
+                        content={t`Choose failed files to retry`}
+                        color="foreground"
+                        delay={300}
                     >
-                        <Trans>Retry</Trans>
-                    </Button>
-                </Tooltip>
-            )}
-            {standing && (
-                <span
-                    className={cn(
-                        'flex items-center gap-2 text-sm font-medium min-w-32 whitespace-nowrap shrink-0',
-                        failed && 'text-danger-600 dark:text-danger-500'
-                    )}
+                        <Button
+                            size="sm"
+                            variant="flat"
+                            startContent={<ArrowRotateLeftIcon className="size-3.5" />}
+                            onPress={() => onRetry(row.id)}
+                            aria-label={t`Retry the failures of #${seq}`}
+                            className="relative z-10 opacity-0 transition-opacity duration-150 ease-out group-hover/row:opacity-100 group-focus-within/row:opacity-100 motion-reduce:transition-none"
+                        >
+                            <Trans>Retry</Trans>
+                        </Button>
+                    </Tooltip>
+                )}
+                {standing && (
+                    <span
+                        className={cn(
+                            'flex items-center gap-2 text-sm font-medium min-w-32 whitespace-nowrap shrink-0',
+                            failed && 'text-danger-600 dark:text-danger-500'
+                        )}
+                    >
+                        <StatusDot kind={STANDING_KIND[row.state] ?? 'idle'} />
+                        <span>{standing.label}</span>
+                    </span>
+                )}
+                <time
+                    dateTime={new Date(at).toISOString()}
+                    title={formatDate(at)}
+                    className="min-w-12 text-xs text-right whitespace-nowrap text-default-500 tabular-nums shrink-0"
                 >
-                    <StatusDot kind={STANDING_KIND[row.state] ?? 'idle'} />
-                    <span>{standing.label}</span>
-                </span>
-            )}
-            <time
-                dateTime={new Date(at).toISOString()}
-                title={formatDate(at)}
-                className="min-w-12 text-xs text-right whitespace-nowrap text-default-500 tabular-nums shrink-0"
-            >
-                {clockOf(at)}
-            </time>
-            <AngleRightSmallIcon className="size-5 shrink-0 text-default-400" />
+                    {clockOf(at)}
+                </time>
+                <AngleRightSmallIcon className="size-5 shrink-0 text-default-400" />
+            </div>
+            {showWatcherFiles && <WatcherFilePreview transferId={row.id} onSelect={onSelect} />}
         </div>
     )
 })
+
+const WATCHER_PREVIEW_LIMIT = 5
+
+function WatcherFilePreview({
+    transferId,
+    onSelect,
+}: {
+    transferId: string
+    onSelect: (id: string) => void
+}) {
+    const { files, total } = useTransferFiles(transferId, 'transferred')
+    if (files.length === 0) return null
+    const shown = files.slice(0, WATCHER_PREVIEW_LIMIT)
+    const more = Math.max(0, total - shown.length)
+    return (
+        <ul className="flex flex-col gap-1 pb-3 pl-[4.25rem] pr-4 -mt-1.5">
+            {shown.map((item, idx) => {
+                const dir = fileDirection(item)
+                const sizeBytes = item.size > 0 ? item.size : item.bytes
+                const DirIcon =
+                    dir === 'upload'
+                        ? CloudArrowUpIcon
+                        : dir === 'download'
+                          ? DownloadBracketIcon
+                          : dir === 'delete'
+                            ? TrashIcon
+                            : ArrowsRotateIcon
+                return (
+                    <li
+                        key={`${item.name}-${idx}`}
+                        className="flex items-center justify-between gap-3 text-xs text-default-600"
+                    >
+                        <span className="flex items-center flex-1 min-w-0 gap-2">
+                            <DirIcon
+                                className={cn(
+                                    'size-3.5 shrink-0',
+                                    dir === 'upload' && 'text-success',
+                                    dir === 'download' && 'text-primary',
+                                    dir === 'delete' && 'text-danger',
+                                    dir !== 'upload' &&
+                                        dir !== 'download' &&
+                                        dir !== 'delete' &&
+                                        'text-default-400'
+                                )}
+                            />
+                            <span className="truncate font-medium" title={item.name}>
+                                {fileBaseName(item.name)}
+                            </span>
+                            <span
+                                className={cn(
+                                    'shrink-0 text-[11px]',
+                                    dir === 'upload' && 'text-success-600 dark:text-success-400',
+                                    dir === 'download' && 'text-primary-600 dark:text-primary-400',
+                                    dir === 'delete' && 'text-danger-600 dark:text-danger-400',
+                                    dir !== 'upload' &&
+                                        dir !== 'download' &&
+                                        dir !== 'delete' &&
+                                        'text-default-500'
+                                )}
+                            >
+                                {fileDirectionLabel(dir)}
+                            </span>
+                        </span>
+                        {sizeBytes > 0 && (
+                            <span className="shrink-0 tabular-nums text-default-500">
+                                {formatBytes(sizeBytes)}
+                            </span>
+                        )}
+                    </li>
+                )
+            })}
+            {more > 0 && (
+                <li>
+                    <button
+                        type="button"
+                        onClick={() => onSelect(transferId)}
+                        className="text-[11px] font-medium text-primary hover:underline"
+                    >
+                        +{formatNumber(more)} tệp khác
+                    </button>
+                </li>
+            )}
+        </ul>
+    )
+}

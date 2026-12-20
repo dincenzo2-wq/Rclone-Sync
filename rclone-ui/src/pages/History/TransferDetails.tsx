@@ -5,11 +5,15 @@ import {
     AngleDownSmall as AngleDownSmallIcon,
     AngleLeftSmall as AngleLeftSmallIcon,
     ArrowUpRightSquare as ArrowUpRightSquareIcon,
+    ArrowsRotate as ArrowsRotateIcon,
+    CloudArrowUp as CloudArrowUpIcon,
+    DownloadBracket as DownloadBracketIcon,
     Pause as PauseIcon,
     Play as PlayIcon,
     Search as SearchIcon,
     SlidersSimple as SlidersSimpleIcon,
     Stop as StopIcon,
+    Trash as TrashIcon,
 } from '@zappicon/react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { type ReactNode, useId, useMemo, useState } from 'react'
@@ -40,7 +44,16 @@ import type { Tone } from '../../components/look/tones'
 import { RouteLink, RoutePanel, RouteRow } from '../../components/PathFinder'
 import { toastSuccess } from '../../components/toast'
 import { WINDOWS, type WindowLook } from '../../routes'
-import { bytesOf, formatWhen, operationLabel, originOf, standingOf, timingOf } from './describe'
+import {
+    bytesOf,
+    fileDirection,
+    fileDirectionLabel,
+    formatWhen,
+    operationLabel,
+    originOf,
+    standingOf,
+    timingOf,
+} from './describe'
 import { ArrowRotateLeftIcon, lookOfOperation, ORIGINS, STANDING_KIND } from './rows'
 
 type SectionKey = 'checking' | 'transferring' | 'transferred' | 'failed' | 'checked'
@@ -155,6 +168,11 @@ interface ShownFile {
     name: string
     error?: string
     completedAt?: number
+    srcFs?: string
+    dstFs?: string
+    what?: string
+    size?: number
+    bytes?: number
 }
 
 function mergeByName(live: ShownFile[], recorded: ShownFile[]): ShownFile[] {
@@ -915,7 +933,7 @@ function Details({
                                 />
                             }
                         >
-                            <FileRows files={files.transferred} />
+                            <FileRows files={files.transferred} showDirection={true} />
                         </Section>
                     )}
 
@@ -962,16 +980,59 @@ function FileRow({ name, children }: { name: string; children?: ReactNode }) {
     )
 }
 
-function FileRows({ files }: { files: ShownFile[] }) {
-    return files.map((item, itemIndex) => (
-        <FileRow key={item.name || `item-${itemIndex}`} name={item.name}>
-            {item.completedAt ? (
-                <span className="text-xs whitespace-nowrap text-default-500 tabular-nums">
-                    {formatDate(item.completedAt)}
+function FileRows({
+    files,
+    showDirection = false,
+}: {
+    files: ShownFile[]
+    showDirection?: boolean
+}) {
+    return files.map((item, itemIndex) => {
+        const hasDir = showDirection && !!(item.srcFs || item.dstFs || item.what)
+        const dir = hasDir ? fileDirection(item) : null
+        const sizeBytes = (item.size ?? 0) > 0 ? item.size! : (item.bytes ?? 0)
+        const DirIcon =
+            dir === 'upload'
+                ? CloudArrowUpIcon
+                : dir === 'download'
+                  ? DownloadBracketIcon
+                  : dir === 'delete'
+                    ? TrashIcon
+                    : ArrowsRotateIcon
+        return (
+            <FileRow key={item.name || `item-${itemIndex}`} name={item.name}>
+                <span className="flex items-center gap-3 shrink-0">
+                    {dir && (
+                        <span
+                            className={cn(
+                                'inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap',
+                                dir === 'upload' && 'text-success-600 dark:text-success-400',
+                                dir === 'download' && 'text-primary-600 dark:text-primary-400',
+                                dir === 'delete' && 'text-danger-600 dark:text-danger-400',
+                                dir !== 'upload' &&
+                                    dir !== 'download' &&
+                                    dir !== 'delete' &&
+                                    'text-default-500'
+                            )}
+                        >
+                            <DirIcon className="size-3.5 shrink-0" />
+                            {fileDirectionLabel(dir)}
+                        </span>
+                    )}
+                    {showDirection && sizeBytes > 0 && (
+                        <span className="text-xs whitespace-nowrap text-default-500 tabular-nums">
+                            {formatBytes(sizeBytes)}
+                        </span>
+                    )}
+                    {item.completedAt ? (
+                        <span className="text-xs whitespace-nowrap text-default-500 tabular-nums">
+                            {formatDate(item.completedAt)}
+                        </span>
+                    ) : null}
                 </span>
-            ) : null}
-        </FileRow>
-    ))
+            </FileRow>
+        )
+    })
 }
 
 function More({

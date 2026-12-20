@@ -35,6 +35,61 @@ const OPERATIONS: Record<string, string> = {
 
 const DAY = 86_400_000
 
+export type FileDirection = 'upload' | 'download' | 'delete' | 'rename' | 'copy'
+
+function isLocalFsString(value?: string): boolean {
+    if (!value) return false
+    const trimmed = value.trim()
+    if (
+        trimmed === ':local' ||
+        trimmed === 'local' ||
+        trimmed.startsWith(':local:') ||
+        trimmed.startsWith('local:')
+    ) {
+        return true
+    }
+    if (trimmed.startsWith('/') || trimmed.startsWith('\\\\') || trimmed.startsWith('//?/')) {
+        return true
+    }
+    return /^[A-Za-z]:[\\/]/.test(trimmed)
+}
+
+export function fileDirection(file: {
+    srcFs?: string
+    dstFs?: string
+    what?: string
+}): FileDirection {
+    const what = file.what?.toLowerCase() ?? ''
+    if (what === 'deleting') return 'delete'
+    if (what === 'renaming' || what === 'moving') return 'rename'
+    const srcLocal = isLocalFsString(file.srcFs)
+    const dstLocal = isLocalFsString(file.dstFs)
+    if (srcLocal && !dstLocal) return 'upload'
+    if (!srcLocal && dstLocal) return 'download'
+    return 'copy'
+}
+
+export function fileDirectionLabel(dir: FileDirection): string {
+    switch (dir) {
+        case 'upload':
+            return 'Tải lên'
+        case 'download':
+            return 'Tải xuống'
+        case 'delete':
+            return 'Đã xóa'
+        case 'rename':
+            return 'Đổi tên'
+        default:
+            return 'Đồng bộ'
+    }
+}
+
+export function fileBaseName(path: string): string {
+    const clean = path.replace(/\\/g, '/')
+    const idx = clean.lastIndexOf('/')
+    return idx >= 0 ? clean.slice(idx + 1) : clean
+}
+
 export function operationLabel(operation: string, origin?: Transfer['origin']): string {
     if (operation === 'bisync' && origin?.kind === 'watcher') {
         return t({
