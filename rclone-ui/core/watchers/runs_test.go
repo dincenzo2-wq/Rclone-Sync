@@ -275,6 +275,58 @@ func TestForceAfterTheFolderFilledAgain(t *testing.T) {
 	}
 }
 
+func TestLockedFileIsDeferred(t *testing.T) {
+	f, _ := realFixture(t)
+	a, b := t.TempDir(), t.TempDir()
+	old := time.Now().Add(-time.Hour)
+	write(t, filepath.Join(a, "locked.db"), "old", old)
+	write(t, filepath.Join(b, "locked.db"), "old", old)
+	write(t, filepath.Join(a, "other.txt"), "old", old)
+	write(t, filepath.Join(b, "other.txt"), "old", old)
+	write(t, filepath.Join(a, "stable.txt"), "same", old)
+	write(t, filepath.Join(b, "stable.txt"), "same", old)
+	w := f.save(Input{Name: "Docs", PathA: a, PathB: b})
+	testutil.Eventually(t, 30*time.Second, "the first merge", func() bool { return f.get(w.ID).LastRunAt != nil })
+
+	write(t, filepath.Join(a, "locked.db"), "new from a", time.Now())
+	write(t, filepath.Join(a, "other.txt"), "new other", time.Now())
+	unlock := lockFile(t, filepath.Join(b, "locked.db"))
+	unlocked := false
+	defer func() {
+		if !unlocked {
+			unlock()
+		}
+	}()
+	got := f.syncNow(w, f.s.SyncNow)
+	if got.LastResult != ResultSynced || got.Attention != "" || got.LastError != "" {
+		t.Fatalf("with a locked file: %+v", got)
+	}
+	if len(got.Deferred) != 1 || got.Deferred[0] != "locked.db" {
+		t.Fatalf("deferred %v, want locked.db", got.Deferred)
+	}
+	if read(t, filepath.Join(b, "other.txt")) != "new other" {
+		t.Error("the other file didn't sync while one file was locked")
+	}
+	if read(t, filepath.Join(b, "locked.db")) != "old" {
+		t.Error("the locked file changed")
+	}
+
+	got = f.syncNow(w, f.s.SyncNow)
+	if got.LastResult != ResultSynced || len(got.Deferred) != 1 {
+		t.Fatalf("still locked: %+v", got)
+	}
+
+	unlocked = true
+	unlock()
+	got = f.syncNow(w, f.s.SyncNow)
+	if got.LastResult != ResultSynced || got.Attention != "" || len(got.Deferred) != 0 {
+		t.Fatalf("after unlocking: %+v", got)
+	}
+	if read(t, filepath.Join(b, "locked.db")) != "new from a" {
+		t.Error("the locked file didn't sync after it was unlocked")
+	}
+}
+
 func TestForceWhenTheFolderIsGone(t *testing.T) {
 	f, _ := realFixture(t)
 	w, a, b := emptyA(t, f)

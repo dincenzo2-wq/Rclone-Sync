@@ -13,5 +13,6 @@ CREATE TABLE watchers (
   last_change_id   TEXT NOT NULL DEFAULT '',
   last_transfer_id TEXT NOT NULL DEFAULT '',
   attention        TEXT NOT NULL DEFAULT '',
-  deleted_side     TEXT NOT NULL DEFAULT ''
+  deleted_side     TEXT NOT NULL DEFAULT '',
+  deferred         TEXT NOT NULL DEFAULT ''
 );

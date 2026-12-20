@@ -2,6 +2,7 @@ package watchers
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"time"
 
@@ -271,7 +272,7 @@ func (o *owner) Ended(ctx context.Context, id string, r *run, t transfers.Transf
 	}
 	switch t.State {
 	case transfers.StateCompleted:
-		set, args := `last_run_at = ?, last_result = ?, last_error = ''`, []any{at, ResultSynced}
+		set, args := `last_run_at = ?, last_result = ?, last_error = '', deferred = ?`, []any{at, ResultSynced, deferredColumn(t.Deferred)}
 		switch {
 		case !transfers.ChangedNothing(t.Stats):
 			set += `, last_change_at = ?, last_change_id = ?, last_transfer_id = ?`
@@ -318,6 +319,17 @@ func (s *Service) record(ctx context.Context, id, set string, args ...any) {
 	if err := s.update(ctx, id, set, args...); err != nil && !errors.Is(err, ErrNotFound) {
 		s.log.ErrorContext(ctx, "recording a watcher's run", "watcher", id, "error", err)
 	}
+}
+
+func deferredColumn(rels []string) string {
+	if len(rels) == 0 {
+		return ""
+	}
+	raw, err := json.Marshal(rels)
+	if err != nil {
+		return ""
+	}
+	return string(raw)
 }
 
 func troubleOf(errText string) (attention, side string) {

@@ -3,6 +3,7 @@ package watchers
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -57,16 +58,24 @@ func New(o Options) *Service {
 var ErrNotFound = errs.NotFound("watcher", "This watcher no longer exists.")
 
 const columns = `id, name, path_a, path_b, paused, created_at, baselined, last_run_at, last_result,
-	last_error, last_change_at, last_change_id, last_transfer_id, attention, deleted_side`
+	last_error, last_change_at, last_change_id, last_transfer_id, attention, deleted_side, deferred`
 
 func scan(row db.Scanner) (*Watcher, error) {
 	var w Watcher
 	var lastRun, lastChange sql.NullInt64
-	var lastError string
+	var lastError, deferred string
 	if err := row.Scan(&w.ID, &w.Name, &w.PathA, &w.PathB, &w.Paused, &w.CreatedAt, &w.Baselined,
 		&lastRun, &w.LastResult, &lastError, &lastChange, &w.LastChangeID, &w.LastTransferID,
-		&w.Attention, &w.DeletedSide); err != nil {
+		&w.Attention, &w.DeletedSide, &deferred); err != nil {
 		return nil, err
+	}
+	if deferred != "" {
+		if err := json.Unmarshal([]byte(deferred), &w.Deferred); err != nil {
+			return nil, fmt.Errorf("read watcher %s deferred files: %w", w.ID, err)
+		}
+	}
+	if w.Deferred == nil {
+		w.Deferred = []string{}
 	}
 	w.lastError = i18n.Saved(lastError)
 	w.LastError = w.lastError.String()
@@ -215,8 +224,9 @@ func (s *Service) Save(ctx context.Context, in Input) (*Watcher, error) {
 		_, err = tx.ExecContext(ctx, `UPDATE watchers SET name = ?, path_a = ?, path_b = ?,
 			baselined = CASE WHEN ? THEN 0 ELSE baselined END,
 			attention = CASE WHEN ? THEN '' ELSE attention END,
-			deleted_side = CASE WHEN ? THEN '' ELSE deleted_side END
-			WHERE id = ?`, in.Name, in.PathA, in.PathB, moved, moved, moved, in.ID)
+			deleted_side = CASE WHEN ? THEN '' ELSE deleted_side END,
+			deferred = CASE WHEN ? THEN '' ELSE deferred END
+			WHERE id = ?`, in.Name, in.PathA, in.PathB, moved, moved, moved, moved, in.ID)
 		return err
 	})
 	if err != nil {

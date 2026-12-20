@@ -39,6 +39,21 @@ export function firstLine(error: string): string {
     return error.trim().split('\n')[0]?.trim() ?? ''
 }
 
+function fileName(path: string): string {
+    const at = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'))
+    return at >= 0 ? path.slice(at + 1) : path
+}
+
+export function deferredCopy(w: Watcher): string {
+    if (w.deferred.length === 0) return ''
+    if (w.deferred.length === 1) {
+        const file = fileName(w.deferred[0])
+        return t`Waiting for ${file} to close before syncing it.`
+    }
+    const files = w.deferred.map(fileName).join(', ')
+    return t`Waiting for ${w.deferred.length} files to close before syncing them: ${files}`
+}
+
 function deletedFolders(w: Watcher): { lost: string; other: string } | null {
     if (w.deletedSide === 'a') return { lost: w.pathA, other: w.pathB }
     if (w.deletedSide === 'b') return { lost: w.pathB, other: w.pathA }

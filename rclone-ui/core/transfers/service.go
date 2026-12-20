@@ -84,11 +84,12 @@ type Service struct {
 	shutdown     chan struct{}
 	shutdownOnce sync.Once
 
-	mu      sync.Mutex
-	running map[string]*running
-	ticking bool
-	onEnded func(Transfer)
-	owners  map[string]Owner
+	mu       sync.Mutex
+	running  map[string]*running
+	ticking  bool
+	onEnded  func(Transfer)
+	owners   map[string]Owner
+	deferred map[string][]string
 
 	ends sync.WaitGroup
 
@@ -134,6 +135,7 @@ func New(o Options) *Service {
 		log:      logs.Logger(logs.CompTransfers, ""),
 		running:  map[string]*running{},
 		owners:   map[string]Owner{},
+		deferred: map[string][]string{},
 		endWaits: endRetries,
 		shutdown: make(chan struct{}),
 	}
@@ -543,6 +545,11 @@ func (s *Service) finish(rn *running) {
 	}
 	s.mu.Lock()
 	delete(s.running, rn.id)
+	if d := rn.rec.Deferred(); len(d) > 0 {
+		s.deferred[rn.id] = d
+	} else {
+		delete(s.deferred, rn.id)
+	}
 	s.mu.Unlock()
 	rclone.DeleteGroup(ctx, rn.group)
 
@@ -558,6 +565,7 @@ func (s *Service) finish(rn *running) {
 	if final == "" {
 		s.mu.Lock()
 		delete(s.owners, rn.id)
+		delete(s.deferred, rn.id)
 		s.mu.Unlock()
 		return
 	}
@@ -582,6 +590,7 @@ func (s *Service) isPaused(ctx context.Context, id string) bool {
 func (s *Service) finishPaused(ctx context.Context, rn *running) {
 	s.mu.Lock()
 	delete(s.running, rn.id)
+	delete(s.deferred, rn.id)
 	s.mu.Unlock()
 	rclone.DeleteGroup(ctx, rn.group)
 	close(rn.ended)
@@ -695,6 +704,7 @@ func (s *Service) said(ctx context.Context, id string, state State, durationSeco
 		s.log.ErrorContext(ctx, "reading an ended transfer", "error", err)
 		return
 	}
+	t.Deferred = s.takeDeferred(id)
 	s.tellEnd(owner, t)
 	s.changed(t.ID, t.State, t.Operation, t.Sources, t.Destination)
 	if !t.IsDryRun && owner == nil && (state == StateCompleted || state == StateFailed) {
@@ -709,6 +719,14 @@ func (s *Service) said(ctx context.Context, id string, state State, durationSeco
 			s.toast(ctx, event, t)
 		}
 	}
+}
+
+func (s *Service) takeDeferred(id string) []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	d := s.deferred[id]
+	delete(s.deferred, id)
+	return d
 }
 
 func (s *Service) tellEnd(owner Owner, t Transfer) {
@@ -728,6 +746,7 @@ func (s *Service) saidDropped(t Transfer) {
 	owner := s.owners[t.ID]
 	delete(s.owners, t.ID)
 	s.mu.Unlock()
+	t.Deferred = s.takeDeferred(t.ID)
 	s.tellEnd(owner, t)
 	s.changed(t.ID, StateDropped, t.Operation, t.Sources, t.Destination)
 }

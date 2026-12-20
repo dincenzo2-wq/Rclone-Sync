@@ -107,6 +107,12 @@ export class Watcher {
      */
     "resyncing": boolean;
 
+    /**
+     * Deferred holds the files a run left out because another program had them open. They stay
+     * at their last synced state and are tried again on each run, while the rest still syncs.
+     */
+    "deferred": string[];
+
     /** Creates a new Watcher instance. */
     constructor($$source: Partial<Watcher> = {}) {
         if (!("id" in $$source)) {
@@ -156,6 +162,9 @@ export class Watcher {
         }
         if (!("resyncing" in $$source)) {
             this["resyncing"] = false;
+        }
+        if (!("deferred" in $$source)) {
+            this["deferred"] = [];
         }
 
         Object.assign(this, $$source);

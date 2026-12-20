@@ -39,6 +39,9 @@ type Watcher struct {
 	// Resyncing is set from the moment a Resync is asked for until its merge ends. It is not
 	// stored. The watcher then shows Initializing, whatever it needed before.
 	Resyncing bool `json:"resyncing"`
+	// Deferred holds the files a run left out because another program had them open. They stay
+	// at their last synced state and are tried again on each run, while the rest still syncs.
+	Deferred []string `json:"deferred"`
 
 	lastError i18n.Text
 }
@@ -46,6 +49,9 @@ type Watcher struct {
 func (w *Watcher) local() *Watcher {
 	if w != nil {
 		w.LastError = w.lastError.Local()
+		if w.Deferred == nil {
+			w.Deferred = []string{}
+		}
 	}
 	return w
 }

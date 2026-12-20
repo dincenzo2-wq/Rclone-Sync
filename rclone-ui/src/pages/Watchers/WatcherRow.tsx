@@ -13,6 +13,7 @@ import { Trans } from '@lingui/react/macro'
 import {
     ArrowsRotate as ArrowsRotateIcon,
     ExclamationTriangle as ExclamationTriangleIcon,
+    LockSimple as LockSimpleIcon,
     MoreVerticalCircle as MoreVerticalCircleIcon,
     Pen as PenIcon,
     Repeat as RepeatIcon,
@@ -26,7 +27,7 @@ import { openHistory } from '../../../lib/transfers'
 import { ROW_LINE_1, ROW_LINE_2, RowStatus } from '../../components/list/ListWindow'
 import { IconTile } from '../../components/look/IconTile'
 import { WINDOWS } from '../../routes'
-import { deletesCopy, firstLine, isInitializing, statusOf } from './status'
+import { deferredCopy, deletesCopy, firstLine, isInitializing, statusOf } from './status'
 
 export interface RowActions {
     onPause: (paused: boolean) => void
@@ -259,6 +260,21 @@ function Trouble({ watcher: w, actions }: { watcher: Watchers.Watcher; actions: 
                 <p className="flex items-center gap-2 px-3 py-2 ml-[3.125rem] rounded-xl bg-warning/10 text-small text-warning-700 dark:text-warning-500">
                     <ExclamationTriangleIcon className="size-4 shrink-0" />
                     <span className="truncate">{firstLine(w.lastError)}</span>
+                </p>
+            </Tooltip>
+        )
+    }
+    if (w.deferred.length > 0) {
+        return (
+            <Tooltip
+                content={w.deferred.join('\n')}
+                color="foreground"
+                className="max-w-md"
+                delay={300}
+            >
+                <p className="flex items-center gap-2 px-3 py-2 ml-[3.125rem] rounded-xl bg-default-100/60 text-small text-default-600">
+                    <LockSimpleIcon className="size-4 shrink-0" />
+                    <span className="truncate">{deferredCopy(w)}</span>
                 </p>
             </Tooltip>
         )

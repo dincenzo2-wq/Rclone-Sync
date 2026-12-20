@@ -113,6 +113,9 @@ type Transfer struct {
 
 	RetryOf string `json:"-"`
 	Resume  bool   `json:"-"`
+	// Deferred is set only while an owner is being told a bisync ended: the files it left
+	// out because another program kept them open. It is not stored in the ledger.
+	Deferred []string `json:"-"`
 
 	saved string
 }

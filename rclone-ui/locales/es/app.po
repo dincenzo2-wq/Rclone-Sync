@@ -9209,6 +9209,15 @@ msgstr "Ver en el historial"
 msgid "Visitors get a web page that lists the files."
 msgstr "Quien entre verá una página web con la lista de archivos."
 
+#. placeholder {0}: w.deferred.length
+#: src/pages/Watchers/status.ts
+msgid "Waiting for {0} files to close before syncing them: {files}"
+msgstr "Esperando a que se cierren {0} archivos para sincronizarlos: {files}"
+
+#: src/pages/Watchers/status.ts
+msgid "Waiting for {file} to close before syncing it."
+msgstr "Esperando a que se cierre {file} para sincronizarlo."
+
 #: src/pages/History/describe.ts
 msgid "Waiting to start"
 msgstr "Esperando para empezar"

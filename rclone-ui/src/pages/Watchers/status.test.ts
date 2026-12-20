@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { Watchers } from '../../../lib/core/types'
 import { matchAny } from '../../components/list/list'
-import { deletesCopy, firstLine, resyncQuestion, searchFields, statusOf, summaryOf } from './status'
+import {
+    deferredCopy,
+    deletesCopy,
+    firstLine,
+    resyncQuestion,
+    searchFields,
+    statusOf,
+    summaryOf,
+} from './status'
 
 function watcher(over: Partial<Watchers.Watcher> = {}): Watchers.Watcher {
     return {
@@ -21,6 +29,7 @@ function watcher(over: Partial<Watchers.Watcher> = {}): Watchers.Watcher {
         attention: '',
         deletedSide: '',
         resyncing: false,
+        deferred: [],
         ...over,
     }
 }
@@ -98,6 +107,16 @@ describe('deletesCopy', () => {
 it('firstLine keeps the first line', () => {
     expect(firstLine('  one\ntwo\n')).toBe('one')
     expect(firstLine('')).toBe('')
+})
+
+it('deferredCopy names the waiting files without their folders', () => {
+    expect(deferredCopy(watcher())).toBe('')
+    expect(deferredCopy(watcher({ deferred: ['Resolve Projects/User.db'] }))).toBe(
+        'Waiting for User.db to close before syncing it.'
+    )
+    expect(deferredCopy(watcher({ deferred: ['Resolve Projects/User.db', 'a/Metadata.db'] }))).toBe(
+        'Waiting for 2 files to close before syncing them: User.db, Metadata.db'
+    )
 })
 
 it('resyncQuestion names both folders', () => {

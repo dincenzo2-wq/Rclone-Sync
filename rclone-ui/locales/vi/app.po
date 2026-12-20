@@ -9217,6 +9217,15 @@ msgstr "Xem trong Lịch sử"
 msgid "Visitors get a web page that lists the files."
 msgstr "Khách truy cập nhận được một trang web liệt kê các tệp."
 
+#. placeholder {0}: w.deferred.length
+#: src/pages/Watchers/status.ts
+msgid "Waiting for {0} files to close before syncing them: {files}"
+msgstr "?ang ch? ??ng {0} t?p ?? ??ng b? ti?p: {files}"
+
+#: src/pages/Watchers/status.ts
+msgid "Waiting for {file} to close before syncing it."
+msgstr "?ang ch? ??ng {file} ?? ??ng b? ti?p."
+
 #: src/pages/History/describe.ts
 msgid "Waiting to start"
 msgstr "Đang chờ bắt đầu"

@@ -8,6 +8,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"time"
 
@@ -32,6 +33,7 @@ type Record struct {
 	steps    []StepRecord
 	failed   []Failure
 	failures int
+	deferred []string
 }
 
 type StepRecord struct {
@@ -61,6 +63,19 @@ func (r *Record) Failures() ([]Failure, int) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return append([]Failure(nil), r.failed...), r.failures
+}
+
+// Deferred returns the files a bisync left out because another program kept them open.
+func (r *Record) Deferred() []string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return append([]string(nil), r.deferred...)
+}
+
+func (r *Record) SetDeferred(rels []string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.deferred = append([]string(nil), rels...)
 }
 
 // rclone calls the logger from its sync goroutines, where no job runner recovers a panic, so it
@@ -249,21 +264,7 @@ func (p Plan) runStep(ctx context.Context, i int, s Step, rec *Record) error {
 	case OpSync:
 		return rcsync.Sync(rcops.WithLogger(ctx, rec.syncLogger(i)), dst, src, s.CreateEmptySrcDirs)
 	case OpBisync:
-		// sync/bisync is where rclone turns these parameters into bisync's options. It checks
-		// them, fills in defaults, and sets the dry run in both places that bisync reads it.
-		in := rc.Params{"path1": s.Src, "path2": s.Dst}
-		for name, v := range p.Bisync {
-			in[name] = rcValue(v)
-		}
-		first := p.firstBisync(ctx, src, dst)
-		heard := hearBisync(bilib.FsPath(src), bilib.FsPath(dst), p.bisyncBase(ctx, src, dst))
-		_, err := rclone.CallIn(ctx, "sync/bisync", in)
-		said := heard()
-		if first && errors.Is(err, bisync.ErrBisyncAborted) {
-			// bisync only logs why it aborted.
-			return fmt.Errorf("%s: %w", noListings, err)
-		}
-		return p.bisyncError(ctx, err, src, dst, said)
+		return p.runBisync(ctx, s, src, dst, rec)
 	case OpCopyFile:
 		return rcops.CopyFile(ctx, dst, src, s.DstRemote, s.SrcRemote)
 	case OpMoveFile:
@@ -288,4 +289,88 @@ func (p Plan) runStep(ctx context.Context, i int, s Step, rec *Record) error {
 		return err
 	}
 	return fmt.Errorf("%q is not an operation of rclone's", s.Op)
+}
+
+// runBisync runs bisync, leaving out files that another program has open so the rest of the
+// folder keeps syncing. A file left out stays at its last synced baseline in the listings; once
+// it can be opened for replacement again, the next run syncs it normally.
+func (p Plan) runBisync(ctx context.Context, step Step, src, dst fs.Fs, rec *Record) error {
+	const maxExcluded = 8
+	base := p.bisyncBase(ctx, src, dst)
+
+	// Files deferred by an earlier run may still be locked. Skip them up front instead of
+	// copying them and failing on the rename at the end every minute.
+	var deferred []string
+	for _, rel := range readDeferred(base) {
+		if stillLocked(src, dst, rel) {
+			deferred = append(deferred, rel)
+		}
+	}
+	excluded := slices.Clone(deferred)
+	saved := snapshotListing(base, excluded)
+	sentinel := 0
+	for range maxExcluded + 1 {
+		runCtx, err := withBisyncExcludes(ctx, excluded)
+		if err != nil {
+			return err
+		}
+		if sentinel > 0 {
+			// The failed attempt left errors in the stats group; the retry's listing pass
+			// treats any error there as fatal.
+			accounting.Stats(runCtx).ResetErrors()
+		}
+		err, heard, first := p.attemptBisync(runCtx, step, src, dst, base, sentinel > 0)
+		if err == nil {
+			if err := restoreSavedLines(saved); err != nil {
+				return err
+			}
+			if err := writeDeferred(base, deferred); err != nil {
+				return err
+			}
+			rec.SetDeferred(deferred)
+			return nil
+		}
+		final := p.bisyncError(ctx, err, src, dst, heard)
+		if first && errors.Is(err, bisync.ErrBisyncAborted) {
+			// bisync only logs why it aborted.
+			final = fmt.Errorf("%s: %w", noListings, err)
+		}
+		locks := lockedRelatives(err.Error()+" "+heard.critical, heard.critical, src, dst)
+		var added []string
+		for _, rel := range locks {
+			if !slices.Contains(excluded, rel) {
+				added = append(added, rel)
+			}
+		}
+		if len(added) == 0 || sentinel >= maxExcluded {
+			return final
+		}
+		// bisync renamed the prior listings to .lst-err when it aborted. Put them back so the
+		// retry starts from the last good baseline and does not need a resync.
+		restoreListings(base)
+		saved = append(saved, snapshotListing(base, added)...)
+		excluded = append(excluded, added...)
+		deferred = append(deferred, added...)
+		sentinel++
+	}
+	return fmt.Errorf("bisync kept failing on locked files")
+}
+
+func (p Plan) attemptBisync(ctx context.Context, step Step, src, dst fs.Fs, base string, force bool) (error, heardBisync, bool) {
+	// sync/bisync is where rclone turns these parameters into bisync's options. It checks
+	// them, fills in defaults, and sets the dry run in both places that bisync reads it.
+	in := rc.Params{"path1": step.Src, "path2": step.Dst}
+	for name, v := range p.Bisync {
+		in[name] = rcValue(v)
+	}
+	if force {
+		// The failed attempt already passed bisync's safety checks. The retry starts from the
+		// same baseline, and files it had already copied look changed on both sides, which
+		// can trip the all-files-changed check on a small folder.
+		in["force"] = true
+	}
+	first := p.firstBisync(ctx, src, dst)
+	heard := hearBisync(bilib.FsPath(src), bilib.FsPath(dst), base)
+	_, err := rclone.CallIn(ctx, "sync/bisync", in)
+	return err, heard(), first
 }

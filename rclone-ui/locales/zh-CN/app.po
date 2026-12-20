@@ -9209,6 +9209,15 @@ msgstr "在历史记录中查看"
 msgid "Visitors get a web page that lists the files."
 msgstr "访问者会看到一个列出文件的网页。"
 
+#. placeholder {0}: w.deferred.length
+#: src/pages/Watchers/status.ts
+msgid "Waiting for {0} files to close before syncing them: {files}"
+msgstr "?? {0} ??????????{files}"
+
+#: src/pages/Watchers/status.ts
+msgid "Waiting for {file} to close before syncing it."
+msgstr "?? {file} ???????"
+
 #: src/pages/History/describe.ts
 msgid "Waiting to start"
 msgstr "等待开始"
