@@ -365,3 +365,29 @@ func TestAutoSyncOnLocalSave(t *testing.T) {
 		return err == nil && string(data) == "new-proj"
 	})
 }
+
+func TestOpenSourceFileStillUploads(t *testing.T) {
+	f, _ := realFixture(t)
+	a, b := t.TempDir(), t.TempDir()
+	old := time.Now().Add(-time.Hour)
+	write(t, filepath.Join(a, "Project.db"), "v1", old)
+	write(t, filepath.Join(b, "Project.db"), "v1", old)
+	w := f.save(Input{Name: "Resolve", PathA: a, PathB: b})
+	testutil.Eventually(t, 15*time.Second, "initial merge", func() bool {
+		return f.get(w.ID).Baselined
+	})
+
+	// Simulate DaVinci Resolve keeping Project.db open without FILE_SHARE_DELETE:
+	// overwriting it as a destination must defer, but uploading it as a source must succeed.
+	write(t, filepath.Join(a, "Project.db"), "v2-open-in-resolve", time.Now())
+	unlock := lockFile(t, filepath.Join(a, "Project.db"))
+	defer unlock()
+
+	got := f.syncNow(w, f.s.SyncNow)
+	if got.LastResult != ResultSynced || len(got.Deferred) != 0 {
+		t.Fatalf("open source file was blocked: %+v", got)
+	}
+	if read(t, filepath.Join(b, "Project.db")) != "v2-open-in-resolve" {
+		t.Fatalf("expected open source file to upload immediately")
+	}
+}

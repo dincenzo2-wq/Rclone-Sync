@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path"
 	"path/filepath"
@@ -17,6 +18,7 @@ import (
 	"github.com/rclone/rclone/fs/accounting"
 	"github.com/rclone/rclone/fs/cache"
 	"github.com/rclone/rclone/fs/hash"
+	"github.com/rclone/rclone/fs/object"
 	rcops "github.com/rclone/rclone/fs/operations"
 	"github.com/rclone/rclone/fs/walk"
 
@@ -660,14 +662,21 @@ func (sc *syncCtx) waitStableLocal(ctx context.Context, root, rel string) bool {
 }
 
 func (sc *syncCtx) doCopy(ctx context.Context, rel string, srcFs fs.Fs, srcLoc string, dstFs fs.Fs, dstLoc, dstSide string, srcMeta objMeta) {
-	if isLocalLocked(srcLoc, rel) || isLocalLocked(dstLoc, rel) {
+	// Only check DELETE-lock on the destination side: replacing an open local file requires
+	// DELETE access on Windows, while reading an open source file (such as DaVinci Resolve's
+	// Project.db during Save) only needs READ access and succeeds immediately.
+	if isLocalLocked(dstLoc, rel) {
 		sc.addDeferred(rel)
 		return
 	}
 	var err error
 	for attempt := range 2 {
 		sc.suppressLocal(dstSide, rel)
-		err = rcops.CopyFile(ctx, dstFs, srcFs, rel, rel)
+		if srcMeta.Obj != nil {
+			_, err = rcops.Copy(ctx, dstFs, nil, rel, srcMeta.Obj)
+		} else {
+			err = rcops.CopyFile(ctx, dstFs, srcFs, rel, rel)
+		}
 		if err == nil {
 			break
 		}
@@ -680,6 +689,10 @@ func (sc *syncCtx) doCopy(ctx context.Context, rel string, srcFs fs.Fs, srcLoc s
 		}
 		if isChangingErr(err) {
 			if attempt == 0 && srcLoc != "" && sc.waitStableLocal(ctx, srcLoc, rel) {
+				if snapErr := sc.uploadLocalSnapshot(ctx, dstFs, srcLoc, rel); snapErr == nil {
+					err = nil
+					break
+				}
 				continue
 			}
 			// Still actively being rewritten by an app (e.g. DaVinci Resolve saving Project.db).
@@ -694,6 +707,54 @@ func (sc *syncCtx) doCopy(ctx context.Context, rel string, srcFs fs.Fs, srcLoc s
 		return
 	}
 	sc.recordSyncedPair(ctx, rel)
+}
+
+// uploadLocalSnapshot copies a local source file to a temporary snapshot while verifying its size
+// and modtime stay unchanged, then uploads that immutable snapshot to dstFs. This prevents MD5
+// mismatches when an app (like DaVinci Resolve) writes to Project.db again mid-upload.
+func (sc *syncCtx) uploadLocalSnapshot(ctx context.Context, dstFs fs.Fs, srcLoc, rel string) error {
+	srcPath := localFile(srcLoc, rel)
+	before, err := os.Stat(srcPath)
+	if err != nil {
+		return err
+	}
+	src, err := os.Open(srcPath)
+	if err != nil {
+		return err
+	}
+	defer src.Close()
+
+	tmp, err := os.CreateTemp("", "zcloud-snap-*")
+	if err != nil {
+		return err
+	}
+	tmpPath := tmp.Name()
+	defer os.Remove(tmpPath)
+
+	n, copyErr := io.Copy(tmp, src)
+	closeErr := tmp.Close()
+	if copyErr != nil {
+		return copyErr
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	after, err := os.Stat(srcPath)
+	if err != nil {
+		return err
+	}
+	if after.Size() != before.Size() || !after.ModTime().Equal(before.ModTime()) || n != before.Size() {
+		return errors.New("source file is being updated")
+	}
+
+	snap, err := os.Open(tmpPath)
+	if err != nil {
+		return err
+	}
+	defer snap.Close()
+	info := object.NewStaticObjectInfo(rel, before.ModTime(), n, true, nil, nil)
+	_, err = dstFs.Put(ctx, snap, info)
+	return err
 }
 
 func (sc *syncCtx) doDelete(ctx context.Context, rel string, targetFs fs.Fs, targetLoc, targetSide string, targetMeta objMeta) {
