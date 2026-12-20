@@ -11,6 +11,7 @@ import (
 	"github.com/rclone/rclone/fs/cache"
 	"github.com/rclone/rclone/fs/walk"
 
+	"github.com/rclone/rclone-ui/core/catalog"
 	"github.com/rclone/rclone-ui/core/errs"
 	"github.com/rclone/rclone-ui/core/logs"
 	"github.com/rclone/rclone-ui/core/notifications"
@@ -168,7 +169,15 @@ func (s *Service) runArgs(w *Watcher, r *run) operations.Form {
 	}
 	outer := s.bisyncParams(r)
 	return operations.BisyncArgs{
-		Source: w.PathA, Destination: w.PathB, Options: operations.Groups{Outer: &outer},
+		Source: w.PathA, Destination: w.PathB,
+		Options: operations.Groups{
+			// A WinFsp mount reports modification times in whole milliseconds, while local
+			// NTFS files keep 100 ns. Bisync treats the difference as a real change and fails
+			// its final listing check after copying. Ten milliseconds covers the rounding
+			// without hiding real edits.
+			Config: catalog.Group{"modify_window": json.RawMessage(`"10ms"`)},
+			Outer:  &outer,
+		},
 	}.Form()
 }
 

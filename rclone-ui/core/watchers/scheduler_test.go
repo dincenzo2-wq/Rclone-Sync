@@ -6,6 +6,14 @@ import (
 	"github.com/rclone/rclone-ui/core/transfers"
 )
 
+func TestWatcherModifyWindow(t *testing.T) {
+	s := &Service{}
+	f := s.runArgs(&Watcher{PathA: "/a", PathB: "/b"}, &run{})
+	if f.Bisync == nil || string(f.Bisync.Options.Config["modify_window"]) != `"10ms"` {
+		t.Fatalf("watcher config: %+v", f.Bisync)
+	}
+}
+
 func TestQuiet(t *testing.T) {
 	merge := "bisync needs a merge: empty prior Path1 listing: /w/a..b.path1.lst: bisync aborted"
 	o := (*owner)(nil)

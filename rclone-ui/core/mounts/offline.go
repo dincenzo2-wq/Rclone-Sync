@@ -369,6 +369,14 @@ func (s *Service) refreshPinnedOffline() {
 		if pin.State == "downloading" {
 			continue
 		}
+		// Older pins could be stored with no files recorded and no update time, often
+		// for a folder that is now a watcher's sync target. Walking it opens every file
+		// through the mount while bisync may be replacing them, and on Windows an open
+		// cache file makes the replacement fail silently. There is nothing to keep warm
+		// in a pin that recorded no files.
+		if pin.Files == 0 && pin.Bytes == 0 && pin.UpdatedAt.IsZero() {
+			continue
+		}
 		select {
 		case <-s.offline.stopCh:
 			return
