@@ -611,29 +611,6 @@ func (u *ui) handleFastDeleteBatch(paths []string) {
 		}
 		names = append(names, n)
 	}
-	var prompt string
-	if len(names) == 1 {
-		prompt = fmt.Sprintf("Bạn có chắc muốn xóa nhanh \"%s\"?\n\n(Với Google Drive, mục này sẽ được chuyển vào Thùng rác trên web Drive.)", names[0])
-	} else {
-		preview := names
-		extra := ""
-		if len(preview) > 6 {
-			extra = fmt.Sprintf("\n• ... và %d mục khác", len(preview)-6)
-			preview = preview[:6]
-		}
-		prompt = fmt.Sprintf("Bạn có chắc muốn xóa nhanh %d mục đã chọn?\n\n• %s%s\n\n(Với Google Drive, các mục này sẽ được chuyển vào Thùng rác trên web Drive.)",
-			len(names), strings.Join(preview, "\n• "), extra)
-	}
-	ok := interaction.Ask(
-		interaction.Warning,
-		"Xóa nhanh trên Cloud",
-		prompt,
-		"Xóa nhanh",
-		"Hủy",
-	)
-	if !ok {
-		return
-	}
 	if len(names) == 1 {
 		u.notifier.send("Z-Cloud — Đang xóa nhanh", fmt.Sprintf("Đang xóa %s trên Cloud...", names[0]))
 	} else {
@@ -641,7 +618,7 @@ func (u *ui) handleFastDeleteBatch(paths []string) {
 	}
 
 	if u.log != nil {
-		u.log.Info("fast-delete batch confirmed", "count", len(paths), "paths", paths)
+		u.log.Info("fast-delete batch started", "count", len(paths), "paths", paths)
 	}
 	var (
 		wg        sync.WaitGroup
