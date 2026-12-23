@@ -25,7 +25,9 @@ import (
 	"github.com/rclone/rclone-ui/core/runs"
 )
 
-const Every = 30 * time.Second
+// fsnotify (local, ~2s) and ChangeNotify (remote, 30s) drive real-time syncs;
+// this periodic tick is only a safety net for missed events or remotes without ChangeNotify.
+const Every = 5 * time.Minute
 
 type Options struct {
 	DB        *db.DB
@@ -35,7 +37,10 @@ type Options struct {
 	Run       syncx.Runner
 	Tick      time.Duration
 	Debounce  time.Duration
-	Workdir   string
+	// Cooldown is the minimum gap between automatic runs triggered by file events.
+	// Manual Sync now / Resync bypass it. It defaults to Every.
+	Cooldown time.Duration
+	Workdir  string
 }
 
 type Service struct {
@@ -51,6 +56,9 @@ type Service struct {
 func New(o Options) *Service {
 	if o.Tick <= 0 {
 		o.Tick = Every
+	}
+	if o.Cooldown <= 0 {
+		o.Cooldown = Every
 	}
 	s := &Service{o: o, log: logs.Logger(logs.CompTransfers, "watchers"), states: map[string]*state{}}
 	s.mon = newMonitor(s, o.Debounce)

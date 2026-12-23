@@ -366,6 +366,30 @@ func TestAutoSyncOnLocalSave(t *testing.T) {
 	})
 }
 
+func TestAutoSyncCooldown(t *testing.T) {
+	r := &fakeRunner{}
+	f := newFixture(t, r, time.Hour)
+	a, b := t.TempDir(), t.TempDir()
+	write(t, filepath.Join(a, "Project.db"), "v1", time.Now().Add(-time.Minute))
+	w := f.save(Input{Name: "Resolve", PathA: a, PathB: b})
+	f.run()
+	testutil.Eventually(t, 5*time.Second, "the first run", func() bool { return r.count() == 1 })
+	r.end(0, transfers.StateCompleted, "", &transfers.Summary{Transfers: 1})
+	testutil.Eventually(t, 5*time.Second, "the baseline", func() bool { return f.get(w.ID).Baselined })
+
+	write(t, filepath.Join(a, "Project.db"), "v2", time.Now())
+	testutil.Eventually(t, 5*time.Second, "the first event run", func() bool { return r.count() == 2 })
+	r.end(1, transfers.StateCompleted, "", &transfers.Summary{Transfers: 1})
+
+	write(t, filepath.Join(a, "Project.db"), "v3", time.Now())
+	time.Sleep(100 * time.Millisecond)
+	if r.count() != 2 {
+		t.Fatalf("%d runs during cooldown, want 2", r.count())
+	}
+	testutil.Eventually(t, 5*time.Second, "the run after cooldown", func() bool { return r.count() == 3 })
+	r.end(2, transfers.StateCompleted, "", &transfers.Summary{Transfers: 1})
+}
+
 func TestOpenSourceFileStillUploads(t *testing.T) {
 	f, _ := realFixture(t)
 	a, b := t.TempDir(), t.TempDir()

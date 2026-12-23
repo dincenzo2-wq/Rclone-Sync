@@ -81,9 +81,9 @@ func newFixture(t *testing.T, runner runs.Transfers, tick time.Duration) *fixtur
 	}
 	f.s = New(Options{
 		DB: d, Bus: b, Transfers: runner, Notifier: f.notes, Tick: tick,
-		Debounce: 50 * time.Millisecond,
-		Workdir:  filepath.Join(t.TempDir(), "bisync"),
-		Run:      syncx.RunnerFunc(func(_ string, fn func(context.Context)) { goes.Go(func() { fn(ctx) }) }),
+		Debounce: 50 * time.Millisecond, Cooldown: 200 * time.Millisecond,
+		Workdir: filepath.Join(t.TempDir(), "bisync"),
+		Run:     syncx.RunnerFunc(func(_ string, fn func(context.Context)) { goes.Go(func() { fn(ctx) }) }),
 	})
 	t.Cleanup(func() {
 		f.s.Shutdown()

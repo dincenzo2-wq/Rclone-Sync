@@ -37,6 +37,8 @@ type state struct {
 	pendingSide  string
 	pendingDirty []string
 	pendingFull  bool
+	lastStart    time.Time
+	lastRun      time.Time
 }
 
 type run = runs.Run[mode, runData]
@@ -120,6 +122,29 @@ func (s *Service) kick(id string, m mode) {
 	}
 }
 
+func (s *Service) cooldownLeft(id string) time.Duration {
+	if s.o.Cooldown <= 0 {
+		return 0
+	}
+	s.mu.Lock()
+	var last time.Time
+	if st := s.states[id]; st != nil {
+		last = st.lastRun
+		if st.lastStart.After(last) {
+			last = st.lastStart
+		}
+	}
+	s.mu.Unlock()
+	if last.IsZero() {
+		return 0
+	}
+	left := s.o.Cooldown - time.Since(last)
+	if left <= 0 {
+		return 0
+	}
+	return left
+}
+
 func (s *Service) kickLocal(id, side string, paths []string) {
 	if len(paths) == 0 {
 		s.kick(id, modeNormal)
@@ -175,6 +200,12 @@ func (o *owner) Start(ctx context.Context, id string, r *run, end transfers.Owne
 	merge := st.merge
 	dirtySide, dirty, full := st.pendingSide, st.pendingDirty, st.pendingFull
 	st.pendingSide, st.pendingDirty, st.pendingFull = "", nil, false
+	if r.Mode == modeNow || r.Mode == modeResync || r.Mode == modeForce {
+		// Manual runs are not throttled, and start a fresh automatic interval.
+		st.lastStart, st.lastRun = time.Time{}, time.Time{}
+	} else {
+		st.lastStart = time.Now()
+	}
 	s.mu.Unlock()
 
 	r.Data.a, r.Data.b = w.PathA, w.PathB
@@ -308,6 +339,13 @@ func (o *owner) Ended(ctx context.Context, id string, r *run, t transfers.Transf
 	at := time.Now().UnixMilli()
 	if t.EndedAt != nil {
 		at = *t.EndedAt
+	}
+	if r.Mode != modeNow && r.Mode != modeResync && r.Mode != modeForce {
+		s.mu.Lock()
+		if st := s.states[id]; st != nil {
+			st.lastRun = time.UnixMilli(at)
+		}
+		s.mu.Unlock()
 	}
 	attentionChanged := false
 	switch t.State {

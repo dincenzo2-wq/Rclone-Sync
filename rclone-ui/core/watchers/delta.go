@@ -41,6 +41,9 @@ const (
 var (
 	// rclonePartial matches rclone's temporary partial upload files (e.g. "file.db.a1b2c3d4.partial").
 	rclonePartial = regexp.MustCompile(`\.[0-9a-f]{8}\.partial$`)
+	// sqliteJournal matches SQLite's transient rollback journal files (e.g. "Project.db-journal").
+	// They are created and removed on every save and must not trigger watcher runs.
+	sqliteJournal = regexp.MustCompile(`(?i)\.db-journal$`)
 	// lockedRe matches errors raised when another process keeps a file open or unreplaceable.
 	lockedRe = regexp.MustCompile(`(?i)(access is denied|being used by another process|used by another process|sharing violation|resource busy|text file busy|cannot access the file)`)
 	// changingRe matches transient mid-write errors (such as DaVinci Resolve saving Project.db while uploading).
@@ -49,7 +52,7 @@ var (
 
 func isIgnoredRel(rel string) bool {
 	base := path.Base(rel)
-	return rclonePartial.MatchString(base)
+	return rclonePartial.MatchString(base) || sqliteJournal.MatchString(base)
 }
 
 func isLockedErr(err error) bool {
@@ -229,9 +232,16 @@ func (sc *syncCtx) markCheck(rel string) {
 }
 
 func (sc *syncCtx) suppressLocal(side, rel string) {
-	if sc.s.mon != nil {
-		sc.s.mon.suppress(sc.w.ID, side, rel)
+	if sc.s.mon == nil {
+		return
 	}
+	ttl := suppressTTL
+	// Remote ChangeNotify reports our own uploads on a later poll, not immediately
+	// like a local fsnotify event, so suppress them for longer.
+	if side == SideA && sc.locA == "" || side == SideB && sc.locB == "" {
+		ttl = remoteSuppressTTL
+	}
+	sc.s.mon.suppressFor(sc.w.ID, side, rel, ttl)
 }
 
 // runDelta executes a stateful, per-file two-way sync run backed by SQLite watcher_entries.
@@ -669,11 +679,12 @@ func (sc *syncCtx) doCopy(ctx context.Context, rel string, srcFs fs.Fs, srcLoc s
 		sc.addDeferred(rel)
 		return
 	}
+	var newDst fs.Object
 	var err error
 	for attempt := range 2 {
 		sc.suppressLocal(dstSide, rel)
 		if srcMeta.Obj != nil {
-			_, err = rcops.Copy(ctx, dstFs, nil, rel, srcMeta.Obj)
+			newDst, err = rcops.Copy(ctx, dstFs, nil, rel, srcMeta.Obj)
 		} else {
 			err = rcops.CopyFile(ctx, dstFs, srcFs, rel, rel)
 		}
@@ -689,7 +700,8 @@ func (sc *syncCtx) doCopy(ctx context.Context, rel string, srcFs fs.Fs, srcLoc s
 		}
 		if isChangingErr(err) {
 			if attempt == 0 && srcLoc != "" && sc.waitStableLocal(ctx, srcLoc, rel) {
-				if snapErr := sc.uploadLocalSnapshot(ctx, dstFs, srcLoc, rel); snapErr == nil {
+				if snap, snapErr := sc.uploadLocalSnapshot(ctx, dstFs, srcLoc, rel); snapErr == nil {
+					newDst = snap
 					err = nil
 					break
 				}
@@ -706,27 +718,27 @@ func (sc *syncCtx) doCopy(ctx context.Context, rel string, srcFs fs.Fs, srcLoc s
 		sc.recordFail(srcFs, dstFs, rel, srcMeta.Size, err)
 		return
 	}
-	sc.recordSyncedPair(ctx, rel)
+	sc.recordSyncedPairWith(ctx, rel, dstSide, newDst)
 }
 
 // uploadLocalSnapshot copies a local source file to a temporary snapshot while verifying its size
 // and modtime stay unchanged, then uploads that immutable snapshot to dstFs. This prevents MD5
 // mismatches when an app (like DaVinci Resolve) writes to Project.db again mid-upload.
-func (sc *syncCtx) uploadLocalSnapshot(ctx context.Context, dstFs fs.Fs, srcLoc, rel string) error {
+func (sc *syncCtx) uploadLocalSnapshot(ctx context.Context, dstFs fs.Fs, srcLoc, rel string) (fs.Object, error) {
 	srcPath := localFile(srcLoc, rel)
 	before, err := os.Stat(srcPath)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	src, err := os.Open(srcPath)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer src.Close()
 
 	tmp, err := os.CreateTemp("", "zcloud-snap-*")
 	if err != nil {
-		return err
+		return nil, err
 	}
 	tmpPath := tmp.Name()
 	defer os.Remove(tmpPath)
@@ -734,27 +746,26 @@ func (sc *syncCtx) uploadLocalSnapshot(ctx context.Context, dstFs fs.Fs, srcLoc,
 	n, copyErr := io.Copy(tmp, src)
 	closeErr := tmp.Close()
 	if copyErr != nil {
-		return copyErr
+		return nil, copyErr
 	}
 	if closeErr != nil {
-		return closeErr
+		return nil, closeErr
 	}
 	after, err := os.Stat(srcPath)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if after.Size() != before.Size() || !after.ModTime().Equal(before.ModTime()) || n != before.Size() {
-		return errors.New("source file is being updated")
+		return nil, errors.New("source file is being updated")
 	}
 
 	snap, err := os.Open(tmpPath)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer snap.Close()
 	info := object.NewStaticObjectInfo(rel, before.ModTime(), n, true, nil, nil)
-	_, err = dstFs.Put(ctx, snap, info)
-	return err
+	return dstFs.Put(ctx, snap, info)
 }
 
 func (sc *syncCtx) doDelete(ctx context.Context, rel string, targetFs fs.Fs, targetLoc, targetSide string, targetMeta objMeta) {
@@ -853,9 +864,21 @@ func (sc *syncCtx) pickConflictName(ctx context.Context, rel string, modTime tim
 }
 
 func (sc *syncCtx) recordSyncedPair(ctx context.Context, rel string) {
+	sc.recordSyncedPairWith(ctx, rel, "", nil)
+}
+
+func (sc *syncCtx) recordSyncedPairWith(ctx context.Context, rel, knownSide string, known fs.Object) {
 	objA, errA := sc.fsA.NewObject(ctx, rel)
 	objB, errB := sc.fsB.NewObject(ctx, rel)
-	if errA != nil || errB != nil {
+	if known != nil {
+		if knownSide == SideA && errA != nil {
+			objA, errA = known, nil
+		}
+		if knownSide == SideB && errB != nil {
+			objB, errB = known, nil
+		}
+	}
+	if errA != nil || errB != nil || objA == nil || objB == nil {
 		// Wait for the next reconcile to capture baseline if the remote is eventually consistent.
 		return
 	}

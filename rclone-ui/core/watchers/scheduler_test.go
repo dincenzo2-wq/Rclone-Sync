@@ -2,6 +2,7 @@ package watchers
 
 import (
 	"testing"
+	"time"
 
 	"github.com/rclone/rclone-ui/core/transfers"
 )
@@ -56,6 +57,37 @@ func TestDeferredErrorClassification(t *testing.T) {
 		if !isDeferredErr(errString(msg)) {
 			t.Errorf("expected %q to be treated as deferred", msg)
 		}
+	}
+}
+
+func TestIgnoredTransientFiles(t *testing.T) {
+	for _, rel := range []string{"Resolve Projects/Project.db-journal", "User.db-journal", "x.1234abcd.partial"} {
+		if !isIgnoredRel(rel) {
+			t.Errorf("%q should be ignored", rel)
+		}
+	}
+	if isIgnoredRel("Resolve Projects/Project.db") {
+		t.Error("Project.db must not be ignored")
+	}
+}
+
+func TestCooldownLeft(t *testing.T) {
+	s := &Service{o: Options{Cooldown: time.Minute}, states: map[string]*state{}}
+	now := time.Now()
+	s.states["w"] = &state{lastRun: now.Add(-30 * time.Second)}
+	if left := s.cooldownLeft("w"); left < 29*time.Second || left > 31*time.Second {
+		t.Fatalf("cooldownLeft = %v, want about 30s", left)
+	}
+	s.states["w"].lastRun = now.Add(-2 * time.Minute)
+	s.states["w"].lastStart = now.Add(-10 * time.Second)
+	if left := s.cooldownLeft("w"); left < 49*time.Second || left > 51*time.Second {
+		t.Fatalf("cooldownLeft after a new start = %v, want about 50s", left)
+	}
+	s.states["w"].lastStart = now.Add(-2 * time.Minute)
+	s.states["w"].lastStart = now.Add(-2 * time.Minute)
+	s.states["w"].lastRun = now.Add(-2 * time.Minute)
+	if left := s.cooldownLeft("w"); left != 0 {
+		t.Fatalf("cooldownLeft after expiry = %v, want 0", left)
 	}
 }
 

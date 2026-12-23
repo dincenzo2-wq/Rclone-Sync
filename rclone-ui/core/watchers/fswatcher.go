@@ -18,6 +18,7 @@ const (
 	defaultDebounce    = 2 * time.Second
 	defaultMaxDebounce = 8 * time.Second
 	suppressTTL        = 5 * time.Second
+	remoteSuppressTTL  = 2 * time.Minute
 	changeNotifyPoll   = 30 * time.Second
 )
 
@@ -119,6 +120,10 @@ func (m *monitor) stop() {
 }
 
 func (m *monitor) suppress(watcherID, side, rel string) {
+	m.suppressFor(watcherID, side, rel, suppressTTL)
+}
+
+func (m *monitor) suppressFor(watcherID, side, rel string, ttl time.Duration) {
 	key := watcherID + "\x00" + side + "\x00" + rel
 	now := time.Now()
 	m.mu.Lock()
@@ -129,7 +134,7 @@ func (m *monitor) suppress(watcherID, side, rel string) {
 			}
 		}
 	}
-	m.suppressed[key] = now.Add(suppressTTL)
+	m.suppressed[key] = now.Add(ttl)
 	m.mu.Unlock()
 }
 
@@ -169,7 +174,7 @@ func (m *monitor) sync(ctx context.Context) {
 			if root, ok := localDir(pair.p); ok {
 				addTree(root, watchTarget{watcherID: w.ID, side: pair.side, root: root}, desiredDirs)
 			} else {
-				desiredRemotes[w.ID] = append(desiredRemotes[w.ID], pair)
+				desiredRemotes[w.ID] = append(desiredRemotes[w.ID], struct{ side, p string }{pair.side, pair.p})
 			}
 		}
 	}
@@ -201,7 +206,7 @@ func (m *monitor) sync(ctx context.Context) {
 	}
 	for id, pairs := range desiredRemotes {
 		for _, pair := range pairs {
-			m.startRemoteNotify(mctx, id, pair.p)
+			m.startRemoteNotify(mctx, id, pair.side, pair.p)
 		}
 	}
 }
@@ -217,7 +222,7 @@ func addTree(root string, tgt watchTarget, out map[string][]watchTarget) {
 	})
 }
 
-func (m *monitor) startRemoteNotify(ctx context.Context, watcherID, remotePath string) {
+func (m *monitor) startRemoteNotify(ctx context.Context, watcherID, side, remotePath string) {
 	nctx, cancel := context.WithCancel(ctx)
 	done := make(chan struct{})
 	stop := func() {
@@ -247,7 +252,7 @@ func (m *monitor) startRemoteNotify(ctx context.Context, watcherID, remotePath s
 		poll <- changeNotifyPoll
 		defer close(poll)
 		ft.ChangeNotify(nctx, func(rel string, _ rfs.EntryType) {
-			if isIgnoredRel(rel) {
+			if isIgnoredRel(rel) || m.isSuppressed(watcherID, side, rel) {
 				return
 			}
 			m.scheduleFull(watcherID)
@@ -389,13 +394,24 @@ func (m *monitor) resetTimerLocked(watcherID string, b *dirtyBatch, now time.Tim
 }
 
 func (m *monitor) flush(watcherID string) {
+	wait := m.s.cooldownLeft(watcherID)
 	m.mu.Lock()
 	b := m.dirty[watcherID]
-	delete(m.dirty, watcherID)
-	m.mu.Unlock()
 	if b == nil {
+		m.mu.Unlock()
 		return
 	}
+	if wait > 0 {
+		if b.timer != nil {
+			b.timer.Stop()
+		}
+		b.first = time.Now()
+		b.timer = time.AfterFunc(wait, func() { m.flush(watcherID) })
+		m.mu.Unlock()
+		return
+	}
+	delete(m.dirty, watcherID)
+	m.mu.Unlock()
 	if b.full || len(b.paths) == 0 {
 		m.s.kick(watcherID, modeNormal)
 		return
