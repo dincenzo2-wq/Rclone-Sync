@@ -12,6 +12,7 @@ import {
     operationLabel,
     originOf,
     pathsOf,
+    rowTimeOf,
     standingOf,
     statusOf,
     timingOf,
@@ -204,6 +205,14 @@ describe('formatDuration', () => {
 
     it('carries a rounded-sm minute into the hour', () => {
         expect(formatDuration(3_599_000)).toBe('1 h')
+    })
+})
+
+describe('rowTimeOf', () => {
+    it('shows time and date for current year and includes year for older entries', () => {
+        expect(rowTimeOf(at(0, 9, 5), NOW)).toBe('09:05 02/10')
+        expect(rowTimeOf(at(1, 23, 50), NOW)).toBe('23:50 01/10')
+        expect(rowTimeOf(new Date(2025, 11, 22, 23, 54).getTime(), NOW)).toBe('23:54 22/12/2025')
     })
 })
 

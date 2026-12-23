@@ -194,6 +194,19 @@ export function clockOf(ms: number): string {
     return formatDate(ms, { hour: '2-digit', minute: '2-digit' })
 }
 
+export function rowTimeOf(ms: number, now = Date.now()): string {
+    const at = new Date(ms)
+    const cur = new Date(now)
+    const hh = String(at.getHours()).padStart(2, '0')
+    const mm = String(at.getMinutes()).padStart(2, '0')
+    const dd = String(at.getDate()).padStart(2, '0')
+    const mo = String(at.getMonth() + 1).padStart(2, '0')
+    if (at.getFullYear() !== cur.getFullYear()) {
+        return `${hh}:${mm} ${dd}/${mo}/${at.getFullYear()}`
+    }
+    return `${hh}:${mm} ${dd}/${mo}`
+}
+
 export function formatWhen(ms: number, now = Date.now()): string {
     const at = new Date(ms)
     const time = clockOf(ms)

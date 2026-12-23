@@ -33,7 +33,6 @@ import { StatusDot, type StatusKind } from '../../components/look/Status'
 import { ToneProgress } from '../../components/look/ToneProgress'
 import { WINDOWS, type WindowLook } from '../../routes'
 import {
-    clockOf,
     fileBaseName,
     fileDirection,
     fileDirectionLabel,
@@ -44,6 +43,7 @@ import {
     operationLabel,
     originOf,
     pathsOf,
+    rowTimeOf,
     standingOf,
     statusOf,
 } from './describe'
@@ -409,9 +409,9 @@ export const EndedRow = memo(function EndedRow({
                 <time
                     dateTime={new Date(at).toISOString()}
                     title={formatDate(at)}
-                    className="min-w-12 text-xs text-right whitespace-nowrap text-default-500 tabular-nums shrink-0"
+                    className="min-w-20 text-xs text-right whitespace-nowrap text-default-500 tabular-nums shrink-0"
                 >
-                    {clockOf(at)}
+                    {rowTimeOf(at)}
                 </time>
                 <AngleRightSmallIcon className="size-5 shrink-0 text-default-400" />
             </div>
